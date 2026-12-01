@@ -195,8 +195,10 @@ fun StationDiagnosticScreen(
         }
     }
 
-    val isReadyToFinalize by derivedStateOf {
-        profondeurCm.isNotBlank() && texture != TextureSol.INCONNUE && photos.size >= 2
+    val isReadyToFinalize by remember {
+        derivedStateOf {
+            profondeurCm.isNotBlank() && texture != TextureSol.INCONNUE && photos.size >= 2
+        }
     }
 
     fun saveDiagnostic(asDraft: Boolean) {

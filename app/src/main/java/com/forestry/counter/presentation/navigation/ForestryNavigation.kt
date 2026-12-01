@@ -192,12 +192,12 @@ fun ForestryNavigation(app: ForestryCounterApplication) {
     // A new account receives a fresh controller and screen state; the previous
     // account's saved business destinations cannot be restored by the tab bar.
     key(session?.accountId) {
-        ForestryIdentityNavigation(app)
+        ForestryIdentityNavigation(app, hasSession = session != null)
     }
 }
 
 @Composable
-private fun ForestryIdentityNavigation(app: ForestryCounterApplication) {
+private fun ForestryIdentityNavigation(app: ForestryCounterApplication, hasSession: Boolean) {
     val navController = rememberNavController()
     // Remonté depuis TopLevelTabContent (branche Carte) pour piloter le
     // masquage plein écran de la bottom nav sur les modes Maps/Recherche/
@@ -283,7 +283,7 @@ private fun ForestryIdentityNavigation(app: ForestryCounterApplication) {
     // par installation, ce qui justifie d'y placer la vidéo de présentation.
     val startDest = when {
         onboardingCompleted -> BottomNavDestination.startRoute
-        app.identityRepository.session.value != null -> Screen.PackOnboarding.route
+        hasSession -> Screen.PackOnboarding.route
         else -> Screen.ProfessionSelection.route
     }
 

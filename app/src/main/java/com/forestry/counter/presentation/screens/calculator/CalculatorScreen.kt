@@ -206,7 +206,7 @@ fun CalculatorScreen(
                     evaluateNow()
                     result?.let { r ->
                         history.add(0, expression to r)
-                        if (history.size > 10) history.removeLast()
+                        if (history.size > 10) history.removeAt(history.lastIndex)
                     }
                 }) { Text(stringResource(R.string.evaluate)) }
             }

@@ -83,7 +83,8 @@ fun ObservationQualificationEntry(
         ScopedObservationQualificationEntry(
             parcelleId, placetteId, essenceCode, essenceName, session, observations, available,
             identityRepository, businessReadAccess, tigeRepository, sessionRepository,
-            qualificationRepository, onSaved, modifier,
+            qualificationRepository, onSaved, accountId = accountId, generation = generation,
+            modifier = modifier,
         )
     }
 }
@@ -104,6 +105,8 @@ private fun ScopedObservationQualificationEntry(
     sessionRepository: InventaireSessionRepository,
     qualificationRepository: ObservationQualificationRepository,
     onSaved: () -> Unit,
+    accountId: String?,
+    generation: Long,
     modifier: Modifier,
 ) {
     val scope = rememberCoroutineScope()
@@ -253,8 +256,8 @@ private fun ScopedObservationQualificationEntry(
     if (activeController != null && basis != null && editorState != null && editorStillAccessible) {
         ObservationQualificationDialog(
             stateKey = listOf(
-                identityRepository.session.value?.accountId?.let { "account:$it" } ?: "anonymous",
-                identityRepository.sessionGeneration.value.toString(),
+                accountId?.let { "account:$it" } ?: "anonymous",
+                generation.toString(),
                 parcelleId, placetteId, essenceCode, basis.sessionId.orEmpty(),
                 basis.tigeId, basis.fingerprint(), editorState.reloadCount.toString(),
                 editorState.read?.record?.revision?.let { "revision:$it" } ?: "no-declaration",
