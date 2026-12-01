@@ -249,7 +249,7 @@ app/src/main/java/com/forestry/counter/
 | **Sérialisation** | kotlinx.serialization |
 | **Background** | WorkManager (sauvegardes et synchronisation différée) |
 | **Sécurité** | SQLCipher (Keystore), HTTPS obligatoire, protection DNS/SSRF |
-| **Build** | Gradle 8.2 + KSP + ProGuard/R8 |
+| **Build** | Gradle 8.11.1 + KSP + ProGuard/R8 |
 
 ---
 
@@ -259,8 +259,8 @@ app/src/main/java/com/forestry/counter/
 
 - Android Studio Ladybug (2024.2) ou supérieur
 - JDK 17
-- Android SDK Platform 35 et Build-Tools 34.0.0 ; appareil Android 8.0/API 26 minimum
-- Gradle 8.2+
+- Android SDK Platform 36 et Build-Tools 35.0.0, avec Android 8.0/API 26 au minimum sur l’appareil
+- Gradle 8.11.1 fourni par le wrapper du dépôt
 
 ### Build
 

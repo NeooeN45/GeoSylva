@@ -6,7 +6,7 @@ plugins {
 // Shared presentation only: no map SDK, location subscription or business repository.
 android {
     namespace = "com.quintessences.geosylva.cartography.ui"
-    compileSdk = 35
+    compileSdk = 36
     defaultConfig { minSdk = 26 }
     buildFeatures { compose = true }
     composeOptions { kotlinCompilerExtensionVersion = libs.versions.composeCompiler.get() }

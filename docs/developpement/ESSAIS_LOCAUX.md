@@ -22,10 +22,10 @@ locales dans un commit ou une branche, puis exécuter `git pull --ff-only` depui
 `main`. Les branches `backup/geosylva-recovery-*` contiennent des archives de
 restauration ; elles ne remplacent pas le projet Android à ouvrir.
 
-Installer **JDK 17**, puis, dans le SDK Manager Android, **Android SDK Platform 35**,
-**Build-Tools 34.0.0** et **Platform-Tools**. Utiliser le SDK local configuré par
+Installer **JDK 17**, puis, dans le SDK Manager Android, **Android SDK Platform 36**,
+**Build-Tools 35.0.0** et **Platform-Tools**. Utiliser le SDK local configuré par
 Android Studio ou `ANDROID_HOME`, et rendre `adb` accessible dans le terminal.
-Le wrapper du dépôt fournit Gradle 8.2 ; aucun Gradle global n'est nécessaire.
+Le wrapper du dépôt fournit Gradle 8.11.1.
 
 ## Configurer la carte
 

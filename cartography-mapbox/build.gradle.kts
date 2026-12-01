@@ -5,7 +5,7 @@ plugins {
 
 android {
     namespace = "com.quintessences.geosylva.cartography"
-    compileSdk = 35
+    compileSdk = 36
     defaultConfig { minSdk = 26 }
     buildFeatures { compose = true }
     composeOptions { kotlinCompilerExtensionVersion = libs.versions.composeCompiler.get() }
