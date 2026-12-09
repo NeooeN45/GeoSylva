@@ -634,8 +634,11 @@
     <string name="essence_selection_broadleaves">Feuillus</string>
     <string name="essence_selection_conifers">Résineux</string>
     <string name="essence_selection_empty">Aucune essence disponible.</string>
-    <string name="essence_selection_switch">Changer d’essence</string>
-    <string name="essence_selection_switch_description">Changer d’essence, %1$s</string>
+    <string name="essence_counting_title">Comptage</string>
+    <string name="essence_photo_credits">Crédits des photos</string>
+    <string name="essence_photo_source">Photo originale</string>
+    <string name="essence_photo_licence">Licence</string>
+    <string name="tip_dismissal_save_failed">La fermeture du conseil n’a pas pu être mémorisée. Fermez-le de nouveau si le conseil réapparaît.</string>
     <string name="search_tolerant_hint">Rechercher (tolère les fautes)</string>
     <string name="cannot_delete_existing_data">Impossible de supprimer : données existantes</string>
     <string name="color_for_format">Couleur pour %1$s</string>

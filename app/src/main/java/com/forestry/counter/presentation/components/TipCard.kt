@@ -41,7 +41,8 @@ fun TipCard(
     title: String,
     message: String,
     icon: ImageVector = Icons.Default.Lightbulb,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    onDismiss: () -> Unit = {},
 ) {
     // Use process-level set so dismissal survives recomposition and navigation
     var dismissed by remember(tipKey) { mutableStateOf(tipKey in dismissedTips) }
@@ -90,7 +91,11 @@ fun TipCard(
                     )
                 }
                 IconButton(
-                    onClick = { dismissedTips.add(tipKey); dismissed = true },
+                    onClick = {
+                        dismissedTips.add(tipKey)
+                        dismissed = true
+                        onDismiss()
+                    },
                     modifier = Modifier.size(32.dp)
                 ) {
                     Icon(

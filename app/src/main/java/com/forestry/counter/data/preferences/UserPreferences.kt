@@ -623,11 +623,17 @@ class UserPreferencesManager(private val context: Context) {
     }
 
     private val countByCircumferenceKey = booleanPreferencesKey("count_by_circumference")
+    private val countingTipDismissedKey = booleanPreferencesKey("counting_tip_dismissed")
 
     val countByCircumference: Flow<Boolean> = dataStore.data.map { it[countByCircumferenceKey] ?: false }
+    val countingTipDismissed: Flow<Boolean> = dataStore.data.map { it[countingTipDismissedKey] ?: false }
 
     suspend fun setCountByCircumference(enabled: Boolean) {
         dataStore.edit { it[countByCircumferenceKey] = enabled }
+    }
+
+    suspend fun dismissCountingTip() {
+        dataStore.edit { it[countingTipDismissedKey] = true }
     }
 
     // Placette essence order persistence (CSV codes)

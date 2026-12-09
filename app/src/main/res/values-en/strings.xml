@@ -634,8 +634,11 @@
     <string name="essence_selection_broadleaves">Broadleaves</string>
     <string name="essence_selection_conifers">Conifers</string>
     <string name="essence_selection_empty">No species available.</string>
-    <string name="essence_selection_switch">Change species</string>
-    <string name="essence_selection_switch_description">Change species, %1$s</string>
+    <string name="essence_counting_title">Counting</string>
+    <string name="essence_photo_credits">Photo credits</string>
+    <string name="essence_photo_source">Original photo</string>
+    <string name="essence_photo_licence">License</string>
+    <string name="tip_dismissal_save_failed">The app could not save this tip dismissal. If the tip reappears, close it again.</string>
     <string name="search_tolerant_hint">Search (typo-tolerant)</string>
     <string name="cannot_delete_existing_data">Cannot delete: existing data</string>
     <string name="color_for_format">Color for %1$s</string>

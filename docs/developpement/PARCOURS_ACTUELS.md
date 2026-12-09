@@ -48,11 +48,19 @@ Une méthode de cubage doit être qualifiée pour produire un résultat utilisab
 | Forêts | [Maquette V1 validée](../maquettes/technicien/README.md#forêts), avec fond déterminé par le département le plus représenté | [Liste de trois dossiers](../assets/captures/3.0/forets-technicien-trois-dossiers.png) · [Liste vide](../assets/captures/3.0/forets-technicien.png) |
 | Ajouter une forêt | [Maquette V2 validée](../maquettes/technicien/README.md#ajouter-une-forêt), intégration Android en cours de recette | [Capture 3.0.0](../assets/captures/3.0/ajouter-une-foret-technicien.png) |
 | Gestion d’une forêt, parcelles, placettes, relevés, diagnostics et carte | Écrans à présenter au fil du parcours et à valider individuellement | APK 3.0.0 |
+| Comptage et ajout d’essence | Raccourcis nommés au-dessus des classes, astuce mémorisée après fermeture, sélecteur illustré | APK 3.0.0 |
 | Synthèse | Conception dédiée après la revue des autres interfaces Technicien | Synthèse actuelle à présenter |
 
 La revue suit un écran à la fois. Dès que le Fondateur valide une maquette, le
 lot inclut son intégration Android, une démonstration de la version installée
 et les retouches retenues avant de passer à l’écran suivant.
+
+Le sélecteur d’essences intègre en local 103 vignettes Pl@ntNet sur les 106
+entrées du catalogue. Le bouton d’information affiche l’auteur, la licence et
+le lien vers l’observation. Les photos conservent leur licence indiquée dans
+[l’index des crédits](../../app/src/main/assets/photos-essences/index.json).
+Le pin noir d’Autriche, le pin laricio de Corse et le pin de Salzmann
+attendent une photo dont l’identification précise est confirmée.
 
 La vidéo de connexion fera l’objet d’un lot dédié. Higgsfield est une piste
 proposée par le Fondateur. Pour le jalon Technicien du 31 décembre, la recette

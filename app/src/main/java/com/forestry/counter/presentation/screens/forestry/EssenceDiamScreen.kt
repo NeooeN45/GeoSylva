@@ -32,17 +32,21 @@ import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items as columnItems
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.ArrowDropDown
+import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Eco
 import androidx.compose.material.icons.filled.Height
 import androidx.compose.material.icons.filled.Warning
@@ -58,8 +62,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -103,8 +105,12 @@ import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import java.io.IOException
 import java.util.Locale
 import java.util.UUID
 import kotlin.math.PI
@@ -396,6 +402,7 @@ fun EssenceDiamScreen(
     }
 
     val countByCircumference by userPreferences.countByCircumference.collectAsStateWithLifecycle(initialValue = false)
+    val countingTipDismissed by userPreferences.countingTipDismissed.collectAsStateWithLifecycle(initialValue = true)
     val essenceOrder by remember(userPreferences, placetteId) { userPreferences.essenceOrderFlow(placetteId) }
         .collectAsStateWithLifecycle(initialValue = emptyList())
     val catalog by remember(essenceRepository) {
@@ -412,7 +419,6 @@ fun EssenceDiamScreen(
             .map { code -> byCode[code.trim().uppercase()] ?: Essence(code, code, null, null) }
     }
     val essenceName = essenceChoices.firstOrNull { it.code.equals(essenceCode, ignoreCase = true) }?.name ?: essenceCode
-    var showEssenceSelection by rememberSaveable { mutableStateOf(false) }
 
     // Tarif actif — déterminer si les hauteurs sont requises
     val activeTarifMethod by produceState<TarifMethod?>(initialValue = null, key1 = calculator) {
@@ -487,23 +493,8 @@ fun EssenceDiamScreen(
         topBar = {
             TopAppBar(
                 title = {
-                    if (essenceChoices.size > 1) {
-                        val switchLabel = stringResource(R.string.essence_selection_switch_description, essenceName)
-                        TextButton(
-                            onClick = { showEssenceSelection = true },
-                            enabled = pendingWrites == 0,
-                            contentPadding = PaddingValues(horizontal = 0.dp),
-                            modifier = Modifier.semantics { contentDescription = switchLabel },
-                        ) {
-                            Text(
-                                essenceName, Modifier.weight(1f, fill = false),
-                                maxLines = 1, overflow = TextOverflow.Ellipsis, style = MaterialTheme.typography.titleLarge,
-                            )
-                            Icon(Icons.Default.ArrowDropDown, contentDescription = null)
-                        }
-                    } else {
-                        Text(essenceName, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                    }
+                    val title = if (essenceChoices.size > 1) stringResource(R.string.essence_counting_title) else essenceName
+                    Text(title, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 },
                 navigationIcon = {
                     IconButton(onClick = safeNavigateBack) {
@@ -556,6 +547,12 @@ fun EssenceDiamScreen(
         }
     ) { padding ->
         Column(modifier = Modifier.fillMaxSize().padding(padding).padding(12.dp)) {
+            if (essenceChoices.size > 1) {
+                EssenceShortcuts(essenceChoices, essenceCode, enabled = pendingWrites == 0) { code ->
+                    if (pendingWrites == 0 && !code.equals(essenceCode, ignoreCase = true)) onSwitchEssence(code)
+                }
+                Spacer(Modifier.height(6.dp))
+            }
             val campaignMessage = when {
                 sessionUnavailable || selectedSession.inconsistent -> stringResource(R.string.essence_session_unavailable)
                 !sessionsReady || reconcilingSession -> stringResource(R.string.essence_session_loading)
@@ -738,13 +735,23 @@ fun EssenceDiamScreen(
 
             Spacer(modifier = Modifier.height(4.dp))
 
-            TipCard(
-                tipKey = "essences_tip",
-                title = stringResource(R.string.tip_essences_title),
-                message = stringResource(R.string.tip_essences_msg)
-            )
-
-            Spacer(modifier = Modifier.height(8.dp))
+            if (!countingTipDismissed) {
+                TipCard(
+                    tipKey = "essences_tip",
+                    title = stringResource(R.string.tip_essences_title),
+                    message = stringResource(R.string.tip_essences_msg),
+                    onDismiss = {
+                        scope.launch(start = CoroutineStart.UNDISPATCHED) {
+                            try {
+                                withContext(NonCancellable) { userPreferences.dismissCountingTip() }
+                            } catch (_: IOException) {
+                                snackbar.showSnackbar(appContext.getString(R.string.tip_dismissal_save_failed))
+                            }
+                        }
+                    },
+                )
+                Spacer(Modifier.height(8.dp))
+            }
 
             if (showSpecialList) {
                 LazyVerticalGrid(
@@ -866,21 +873,6 @@ fun EssenceDiamScreen(
                 }
             }
         }
-    }
-
-    if (showEssenceSelection) {
-        EssenceSelectionSheet(
-            title = stringResource(R.string.essence_selection_switch),
-            candidates = essenceChoices,
-            selectedCode = essenceCode,
-            onDismiss = { showEssenceSelection = false },
-            onSelect = { code ->
-                if (pendingWrites == 0) {
-                    showEssenceSelection = false
-                    if (!code.equals(essenceCode, ignoreCase = true)) onSwitchEssence(code)
-                }
-            },
-        )
     }
 
     var quickFillInput by remember { mutableStateOf("") }
@@ -1456,6 +1448,50 @@ private fun ToCompleteBadge(modifier: Modifier = Modifier) {
  * Statut hauteur pour une classe de diamètre.
  */
 private enum class HeightStatus { NONE, SET, MEASURED, MISSING }
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun EssenceShortcuts(
+    essences: List<Essence>,
+    selectedCode: String,
+    enabled: Boolean,
+    onSelect: (String) -> Unit,
+) {
+    val listState = rememberLazyListState()
+    val activeIndex = essences.indexOfFirst { it.code.equals(selectedCode, ignoreCase = true) }
+    LaunchedEffect(activeIndex, essences.size) {
+        if (activeIndex > 0) {
+            val layout = snapshotFlow { listState.layoutInfo }
+                .first { it.totalItemsCount == essences.size && it.visibleItemsInfo.isNotEmpty() }
+            val active = layout.visibleItemsInfo.firstOrNull { it.index == activeIndex }
+            if (active == null || active.offset < layout.viewportStartOffset ||
+                active.offset + active.size > layout.viewportEndOffset
+            ) {
+                listState.scrollToItem(activeIndex)
+            }
+        }
+    }
+
+    LazyRow(
+        modifier = Modifier.fillMaxWidth().selectableGroup(),
+        state = listState,
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        columnItems(essences, key = { it.code }) { essence ->
+            val selected = essence.code.equals(selectedCode, ignoreCase = true)
+            FilterChip(
+                selected = selected,
+                enabled = enabled,
+                onClick = { onSelect(essence.code) },
+                label = { Text(essence.name, Modifier.widthIn(max = 180.dp), maxLines = 2,
+                    overflow = TextOverflow.Ellipsis, style = MaterialTheme.typography.labelLarge) },
+                leadingIcon = if (selected) {
+                    { Icon(Icons.Default.Check, contentDescription = null, modifier = Modifier.size(16.dp)) }
+                } else null,
+            )
+        }
+    }
+}
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
