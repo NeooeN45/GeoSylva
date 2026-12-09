@@ -2,7 +2,7 @@
   "schema_version": 1,
   "date_audit": "2026-11-16",
   "fuseau_affichage": "Europe/Paris",
-  "references_de_travail_attendues": 108,
+  "references_de_travail_attendues": 109,
   "registre": "docs/developpement/PREUVES_MAQUETTES_ECRANS_2026-11-16.json",
   "definition_original": "Octets de la pièce jointe associée au choix du Fondateur, conservés dans leur format ; aucune reconstruction ni capture du code. La récupération ne certifie pas les pixels de l’application.",
   "poids_images_octets": 17418110,
@@ -457,7 +457,71 @@
         "metadonnees": "PNG inspecté. Aucune zone EXIF/GPS ni champ texte libre. Provenance C2PA conservée.",
         "retouche": false
       }
+    },
+    {
+      "identifiant": "demarrage/explorer-compromis-v01",
+      "chemin": "docs/maquettes/demarrage/explorer-compromis-v01.png",
+      "sha256": "123f2821454892170e501181b2cb70fc7315b02bd698d0bfe7ad36c27c4b7f0c",
+      "largeur": 1800,
+      "hauteur": 2044,
+      "format_origine": "PNG",
+      "octets": 1716637,
+      "metier": "technicien",
+      "statut_reference": "remplacée",
+      "date_recuperation": "2026-12-09",
+      "source_recuperation": {
+        "nature": "rendu original du comparatif Explorer",
+        "methode": "Copie du PNG sans transformation. Capture Android 3.0.0 à gauche, proposition à droite.",
+        "conversation": "01a1f346-7836-7360-b937-94d10167213e",
+        "fichier_source": "explorer-compromis-v1.png"
+      },
+      "decision_fondateur": {
+        "nature": "validation_maquette_explorer_v02",
+        "extrait_exact": "je valide cette image",
+        "conversation": "01a1f346-7836-7360-b937-94d10167213e",
+        "tour": "01a25a65-15d7-7811-8d1f-95df91a8aaef",
+        "date": "2026-12-09",
+        "capture_reference": "docs/assets/captures/3.0/explorer-technicien.png"
+      },
+      "controle_publication": {
+        "date": "2026-12-09",
+        "contenu": "Émulateur sans dossier forestier enregistré et proposition graphique.",
+        "metadonnees": "PNG avec blocs IHDR, IDAT et IEND.",
+        "retouche": false
+      }
+    },
+    {
+      "identifiant": "demarrage/explorer-compromis-v02",
+      "chemin": "docs/maquettes/demarrage/explorer-compromis-v02.png",
+      "sha256": "eaf054cd79fe6a3284ad9dd10cfd91171d04aa0a057df1614a3f4334899cdca5",
+      "largeur": 1800,
+      "hauteur": 2044,
+      "format_origine": "PNG",
+      "octets": 1716821,
+      "metier": "technicien",
+      "statut_reference": "retenue",
+      "date_recuperation": "2026-12-09",
+      "source_recuperation": {
+        "nature": "rendu original du comparatif Explorer",
+        "methode": "Copie du PNG sans transformation. Capture Android 3.0.0 à gauche, proposition à droite.",
+        "conversation": "01a1f346-7836-7360-b937-94d10167213e",
+        "fichier_source": "explorer-compromis-v2.png"
+      },
+      "decision_fondateur": {
+        "nature": "validation_maquette_explorer_v02",
+        "extrait_exact": "je valide cette image",
+        "conversation": "01a1f346-7836-7360-b937-94d10167213e",
+        "tour": "01a25a65-15d7-7811-8d1f-95df91a8aaef",
+        "date": "2026-12-09",
+        "capture_reference": "docs/assets/captures/3.0/explorer-technicien.png"
+      },
+      "controle_publication": {
+        "date": "2026-12-09",
+        "contenu": "Émulateur sans dossier forestier enregistré et proposition graphique.",
+        "metadonnees": "PNG avec blocs IHDR, IDAT et IEND.",
+        "retouche": false
+      }
     }
   ],
-  "date_derniere_mise_a_jour": "2026-11-23"
+  "date_derniere_mise_a_jour": "2026-12-09"
 }

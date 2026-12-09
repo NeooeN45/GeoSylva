@@ -65,3 +65,14 @@ Le 23 novembre 2026, le Fondateur a retenu l’[accueil Technicien de la 3.0.0](
 comme référence. La [proposition 01](accueil-technicien-v01.png) montrant la
 création d’une forêt et l’accès aux forêts récentes est écartée. Le
 [manifeste](../MANIFESTE_IMAGES.json) conserve son empreinte et la décision.
+
+## Explorer Technicien
+
+Le 9 décembre 2026, le Fondateur a validé la [proposition 02](explorer-compromis-v02.png).
+Elle prévoit quatre cartes et des raccourcis vers les relevés d’arbres, la
+synthèse de martelage et la calculatrice. L’icône Parcelles représente un
+terrain vu de dessus, avec ses quatre bornes.
+
+Le comparatif présente à gauche la [capture 3.0.0](../../assets/captures/3.0/explorer-technicien.png)
+sur émulateur et à droite la maquette à intégrer. La [proposition 01](explorer-compromis-v01.png)
+reste disponible pour retracer la correction du pictogramme.

@@ -7,14 +7,14 @@
   "branche": "docs/decompte-maquettes-ecrans-2026-11-16",
   "source_tests_historique": "8ea8cde4b9c7a283e4404c45f39298ed5375af26",
   "nouveaux_tests_ou_essais": false,
-  "nombre_references": 123,
-  "nombre_references_de_travail": 108,
+  "nombre_references": 125,
+  "nombre_references_de_travail": 109,
   "compteurs": {
     "toutes_references": {
       "technicien": {
         "codé et raccordé aux données": 10,
         "codé sans données": 1,
-        "non codé": 2,
+        "non codé": 4,
         "à rattacher": 0
       },
       "conducteur": {
@@ -40,7 +40,7 @@
       "technicien": {
         "codé et raccordé aux données": 10,
         "codé sans données": 1,
-        "non codé": 1,
+        "non codé": 2,
         "à rattacher": 0
       },
       "conducteur": {
@@ -8040,6 +8040,98 @@
       "essai_appareil_physique": "aucune preuve",
       "image_originale_chemin": "docs/maquettes/demarrage/accueil-technicien-v01.png",
       "image_originale_sha256": "14144c987852f8aa438906d67009343b2d562777017bcbf4daa64c1fa87d239b"
+    },
+    {
+      "id": "demarrage/explorer-compromis-v01",
+      "famille": "demarrage",
+      "numero": 1,
+      "titre": "Explorer Technicien — proposition 01",
+      "metier": "technicien",
+      "statut_reference": "remplacee_ou_ecartee",
+      "reference_de_travail": false,
+      "ecran_kotlin": "app/src/main/java/com/forestry/counter/presentation/screens/explorer/ExplorerScreen.kt",
+      "ligne_ecran": 63,
+      "etat": "non codé",
+      "verification": [
+        "inspection visuelle",
+        "contrôle d’intégrité PNG"
+      ],
+      "navigation": "Accueil → Explorer → Forêts, Parcelles, Placettes, Diagnostics et outils forestiers proposés.",
+      "donnees": "Émulateur sans dossier forestier enregistré et proposition graphique.",
+      "preuves_code": [],
+      "preuves_tests_supports": [],
+      "sources_identite": [
+        {
+          "nature": "rendu original du comparatif Explorer",
+          "methode": "Copie du PNG sans transformation. Capture Android 3.0.0 à gauche, proposition à droite.",
+          "conversation": "01a1f346-7836-7360-b937-94d10167213e",
+          "fichier_source": "explorer-compromis-v1.png"
+        }
+      ],
+      "decisions_sourcees": [
+        {
+          "nature": "validation_maquette_explorer_v02",
+          "extrait_exact": "je valide cette image",
+          "conversation": "01a1f346-7836-7360-b937-94d10167213e",
+          "tour": "01a25a65-15d7-7811-8d1f-95df91a8aaef",
+          "date": "2026-12-09",
+          "capture_reference": "docs/assets/captures/3.0/explorer-technicien.png"
+        }
+      ],
+      "limites": [
+        "Remplacée par la V2 après la demande de revoir l’icône Parcelles."
+      ],
+      "image_originale_locale": "présente",
+      "conformite_visuelle": "non vérifiée",
+      "essai_appareil_physique": "aucune preuve",
+      "image_originale_chemin": "docs/maquettes/demarrage/explorer-compromis-v01.png",
+      "image_originale_sha256": "123f2821454892170e501181b2cb70fc7315b02bd698d0bfe7ad36c27c4b7f0c"
+    },
+    {
+      "id": "demarrage/explorer-compromis-v02",
+      "famille": "demarrage",
+      "numero": 2,
+      "titre": "Explorer Technicien — proposition 02",
+      "metier": "technicien",
+      "statut_reference": "retenue_decision_sourcee",
+      "reference_de_travail": true,
+      "ecran_kotlin": "app/src/main/java/com/forestry/counter/presentation/screens/explorer/ExplorerScreen.kt",
+      "ligne_ecran": 63,
+      "etat": "non codé",
+      "verification": [
+        "inspection visuelle",
+        "contrôle d’intégrité PNG"
+      ],
+      "navigation": "Accueil → Explorer → Forêts, Parcelles, Placettes, Diagnostics et outils forestiers proposés.",
+      "donnees": "Émulateur sans dossier forestier enregistré et proposition graphique.",
+      "preuves_code": [],
+      "preuves_tests_supports": [],
+      "sources_identite": [
+        {
+          "nature": "rendu original du comparatif Explorer",
+          "methode": "Copie du PNG sans transformation. Capture Android 3.0.0 à gauche, proposition à droite.",
+          "conversation": "01a1f346-7836-7360-b937-94d10167213e",
+          "fichier_source": "explorer-compromis-v2.png"
+        }
+      ],
+      "decisions_sourcees": [
+        {
+          "nature": "validation_maquette_explorer_v02",
+          "extrait_exact": "je valide cette image",
+          "conversation": "01a1f346-7836-7360-b937-94d10167213e",
+          "tour": "01a25a65-15d7-7811-8d1f-95df91a8aaef",
+          "date": "2026-12-09",
+          "capture_reference": "docs/assets/captures/3.0/explorer-technicien.png"
+        }
+      ],
+      "limites": [
+        "Référence de conception retenue, mise en œuvre Android à vérifier."
+      ],
+      "image_originale_locale": "présente",
+      "conformite_visuelle": "non vérifiée",
+      "essai_appareil_physique": "aucune preuve",
+      "image_originale_chemin": "docs/maquettes/demarrage/explorer-compromis-v02.png",
+      "image_originale_sha256": "eaf054cd79fe6a3284ad9dd10cfd91171d04aa0a057df1614a3f4334899cdca5"
     }
   ],
   "provisoires": [
@@ -12043,5 +12135,5 @@
     },
     "qualification": "contrôle des fichiers et des preuves de rattachement seulement ; conformité visuelle des écrans non vérifiée ; aucun nouvel essai Android"
   },
-  "date_dernier_ajout_au_registre": "2026-11-23"
+  "date_dernier_ajout_au_registre": "2026-12-09"
 }

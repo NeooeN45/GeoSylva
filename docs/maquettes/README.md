@@ -13,6 +13,8 @@ génération ou une image uniquement visible dans une conversation ne suffit pas
   retenu et l’historique des propositions.
 - [Accueil Technicien](demarrage/README.md#accueil-technicien) donne la
   référence de la 3.0.0 retenue le 23 novembre et la proposition écartée.
+- [Explorer Technicien](demarrage/README.md#explorer-technicien) présente
+  l’écran 3.0.0 et le compromis V2 validé le 9 décembre.
 - [Bilan de récupération du 16 novembre](RECUPERATION_2026-11-16.md) : résultat,
   emplacements examinés, limites et suites proposées.
 - [Originaux de travail introuvables](MAQUETTES_INTROUVABLES_2026-11-16.csv) :

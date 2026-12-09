@@ -37,6 +37,26 @@ La gestion de la forêt donne aussi accès à la carte et aux actions du dossier
 Une méthode de cubage doit être qualifiée pour produire un résultat utilisable.
 [Navigation des forêts et des placettes](../../app/src/main/java/com/forestry/counter/presentation/navigation/ForestryFlowNavGraph.kt) · [Accès depuis la forêt](../../app/src/main/java/com/forestry/counter/presentation/navigation/ForestDetailNavGraph.kt)
 
+### Revue avec le Fondateur — 9 décembre 2026
+
+| Écran | Décision ou étape de revue | Version de départ |
+| --- | --- | --- |
+| Choix du métier | Maquette V2 validée, thème clair | [Capture](../assets/captures/3.0/choix-du-metier.png) |
+| Bienvenue / connexion | Écran actuel retenu, vidéo à refaire ultérieurement | [Capture](../assets/captures/3.0/bienvenue.png) |
+| Accueil Technicien | Écran actuel retenu | [Capture](../assets/captures/3.0/accueil-technicien.png) |
+| Explorer | [Maquette V2 validée](../maquettes/demarrage/README.md#explorer-technicien) | [Capture](../assets/captures/3.0/explorer-technicien.png) |
+| Forêts | Première revue, état sans forêt enregistré sur émulateur | [Capture](../assets/captures/3.0/forets-technicien.png) |
+| Ajout et gestion d’une forêt, parcelles, placettes, relevés, diagnostics et carte | Écrans à présenter au fil du parcours et à valider individuellement | APK 3.0.0 |
+| Synthèse | Conception dédiée après la revue des autres interfaces Technicien | Synthèse actuelle à présenter |
+
+La vidéo de connexion fera l’objet d’un lot dédié. Higgsfield est une piste
+proposée par le Fondateur. Pour le jalon Technicien du 31 décembre, la recette
+cible les profils public et privé. Le parcours doit être vérifié sur téléphone
+avec conservation des données locales, reprise hors ligne, calculs et exports.
+La qualification du back-end doit couvrir les accès entre comptes,
+la synchronisation du périmètre retenu et la restauration des données de test.
+La bêta suit ces vérifications.
+
 ## Parcours Conducteur de travaux
 
 ```mermaid

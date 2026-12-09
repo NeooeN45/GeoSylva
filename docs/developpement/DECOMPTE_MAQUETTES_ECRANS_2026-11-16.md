@@ -4,7 +4,7 @@ Audit documentaire du **16 novembre 2026**, affichage des dates en Europe/Paris.
 Code audité : `77a5d72020c0f54d8c35e3513b02019919c247d4` (`main` au départ).
 Branche : `docs/decompte-maquettes-ecrans-2026-11-16`.
 
-## Ajouts des 19 et 23 novembre 2026
+## Ajouts après l’audit
 
 Deux propositions de [choix du métier](../maquettes/demarrage/README.md)
 complètent le registre et le CSV. La 02 est retenue en thème clair, la 01 est
@@ -12,7 +12,9 @@ remplacée. Les trois propositions de [l’écran Bienvenue](../maquettes/demarr
 sont écartées au profit de l’écran de la 3.0.0.
 L’[accueil Technicien](../maquettes/demarrage/README.md#accueil-technicien)
 de la 3.0.0 est retenu le 23 novembre et sa proposition est archivée comme
-écartée. Le registre courant compte 123 repères et 108 références de travail.
+écartée. Le 9 décembre, deux propositions d’[Explorer](../maquettes/demarrage/README.md#explorer-technicien)
+sont ajoutées. La V2 est retenue et la V1 est remplacée. Le registre courant
+compte 125 repères et 109 références de travail.
 Les chiffres ci-dessous décrivent le périmètre historique du 16 novembre.
 
 Le lancement concerne **Technicien forestier, public et privé, et Conducteur de
