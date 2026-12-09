@@ -4,15 +4,10 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
@@ -298,7 +293,9 @@ fun GeographicSelectionMap(
         MapboxRenderStatusOverlay(
             status = if (overlayFailed) MapRenderStatus.Failed(MapFailureReason.SOURCE) else renderStatus,
             onRetry = { retry++ },
-            modifier = Modifier.align(Alignment.Center),
+            modifier = Modifier.align(Alignment.Center).then(
+                if (expandableControls) Modifier.padding(horizontal = 16.dp) else Modifier,
+            ),
         )
         if (!networkAvailable) MapOfflineConnectivityBadge(
             Modifier.align(Alignment.TopStart)
@@ -338,10 +335,9 @@ fun GeographicSelectionMap(
                 onRecenter = recenterBounds?.let { bounds -> { frame(bounds) } },
                 isSatellite = preferSatellite,
                 onSelectSatellite = { preferSatellite = it },
-                menuHeight = (maxHeight - controlsTopPadding - 92.dp).coerceIn(48.dp, 254.dp),
-                modifier = Modifier.align(Alignment.BottomEnd)
-                    .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Bottom + WindowInsetsSides.Horizontal))
-                    .padding(end = 16.dp, bottom = 12.dp),
+                headerHeight = controlsTopPadding,
+                footerHeight = mapBottomPadding,
+                modifier = Modifier.matchParentSize(),
             )
         } else {
             Surface(

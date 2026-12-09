@@ -99,7 +99,7 @@ fun ForestMapCreationScreen(
     val confirmedContour = selected?.takeIf { it.geometry != null }
     BoxWithConstraints(Modifier.fillMaxSize()) {
         val topInset = with(density) { headerHeight.toDp() }.coerceIn(12.dp, maxOf(12.dp, maxHeight * .55f))
-        val bottomInset = with(density) { footerHeight.toDp() }.coerceIn(12.dp, maxOf(12.dp, maxHeight * .45f))
+        val bottomInset = with(density) { footerHeight.toDp() }.coerceIn(12.dp, maxOf(12.dp, maxHeight * .46f))
         GeographicSelectionMap(
             featureCollectionJson = features,
             selectedFeatureId = selected?.id,
