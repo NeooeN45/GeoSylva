@@ -7,14 +7,14 @@
   "branche": "docs/decompte-maquettes-ecrans-2026-11-16",
   "source_tests_historique": "8ea8cde4b9c7a283e4404c45f39298ed5375af26",
   "nouveaux_tests_ou_essais": false,
-  "nombre_references": 125,
-  "nombre_references_de_travail": 109,
+  "nombre_references": 126,
+  "nombre_references_de_travail": 110,
   "compteurs": {
     "toutes_references": {
       "technicien": {
         "codé et raccordé aux données": 10,
         "codé sans données": 1,
-        "non codé": 4,
+        "non codé": 5,
         "à rattacher": 0
       },
       "conducteur": {
@@ -40,7 +40,7 @@
       "technicien": {
         "codé et raccordé aux données": 10,
         "codé sans données": 1,
-        "non codé": 2,
+        "non codé": 3,
         "à rattacher": 0
       },
       "conducteur": {
@@ -8132,6 +8132,62 @@
       "essai_appareil_physique": "aucune preuve",
       "image_originale_chemin": "docs/maquettes/demarrage/explorer-compromis-v02.png",
       "image_originale_sha256": "eaf054cd79fe6a3284ad9dd10cfd91171d04aa0a057df1614a3f4334899cdca5"
+    },
+    {
+      "id": "technicien/forets-v01",
+      "famille": "technicien",
+      "numero": 1,
+      "titre": "Forêts Technicien — fond du Périgord",
+      "metier": "technicien",
+      "statut_reference": "retenue_decision_sourcee",
+      "reference_de_travail": true,
+      "ecran_kotlin": "app/src/main/java/com/forestry/counter/presentation/screens/forestry/ForestListScreen.kt",
+      "ligne_ecran": 54,
+      "etat": "non codé",
+      "verification": [
+        "inspection visuelle",
+        "contrôle d’intégrité PNG"
+      ],
+      "navigation": "Accueil → Explorer → Forêts → Ajouter une forêt.",
+      "donnees": "Trois dossiers fictifs de l’émulateur sans identité réelle, maquette et photo d’illustration générée par IA.",
+      "preuves_code": [],
+      "preuves_tests_supports": [],
+      "sources_identite": [
+        {
+          "nature": "rendu original du comparatif Forêts",
+          "conversation": "01a1f346-7836-7360-b937-94d10167213e",
+          "fichier_source": "forets-maquette-perigord-v01.png",
+          "methode": "Copie du PNG sans transformation. Capture Android 3.0.0 à gauche, maquette en thème clair à droite.",
+          "commit_apk_reference": "3c57225a5331c32af856253a7e8372a03e6e8272",
+          "illustration_ia": {
+            "chemin": "docs/maquettes/technicien/fond-forets-perigord-ia-v01.png",
+            "sha256": "9a058f062716665f1b0543387ddc38293a9f2a11b412e280e9da18549f312e35",
+            "largeur": 941,
+            "hauteur": 1672,
+            "format_origine": "PNG",
+            "octets": 2702661
+          },
+          "brief_illustration": "docs/maquettes/technicien/fond-forets-perigord-ia-v01.md"
+        }
+      ],
+      "decisions_sourcees": [
+        {
+          "nature": "validation_maquette_forets_v01_et_fond_selon_departement_preponderant",
+          "extrait_exact": "Ok je valide la maquette Forêts et le fond selon le département qui a le plus de forêts.",
+          "conversation": "01a1f346-7836-7360-b937-94d10167213e",
+          "tour": "01a25a7c-faf2-7fa0-b4af-bed2067867c8",
+          "date": "2026-12-09",
+          "capture_reference": "docs/assets/captures/3.0/forets-technicien-trois-dossiers.png"
+        }
+      ],
+      "limites": [
+        "La maquette et le fond selon le département qui compte le plus de forêts sont validés. Intégration Android à vérifier."
+      ],
+      "image_originale_locale": "présente",
+      "conformite_visuelle": "non vérifiée",
+      "essai_appareil_physique": "aucune preuve",
+      "image_originale_chemin": "docs/maquettes/technicien/forets-v01.png",
+      "image_originale_sha256": "e5f31228adc6a2a5290c9b00f2c44c9f6370014eab950f22fa7b6cbdb4f61b57"
     }
   ],
   "provisoires": [

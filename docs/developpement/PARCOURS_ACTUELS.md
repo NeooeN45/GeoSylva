@@ -45,8 +45,9 @@ Une méthode de cubage doit être qualifiée pour produire un résultat utilisab
 | Bienvenue / connexion | Écran actuel retenu, vidéo à refaire ultérieurement | [Capture](../assets/captures/3.0/bienvenue.png) |
 | Accueil Technicien | Écran actuel retenu | [Capture](../assets/captures/3.0/accueil-technicien.png) |
 | Explorer | [Maquette V2 validée](../maquettes/demarrage/README.md#explorer-technicien) | [Capture](../assets/captures/3.0/explorer-technicien.png) |
-| Forêts | Première revue, état sans forêt enregistré sur émulateur | [Capture](../assets/captures/3.0/forets-technicien.png) |
-| Ajout et gestion d’une forêt, parcelles, placettes, relevés, diagnostics et carte | Écrans à présenter au fil du parcours et à valider individuellement | APK 3.0.0 |
+| Forêts | [Maquette V1 validée](../maquettes/technicien/README.md#forêts), avec fond déterminé par le département le plus représenté | [Liste de trois dossiers](../assets/captures/3.0/forets-technicien-trois-dossiers.png) · [Liste vide](../assets/captures/3.0/forets-technicien.png) |
+| Ajouter une forêt | Écran suivant en revue, avec recherche sur la carte et saisie manuelle | APK 3.0.0 |
+| Gestion d’une forêt, parcelles, placettes, relevés, diagnostics et carte | Écrans à présenter au fil du parcours et à valider individuellement | APK 3.0.0 |
 | Synthèse | Conception dédiée après la revue des autres interfaces Technicien | Synthèse actuelle à présenter |
 
 La vidéo de connexion fera l’objet d’un lot dédié. Higgsfield est une piste

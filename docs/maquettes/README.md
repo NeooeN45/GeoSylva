@@ -15,6 +15,8 @@ génération ou une image uniquement visible dans une conversation ne suffit pas
   référence de la 3.0.0 retenue le 23 novembre et la proposition écartée.
 - [Explorer Technicien](demarrage/README.md#explorer-technicien) présente
   l’écran 3.0.0 et le compromis V2 validé le 9 décembre.
+- [Forêts Technicien](technicien/README.md#forêts) présente la maquette
+  validée et le choix du fond suivant le département dominant.
 - [Bilan de récupération du 16 novembre](RECUPERATION_2026-11-16.md) : résultat,
   emplacements examinés, limites et suites proposées.
 - [Originaux de travail introuvables](MAQUETTES_INTROUVABLES_2026-11-16.csv) :

@@ -2,7 +2,7 @@
   "schema_version": 1,
   "date_audit": "2026-11-16",
   "fuseau_affichage": "Europe/Paris",
-  "references_de_travail_attendues": 109,
+  "references_de_travail_attendues": 110,
   "registre": "docs/developpement/PREUVES_MAQUETTES_ECRANS_2026-11-16.json",
   "definition_original": "Octets de la pièce jointe associée au choix du Fondateur, conservés dans leur format ; aucune reconstruction ni capture du code. La récupération ne certifie pas les pixels de l’application.",
   "poids_images_octets": 17418110,
@@ -519,6 +519,48 @@
         "date": "2026-12-09",
         "contenu": "Émulateur sans dossier forestier enregistré et proposition graphique.",
         "metadonnees": "PNG avec blocs IHDR, IDAT et IEND.",
+        "retouche": false
+      }
+    },
+    {
+      "identifiant": "technicien/forets-v01",
+      "chemin": "docs/maquettes/technicien/forets-v01.png",
+      "sha256": "e5f31228adc6a2a5290c9b00f2c44c9f6370014eab950f22fa7b6cbdb4f61b57",
+      "largeur": 1800,
+      "hauteur": 2044,
+      "format_origine": "PNG",
+      "octets": 1380368,
+      "metier": "technicien",
+      "statut_reference": "retenue",
+      "date_recuperation": "2026-12-09",
+      "source_recuperation": {
+        "nature": "rendu original du comparatif Forêts",
+        "conversation": "01a1f346-7836-7360-b937-94d10167213e",
+        "fichier_source": "forets-maquette-perigord-v01.png",
+        "methode": "Copie du PNG sans transformation. Capture Android 3.0.0 à gauche, maquette en thème clair à droite.",
+        "commit_apk_reference": "3c57225a5331c32af856253a7e8372a03e6e8272",
+        "illustration_ia": {
+          "chemin": "docs/maquettes/technicien/fond-forets-perigord-ia-v01.png",
+          "sha256": "9a058f062716665f1b0543387ddc38293a9f2a11b412e280e9da18549f312e35",
+          "largeur": 941,
+          "hauteur": 1672,
+          "format_origine": "PNG",
+          "octets": 2702661
+        },
+        "brief_illustration": "docs/maquettes/technicien/fond-forets-perigord-ia-v01.md"
+      },
+      "decision_fondateur": {
+        "nature": "validation_maquette_forets_v01_et_fond_selon_departement_preponderant",
+        "extrait_exact": "Ok je valide la maquette Forêts et le fond selon le département qui a le plus de forêts.",
+        "conversation": "01a1f346-7836-7360-b937-94d10167213e",
+        "tour": "01a25a7c-faf2-7fa0-b4af-bed2067867c8",
+        "date": "2026-12-09",
+        "capture_reference": "docs/assets/captures/3.0/forets-technicien-trois-dossiers.png"
+      },
+      "controle_publication": {
+        "date": "2026-12-09",
+        "contenu": "Trois dossiers fictifs de l’émulateur sans identité réelle, maquette et photo d’illustration générée par IA.",
+        "metadonnees": "Blocs PNG vérifiés. Provenance de génération conservée dans le fond original.",
         "retouche": false
       }
     }

@@ -13,8 +13,10 @@ sont écartées au profit de l’écran de la 3.0.0.
 L’[accueil Technicien](../maquettes/demarrage/README.md#accueil-technicien)
 de la 3.0.0 est retenu le 23 novembre et sa proposition est archivée comme
 écartée. Le 9 décembre, deux propositions d’[Explorer](../maquettes/demarrage/README.md#explorer-technicien)
-sont ajoutées. La V2 est retenue et la V1 est remplacée. Le registre courant
-compte 125 repères et 109 références de travail.
+sont ajoutées. La V2 est retenue et la V1 est remplacée. La
+[maquette Forêts V1](../maquettes/technicien/README.md#forêts) est également
+retenue le 9 décembre. Le registre courant compte 126 repères et
+110 références de travail.
 Les chiffres ci-dessous décrivent le périmètre historique du 16 novembre.
 
 Le lancement concerne **Technicien forestier, public et privé, et Conducteur de
