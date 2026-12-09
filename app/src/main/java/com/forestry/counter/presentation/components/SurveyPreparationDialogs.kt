@@ -84,7 +84,7 @@ fun SurveyStartDialog(
     onStart: (SurveyContextDraft) -> Unit,
 ) {
     var purposeName by rememberSaveable { mutableStateOf<String?>(null) }
-    val purpose = SurveyPurpose.entries.firstOrNull { it.name == purposeName }
+    val purpose = selectableSurveyPurposes.keys.firstOrNull { it.name == purposeName }
     SurveyDialogPanel(
         title = stringResource(R.string.survey_preparation_start_title),
         busy = busy,
@@ -114,9 +114,6 @@ fun SurveyStartDialog(
             allowUnknown = false,
             onSelect = { purposeName = it?.name },
         )
-        if (purpose == SurveyPurpose.COMBINED) {
-            ContextHint(stringResource(R.string.survey_preparation_combined_limit))
-        }
         ContextHint(stringResource(R.string.survey_preparation_start_steps))
         if (failed) ContextErrorText(stringResource(R.string.survey_preparation_start_failed))
     }
@@ -379,6 +376,11 @@ private fun SurveyDialogPanel(
     }
 }
 
+private val selectableSurveyPurposes = mapOf(
+    SurveyPurpose.INVENTORY to R.string.survey_preparation_inventory_description,
+    SurveyPurpose.MARKING to R.string.survey_preparation_marking_description,
+)
+
 @Composable
 private fun PurposeChoices(
     selected: SurveyPurpose?,
@@ -390,17 +392,13 @@ private fun PurposeChoices(
         if (allowUnknown) {
             ChoiceRow(selected == null, enabled, purposeLabel(null), "survey_purpose_unknown", onSelect = { onSelect(null) })
         }
-        SurveyPurpose.entries.forEach { purpose ->
+        for ((purpose, description) in selectableSurveyPurposes) {
             ChoiceRow(
                 selected = selected == purpose,
                 enabled = enabled,
                 label = purposeLabel(purpose),
                 tag = "survey_purpose_${purpose.name}",
-                description = stringResource(when (purpose) {
-                    SurveyPurpose.INVENTORY -> R.string.survey_preparation_inventory_description
-                    SurveyPurpose.MARKING -> R.string.survey_preparation_marking_description
-                    SurveyPurpose.COMBINED -> R.string.survey_preparation_combined_description
-                }),
+                description = stringResource(description),
                 onSelect = { onSelect(purpose) },
             )
         }

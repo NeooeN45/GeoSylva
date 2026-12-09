@@ -622,6 +622,14 @@ class UserPreferencesManager(private val context: Context) {
         dataStore.edit { it.clear() }
     }
 
+    private val countByCircumferenceKey = booleanPreferencesKey("count_by_circumference")
+
+    val countByCircumference: Flow<Boolean> = dataStore.data.map { it[countByCircumferenceKey] ?: false }
+
+    suspend fun setCountByCircumference(enabled: Boolean) {
+        dataStore.edit { it[countByCircumferenceKey] = enabled }
+    }
+
     // Placette essence order persistence (CSV codes)
     fun essenceOrderFlow(placetteId: String): Flow<List<String>> = dataStore.data.map { prefs ->
         val key = stringPreferencesKey("placette_essence_order_${placetteId}")

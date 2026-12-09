@@ -629,6 +629,13 @@
     <string name="move_up">Move up</string>
     <string name="move_down">Move down</string>
     <string name="add_essence_title">Add species</string>
+    <string name="essence_selection_search">Species name or code</string>
+    <string name="essence_selection_all">All</string>
+    <string name="essence_selection_broadleaves">Broadleaves</string>
+    <string name="essence_selection_conifers">Conifers</string>
+    <string name="essence_selection_empty">No species available.</string>
+    <string name="essence_selection_switch">Change species</string>
+    <string name="essence_selection_switch_description">Change species, %1$s</string>
     <string name="search_tolerant_hint">Search (typo-tolerant)</string>
     <string name="cannot_delete_existing_data">Cannot delete: existing data</string>
     <string name="color_for_format">Color for %1$s</string>
@@ -701,6 +708,12 @@
     <string name="tree_added">Tree added</string>
 
     <string name="diameter_cm_value_format">%1$d cm</string>
+    <string name="counting_diameter_mode">Diameter</string>
+    <string name="counting_circumference_mode">Circumference</string>
+    <string name="counting_circumference_value_format">%1$.1f cm</string>
+    <string name="counting_diameter_reference">Ø %1$d cm</string>
+    <string name="counting_add_circumference_class">Add circumference class</string>
+    <string name="counting_empty_class">No stems to remove in the %1$s class.</string>
     <string name="height_m_value_format">%1$.1f m</string>
 
     <string name="mandatory_heights_title">Missing heights</string>
@@ -1157,7 +1170,7 @@
     <string name="tip_placettes_title">Subplots</string>
     <string name="tip_placettes_msg">Add subplots to organize your inventory. Each subplot can have its own species and diameter classes.</string>
     <string name="tip_essences_title">Quick tip</string>
-    <string name="tip_essences_msg">Tap a diameter class to add a stem. Long press to remove one. GPS is captured automatically if enabled in settings.</string>
+    <string name="tip_essences_msg">Tap a class to add a stem. Long press to remove the last stem in that class. GPS is captured automatically if enabled in settings.</string>
     <string name="tip_map_title">Map navigation</string>
     <string name="tip_map_msg">Switch layers with the layer button. Download tiles for offline field use with the cloud button.</string>
     <string name="tip_martelage_title">Timber marking</string>

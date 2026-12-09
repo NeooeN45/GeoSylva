@@ -101,7 +101,8 @@ sealed class Screen(val route: String) {
         fun createRoute(parcelleId: String) = "map/$parcelleId"
     }
     object EssenceDiam : Screen("placette/{parcelleId}/{placetteId}/essence/{essenceCode}") {
-        fun createRoute(parcelleId: String, placetteId: String, essenceCode: String) = "placette/$parcelleId/$placetteId/essence/$essenceCode"
+        fun createRoute(parcelleId: String, placetteId: String, essenceCode: String) =
+            "placette/$parcelleId/$placetteId/essence/${android.net.Uri.encode(essenceCode)}"
     }
     object IbpEvaluation : Screen("ibp/{parcelleId}/{placetteId}?evalId={evalId}") {
         fun createRoute(parcelleId: String, placetteId: String, evalId: String? = null): String =

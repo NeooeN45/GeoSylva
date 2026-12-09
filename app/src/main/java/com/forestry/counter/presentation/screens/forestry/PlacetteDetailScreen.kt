@@ -108,7 +108,6 @@ import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import java.io.File
-import java.text.Normalizer
 import java.util.UUID
 
 private data class PlotDetailReadValue(val loaded: Boolean = false, val value: Placette? = null)
@@ -305,7 +304,6 @@ fun PlacetteDetailScreen(
 
     // Dialog ajout essence
     var showAddDialog by remember { mutableStateOf(false) }
-    var query by remember { mutableStateOf("") }
 
     // ── Photos (F6) ──────────────────────────────────────────────────────────
     var photoFiles        by remember(placetteId) { mutableStateOf(emptyList<File>()) }
@@ -1124,15 +1122,17 @@ fun PlacetteDetailScreen(
     }
 
     if (showAddDialog) {
-        AddEssenceDialog(
-            allEssences = allEssences,
-            presentEssenceCodes = presentEssences.toSet(),
-            usageByEssence = usageByEssence,
-            query = query,
-            onQueryChange = { query = it },
-            animationsEnabled = animationsEnabled,
-            onDismiss = { showAddDialog = false; query = "" },
-            onAdd = { code ->
+        val candidates = remember(allEssences, presentEssences) {
+            val knownCodes = presentEssences.mapTo(HashSet()) { it.trim().uppercase() }
+            allEssences.filter { it.code.trim().uppercase() !in knownCodes }.sortedBy { it.name }
+        }
+        EssenceSelectionSheet(
+            title = stringResource(R.string.add_essence_title),
+            candidates = candidates,
+            loading = allEssencesState == null,
+            onDismiss = { showAddDialog = false },
+            onSelect = { code ->
+                showAddDialog = false
                 performRecording {
                     val baseOrder = if (orderOverride.isEmpty()) displayEssenceOrder() else orderOverride
                     if (code !in baseOrder) {
@@ -1140,7 +1140,6 @@ fun PlacetteDetailScreen(
                         userPreferences.setEssenceOrder(placetteId, newOrder)
                         orderOverride = newOrder
                     }
-                    showAddDialog = false
                 }
             }
         )
@@ -1214,120 +1213,6 @@ private fun EssenceBlock(
             }
         }
     }
-}
-
-@Composable
-private fun AddEssenceDialog(
-    allEssences: List<Essence>,
-    presentEssenceCodes: Set<String>,
-    usageByEssence: Map<String, Int>,
-    query: String,
-    onQueryChange: (String) -> Unit,
-    animationsEnabled: Boolean,
-    onDismiss: () -> Unit,
-    onAdd: (String) -> Unit
-) {
-    AppMiniDialog(
-        onDismissRequest = onDismiss,
-        animationsEnabled = animationsEnabled,
-        icon = Icons.Default.Add,
-        title = stringResource(R.string.add_essence_title),
-        confirmText = stringResource(R.string.close),
-        onConfirm = onDismiss
-    ) {
-        OutlinedTextField(
-            value = query,
-            onValueChange = onQueryChange,
-            label = { Text(stringResource(R.string.search_tolerant_hint)) },
-            modifier = Modifier.fillMaxWidth(),
-            singleLine = true,
-            colors = OutlinedTextFieldDefaults.colors(
-                focusedContainerColor = MaterialTheme.colorScheme.surface,
-                unfocusedContainerColor = MaterialTheme.colorScheme.surface
-            )
-        )
-        val candidates = remember(allEssences, presentEssenceCodes, usageByEssence, query) {
-            val base = allEssences.filter { it.code !in presentEssenceCodes }
-            if (query.isBlank()) {
-                base.sortedWith(
-                    compareByDescending<Essence> { usageByEssence[it.code] ?: 0 }
-                        .thenBy { it.name }
-                )
-            } else {
-                val normQuery = normalizeText(query)
-                val tokens = normQuery.split(' ')
-                    .map { it.trim() }
-                    .filter { it.isNotEmpty() }
-
-                val filteredBySubstring = if (tokens.isEmpty()) {
-                    base
-                } else {
-                    base.filter { e ->
-                        val normText = normalizeText("${e.name} ${e.code}")
-                        tokens.all { tok -> normText.contains(tok) }
-                    }
-                }
-
-                val list = if (filteredBySubstring.isNotEmpty()) filteredBySubstring else base
-                list.sortedWith(
-                    compareByDescending<Essence> { fuzzyScore("${it.name} ${it.code}", query) }
-                        .thenBy { it.name }
-                )
-            }
-        }
-        LazyVerticalGrid(
-            columns = GridCells.Adaptive(minSize = 140.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp),
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-            modifier = Modifier.heightIn(max = 360.dp)
-        ) {
-            items(candidates, key = { it.code }) { e ->
-                ElevatedCard(onClick = { onAdd(e.code) }) {
-                    Column(modifier = Modifier.padding(12.dp)) {
-                        Text(e.name, style = MaterialTheme.typography.bodyLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                        Spacer(Modifier.height(2.dp))
-                        Text(e.code, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                    }
-                }
-            }
-        }
-    }
-}
-
-private fun normalizeText(input: String): String {
-    val normalized = Normalizer.normalize(input.lowercase(), Normalizer.Form.NFD)
-    return normalized.replace("\\p{InCombiningDiacriticalMarks}+".toRegex(), "")
-}
-
-// Fuzzy score simple basé sur la distance de Levenshtein (normalisée 0..1)
-private fun fuzzyScore(text: String, query: String): Double {
-    val t = normalizeText(text)
-    val q = normalizeText(query)
-    if (q.isEmpty()) return 0.0
-    val d = levenshtein(t, q).toDouble()
-    return 1.0 - (d / (t.length.coerceAtLeast(q.length).coerceAtLeast(1)))
-}
-
-private fun levenshtein(a: String, b: String): Int {
-    if (a == b) return 0
-    if (a.isEmpty()) return b.length
-    if (b.isEmpty()) return a.length
-    val dp = IntArray(b.length + 1) { it }
-    for (i in 1..a.length) {
-        var prev = i - 1
-        dp[0] = i
-        for (j in 1..b.length) {
-            val temp = dp[j]
-            val cost = if (a[i - 1] == b[j - 1]) 0 else 1
-            dp[j] = minOf(
-                dp[j] + 1,      // deletion
-                dp[j - 1] + 1,  // insertion
-                prev + cost     // substitution
-            )
-            prev = temp
-        }
-    }
-    return dp[b.length]
 }
 
 // ── Onglet Évolution : évolution des tiges par année ──────────────────────────

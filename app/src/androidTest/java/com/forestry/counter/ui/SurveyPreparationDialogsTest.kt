@@ -126,7 +126,8 @@ class SurveyPreparationDialogsTest {
         compose.onNodeWithText(text(R.string.survey_preparation_start_title)).assertIsDisplayed()
         captureScreenshot("demarrage-releve-fr-normal.png")
 
-        SurveyPurpose.entries.forEach { option ->
+        purpose(SurveyPurpose.COMBINED).assertDoesNotExist()
+        listOf(SurveyPurpose.INVENTORY, SurveyPurpose.MARKING).forEach { option ->
             purpose(option).assertIsNotSelected().assertHasClickAction().assert(
                 SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.RadioButton)
             )
@@ -146,13 +147,14 @@ class SurveyPreparationDialogsTest {
             SurveyStartDialog(busy = false, failed = false, onDismiss = {}, onStart = { starts += it })
         }
 
-        SurveyPurpose.entries.forEach { selected ->
+        val offeredPurposes = listOf(SurveyPurpose.INVENTORY, SurveyPurpose.MARKING)
+        offeredPurposes.forEach { selected ->
             purpose(selected).performScrollTo().performClick().assertIsSelected()
-            SurveyPurpose.entries.filter { it != selected }.forEach { purpose(it).assertIsNotSelected() }
+            offeredPurposes.filter { it != selected }.forEach { purpose(it).assertIsNotSelected() }
             startConfirm().assertIsEnabled().performClick()
         }
         compose.runOnIdle {
-            assertEquals(SurveyPurpose.entries.map { SurveyContextDraft(purpose = it) }, starts)
+            assertEquals(offeredPurposes.map { SurveyContextDraft(purpose = it) }, starts)
         }
     }
 
@@ -202,7 +204,8 @@ class SurveyPreparationDialogsTest {
         }
         compose.onNodeWithText(text(R.string.survey_preparation_context_title)).assertIsDisplayed()
         section("objective").performClick()
-        purpose(SurveyPurpose.COMBINED).performScrollTo().performClick()
+        purpose(SurveyPurpose.COMBINED).assertDoesNotExist()
+        purpose(SurveyPurpose.INVENTORY).performScrollTo().performClick()
         section("population").performClick()
         field("population_reference").performScrollTo().performTextReplacement("TEST : tiges du dispositif")
         compose.onNodeWithTag("survey_scope_ALL_STEMS").performScrollTo().performClick().assertIsSelected()
@@ -229,7 +232,7 @@ class SurveyPreparationDialogsTest {
 
         compose.runOnIdle {
             assertEquals(listOf(SurveyContextDraft(
-                purpose = SurveyPurpose.COMBINED,
+                purpose = SurveyPurpose.INVENTORY,
                 populationReference = "TEST : tiges du dispositif",
                 populationScope = SurveyPopulationScope.ALL_STEMS,
                 protocolReference = "TEST : protocole déclaré",
@@ -240,6 +243,21 @@ class SurveyPreparationDialogsTest {
                 areaSourceReference = "TEST : mesurage horizontal"
             )), saved)
         }
+    }
+
+    @Test
+    fun should_preserve_an_existing_combined_purpose_when_saving_other_fields() {
+        val existing = SurveyContextDraft(purpose = SurveyPurpose.COMBINED, protocolReference = "TEST historique")
+        val saved = mutableListOf<SurveyContextDraft>()
+        content {
+            SurveyContextDialog(stateKey = "TEST-LEGACY-COMBINED", initialDraft = existing,
+                readOnly = false, busy = false, error = null, onDismiss = {},
+                onSave = { saved += it }, onReload = {})
+        }
+        section("objective").performClick()
+        purpose(SurveyPurpose.COMBINED).assertDoesNotExist()
+        contextConfirm().assertIsEnabled().performClick()
+        compose.runOnIdle { assertEquals(listOf(existing), saved) }
     }
 
     @Test
@@ -306,15 +324,15 @@ class SurveyPreparationDialogsTest {
         content(fontScale = 2f) {
             SurveyStartDialog(busy = false, failed = false, onDismiss = {}, onStart = { starts += it })
         }
-        purpose(SurveyPurpose.COMBINED).performScrollTo().performClick()
+        purpose(SurveyPurpose.MARKING).performScrollTo().performClick()
         captureScreenshot("demarrage-releve-fr-grande-police.png")
 
-        assertCompleteViewport(purpose(SurveyPurpose.COMBINED))
+        assertCompleteViewport(purpose(SurveyPurpose.MARKING))
         assertCompleteViewport(startConfirm())
         assertCompleteViewport(compose.onNodeWithTag("survey_start_consult"))
         assertTextGeometry()
         startConfirm().assertIsEnabled().performClick()
-        compose.runOnIdle { assertEquals(listOf(SurveyContextDraft(purpose = SurveyPurpose.COMBINED)), starts) }
+        compose.runOnIdle { assertEquals(listOf(SurveyContextDraft(purpose = SurveyPurpose.MARKING)), starts) }
     }
 
     @Test

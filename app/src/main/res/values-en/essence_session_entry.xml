@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="essence_session_loading">Checking the current marking session…</string>
-    <string name="essence_session_unavailable">The session cannot be verified. Entry is suspended; return to plots and try again.</string>
+    <string name="essence_session_loading">Checking the current survey…</string>
+    <string name="essence_session_unavailable">Entry is suspended. Return to plots and try again.</string>
     <string name="essence_session_legacy">Legacy observations remain separate from versioned marking campaigns.</string>
-    <string name="essence_session_running">Marking in progress · revision %1$d</string>
-    <string name="essence_session_paused">Marking is paused. Observations remain readable; resume from plots to add, edit or delete them.</string>
+    <string name="essence_session_running">Survey in progress · revision %1$d</string>
+    <string name="essence_session_paused">Survey paused. Resume it from plots to record or edit observations.</string>
     <string name="essence_session_recovery">Resume the timer explicitly from plots. Observations remain readable; entry is suspended.</string>
     <string name="essence_session_closed">Revision %1$d is closed and read-only. Start a correction from plots to edit observations.</string>
     <string name="essence_session_changed">The session or observation state has changed. The requested change was not fully applied; check the displayed values before trying again.</string>

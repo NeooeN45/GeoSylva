@@ -363,6 +363,13 @@ fun NavGraphBuilder.forestryFlowNavGraph(
             identityRepository = app.identityRepository,
             observationQualificationRepository = app.observationQualificationRepository,
             businessReadAccess = app.businessReadAccess,
+            onSwitchEssence = { code ->
+                if (navController.currentBackStackEntry == backStackEntry) {
+                    navController.navigate(Screen.EssenceDiam.createRoute(parcelleId, placetteId, code)) {
+                        popUpTo(backStackEntry.destination.id) { inclusive = true }
+                    }
+                }
+            },
             onNavigateBack = { navController.popBackStack() }
         )
     }

@@ -42,6 +42,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material.icons.filled.Eco
 import androidx.compose.material.icons.filled.Height
 import androidx.compose.material.icons.filled.Warning
@@ -57,6 +58,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -78,6 +81,7 @@ import com.forestry.counter.domain.calculation.tarifs.TarifCalculator
 import com.forestry.counter.domain.repository.TigeRepository
 import com.forestry.counter.domain.repository.InventaireSessionRepository
 import com.forestry.counter.domain.model.MartelageStates
+import com.forestry.counter.domain.model.Essence
 import com.forestry.counter.domain.model.InventaireSession
 import com.forestry.counter.data.preferences.UserPreferencesManager
 import com.forestry.counter.data.preferences.GpsCaptureMode
@@ -103,6 +107,7 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import java.util.Locale
 import java.util.UUID
+import kotlin.math.PI
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalFoundationApi::class)
 @Composable
@@ -118,6 +123,7 @@ fun EssenceDiamScreen(
     identityRepository: com.forestry.counter.domain.repository.IdentityRepository? = null,
     observationQualificationRepository: com.forestry.counter.domain.repository.ObservationQualificationRepository? = null,
     businessReadAccess: com.forestry.counter.data.sync.hierarchy.BusinessReadAccess? = null,
+    onSwitchEssence: (String) -> Unit,
     onNavigateBack: () -> Unit
 ) {
     val scope = rememberCoroutineScope()
@@ -145,10 +151,12 @@ fun EssenceDiamScreen(
     val canWrite = sessionsReady && !sessionUnavailable && !reconcilingSession && selectedSession.writable
     val currentCanWrite by rememberUpdatedState(canWrite)
     val currentSelection by rememberUpdatedState(selectedSession)
+    var pendingWrites by remember { mutableIntStateOf(0) }
 
     suspend fun writeObservation(block: suspend (String?) -> Unit): Boolean {
         // Keep the campaign displayed when this callback was created, even if a new one appears meanwhile.
         val expected = selectedSession
+        pendingWrites++
         return try {
             check(currentCanWrite && currentSelection.managed == expected.managed &&
                 currentSelection.session?.sessionId == expected.session?.sessionId) { "MARTELAGE_ENTRY_STATE_CHANGED" }
@@ -169,6 +177,8 @@ fun EssenceDiamScreen(
                 if (stateChanged) R.string.essence_session_changed else R.string.essence_session_write_failed
             ))
             false
+        } finally {
+            pendingWrites--
         }
     }
 
@@ -385,12 +395,24 @@ fun EssenceDiamScreen(
         }
     }
 
-    // Nom d'essence résolu pour les dialogues
-    val essenceName by produceState<String>(initialValue = essenceCode, key1 = essenceRepository, key2 = essenceCode) {
-        value = try {
-            essenceRepository?.getEssenceByCode(essenceCode)?.first()?.name ?: essenceCode
-        } catch (_: Throwable) { essenceCode }
+    val countByCircumference by userPreferences.countByCircumference.collectAsStateWithLifecycle(initialValue = false)
+    val essenceOrder by remember(userPreferences, placetteId) { userPreferences.essenceOrderFlow(placetteId) }
+        .collectAsStateWithLifecycle(initialValue = emptyList())
+    val catalog by remember(essenceRepository) {
+        (essenceRepository?.getAllEssences() ?: flowOf(emptyList())).catch { error ->
+            if (error is CancellationException) throw error
+            emit(emptyList())
+        }
+    }.collectAsStateWithLifecycle(initialValue = emptyList())
+    val essenceChoices = remember(essenceOrder, campaignTiges, catalog, essenceCode) {
+        val byCode = catalog.associateBy { it.code.trim().uppercase() }
+        (essenceOrder + campaignTiges.map { it.essenceCode } + essenceCode)
+            .filter { it.isNotBlank() }
+            .distinctBy { it.trim().uppercase() }
+            .map { code -> byCode[code.trim().uppercase()] ?: Essence(code, code, null, null) }
     }
+    val essenceName = essenceChoices.firstOrNull { it.code.equals(essenceCode, ignoreCase = true) }?.name ?: essenceCode
+    var showEssenceSelection by rememberSaveable { mutableStateOf(false) }
 
     // Tarif actif — déterminer si les hauteurs sont requises
     val activeTarifMethod by produceState<TarifMethod?>(initialValue = null, key1 = calculator) {
@@ -464,7 +486,25 @@ fun EssenceDiamScreen(
         snackbarHost = { SnackbarHost(snackbar) },
         topBar = {
             TopAppBar(
-                title = { Text(essenceName, maxLines = 1) },
+                title = {
+                    if (essenceChoices.size > 1) {
+                        val switchLabel = stringResource(R.string.essence_selection_switch_description, essenceName)
+                        TextButton(
+                            onClick = { showEssenceSelection = true },
+                            enabled = pendingWrites == 0,
+                            contentPadding = PaddingValues(horizontal = 0.dp),
+                            modifier = Modifier.semantics { contentDescription = switchLabel },
+                        ) {
+                            Text(
+                                essenceName, Modifier.weight(1f, fill = false),
+                                maxLines = 1, overflow = TextOverflow.Ellipsis, style = MaterialTheme.typography.titleLarge,
+                            )
+                            Icon(Icons.Default.ArrowDropDown, contentDescription = null)
+                        }
+                    } else {
+                        Text(essenceName, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    }
+                },
                 navigationIcon = {
                     IconButton(onClick = safeNavigateBack) {
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.back))
@@ -504,7 +544,12 @@ fun EssenceDiamScreen(
                             extraClasses = extraClasses + next
                         }
                     }) {
-                        Icon(Icons.Default.Add, contentDescription = stringResource(R.string.add_diameter_class))
+                        Icon(
+                            Icons.Default.Add,
+                            contentDescription = stringResource(
+                                if (countByCircumference) R.string.counting_add_circumference_class else R.string.add_diameter_class
+                            ),
+                        )
                     }
                 }
             )
@@ -724,6 +769,10 @@ fun EssenceDiamScreen(
                     }
                 }
             } else {
+                CountingMeasureSelector(
+                    circumference = countByCircumference,
+                    onSelect = { value -> scope.launch { userPreferences.setCountByCircumference(value) } },
+                )
                 LazyVerticalGrid(
                     columns = GridCells.Adaptive(minSize = 96.dp),
                     verticalArrangement = Arrangement.spacedBy(12.dp),
@@ -732,6 +781,11 @@ fun EssenceDiamScreen(
                 ) {
                     items(orderedClasses, key = { it }) { d ->
                         val count = counts[d] ?: 0
+                        val measureLabel = if (countByCircumference) {
+                            stringResource(R.string.counting_circumference_value_format, PI * d)
+                        } else {
+                            stringResource(R.string.diameter_cm_value_format, d)
+                        }
                         val hStatus = if (count > 0 && tarifRequiresHeight) {
                             val tiges = tigesByDiamClass[d].orEmpty()
                             val manual = martelageHeights[normalizedEssenceCode]?.get(d)
@@ -742,7 +796,10 @@ fun EssenceDiamScreen(
                             }
                         } else HeightStatus.NONE
                         DiameterCard(
-                            diameter = d,
+                            measureLabel = measureLabel,
+                            diameterReference = if (countByCircumference) {
+                                stringResource(R.string.counting_diameter_reference, d)
+                            } else null,
                             count = count,
                             enabled = canWrite,
                             heightStatus = hStatus,
@@ -798,7 +855,7 @@ fun EssenceDiamScreen(
                                 scope.launch {
                                     val target = tigesByDiamClass[d].orEmpty().maxByOrNull { it.timestamp }
                                     if (target == null) {
-                                        snackbar.showSnackbar(appContext.getString(R.string.no_tige_to_remove_for_diameter_format, d))
+                                        snackbar.showSnackbar(appContext.getString(R.string.counting_empty_class, measureLabel))
                                     } else if (writeObservation { tigeRepository.deleteTige(target.id) }) {
                                         snackbar.showSnackbar(appContext.getString(R.string.tree_deleted))
                                     }
@@ -809,6 +866,21 @@ fun EssenceDiamScreen(
                 }
             }
         }
+    }
+
+    if (showEssenceSelection) {
+        EssenceSelectionSheet(
+            title = stringResource(R.string.essence_selection_switch),
+            candidates = essenceChoices,
+            selectedCode = essenceCode,
+            onDismiss = { showEssenceSelection = false },
+            onSelect = { code ->
+                if (pendingWrites == 0) {
+                    showEssenceSelection = false
+                    if (!code.equals(essenceCode, ignoreCase = true)) onSwitchEssence(code)
+                }
+            },
+        )
     }
 
     var quickFillInput by remember { mutableStateOf("") }
@@ -1385,10 +1457,28 @@ private fun ToCompleteBadge(modifier: Modifier = Modifier) {
  */
 private enum class HeightStatus { NONE, SET, MEASURED, MISSING }
 
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun CountingMeasureSelector(circumference: Boolean, onSelect: (Boolean) -> Unit) {
+    SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
+        SegmentedButton(
+            selected = !circumference,
+            onClick = { if (circumference) onSelect(false) },
+            shape = SegmentedButtonDefaults.itemShape(0, 2),
+        ) { Text(stringResource(R.string.counting_diameter_mode)) }
+        SegmentedButton(
+            selected = circumference,
+            onClick = { if (!circumference) onSelect(true) },
+            shape = SegmentedButtonDefaults.itemShape(1, 2),
+        ) { Text(stringResource(R.string.counting_circumference_mode)) }
+    }
+}
+
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 private fun DiameterCard(
-    diameter: Int,
+    measureLabel: String,
+    diameterReference: String?,
     count: Int,
     heightStatus: HeightStatus = HeightStatus.NONE,
     enabled: Boolean = true,
@@ -1410,7 +1500,11 @@ private fun DiameterCard(
         colors = CardDefaults.elevatedCardColors()
     ) {
         Column(modifier = Modifier.padding(16.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-            Text(stringResource(R.string.diameter_cm_value_format, diameter), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+            Text(measureLabel, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+            if (diameterReference != null) {
+                Text(diameterReference, style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
             Text(count.toString(), style = MaterialTheme.typography.headlineSmall)
             if (count > 0 && heightStatus != HeightStatus.NONE) {
                 val (label, color) = when (heightStatus) {

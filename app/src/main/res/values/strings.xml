@@ -629,6 +629,13 @@
     <string name="move_up">Monter</string>
     <string name="move_down">Descendre</string>
     <string name="add_essence_title">Ajouter une essence</string>
+    <string name="essence_selection_search">Nom ou code de l’essence</string>
+    <string name="essence_selection_all">Toutes</string>
+    <string name="essence_selection_broadleaves">Feuillus</string>
+    <string name="essence_selection_conifers">Résineux</string>
+    <string name="essence_selection_empty">Aucune essence disponible.</string>
+    <string name="essence_selection_switch">Changer d’essence</string>
+    <string name="essence_selection_switch_description">Changer d’essence, %1$s</string>
     <string name="search_tolerant_hint">Rechercher (tolère les fautes)</string>
     <string name="cannot_delete_existing_data">Impossible de supprimer : données existantes</string>
     <string name="color_for_format">Couleur pour %1$s</string>
@@ -701,6 +708,12 @@
     <string name="tree_added">Arbre ajouté</string>
 
     <string name="diameter_cm_value_format">%1$d cm</string>
+    <string name="counting_diameter_mode">Diamètre</string>
+    <string name="counting_circumference_mode">Circonférence</string>
+    <string name="counting_circumference_value_format">%1$.1f cm</string>
+    <string name="counting_diameter_reference">Ø %1$d cm</string>
+    <string name="counting_add_circumference_class">Ajouter une classe de circonférence</string>
+    <string name="counting_empty_class">Aucune tige à retirer dans la classe %1$s.</string>
     <string name="height_m_value_format">%1$.1f m</string>
 
     <string name="mandatory_heights_title">Hauteurs manquantes</string>
@@ -1148,7 +1161,7 @@
     <string name="tip_placettes_title">Placettes</string>
     <string name="tip_placettes_msg">Ajoutez des placettes pour organiser votre inventaire. Chaque placette peut avoir ses propres essences et classes de diamètre.</string>
     <string name="tip_essences_title">Astuce</string>
-    <string name="tip_essences_msg">Tapez sur une classe de diamètre pour ajouter une tige. Appui long pour en retirer une. Le GPS est capturé automatiquement si activé dans les paramètres.</string>
+    <string name="tip_essences_msg">Touchez une classe pour ajouter une tige. Un appui long retire la dernière tige de cette classe. Le GPS est capturé automatiquement si activé dans les paramètres.</string>
     <string name="tip_map_title">Navigation carte</string>
     <string name="tip_map_msg">Changez de couche avec le bouton couches. Téléchargez les tuiles pour une utilisation hors-ligne avec le bouton nuage.</string>
     <string name="tip_martelage_title">Martelage</string>
