@@ -193,7 +193,7 @@ fun MainScaffold(
                 }
             }
         ) { innerPadding ->
-            content(Modifier.padding(innerPadding))
+            content(if (currentRoute == Screen.CreateForest.route) Modifier else Modifier.padding(innerPadding))
         }
 
         if (!isTopLevel && !isPreEntry && currentRoute != Screen.PackManager.route &&

@@ -2,7 +2,7 @@
   "schema_version": 1,
   "date_audit": "2026-11-16",
   "fuseau_affichage": "Europe/Paris",
-  "references_de_travail_attendues": 110,
+  "references_de_travail_attendues": 111,
   "registre": "docs/developpement/PREUVES_MAQUETTES_ECRANS_2026-11-16.json",
   "definition_original": "Octets de la pièce jointe associée au choix du Fondateur, conservés dans leur format ; aucune reconstruction ni capture du code. La récupération ne certifie pas les pixels de l’application.",
   "poids_images_octets": 17418110,
@@ -561,6 +561,88 @@
         "date": "2026-12-09",
         "contenu": "Trois dossiers fictifs de l’émulateur sans identité réelle, maquette et photo d’illustration générée par IA.",
         "metadonnees": "Blocs PNG vérifiés. Provenance de génération conservée dans le fond original.",
+        "retouche": false
+      }
+    },
+    {
+      "identifiant": "technicien/ajouter-une-foret-v01",
+      "chemin": "docs/maquettes/technicien/ajouter-une-foret-v01.png",
+      "sha256": "0563c57009ff1a86c62b5c8508078e803f273b7a13a6d32c2b785eb3a746ae46",
+      "largeur": 1800,
+      "hauteur": 2044,
+      "format_origine": "PNG",
+      "octets": 1847398,
+      "metier": "technicien",
+      "statut_reference": "remplacée",
+      "date_recuperation": "2026-12-09",
+      "source_recuperation": {
+        "nature": "rendu du comparatif Ajouter une forêt",
+        "methode": "Conservation du PNG original sans retouche.",
+        "conversation": "01a1f346-7836-7360-b937-94d10167213e",
+        "fichier_source": "ajouter-une-foret-maquette-v01.png",
+        "illustration_ia": {
+          "chemin": "docs/maquettes/technicien/carte-perigord-ajout-ia-v01.png",
+          "sha256": "b76330159e84fcafd3cf822a4d3b2d16b55ea364da3b424c4e5b19cff24ab0fb",
+          "largeur": 1122,
+          "hauteur": 1402,
+          "format_origine": "PNG",
+          "octets": 3473371
+        },
+        "brief_illustration": "docs/maquettes/technicien/carte-perigord-ajout-ia-v01.md"
+      },
+      "decision_fondateur": {
+        "nature": "validation_maquette_ajouter_une_foret_v02",
+        "extrait_exact": "je valide la V2",
+        "conversation": "01a1f346-7836-7360-b937-94d10167213e",
+        "tour": "01a25a8a-adcd-79b3-9ded-56150b1f9287",
+        "date": "2026-12-09",
+        "capture_reference": "docs/assets/captures/3.0/ajouter-une-foret-technicien.png"
+      },
+      "controle_publication": {
+        "date": "2026-12-09",
+        "contenu": "Capture 3.0.0 sur émulateur isolé et fond aérien de démonstration généré par IA.",
+        "metadonnees": "Blocs PNG contrôlés. Provenance de génération conservée.",
+        "retouche": false
+      }
+    },
+    {
+      "identifiant": "technicien/ajouter-une-foret-v02",
+      "chemin": "docs/maquettes/technicien/ajouter-une-foret-v02.png",
+      "sha256": "b0565ef0fad0e4a51dea411cc057234a0d2c6bddb1d4b2184551124121835632",
+      "largeur": 2640,
+      "hauteur": 2044,
+      "format_origine": "PNG",
+      "octets": 2543657,
+      "metier": "technicien",
+      "statut_reference": "retenue",
+      "date_recuperation": "2026-12-09",
+      "source_recuperation": {
+        "nature": "rendu du comparatif Ajouter une forêt",
+        "methode": "Conservation du PNG original sans retouche.",
+        "conversation": "01a1f346-7836-7360-b937-94d10167213e",
+        "fichier_source": "ajouter-une-foret-maquette-v02.png",
+        "illustration_ia": {
+          "chemin": "docs/maquettes/technicien/carte-perigord-ajout-ia-v01.png",
+          "sha256": "b76330159e84fcafd3cf822a4d3b2d16b55ea364da3b424c4e5b19cff24ab0fb",
+          "largeur": 1122,
+          "hauteur": 1402,
+          "format_origine": "PNG",
+          "octets": 3473371
+        },
+        "brief_illustration": "docs/maquettes/technicien/carte-perigord-ajout-ia-v01.md"
+      },
+      "decision_fondateur": {
+        "nature": "validation_maquette_ajouter_une_foret_v02",
+        "extrait_exact": "je valide la V2",
+        "conversation": "01a1f346-7836-7360-b937-94d10167213e",
+        "tour": "01a25a8a-adcd-79b3-9ded-56150b1f9287",
+        "date": "2026-12-09",
+        "capture_reference": "docs/assets/captures/3.0/ajouter-une-foret-technicien.png"
+      },
+      "controle_publication": {
+        "date": "2026-12-09",
+        "contenu": "Capture 3.0.0 sur émulateur isolé et fond aérien de démonstration généré par IA.",
+        "metadonnees": "Blocs PNG contrôlés. Provenance de génération conservée.",
         "retouche": false
       }
     }

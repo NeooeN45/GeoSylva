@@ -6,6 +6,14 @@
     <string name="geographic_data_unavailable">Données indisponibles. Vérifiez vos packs et votre connexion.</string>
     <string name="geographic_retry">Réessayer</string>
     <string name="forest_map_title">Ajouter une forêt</string>
+    <string name="forest_map_tools">Outils</string>
+    <string name="forest_map_background">Fond de carte</string>
+    <string name="forest_map_plan">Plan</string>
+    <string name="forest_map_style_selected">Fond sélectionné</string>
+    <string name="forest_map_public_layer">Forêts publiques</string>
+    <string name="forest_map_attribution">© ONF Maisons-Alfort, 2026 · Licence Ouverte 2.0</string>
+    <string name="forest_map_zoom_hint">Zoomez pour afficher les contours.</string>
+    <string name="forest_map_select_hint">Choisissez un contour.</string>
     <string name="forest_map_search">Rechercher une forêt</string>
     <string name="forest_map_zoom">Recherchez un nom ou zoomez pour afficher les forêts.</string>
     <string name="forest_map_tap">Touchez une forêt pour afficher son résumé.</string>

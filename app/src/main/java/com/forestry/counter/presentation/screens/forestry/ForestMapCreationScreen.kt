@@ -1,20 +1,36 @@
 package com.forestry.counter.presentation.screens.forestry
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.forestry.counter.R
-import com.forestry.counter.domain.location.*
+import com.forestry.counter.domain.location.ForestSearchResult
+import com.forestry.counter.domain.location.ParcelBounds
+import com.forestry.counter.domain.location.ParcelMapRepository
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.delay
 import kotlinx.serialization.json.*
@@ -61,7 +77,9 @@ fun ForestMapCreationScreen(
             } catch (e: CancellationException) { throw e } catch (_: Exception) { loadError = true }
         }
     }
-    val needsZoom = viewport == null || zoom < 8.0 || viewport!!.east - viewport!!.west > 1.0 || viewport!!.north - viewport!!.south > 1.0
+    val needsZoom = viewport?.let { bounds ->
+        zoom < 8.0 || bounds.east - bounds.west > 1.0 || bounds.north - bounds.south > 1.0
+    } ?: true
     LaunchedEffect(viewport, needsZoom, retry) {
         val bounds = viewport
         if (needsZoom || bounds == null) { forests = emptyList(); loading = false; return@LaunchedEffect }
@@ -74,66 +92,238 @@ fun ForestMapCreationScreen(
     val features = remember(forests, selected) {
         forestFeatureCollection((listOfNotNull(selected) + forests).filter { it.geometry != null }.distinctBy { it.id })
     }
-    Scaffold(topBar = {
-        TopAppBar(title = { Text(stringResource(R.string.forest_map_title)) }, navigationIcon = {
-            IconButton(onClick = onNavigateBack, enabled = !saving) { Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.back)) }
-        })
-    }) { padding ->
-        Column(Modifier.fillMaxSize().padding(padding)) {
-            OutlinedTextField(value = form.nom, onValueChange = viewModel::updateNom,
-                label = { Text(stringResource(R.string.forest_map_search)) }, singleLine = true, enabled = !saving,
-                shape = RoundedCornerShape(20.dp), modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp))
-            val shown = if (choices.isNotEmpty()) choices else lookup.suggestions
-            if (shown.isNotEmpty()) {
-                Column(Modifier.fillMaxWidth().heightIn(max = 180.dp).verticalScroll(rememberScrollState()).padding(horizontal = 16.dp)) {
-                    shown.forEach { candidate ->
-                        TextButton(onClick = { viewModel.selectForest(candidate); choices = emptyList() }, enabled = !saving) {
+    val focus = LocalFocusManager.current
+    val density = LocalDensity.current
+    var headerHeight by remember { mutableIntStateOf(0) }
+    var footerHeight by remember { mutableIntStateOf(0) }
+    val confirmedContour = selected?.takeIf { it.geometry != null }
+    BoxWithConstraints(Modifier.fillMaxSize()) {
+        val topInset = with(density) { headerHeight.toDp() }.coerceIn(12.dp, maxOf(12.dp, maxHeight * .55f))
+        val bottomInset = with(density) { footerHeight.toDp() }.coerceIn(12.dp, maxOf(12.dp, maxHeight * .45f))
+        GeographicSelectionMap(
+            featureCollectionJson = features,
+            selectedFeatureId = selected?.id,
+            initialBounds = camera,
+            onMapClick = { point ->
+                if (!saving) {
+                    focus.clearFocus()
+                    val hits = forests.filter { it.geometry?.contains(point) == true }
+                    choices = if (hits.size == 1) {
+                        viewModel.selectForest(hits.single())
+                        emptyList()
+                    } else hits
+                }
+            },
+            onViewportChanged = { bounds, level -> viewport = bounds; zoom = level },
+            modifier = Modifier.matchParentSize(),
+            controlsTopPadding = topInset,
+            mapBottomPadding = bottomInset,
+            scaleBarVisible = false,
+            expandableControls = true,
+        )
+        ForestMapSearchOverlay(
+            query = form.nom,
+            candidates = choices.ifEmpty { lookup.suggestions },
+            enabled = !saving,
+            onNavigateBack = onNavigateBack,
+            onQueryChange = {
+                choices = emptyList()
+                viewModel.updateNom(it)
+            },
+            onCandidate = {
+                viewModel.selectForest(it)
+                choices = emptyList()
+                focus.clearFocus()
+            },
+            onSearch = { focus.clearFocus() },
+            modifier = Modifier.align(Alignment.TopCenter).onSizeChanged { headerHeight = it.height },
+        )
+        ForestMapBottomOverlay(
+            selected = confirmedContour,
+            saving = saving,
+            saved = saved,
+            loading = loading || lookup.isLoading,
+            needsZoom = needsZoom,
+            saveError = saveError,
+            loadError = loadError || lookup.hasError,
+            onRetry = { viewModel.retryLookup(); retry++ },
+            onCreate = viewModel::save,
+            onManual = { manual = true },
+            modifier = Modifier.align(Alignment.BottomCenter).onSizeChanged { footerHeight = it.height }
+                .heightIn(max = maxHeight * .46f),
+        )
+        Spacer(
+            Modifier.align(Alignment.TopCenter).fillMaxWidth().windowInsetsTopHeight(WindowInsets.statusBars)
+                .background(MaterialTheme.colorScheme.surface),
+        )
+    }
+}
+
+@Composable
+private fun ForestMapSearchOverlay(
+    query: String,
+    candidates: List<ForestSearchResult>,
+    enabled: Boolean,
+    onNavigateBack: () -> Unit,
+    onQueryChange: (String) -> Unit,
+    onCandidate: (ForestSearchResult) -> Unit,
+    onSearch: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val surface = MaterialTheme.colorScheme.surface
+    Column(
+        modifier = modifier.fillMaxWidth()
+            .background(Brush.verticalGradient(listOf(Color(0xE51A3127), Color(0xA61A3127), Color.Transparent)))
+            .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal))
+            .padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 8.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            Surface(shape = CircleShape, color = Color(0xFF254537), contentColor = Color.White) {
+                IconButton(onClick = onNavigateBack, enabled = enabled, modifier = Modifier.size(48.dp)) {
+                    Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.back))
+                }
+            }
+            Text(
+                stringResource(R.string.forest_map_title),
+                style = MaterialTheme.typography.headlineSmall,
+                color = Color.White,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
+        TextField(
+            value = query,
+            onValueChange = onQueryChange,
+            modifier = Modifier.fillMaxWidth(),
+            label = { Text(stringResource(R.string.forest_map_search)) },
+            leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) },
+            singleLine = true,
+            enabled = enabled,
+            shape = CircleShape,
+            colors = TextFieldDefaults.colors(
+                focusedContainerColor = surface,
+                unfocusedContainerColor = surface,
+                disabledContainerColor = surface,
+                focusedIndicatorColor = Color.Transparent,
+                unfocusedIndicatorColor = Color.Transparent,
+                disabledIndicatorColor = Color.Transparent,
+            ),
+            keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
+            keyboardActions = KeyboardActions(onSearch = { onSearch() }),
+        )
+        if (candidates.isNotEmpty()) {
+            Surface(shape = RoundedCornerShape(18.dp), modifier = Modifier.fillMaxWidth(), shadowElevation = 4.dp) {
+                Column(Modifier.heightIn(max = 132.dp).verticalScroll(rememberScrollState())) {
+                    candidates.forEach { candidate ->
+                        TextButton(onClick = { onCandidate(candidate) }, enabled = enabled, modifier = Modifier.fillMaxWidth()) {
                             Text(candidate.name + (candidate.department?.let { " · $it" } ?: ""))
                         }
                     }
                 }
             }
-            Box(Modifier.weight(1f).fillMaxWidth().padding(12.dp)) {
-                GeographicSelectionMap(features, selected?.id, camera,
-                    onMapClick = { point ->
-                        val hits = forests.filter { it.geometry?.contains(point) == true }
-                        if (hits.size == 1) viewModel.selectForest(hits.single()) else choices = hits
-                    },
-                    onViewportChanged = { bounds, level -> viewport = bounds; zoom = level },
-                    modifier = Modifier.fillMaxSize())
-            }
-            Text("Forêts publiques · © ONF Maisons-Alfort, 2026 · Licence Ouverte 2.0",
-                style = MaterialTheme.typography.labelSmall, modifier = Modifier.padding(horizontal = 16.dp))
-            Column(Modifier.fillMaxWidth().heightIn(max = 270.dp).verticalScroll(rememberScrollState()).padding(horizontal = 16.dp),
-                verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                when {
-                    saving || loading || lookup.isLoading -> LinearProgressIndicator(Modifier.fillMaxWidth())
-                    saveError -> Row {
-                        Text(stringResource(R.string.geographic_save_failed), Modifier.weight(1f))
-                        TextButton(onClick = viewModel::save) { Text(stringResource(R.string.geographic_retry)) }
+        }
+        Surface(shape = CircleShape, color = MaterialTheme.colorScheme.inverseSurface, contentColor = MaterialTheme.colorScheme.inverseOnSurface) {
+            Text(
+                stringResource(R.string.forest_map_public_layer),
+                Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
+                style = MaterialTheme.typography.labelMedium,
+            )
+        }
+    }
+}
+
+@Composable
+private fun ForestMapBottomOverlay(
+    selected: ForestSearchResult?,
+    saving: Boolean,
+    saved: Boolean,
+    loading: Boolean,
+    needsZoom: Boolean,
+    saveError: Boolean,
+    loadError: Boolean,
+    onRetry: () -> Unit,
+    onCreate: () -> Unit,
+    onManual: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Column(
+        modifier = modifier.fillMaxWidth()
+            .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Bottom + WindowInsetsSides.Horizontal))
+            .padding(start = 16.dp, end = 94.dp, bottom = 16.dp)
+            .verticalScroll(rememberScrollState()),
+        verticalArrangement = Arrangement.spacedBy(4.dp),
+    ) {
+        when {
+            saving || loading -> LinearProgressIndicator(Modifier.fillMaxWidth())
+            saveError || loadError -> Surface(shape = RoundedCornerShape(16.dp)) {
+                Column(Modifier.padding(start = 10.dp, end = 10.dp, top = 8.dp)) {
+                    Text(
+                        stringResource(if (saveError) R.string.geographic_save_failed else R.string.geographic_data_unavailable),
+                        style = MaterialTheme.typography.bodySmall,
+                    )
+                    TextButton(onClick = if (saveError) onCreate else onRetry) {
+                        Text(stringResource(R.string.geographic_retry))
                     }
-                    loadError || lookup.hasError -> Row {
-                        Text(stringResource(R.string.geographic_data_unavailable), Modifier.weight(1f))
-                        TextButton(onClick = { viewModel.retryLookup(); retry++ }) { Text(stringResource(R.string.geographic_retry)) }
-                    }
-                    selected == null && needsZoom -> Text(stringResource(R.string.forest_map_zoom))
-                    selected == null -> Text(stringResource(R.string.forest_map_tap))
                 }
-                if (selected?.geometry != null) {
-                    Text(selected!!.name, style = MaterialTheme.typography.titleMedium)
-                    Text(stringResource(R.string.forest_map_summary,
-                        String.format(Locale.getDefault(), "%.2f", selected!!.geometry!!.areaSquareMetres / 10_000.0), selected!!.department ?: "—"))
+            }
+            selected == null -> Surface(
+                shape = CircleShape,
+                color = MaterialTheme.colorScheme.inverseSurface,
+                contentColor = MaterialTheme.colorScheme.inverseOnSurface,
+            ) {
+                Text(
+                    stringResource(if (needsZoom) R.string.forest_map_zoom_hint else R.string.forest_map_select_hint),
+                    Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
+                    style = MaterialTheme.typography.labelMedium,
+                )
+            }
+        }
+        val geometry = selected?.geometry
+        if (selected != null && geometry != null) {
+            Surface(shape = RoundedCornerShape(16.dp), modifier = Modifier.fillMaxWidth()) {
+                Column(Modifier.padding(10.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Text(selected.name, style = MaterialTheme.typography.titleMedium)
+                    Text(
+                        stringResource(
+                            R.string.forest_map_summary,
+                            String.format(Locale.getDefault(), "%.2f", geometry.areaSquareMetres / 10_000.0),
+                            selected.department ?: "—",
+                        ),
+                        style = MaterialTheme.typography.bodySmall,
+                    )
                     Text(stringResource(R.string.forest_map_owner_unknown), style = MaterialTheme.typography.bodySmall)
-                    Text(selected!!.sourceLabel, style = MaterialTheme.typography.labelSmall)
-                } else Text(stringResource(R.string.forest_map_scope), style = MaterialTheme.typography.bodySmall)
-            }
-            Row(Modifier.fillMaxWidth().padding(16.dp).navigationBarsPadding(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                OutlinedButton(onClick = { manual = true }, enabled = !saving, modifier = Modifier.weight(1f)) {
-                    Text(stringResource(if (selected?.geometry != null) R.string.forest_map_details else R.string.forest_map_manual))
+                    Text(selected.sourceLabel, style = MaterialTheme.typography.labelSmall)
                 }
-                Button(onClick = viewModel::save, enabled = selected?.geometry != null && !saving && !saved,
-                    modifier = Modifier.weight(1f)) { Text(stringResource(R.string.forest_map_confirm)) }
             }
+            Button(onClick = onCreate, enabled = !saving && !saved, modifier = Modifier.defaultMinSize(minHeight = 48.dp)) {
+                Text(stringResource(R.string.forest_map_confirm))
+            }
+        }
+        Button(
+            onClick = onManual,
+            enabled = !saving,
+            shape = CircleShape,
+            colors = ButtonDefaults.buttonColors(
+                containerColor = MaterialTheme.colorScheme.surface,
+                contentColor = MaterialTheme.colorScheme.onSurface,
+            ),
+            modifier = Modifier.defaultMinSize(minHeight = 48.dp),
+        ) {
+            Icon(Icons.Default.Edit, contentDescription = null, modifier = Modifier.size(20.dp))
+            Spacer(Modifier.width(8.dp))
+            Text(stringResource(if (selected != null) R.string.forest_map_details else R.string.forest_map_manual))
+        }
+        Surface(
+            shape = RoundedCornerShape(10.dp),
+            color = MaterialTheme.colorScheme.inverseSurface,
+            contentColor = MaterialTheme.colorScheme.inverseOnSurface,
+        ) {
+            Text(
+                stringResource(R.string.forest_map_attribution),
+                Modifier.padding(horizontal = 8.dp, vertical = 3.dp),
+                style = MaterialTheme.typography.labelSmall,
+            )
         }
     }
 }

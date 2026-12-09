@@ -7,14 +7,14 @@
   "branche": "docs/decompte-maquettes-ecrans-2026-11-16",
   "source_tests_historique": "8ea8cde4b9c7a283e4404c45f39298ed5375af26",
   "nouveaux_tests_ou_essais": false,
-  "nombre_references": 126,
-  "nombre_references_de_travail": 110,
+  "nombre_references": 128,
+  "nombre_references_de_travail": 111,
   "compteurs": {
     "toutes_references": {
       "technicien": {
         "codé et raccordé aux données": 10,
         "codé sans données": 1,
-        "non codé": 5,
+        "non codé": 7,
         "à rattacher": 0
       },
       "conducteur": {
@@ -40,7 +40,7 @@
       "technicien": {
         "codé et raccordé aux données": 10,
         "codé sans données": 1,
-        "non codé": 3,
+        "non codé": 4,
         "à rattacher": 0
       },
       "conducteur": {
@@ -8188,6 +8188,116 @@
       "essai_appareil_physique": "aucune preuve",
       "image_originale_chemin": "docs/maquettes/technicien/forets-v01.png",
       "image_originale_sha256": "e5f31228adc6a2a5290c9b00f2c44c9f6370014eab950f22fa7b6cbdb4f61b57"
+    },
+    {
+      "id": "technicien/ajouter-une-foret-v01",
+      "famille": "technicien",
+      "numero": 1,
+      "titre": "Ajouter une forêt — proposition 01",
+      "metier": "technicien",
+      "statut_reference": "remplacee_ou_ecartee",
+      "reference_de_travail": false,
+      "ecran_kotlin": "app/src/main/java/com/forestry/counter/presentation/screens/forestry/ForestMapCreationScreen.kt",
+      "ligne_ecran": 42,
+      "etat": "non codé",
+      "verification": [
+        "inspection visuelle",
+        "contrôle d’intégrité PNG"
+      ],
+      "navigation": "Accueil → Explorer → Forêts → Ajouter une forêt.",
+      "donnees": "Capture 3.0.0 sur émulateur isolé et fond aérien de démonstration généré par IA.",
+      "preuves_code": [],
+      "preuves_tests_supports": [],
+      "sources_identite": [
+        {
+          "nature": "rendu du comparatif Ajouter une forêt",
+          "methode": "Conservation du PNG original sans retouche.",
+          "conversation": "01a1f346-7836-7360-b937-94d10167213e",
+          "fichier_source": "ajouter-une-foret-maquette-v01.png",
+          "illustration_ia": {
+            "chemin": "docs/maquettes/technicien/carte-perigord-ajout-ia-v01.png",
+            "sha256": "b76330159e84fcafd3cf822a4d3b2d16b55ea364da3b424c4e5b19cff24ab0fb",
+            "largeur": 1122,
+            "hauteur": 1402,
+            "format_origine": "PNG",
+            "octets": 3473371
+          },
+          "brief_illustration": "docs/maquettes/technicien/carte-perigord-ajout-ia-v01.md"
+        }
+      ],
+      "decisions_sourcees": [
+        {
+          "nature": "validation_maquette_ajouter_une_foret_v02",
+          "extrait_exact": "je valide la V2",
+          "conversation": "01a1f346-7836-7360-b937-94d10167213e",
+          "tour": "01a25a8a-adcd-79b3-9ded-56150b1f9287",
+          "date": "2026-12-09",
+          "capture_reference": "docs/assets/captures/3.0/ajouter-une-foret-technicien.png"
+        }
+      ],
+      "limites": [
+        "V1 remplacée par la carte plein écran et les outils repliables de la V2."
+      ],
+      "image_originale_locale": "présente",
+      "conformite_visuelle": "non vérifiée",
+      "essai_appareil_physique": "aucune preuve",
+      "image_originale_chemin": "docs/maquettes/technicien/ajouter-une-foret-v01.png",
+      "image_originale_sha256": "0563c57009ff1a86c62b5c8508078e803f273b7a13a6d32c2b785eb3a746ae46"
+    },
+    {
+      "id": "technicien/ajouter-une-foret-v02",
+      "famille": "technicien",
+      "numero": 2,
+      "titre": "Ajouter une forêt — proposition 02",
+      "metier": "technicien",
+      "statut_reference": "retenue_decision_sourcee",
+      "reference_de_travail": true,
+      "ecran_kotlin": "app/src/main/java/com/forestry/counter/presentation/screens/forestry/ForestMapCreationScreen.kt",
+      "ligne_ecran": 42,
+      "etat": "non codé",
+      "verification": [
+        "inspection visuelle",
+        "contrôle d’intégrité PNG"
+      ],
+      "navigation": "Accueil → Explorer → Forêts → Ajouter une forêt.",
+      "donnees": "Capture 3.0.0 sur émulateur isolé et fond aérien de démonstration généré par IA.",
+      "preuves_code": [],
+      "preuves_tests_supports": [],
+      "sources_identite": [
+        {
+          "nature": "rendu du comparatif Ajouter une forêt",
+          "methode": "Conservation du PNG original sans retouche.",
+          "conversation": "01a1f346-7836-7360-b937-94d10167213e",
+          "fichier_source": "ajouter-une-foret-maquette-v02.png",
+          "illustration_ia": {
+            "chemin": "docs/maquettes/technicien/carte-perigord-ajout-ia-v01.png",
+            "sha256": "b76330159e84fcafd3cf822a4d3b2d16b55ea364da3b424c4e5b19cff24ab0fb",
+            "largeur": 1122,
+            "hauteur": 1402,
+            "format_origine": "PNG",
+            "octets": 3473371
+          },
+          "brief_illustration": "docs/maquettes/technicien/carte-perigord-ajout-ia-v01.md"
+        }
+      ],
+      "decisions_sourcees": [
+        {
+          "nature": "validation_maquette_ajouter_une_foret_v02",
+          "extrait_exact": "je valide la V2",
+          "conversation": "01a1f346-7836-7360-b937-94d10167213e",
+          "tour": "01a25a8a-adcd-79b3-9ded-56150b1f9287",
+          "date": "2026-12-09",
+          "capture_reference": "docs/assets/captures/3.0/ajouter-une-foret-technicien.png"
+        }
+      ],
+      "limites": [
+        "V2 retenue. La carte et ses outils sont à vérifier dans l’application Android."
+      ],
+      "image_originale_locale": "présente",
+      "conformite_visuelle": "non vérifiée",
+      "essai_appareil_physique": "aucune preuve",
+      "image_originale_chemin": "docs/maquettes/technicien/ajouter-une-foret-v02.png",
+      "image_originale_sha256": "b0565ef0fad0e4a51dea411cc057234a0d2c6bddb1d4b2184551124121835632"
     }
   ],
   "provisoires": [

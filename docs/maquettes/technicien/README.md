@@ -25,3 +25,18 @@ département exploitable et les départements dont le visuel manque.
 Le [brief du fond IA](fond-forets-perigord-ia-v01.md) et le
 [manifeste](../MANIFESTE_IMAGES.json) conservent sa provenance, son empreinte et
 la décision du Fondateur. La maquette est la référence pour l’intégration.
+
+## Ajouter une forêt
+
+Le Fondateur a validé [la proposition V2](ajouter-une-foret-v02.png) le
+9 décembre 2026. La [première proposition](ajouter-une-foret-v01.png)
+documente le point de départ. Le comparatif inclut la [capture 3.0.0](../../assets/captures/3.0/ajouter-une-foret-technicien.png)
+et deux états des commandes repliables.
+
+La carte Mapbox occupe la surface disponible. La recherche, le menu d’outils
+et l’accès direct à la saisie manuelle se posent sur la carte. La création
+depuis la carte s’affiche après la sélection d’un contour.
+
+La [vue aérienne de démonstration](carte-perigord-ajout-ia-v01.png) et son
+[brief](carte-perigord-ajout-ia-v01.md) documentent la maquette. L’écran Android
+utilise les fonds Mapbox et les contours transmis par les sources cartographiques.

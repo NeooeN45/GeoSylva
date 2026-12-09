@@ -15,8 +15,9 @@ de la 3.0.0 est retenu le 23 novembre et sa proposition est archivée comme
 écartée. Le 9 décembre, deux propositions d’[Explorer](../maquettes/demarrage/README.md#explorer-technicien)
 sont ajoutées. La V2 est retenue et la V1 est remplacée. La
 [maquette Forêts V1](../maquettes/technicien/README.md#forêts) est également
-retenue le 9 décembre. Le registre courant compte 126 repères et
-110 références de travail.
+retenue le 9 décembre. La [V2 d’Ajouter une forêt](../maquettes/technicien/README.md#ajouter-une-forêt)
+est retenue à la place de la V1. Le registre courant compte 128 repères et
+111 références de travail.
 Les chiffres ci-dessous décrivent le périmètre historique du 16 novembre.
 
 Le lancement concerne **Technicien forestier, public et privé, et Conducteur de

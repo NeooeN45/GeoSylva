@@ -6,6 +6,14 @@
     <string name="geographic_data_unavailable">Data unavailable. Check your packs and connection.</string>
     <string name="geographic_retry">Retry</string>
     <string name="forest_map_title">Add a forest</string>
+    <string name="forest_map_tools">Tools</string>
+    <string name="forest_map_background">Map style</string>
+    <string name="forest_map_plan">Map</string>
+    <string name="forest_map_style_selected">Selected map style</string>
+    <string name="forest_map_public_layer">Public forests</string>
+    <string name="forest_map_attribution">© ONF Maisons-Alfort, 2026 · Open Licence 2.0</string>
+    <string name="forest_map_zoom_hint">Zoom in to see forest boundaries.</string>
+    <string name="forest_map_select_hint">Choose a forest boundary.</string>
     <string name="forest_map_search">Find a forest</string>
     <string name="forest_map_zoom">Search by name or zoom in to display forests.</string>
     <string name="forest_map_tap">Tap a forest to display its summary.</string>

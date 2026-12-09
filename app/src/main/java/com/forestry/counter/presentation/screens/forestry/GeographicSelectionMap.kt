@@ -4,10 +4,15 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
@@ -122,6 +127,8 @@ fun GeographicSelectionMap(
     onMapRenderStatusChanged: (MapRenderStatus) -> Unit = {},
     onMapOverlayStatusChanged: (MapOverlayStatus) -> Unit = {},
     onOutsidePreviewChanged: (PlotOutsidePreview) -> Unit = {},
+    expandableControls: Boolean = false,
+    mapBottomPadding: Dp = 12.dp,
 ) {
     val density = LocalDensity.current
     val latestClick by rememberUpdatedState(onMapClick)
@@ -219,7 +226,7 @@ fun GeographicSelectionMap(
             pendingFrameBounds = doubleArrayOf(bounds.west, bounds.south, bounds.east, bounds.north)
             pendingFrameId = UUID.randomUUID().toString()
         }
-        val frameCommand = remember(pendingFrameId, pendingFrameBounds, widthPx, heightPx, density, controlsTopPadding) {
+        val frameCommand = remember(pendingFrameId, pendingFrameBounds, widthPx, heightPx, density, controlsTopPadding, mapBottomPadding, expandableControls) {
             val bounds = pendingFrameBounds
             pendingFrameId?.takeIf { bounds != null }?.let { id ->
                 requireNotNull(bounds)
@@ -228,7 +235,8 @@ fun GeographicSelectionMap(
                     coordinates = listOf(MapCoordinate(bounds[0], bounds[1]), MapCoordinate(bounds[2], bounds[3])),
                     paddingTopPx = padding(maxOf(98, controlsTopPadding.value.toInt() + 12), heightPx, 0.5),
                     paddingLeftPx = padding(28, widthPx, 0.15),
-                    paddingBottomPx = padding(62, heightPx, 0.2),
+                    paddingBottomPx = padding(maxOf(62, mapBottomPadding.value.toInt() + 16), heightPx,
+                        if (expandableControls) 0.32 else 0.2),
                     paddingRightPx = padding(74, widthPx, 0.25),
                 )
             }
@@ -252,7 +260,12 @@ fun GeographicSelectionMap(
                 cameraCommand = cameraCommand,
                 frameCommand = frameCommand,
                 overlays = scene,
-                contentPadding = PaddingValues(start = 12.dp, top = controlsTopPadding, end = 72.dp, bottom = 12.dp),
+                contentPadding = PaddingValues(
+                    start = 12.dp,
+                    top = controlsTopPadding,
+                    end = if (expandableControls) 16.dp else 72.dp,
+                    bottom = mapBottomPadding,
+                ),
                 scaleBarVisible = scaleBarVisible,
                 onCameraChanged = { savedCamera = it },
                 onMapTap = { tap ->
@@ -288,7 +301,8 @@ fun GeographicSelectionMap(
             modifier = Modifier.align(Alignment.Center),
         )
         if (!networkAvailable) MapOfflineConnectivityBadge(
-            Modifier.align(Alignment.TopStart).padding(start = 12.dp, top = 100.dp))
+            Modifier.align(Alignment.TopStart)
+                .padding(start = 12.dp, top = if (expandableControls) controlsTopPadding + 8.dp else 100.dp))
         if (outsideDisplayStatus != PlotOutsidePreview.NotRequested) {
             Surface(Modifier.align(Alignment.BottomCenter).padding(start = 12.dp, end = 12.dp, bottom = 48.dp).widthIn(max = 330.dp),
                 shape = RoundedCornerShape(14.dp), color = MaterialTheme.colorScheme.surface.copy(alpha = .97f)) {
@@ -310,41 +324,57 @@ fun GeographicSelectionMap(
                     color = MaterialTheme.colorScheme.onErrorContainer)
             }
         }
-        Surface(
-            modifier = Modifier.align(Alignment.TopEnd).padding(top = controlsTopPadding, end = 12.dp),
-            shape = RoundedCornerShape(20.dp),
-            color = MaterialTheme.colorScheme.surface.copy(alpha = 0.96f),
-            shadowElevation = 2.dp,
-        ) {
-            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                fun zoom(delta: Double) {
-                    cameraCommand = MapCameraCommand("selection-zoom-${sequence.incrementAndGet()}",
-                        savedCamera.copy(zoom = (savedCamera.zoom + delta).coerceIn(2.0, 22.0)))
-                }
-                IconButton(onClick = { zoom(1.0) }, modifier = Modifier.size(48.dp)) {
-                    Icon(Icons.Default.Add, stringResource(R.string.pack_map_zoom_in))
-                }
-                IconButton(onClick = { zoom(-1.0) }, modifier = Modifier.size(48.dp)) {
-                    Icon(Icons.Default.Remove, stringResource(R.string.pack_map_zoom_out))
-                }
-                val recenterBounds = initialBounds ?: parcelGeometry?.bounds
-                if (recenterBounds != null) {
-                    IconButton(onClick = { frame(recenterBounds) }, modifier = Modifier.size(48.dp)) {
-                        Icon(Icons.Default.CenterFocusStrong, stringResource(R.string.geographic_map_recenter))
+        fun zoom(delta: Double) {
+            cameraCommand = MapCameraCommand(
+                "selection-zoom-${sequence.incrementAndGet()}",
+                savedCamera.copy(zoom = (savedCamera.zoom + delta).coerceIn(2.0, 22.0)),
+            )
+        }
+        val recenterBounds = initialBounds ?: parcelGeometry?.bounds
+        if (expandableControls) {
+            ForestMapToolMenu(
+                onZoomIn = { zoom(1.0) },
+                onZoomOut = { zoom(-1.0) },
+                onRecenter = recenterBounds?.let { bounds -> { frame(bounds) } },
+                isSatellite = preferSatellite,
+                onSelectSatellite = { preferSatellite = it },
+                menuHeight = (maxHeight - controlsTopPadding - 92.dp).coerceIn(48.dp, 254.dp),
+                modifier = Modifier.align(Alignment.BottomEnd)
+                    .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Bottom + WindowInsetsSides.Horizontal))
+                    .padding(end = 16.dp, bottom = 12.dp),
+            )
+        } else {
+            Surface(
+                modifier = Modifier.align(Alignment.TopEnd).padding(top = controlsTopPadding, end = 12.dp),
+                shape = RoundedCornerShape(20.dp),
+                color = MaterialTheme.colorScheme.surface.copy(alpha = 0.96f),
+                shadowElevation = 2.dp,
+            ) {
+                Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    IconButton(onClick = { zoom(1.0) }, modifier = Modifier.size(48.dp)) {
+                        Icon(Icons.Default.Add, stringResource(R.string.pack_map_zoom_in))
+                    }
+                    IconButton(onClick = { zoom(-1.0) }, modifier = Modifier.size(48.dp)) {
+                        Icon(Icons.Default.Remove, stringResource(R.string.pack_map_zoom_out))
+                    }
+                    if (recenterBounds != null) {
+                        IconButton(onClick = { frame(recenterBounds) }, modifier = Modifier.size(48.dp)) {
+                            Icon(Icons.Default.CenterFocusStrong, stringResource(R.string.geographic_map_recenter))
+                        }
                     }
                 }
             }
-        }
-        Surface(
-            modifier = Modifier.align(Alignment.TopStart).padding(start = 12.dp, top = controlsTopPadding).widthIn(max = 210.dp),
-            shape = RoundedCornerShape(50),
-            color = MaterialTheme.colorScheme.surface.copy(alpha = 0.96f),
-        ) {
-            TextButton(onClick = { preferSatellite = !preferSatellite }) {
-                Icon(Icons.Default.Layers, null, Modifier.size(16.dp))
-                Text(stringResource(if (preferSatellite) R.string.map_layer_satellite else R.string.map_layer_carto),
-                    Modifier.padding(start = 6.dp), style = MaterialTheme.typography.labelSmall,
-                    maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Surface(
+                modifier = Modifier.align(Alignment.TopStart).padding(start = 12.dp, top = controlsTopPadding).widthIn(max = 210.dp),
+                shape = RoundedCornerShape(50),
+                color = MaterialTheme.colorScheme.surface.copy(alpha = 0.96f),
+            ) {
+                TextButton(onClick = { preferSatellite = !preferSatellite }) {
+                    Icon(Icons.Default.Layers, null, Modifier.size(16.dp))
+                    Text(stringResource(if (preferSatellite) R.string.map_layer_satellite else R.string.map_layer_carto),
+                        Modifier.padding(start = 6.dp), style = MaterialTheme.typography.labelSmall,
+                        maxLines = 1, overflow = TextOverflow.Ellipsis)
+                }
             }
         }
     }
