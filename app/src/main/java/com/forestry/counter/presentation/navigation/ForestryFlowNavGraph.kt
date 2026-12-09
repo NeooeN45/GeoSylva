@@ -236,7 +236,6 @@ fun NavGraphBuilder.forestryFlowNavGraph(
             parcelleId = parcelleId,
             placetteRepository = app.placetteRepository,
             parcelleRepository = app.parcelleRepository,
-            tigeRepository = app.tigeRepository,
             sessionRepository = app.inventaireSessionRepository,
             onOpenSessionSynthesis = { pid, sid ->
                 navController.navigate(Screen.Martelage.forParcelle(pid, sid))

@@ -45,7 +45,6 @@ import android.net.Uri
 import com.forestry.counter.domain.model.Placette
 import com.forestry.counter.domain.repository.PlacetteRepository
 import com.forestry.counter.domain.repository.ParcelleRepository
-import com.forestry.counter.domain.repository.TigeRepository
 import com.forestry.counter.domain.repository.InventaireSessionRepository
 import com.forestry.counter.data.preferences.UserPreferencesManager
 import com.forestry.counter.presentation.components.AppMiniDialog
@@ -64,7 +63,6 @@ fun PlacettesScreen(
     parcelleId: String,
     placetteRepository: PlacetteRepository,
     parcelleRepository: ParcelleRepository,
-    tigeRepository: TigeRepository,
     userPreferences: UserPreferencesManager,
     onNavigateToMartelage: (String, String) -> Unit,
     onNavigateBack: () -> Unit,
@@ -426,7 +424,6 @@ fun PlacettesScreen(
             onConfirm = {
                 scope.launch {
                     try {
-                        tigeRepository.deleteTigesByPlacette(p.id)
                         placetteRepository.deletePlacette(p.id)
                         deletePlacette = null
                         snackbar.showSnackbar(context.getString(R.string.placette_deleted))

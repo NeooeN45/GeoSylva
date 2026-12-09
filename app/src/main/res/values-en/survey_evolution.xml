@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="survey_history_unspecified_purpose">Survey</string>
+    <string name="survey_history_no_entries">No surveys recorded</string>
+    <string name="survey_history_no_entries_description">The first survey will appear here with its date, type and status.</string>
+    <string name="survey_history_metadata">%1$s · %2$s</string>
+    <string name="survey_plot_actions">Plot actions</string>
+    <string name="survey_reorder_species">Reorder species</string>
+    <string name="survey_plot_delete_title">Delete the plot?</string>
+    <string name="survey_plot_delete_description">The “%1$s” plot and all its stems will be deleted.</string>
+    <string name="survey_plot_delete_active">Close the active survey before deleting this plot.</string>
+    <string name="survey_plot_delete_failed">Could not delete the plot. Check the status of its surveys.</string>
+    <string name="survey_gps_activate">Enable GPS tracking</string>
+    <string name="survey_heights_tarif">The %1$s volume table needs heights to calculate volume.</string>
+    <string name="survey_heights_measure">Measure height</string>
+    <string name="survey_heights_report">Snooze reminder</string>
+    <string name="survey_heights_report_question">When should the height reminder reappear?</string>
+    <string name="survey_heights_report_hours">%1$d h</string>
+    <plurals name="survey_stem_count">
+        <item quantity="one">%d stem</item>
+        <item quantity="other">%d stems</item>
+    </plurals>
+    <plurals name="survey_heights_missing_classes">
+        <item quantity="one">%d diameter class needs a height</item>
+        <item quantity="other">%d diameter classes need a height</item>
+    </plurals>
+</resources>

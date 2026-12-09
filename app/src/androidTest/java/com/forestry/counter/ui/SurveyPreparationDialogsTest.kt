@@ -5,6 +5,7 @@ import android.content.res.Configuration
 import android.graphics.Bitmap
 import android.graphics.Point
 import android.graphics.Rect as AndroidRect
+import android.os.SystemClock
 import android.view.KeyEvent
 import android.view.accessibility.AccessibilityNodeInfo
 import android.view.accessibility.AccessibilityWindowInfo
@@ -420,8 +421,19 @@ class SurveyPreparationDialogsTest {
     private fun assertControlsVisibleWithKeyboard() {
         try {
             compose.waitForIdle()
-            compose.waitUntil(timeoutMillis = 5_000) { visibleKeyboardBounds() != null }
-            val keyboard = requireNotNull(visibleKeyboardBounds())
+            var previousKeyboard: AndroidRect? = null
+            var stableSince = SystemClock.elapsedRealtime()
+            compose.waitUntil(timeoutMillis = 5_000) {
+                val current = visibleKeyboardBounds()
+                val now = SystemClock.elapsedRealtime()
+                if (current != previousKeyboard) {
+                    previousKeyboard = current
+                    stableSince = now
+                }
+                // Après un changement de champ, l'ancienne fenêtre peut encore être exposée
+                // pendant le passage du clavier alphabétique au clavier numérique.
+                current != null && now - stableSince >= 750
+            }
             val screenSize = Point()
             compose.activity.windowManager.defaultDisplay.getRealSize(screenSize)
             val screen = AndroidRect(0, 0, screenSize.x, screenSize.y)
@@ -443,6 +455,7 @@ class SurveyPreparationDialogsTest {
                     }
                 assertEquals("Une commande physique unique doit correspondre à $label", 1, matches.size)
                 val bounds = matches.single()
+                val keyboard = requireNotNull(visibleKeyboardBounds())
                 assertTrue("Commande $label hors de l'écran physique : $bounds ; écran=$screen", screen.contains(bounds))
                 assertTrue("Commande $label recouverte par le clavier : $bounds ; clavier=$keyboard",
                     bounds.bottom <= keyboard.top && !AndroidRect.intersects(bounds, keyboard))

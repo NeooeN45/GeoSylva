@@ -66,6 +66,12 @@ interface PlacetteDao {
     @Query("UPDATE placettes SET deletedAt = :timestamp WHERE placetteId = :id")
     suspend fun deletePlacetteById(id: String, timestamp: Long)
 
+    @Query("""
+        UPDATE tiges SET deletedAt = :timestamp
+        WHERE placetteOwnerId = :placetteId AND parcelleOwnerId = :parcelleId AND deletedAt IS NULL
+    """)
+    suspend fun deleteTigesOfPlacette(parcelleId: String, placetteId: String, timestamp: Long)
+
     /** Soft delete massif des placettes rattachées à une parcelle. */
     @Query("UPDATE placettes SET deletedAt = :timestamp WHERE parcelleOwnerId = :parcelleId AND deletedAt IS NULL")
     suspend fun deletePlacettesByParcelle(parcelleId: String, timestamp: Long)

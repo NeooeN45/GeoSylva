@@ -2,10 +2,10 @@
   "schema_version": 1,
   "date_audit": "2026-11-16",
   "fuseau_affichage": "Europe/Paris",
-  "references_de_travail_attendues": 112,
+  "references_de_travail_attendues": 113,
   "registre": "docs/developpement/PREUVES_MAQUETTES_ECRANS_2026-11-16.json",
   "definition_original": "Octets de la pièce jointe associée au choix du Fondateur, conservés dans leur format ; aucune reconstruction ni capture du code. La récupération ne certifie pas les pixels de l’application.",
-  "poids_images_octets": 20131514,
+  "poids_images_octets": 21964214,
   "images": [
     {
       "identifiant": "cartographie/54",
@@ -675,6 +675,336 @@
         "date": "2026-12-09",
         "contenu": "Démonstration générée sur l’exemple de la forêt domaniale de Lanmary.",
         "metadonnees": "Bloc de provenance PNG caBX conservé. Aucun bloc de texte ou EXIF.",
+        "retouche": false
+      }
+    },
+    {
+      "identifiant": "technicien/comparatif-evolution-v01",
+      "chemin": "docs/maquettes/technicien/comparatif-evolution-v01.png",
+      "sha256": "0a41e93db573e6e73fa42b9b745b55460f32f7826e751c598eeb22984608ae0f",
+      "largeur": 1200,
+      "hauteur": 1220,
+      "format_origine": "PNG",
+      "octets": 145501,
+      "metier": "technicien",
+      "statut_reference": "retenue",
+      "date_recuperation": "2026-12-09",
+      "source_recuperation": {
+        "nature": "rendu original de la maquette interactive Évolution V1",
+        "methode": "PNG exporté dans Chrome et conservé octet pour octet.",
+        "conversation": "01a1f346-7836-7360-b937-94d10167213e",
+        "fichier_source": "comparatif-evolution-v01.png"
+      },
+      "decision_fondateur": {
+        "nature": "validation_de_la_maquette_evolution_v1",
+        "extrait_exact": "Ok je valide la V1 d’Évolution",
+        "conversation": "01a1f346-7836-7360-b937-94d10167213e",
+        "date": "2026-12-09"
+      },
+      "controle_publication": {
+        "date": "2026-12-09",
+        "contenu": "Données de démonstration sur une forêt domaniale et une placette d’essai.",
+        "metadonnees": "En-tête et blocs PNG vérifiés. Aucun bloc de texte ou EXIF.",
+        "retouche": false
+      }
+    },
+    {
+      "identifiant": "technicien/evolution-v01",
+      "chemin": "docs/maquettes/technicien/evolution-v01.png",
+      "sha256": "e71233f6981be947a1a44e6bcfc11e3a749e923c5dd66caa3fab025eae6b456f",
+      "largeur": 1080,
+      "hauteur": 2400,
+      "format_origine": "PNG",
+      "octets": 159124,
+      "metier": "technicien",
+      "statut_reference": "retenue",
+      "date_recuperation": "2026-12-09",
+      "source_recuperation": {
+        "nature": "rendu original de la maquette interactive Évolution V1",
+        "methode": "PNG exporté dans Chrome et conservé octet pour octet.",
+        "conversation": "01a1f346-7836-7360-b937-94d10167213e",
+        "fichier_source": "evolution-v01.png"
+      },
+      "decision_fondateur": {
+        "nature": "validation_de_la_maquette_evolution_v1",
+        "extrait_exact": "Ok je valide la V1 d’Évolution",
+        "conversation": "01a1f346-7836-7360-b937-94d10167213e",
+        "date": "2026-12-09"
+      },
+      "controle_publication": {
+        "date": "2026-12-09",
+        "contenu": "Données de démonstration sur une forêt domaniale et une placette d’essai.",
+        "metadonnees": "En-tête et blocs PNG vérifiés. Aucun bloc de texte ou EXIF.",
+        "retouche": false
+      }
+    },
+    {
+      "identifiant": "technicien/evolution-sombre-v01",
+      "chemin": "docs/maquettes/technicien/evolution-sombre-v01.png",
+      "sha256": "77ddab70f9f0ea58ff7a721440c0e88ac19bbfb2c28bf27ea7cec9f0a14c74b7",
+      "largeur": 1080,
+      "hauteur": 2400,
+      "format_origine": "PNG",
+      "octets": 156438,
+      "metier": "technicien",
+      "statut_reference": "retenue",
+      "date_recuperation": "2026-12-09",
+      "source_recuperation": {
+        "nature": "rendu original de la maquette interactive Évolution V1",
+        "methode": "PNG exporté dans Chrome et conservé octet pour octet.",
+        "conversation": "01a1f346-7836-7360-b937-94d10167213e",
+        "fichier_source": "evolution-sombre-v01.png"
+      },
+      "decision_fondateur": {
+        "nature": "validation_de_la_maquette_evolution_v1",
+        "extrait_exact": "Ok je valide la V1 d’Évolution",
+        "conversation": "01a1f346-7836-7360-b937-94d10167213e",
+        "date": "2026-12-09"
+      },
+      "controle_publication": {
+        "date": "2026-12-09",
+        "contenu": "Données de démonstration sur une forêt domaniale et une placette d’essai.",
+        "metadonnees": "En-tête et blocs PNG vérifiés. Aucun bloc de texte ou EXIF.",
+        "retouche": false
+      }
+    },
+    {
+      "identifiant": "technicien/evolution-sans-releve-v01",
+      "chemin": "docs/maquettes/technicien/evolution-sans-releve-v01.png",
+      "sha256": "3797571300d04f3f4b9934ba351b5fd8b7f9dc734e0721f059cc4ec49c3d3777",
+      "largeur": 1080,
+      "hauteur": 2400,
+      "format_origine": "PNG",
+      "octets": 98390,
+      "metier": "technicien",
+      "statut_reference": "retenue",
+      "date_recuperation": "2026-12-09",
+      "source_recuperation": {
+        "nature": "rendu original de la maquette interactive Évolution V1",
+        "methode": "PNG exporté dans Chrome et conservé octet pour octet.",
+        "conversation": "01a1f346-7836-7360-b937-94d10167213e",
+        "fichier_source": "evolution-sans-releve-v01.png"
+      },
+      "decision_fondateur": {
+        "nature": "validation_de_la_maquette_evolution_v1",
+        "extrait_exact": "Ok je valide la V1 d’Évolution",
+        "conversation": "01a1f346-7836-7360-b937-94d10167213e",
+        "date": "2026-12-09"
+      },
+      "controle_publication": {
+        "date": "2026-12-09",
+        "contenu": "Données de démonstration sur une forêt domaniale et une placette d’essai.",
+        "metadonnees": "En-tête et blocs PNG vérifiés. Aucun bloc de texte ou EXIF.",
+        "retouche": false
+      }
+    },
+    {
+      "identifiant": "technicien/menu-placette-v01",
+      "chemin": "docs/maquettes/technicien/menu-placette-v01.png",
+      "sha256": "3049eedb239828d375044f3b701a46003e94cf3839a233bd88404b97bd2d9f3f",
+      "largeur": 1080,
+      "hauteur": 2400,
+      "format_origine": "PNG",
+      "octets": 182865,
+      "metier": "technicien",
+      "statut_reference": "retenue",
+      "date_recuperation": "2026-12-09",
+      "source_recuperation": {
+        "nature": "rendu original de la maquette interactive Évolution V1",
+        "methode": "PNG exporté dans Chrome et conservé octet pour octet.",
+        "conversation": "01a1f346-7836-7360-b937-94d10167213e",
+        "fichier_source": "menu-placette-v01.png"
+      },
+      "decision_fondateur": {
+        "nature": "validation_de_la_maquette_evolution_v1",
+        "extrait_exact": "Ok je valide la V1 d’Évolution",
+        "conversation": "01a1f346-7836-7360-b937-94d10167213e",
+        "date": "2026-12-09"
+      },
+      "controle_publication": {
+        "date": "2026-12-09",
+        "contenu": "Données de démonstration sur une forêt domaniale et une placette d’essai.",
+        "metadonnees": "En-tête et blocs PNG vérifiés. Aucun bloc de texte ou EXIF.",
+        "retouche": false
+      }
+    },
+    {
+      "identifiant": "technicien/contexte-releve-v01",
+      "chemin": "docs/maquettes/technicien/contexte-releve-v01.png",
+      "sha256": "ed4a3d7a28d2dba595c6990209191b3a117872f5dfe49f3255b22b59bd362948",
+      "largeur": 1080,
+      "hauteur": 2400,
+      "format_origine": "PNG",
+      "octets": 185560,
+      "metier": "technicien",
+      "statut_reference": "retenue",
+      "date_recuperation": "2026-12-09",
+      "source_recuperation": {
+        "nature": "rendu original de la maquette interactive Évolution V1",
+        "methode": "PNG exporté dans Chrome et conservé octet pour octet.",
+        "conversation": "01a1f346-7836-7360-b937-94d10167213e",
+        "fichier_source": "contexte-releve-v01.png"
+      },
+      "decision_fondateur": {
+        "nature": "validation_de_la_maquette_evolution_v1",
+        "extrait_exact": "Ok je valide la V1 d’Évolution",
+        "conversation": "01a1f346-7836-7360-b937-94d10167213e",
+        "date": "2026-12-09"
+      },
+      "controle_publication": {
+        "date": "2026-12-09",
+        "contenu": "Données de démonstration sur une forêt domaniale et une placette d’essai.",
+        "metadonnees": "En-tête et blocs PNG vérifiés. Aucun bloc de texte ou EXIF.",
+        "retouche": false
+      }
+    },
+    {
+      "identifiant": "technicien/demarrer-releve-v01",
+      "chemin": "docs/maquettes/technicien/demarrer-releve-v01.png",
+      "sha256": "518991ee7728813fcbb6e47c661a1b6b593ee7615f8fc53b6485a62b07394489",
+      "largeur": 1080,
+      "hauteur": 2400,
+      "format_origine": "PNG",
+      "octets": 154547,
+      "metier": "technicien",
+      "statut_reference": "retenue",
+      "date_recuperation": "2026-12-09",
+      "source_recuperation": {
+        "nature": "rendu original de la maquette interactive Évolution V1",
+        "methode": "PNG exporté dans Chrome et conservé octet pour octet.",
+        "conversation": "01a1f346-7836-7360-b937-94d10167213e",
+        "fichier_source": "demarrer-releve-v01.png"
+      },
+      "decision_fondateur": {
+        "nature": "validation_de_la_maquette_evolution_v1",
+        "extrait_exact": "Ok je valide la V1 d’Évolution",
+        "conversation": "01a1f346-7836-7360-b937-94d10167213e",
+        "date": "2026-12-09"
+      },
+      "controle_publication": {
+        "date": "2026-12-09",
+        "contenu": "Données de démonstration sur une forêt domaniale et une placette d’essai.",
+        "metadonnees": "En-tête et blocs PNG vérifiés. Aucun bloc de texte ou EXIF.",
+        "retouche": false
+      }
+    },
+    {
+      "identifiant": "technicien/terminer-releve-v01",
+      "chemin": "docs/maquettes/technicien/terminer-releve-v01.png",
+      "sha256": "93dcd55a915a82c49f7d6ac4c41338ab6a1f1dea86e19fe7dc110c27f7cbc19b",
+      "largeur": 1080,
+      "hauteur": 2400,
+      "format_origine": "PNG",
+      "octets": 165795,
+      "metier": "technicien",
+      "statut_reference": "retenue",
+      "date_recuperation": "2026-12-09",
+      "source_recuperation": {
+        "nature": "rendu original de la maquette interactive Évolution V1",
+        "methode": "PNG exporté dans Chrome et conservé octet pour octet.",
+        "conversation": "01a1f346-7836-7360-b937-94d10167213e",
+        "fichier_source": "terminer-releve-v01.png"
+      },
+      "decision_fondateur": {
+        "nature": "validation_de_la_maquette_evolution_v1",
+        "extrait_exact": "Ok je valide la V1 d’Évolution",
+        "conversation": "01a1f346-7836-7360-b937-94d10167213e",
+        "date": "2026-12-09"
+      },
+      "controle_publication": {
+        "date": "2026-12-09",
+        "contenu": "Données de démonstration sur une forêt domaniale et une placette d’essai.",
+        "metadonnees": "En-tête et blocs PNG vérifiés. Aucun bloc de texte ou EXIF.",
+        "retouche": false
+      }
+    },
+    {
+      "identifiant": "technicien/supprimer-placette-v01",
+      "chemin": "docs/maquettes/technicien/supprimer-placette-v01.png",
+      "sha256": "506f3d8be6fe5a6c920ec4e6a3a36b0c4e47650959e882e4a20ea021bc87a9c3",
+      "largeur": 1080,
+      "hauteur": 2400,
+      "format_origine": "PNG",
+      "octets": 190150,
+      "metier": "technicien",
+      "statut_reference": "retenue",
+      "date_recuperation": "2026-12-09",
+      "source_recuperation": {
+        "nature": "rendu original de la maquette interactive Évolution V1",
+        "methode": "PNG exporté dans Chrome et conservé octet pour octet.",
+        "conversation": "01a1f346-7836-7360-b937-94d10167213e",
+        "fichier_source": "supprimer-placette-v01.png"
+      },
+      "decision_fondateur": {
+        "nature": "validation_de_la_maquette_evolution_v1",
+        "extrait_exact": "Ok je valide la V1 d’Évolution",
+        "conversation": "01a1f346-7836-7360-b937-94d10167213e",
+        "date": "2026-12-09"
+      },
+      "controle_publication": {
+        "date": "2026-12-09",
+        "contenu": "Données de démonstration sur une forêt domaniale et une placette d’essai.",
+        "metadonnees": "En-tête et blocs PNG vérifiés. Aucun bloc de texte ou EXIF.",
+        "retouche": false
+      }
+    },
+    {
+      "identifiant": "technicien/hauteurs-manquantes-v01",
+      "chemin": "docs/maquettes/technicien/hauteurs-manquantes-v01.png",
+      "sha256": "ff6c7219313899d470fff9dbe4d3e2c9a4f3efea8d1a245297bcb3bd739d9577",
+      "largeur": 1080,
+      "hauteur": 2400,
+      "format_origine": "PNG",
+      "octets": 194216,
+      "metier": "technicien",
+      "statut_reference": "retenue",
+      "date_recuperation": "2026-12-09",
+      "source_recuperation": {
+        "nature": "rendu original de la maquette interactive Évolution V1",
+        "methode": "PNG exporté dans Chrome et conservé octet pour octet.",
+        "conversation": "01a1f346-7836-7360-b937-94d10167213e",
+        "fichier_source": "hauteurs-manquantes-v01.png"
+      },
+      "decision_fondateur": {
+        "nature": "validation_de_la_maquette_evolution_v1",
+        "extrait_exact": "Ok je valide la V1 d’Évolution",
+        "conversation": "01a1f346-7836-7360-b937-94d10167213e",
+        "date": "2026-12-09"
+      },
+      "controle_publication": {
+        "date": "2026-12-09",
+        "contenu": "Données de démonstration sur une forêt domaniale et une placette d’essai.",
+        "metadonnees": "En-tête et blocs PNG vérifiés. Aucun bloc de texte ou EXIF.",
+        "retouche": false
+      }
+    },
+    {
+      "identifiant": "technicien/reporter-rappel-v01",
+      "chemin": "docs/maquettes/technicien/reporter-rappel-v01.png",
+      "sha256": "287cedd13af7697034b476e0514f94012caa552248cfd7b21f397f2cb7525e5a",
+      "largeur": 1080,
+      "hauteur": 2400,
+      "format_origine": "PNG",
+      "octets": 200114,
+      "metier": "technicien",
+      "statut_reference": "retenue",
+      "date_recuperation": "2026-12-09",
+      "source_recuperation": {
+        "nature": "rendu original de la maquette interactive Évolution V1",
+        "methode": "PNG exporté dans Chrome et conservé octet pour octet.",
+        "conversation": "01a1f346-7836-7360-b937-94d10167213e",
+        "fichier_source": "reporter-rappel-v01.png"
+      },
+      "decision_fondateur": {
+        "nature": "validation_de_la_maquette_evolution_v1",
+        "extrait_exact": "Ok je valide la V1 d’Évolution",
+        "conversation": "01a1f346-7836-7360-b937-94d10167213e",
+        "date": "2026-12-09"
+      },
+      "controle_publication": {
+        "date": "2026-12-09",
+        "contenu": "Données de démonstration sur une forêt domaniale et une placette d’essai.",
+        "metadonnees": "En-tête et blocs PNG vérifiés. Aucun bloc de texte ou EXIF.",
         "retouche": false
       }
     }

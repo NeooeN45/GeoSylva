@@ -1,5 +1,11 @@
 # État d’intégration des maquettes et des deux parcours prioritaires
 
+**9 décembre 2026.** [Évolution V1](../maquettes/technicien/README.md) et les
+fenêtres de relevé associées sont intégrées. Les captures de la 3.0.0 (11) sur
+l’émulateur Android 16 couvrent les deux thèmes, le menu, le contexte avec
+clavier, les confirmations et les hauteurs manquantes. La validation du rendu
+installé revient au Fondateur.
+
 **23 novembre 2026.** L’[accueil Technicien de la 3.0.0](../maquettes/demarrage/README.md#accueil-technicien)
 est retenu comme référence. La proposition du même jour est archivée comme
 écartée.

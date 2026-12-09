@@ -15,7 +15,7 @@
     <string name="survey_preparation_consult_action">Consulter la placette</string>
     <string name="survey_preparation_start_failed">Le démarrage n’a pas abouti. Vos relevés sont conservés. Fermez cette fenêtre et vérifiez le statut avant de réessayer.</string>
     <string name="survey_preparation_context_title">Contexte du relevé</string>
-    <string name="survey_preparation_context_description">Renseignez ce que vous connaissez. Une information absente reste inconnue ; elle ne bloque pas la conservation de vos observations.</string>
+    <string name="survey_preparation_context_description">Renseignez les informations dont vous disposez. Vous pouvez compléter le contexte plus tard.</string>
     <string name="survey_preparation_context_read_only">Ce contexte est figé avec la version clôturée. Vous pouvez consulter chaque section.</string>
     <string name="survey_preparation_unknown">Non renseigné</string>
     <string name="survey_preparation_reference_known">Référence renseignée</string>

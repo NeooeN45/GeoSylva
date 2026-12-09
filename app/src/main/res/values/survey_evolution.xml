@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="survey_history_unspecified_purpose">Relevé</string>
+    <string name="survey_history_no_entries">Aucun relevé enregistré</string>
+    <string name="survey_history_no_entries_description">Le premier relevé apparaîtra ici avec sa date, son type et son état.</string>
+    <string name="survey_history_metadata">%1$s · %2$s</string>
+    <string name="survey_plot_actions">Actions de la placette</string>
+    <string name="survey_reorder_species">Réorganiser les essences</string>
+    <string name="survey_plot_delete_title">Supprimer la placette ?</string>
+    <string name="survey_plot_delete_description">La placette « %1$s » et toutes les tiges qu’elle contient seront supprimées.</string>
+    <string name="survey_plot_delete_active">Clôturez le relevé en cours avant de supprimer cette placette.</string>
+    <string name="survey_plot_delete_failed">La placette n’a pas pu être supprimée. Vérifiez l’état de ses relevés.</string>
+    <string name="survey_gps_activate">Activer le tracé GPS</string>
+    <string name="survey_heights_tarif">Le tarif %1$s nécessite des hauteurs pour calculer le volume.</string>
+    <string name="survey_heights_measure">Mesurer la hauteur</string>
+    <string name="survey_heights_report">Reporter le rappel</string>
+    <string name="survey_heights_report_question">Quand afficher de nouveau le rappel des hauteurs ?</string>
+    <string name="survey_heights_report_hours">%1$d h</string>
+    <plurals name="survey_stem_count">
+        <item quantity="one">%d tige</item>
+        <item quantity="other">%d tiges</item>
+    </plurals>
+    <plurals name="survey_heights_missing_classes">
+        <item quantity="one">%d classe de diamètre à renseigner</item>
+        <item quantity="other">%d classes de diamètre à renseigner</item>
+    </plurals>
+</resources>

@@ -57,3 +57,23 @@ La recette sur émulateur Android 16 a couvert les fonds Satellite et Plan, le
 menu d’outils, le zoom et la sélection de la parcelle ONF 23 de Lanmary. Le
 champ de nom reste accessible avec le clavier. La sélection est conservée à
 la rotation et les détails de la parcelle défilent dans le panneau.
+
+## Évolution de la placette
+
+Le Fondateur a validé le [comparatif Évolution V1](comparatif-evolution-v01.png)
+le 9 décembre 2026. Le comparatif montre à gauche l’écran Android de la
+placette 1 de Lanmary et à droite la proposition avec deux exemples de relevés
+clôturés. Les PNG originaux sont enregistrés avec leur empreinte dans le
+[manifeste](../MANIFESTE_IMAGES.json).
+
+| État de la V1 | Référence |
+|---|---|
+| Historique des relevés | [Clair](evolution-v01.png) · [Sombre](evolution-sombre-v01.png) · [Sans relevé](evolution-sans-releve-v01.png) |
+| Actions de la placette | [Menu](menu-placette-v01.png) · [Suppression](supprimer-placette-v01.png) |
+| Relevé | [Contexte](contexte-releve-v01.png) · [Démarrage](demarrer-releve-v01.png) · [Fin de saisie](terminer-releve-v01.png) |
+| Hauteurs | [Alerte](hauteurs-manquantes-v01.png) · [Choix du délai de rappel](reporter-rappel-v01.png) |
+
+Le type affiché reprend l’objectif déclaré dans le contexte du relevé. La
+mention « Relevé » couvre les campagnes sans objectif renseigné. La commande
+« Terminer » ouvre la synthèse après la mise en pause. L’action de clôture
+reste dans la synthèse.

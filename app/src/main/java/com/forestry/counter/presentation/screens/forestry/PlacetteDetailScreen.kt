@@ -40,9 +40,9 @@ import androidx.compose.material.icons.filled.Palette
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Straighten
 import androidx.compose.material.icons.filled.Description
-import androidx.compose.material.icons.filled.SwapVert
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.animation.expandHorizontally
 import androidx.compose.animation.shrinkHorizontally
@@ -80,11 +80,13 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.window.Dialog
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import com.forestry.counter.R
 import com.forestry.counter.domain.model.Essence
 import com.forestry.counter.domain.model.InventaireSession
@@ -100,6 +102,8 @@ import androidx.core.content.ContextCompat
 import com.forestry.counter.data.preferences.UserPreferencesManager
 import com.forestry.counter.presentation.components.AppMiniDialog
 import com.forestry.counter.presentation.components.LoadingState
+import com.forestry.counter.presentation.components.SurveyTone
+import com.forestry.counter.presentation.components.colors
 import com.forestry.counter.presentation.utils.rememberHapticFeedback
 import com.forestry.counter.presentation.utils.rememberSoundFeedback
 import kotlinx.coroutines.CancellationException
@@ -191,6 +195,7 @@ fun PlacetteDetailScreen(
     var showEssenceActionsDialog by remember { mutableStateOf(false) }
     var deleteTargetEssenceCode by remember { mutableStateOf<String?>(null) }
     var showDeletePlacetteDialog by remember { mutableStateOf(false) }
+    var deletionPending by remember(placetteId) { mutableStateOf(false) }
     var showMoreMenu by remember { mutableStateOf(false) }
     var searchActive by remember { mutableStateOf(false) }
     var searchQuery  by remember { mutableStateOf("") }
@@ -211,6 +216,9 @@ fun PlacetteDetailScreen(
     }
     val sessionsState by sessionsFlow.collectAsStateWithLifecycle(initialValue = null)
     val sessions = sessionsState.orEmpty()
+    val scopeGeneration = identityRepository?.sessionGeneration?.collectAsStateWithLifecycle()?.value
+    var contextRevision by remember(placetteId, scopeGeneration) { mutableIntStateOf(0) }
+    val hasActiveSurvey = sessions.any { it.deletedAt == null && it.martelageState in MartelageStates.ACTIVE }
     val selection = remember(sessionsState, parcelleId, placetteId, sessionRepository) {
         selectEssenceSession(sessions, parcelleId, if (sessionRepository != null) placetteId else null)
     }
@@ -277,7 +285,7 @@ fun PlacetteDetailScreen(
     var reorderMode by remember { mutableStateOf(false) }
     var draggingCode by remember { mutableStateOf<String?>(null) }
     var dragAccum by remember { mutableStateOf(0f) }
-    var selectedTab by remember { mutableIntStateOf(0) }
+    var selectedTab by rememberSaveable(placetteId) { mutableIntStateOf(0) }
     val density = LocalDensity.current
     val itemStepPx = with(density) { (84.dp + 12.dp).toPx() }
 
@@ -405,9 +413,9 @@ fun PlacetteDetailScreen(
                             style = MaterialTheme.typography.titleLarge
                         )
                         val essencesCount = presentEssences.size
-                        val subtitle = stringResource(
-                            R.string.placette_essences_subtitle_format, tiges.size, essencesCount
-                        )
+                        val subtitle = stringResource(R.string.survey_history_metadata,
+                            pluralStringResource(R.plurals.survey_stem_count, tiges.size, tiges.size),
+                            pluralStringResource(R.plurals.species_count, essencesCount, essencesCount))
                         Text(
                             subtitle,
                             maxLines = 1,
@@ -440,61 +448,44 @@ fun PlacetteDetailScreen(
                             contentDescription = stringResource(R.string.search_essences)
                         )
                     }
-                    // Menu overflow : actions de gestion
                     Box {
-                        IconButton(onClick = { showMoreMenu = true }) {
-                            Icon(Icons.Default.MoreVert, contentDescription = null)
+                        IconButton(onClick = { playClickFeedback(); showMoreMenu = true }) {
+                            Icon(Icons.Default.MoreVert, contentDescription = stringResource(R.string.survey_plot_actions))
                         }
-                        DropdownMenu(
+                        PlacetteActionsMenu(
                             expanded = showMoreMenu,
-                            onDismissRequest = { showMoreMenu = false }
-                        ) {
-                            // ── Actions de gestion ──
-                            DropdownMenuItem(
-                                text = { Text(stringResource(R.string.reorder)) },
-                                leadingIcon = { Icon(Icons.Default.SwapVert, contentDescription = stringResource(R.string.cd_swap)) },
-                                onClick = {
-                                    showMoreMenu = false
-                                    playClickFeedback()
-                                    if (canRecord) reorderMode = !reorderMode
-                                    else scope.launch { snackbar.showSnackbar(context.getString(R.string.martelage_plot_start_required)) }
-                                    if (reorderMode && orderOverride.isEmpty()) orderOverride = displayEssenceOrder()
+                            canReorder = canRecord && presentEssences.isNotEmpty(),
+                            onDismiss = { showMoreMenu = false },
+                            onReorder = {
+                                showMoreMenu = false
+                                playClickFeedback()
+                                selectedTab = 0
+                                reorderMode = !reorderMode
+                                if (reorderMode && orderOverride.isEmpty()) orderOverride = displayEssenceOrder()
+                            },
+                            onPhoto = {
+                                showMoreMenu = false
+                                playClickFeedback()
+                                val hasCameraPermission = ContextCompat.checkSelfPermission(
+                                    context, Manifest.permission.CAMERA
+                                ) == PackageManager.PERMISSION_GRANTED
+                                if (hasCameraPermission) {
+                                    val photoDir = getPlacettePhotoDir(context, placetteId)
+                                    val newFile = File(photoDir, "${UUID.randomUUID()}.jpg")
+                                    val uri = FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", newFile)
+                                    pendingPhotoFile = newFile
+                                    photoLauncher.launch(uri)
+                                } else {
+                                    pendingCameraLaunch = true
+                                    cameraPermissionLauncher.launch(Manifest.permission.CAMERA)
                                 }
-                            )
-                            DropdownMenuItem(
-                                text = { Text(stringResource(R.string.photo_take)) },
-                                leadingIcon = { Icon(Icons.Default.CameraAlt, contentDescription = stringResource(R.string.cd_camera)) },
-                                onClick = {
-                                    showMoreMenu = false
-                                    playClickFeedback()
-                                    val hasCameraPermission = ContextCompat.checkSelfPermission(
-                                        context, Manifest.permission.CAMERA
-                                    ) == PackageManager.PERMISSION_GRANTED
-                                    if (hasCameraPermission) {
-                                        val photoDir = getPlacettePhotoDir(context, placetteId)
-                                        val newFile = File(photoDir, "${UUID.randomUUID()}.jpg")
-                                        val uri = FileProvider.getUriForFile(
-                                            context, "${context.packageName}.fileprovider", newFile
-                                        )
-                                        pendingPhotoFile = newFile
-                                        photoLauncher.launch(uri)
-                                    } else {
-                                        pendingCameraLaunch = true
-                                        cameraPermissionLauncher.launch(Manifest.permission.CAMERA)
-                                    }
-                                }
-                            )
-                            HorizontalDivider()
-                            DropdownMenuItem(
-                                text = { Text(stringResource(R.string.delete_placette), color = MaterialTheme.colorScheme.error) },
-                                leadingIcon = { Icon(Icons.Default.Delete, contentDescription = stringResource(R.string.cd_delete), tint = MaterialTheme.colorScheme.error) },
-                                onClick = {
-                                    showMoreMenu = false
-                                    playClickFeedback()
-                                    showDeletePlacetteDialog = true
-                                }
-                            )
-                        }
+                            },
+                            onDelete = {
+                                showMoreMenu = false
+                                playClickFeedback()
+                                showDeletePlacetteDialog = true
+                            },
+                        )
                     }
                 }
             )
@@ -523,16 +514,13 @@ fun PlacetteDetailScreen(
                     onOpenSessionSynthesis = onOpenSessionSynthesis,
                     onFeedback = ::playClickFeedback,
                     modifier = Modifier.padding(bottom = 8.dp),
+                    onContextUpdated = { contextRevision++ },
                 )
             } else {
                 TextButton(onClick = { playClickFeedback(); onNavigateToMartelage(parcelleId, placetteId) }) {
                     Icon(Icons.Default.Description, contentDescription = null, modifier = Modifier.size(18.dp))
                     Text(stringResource(R.string.martelage_synthesis_title), modifier = Modifier.padding(start = 6.dp))
                 }
-            }
-
-            if (sessionRepository != null) {
-                MartelageGpsTracking(selection.session)
             }
 
             // ── TabRow : Essences / Évolution ──────────────────────────────────────
@@ -543,11 +531,15 @@ fun PlacetteDetailScreen(
             ) {
                 Tab(
                     selected = selectedTab == 0,
+                    modifier = Modifier.clip(RoundedCornerShape(topStart = 12.dp, topEnd = 12.dp))
+                        .background(if (selectedTab == 0) SurveyTone.FOREST.colors().first else Color.Transparent),
                     onClick = { playClickFeedback(); selectedTab = 0 },
                     text = { Text(stringResource(R.string.placette_tab_essences)) }
                 )
                 Tab(
                     selected = selectedTab == 1,
+                    modifier = Modifier.clip(RoundedCornerShape(topStart = 12.dp, topEnd = 12.dp))
+                        .background(if (selectedTab == 1) SurveyTone.FOREST.colors().first else Color.Transparent),
                     onClick = { playClickFeedback(); selectedTab = 1 },
                     text = { Text(stringResource(R.string.placette_tab_evolution)) }
                 )
@@ -805,17 +797,21 @@ fun PlacetteDetailScreen(
                 }
             }
                     } // fin tab 0 Column
-                    1 -> PlacetteEvolutionTab(
-                        tiges = allTiges,
-                        allEssences = allEssences,
-                        sessions = sessions,
-                        onOpenSession = { sid -> onOpenSessionSynthesis?.invoke(parcelleId, placetteId, sid) },
-                        animationsEnabled = animationsEnabled,
-                        onYearClick = { clickedYear ->
-                            playClickFeedback()
-                            onNavigateToEvolution?.invoke(parcelleId, placetteId, clickedYear)
-                        }
-                    )
+                    1 -> key(scopeGeneration) {
+                        PlacetteEvolutionTab(
+                            tiges = allTiges,
+                            allEssences = allEssences,
+                            sessions = sessions,
+                            surveyContextRepository = surveyContextRepository,
+                            contextRevision = contextRevision,
+                            onOpenSession = onOpenSessionSynthesis?.let { open -> { sid -> open(parcelleId, placetteId, sid) } },
+                            animationsEnabled = animationsEnabled,
+                            onYearClick = { clickedYear ->
+                                playClickFeedback()
+                                onNavigateToEvolution?.invoke(parcelleId, placetteId, clickedYear)
+                            },
+                        )
+                    }
                 }
             } // fin tab Crossfade
         }
@@ -1013,29 +1009,29 @@ fun PlacetteDetailScreen(
     }
 
     if (showDeletePlacetteDialog) {
-        val uses = tiges.size
-        AppMiniDialog(
-            onDismissRequest = { showDeletePlacetteDialog = false },
-            animationsEnabled = animationsEnabled,
-            icon = Icons.Default.Delete,
-            title = stringResource(R.string.delete_placette_title),
-            description = stringResource(R.string.delete_placette_confirm_format, uses),
-            confirmText = stringResource(R.string.delete),
-            dismissText = stringResource(R.string.cancel),
-            confirmIsDestructive = true,
+        PlacetteDeleteDialog(
+            name = placetteName?.takeIf { it.isNotBlank() } ?: placetteId.take(8),
+            hasActiveSurvey = hasActiveSurvey,
+            canDelete = sessionsState != null && !hasActiveSurvey,
+            busy = deletionPending,
+            onDismiss = { if (!deletionPending) showDeletePlacetteDialog = false },
             onConfirm = {
-                scope.launch {
-                    try {
-                        tigeRepository.deleteTigesByPlacette(placetteId)
-                        placetteRepository.deletePlacette(placetteId)
-                        showDeletePlacetteDialog = false
-                        onNavigateBack()
-                    } catch (e: Exception) {
-                        showDeletePlacetteDialog = false
-                        snackbar.showSnackbar(e.message ?: context.getString(R.string.error))
+                if (!deletionPending) {
+                    deletionPending = true
+                    scope.launch {
+                        try {
+                            placetteRepository.deletePlacette(placetteId)
+                            showDeletePlacetteDialog = false
+                            onNavigateBack()
+                        } catch (cancelled: CancellationException) {
+                            throw cancelled
+                        } catch (_: Exception) {
+                            showDeletePlacetteDialog = false
+                            snackbar.showSnackbar(context.getString(R.string.survey_plot_delete_failed))
+                        } finally { deletionPending = false }
                     }
                 }
-            }
+            },
         )
     }
 
@@ -1222,7 +1218,9 @@ private fun PlacetteEvolutionTab(
     tiges: List<Tige>,
     allEssences: List<Essence>,
     sessions: List<InventaireSession>,
-    onOpenSession: (String) -> Unit,
+    surveyContextRepository: SurveyContextRepository?,
+    contextRevision: Int,
+    onOpenSession: ((String) -> Unit)?,
     animationsEnabled: Boolean,
     onYearClick: (Int) -> Unit = {},
 ) {
@@ -1241,54 +1239,19 @@ private fun PlacetteEvolutionTab(
                     .get(java.util.Calendar.YEAR)
             }.toSortedMap(reverseOrder())
     }
-    if (managed.isEmpty() && legacyByYear.isEmpty()) {
-        Column(Modifier.fillMaxSize().padding(24.dp), horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.Center) {
-            Icon(Icons.Default.Description, contentDescription = null,
-                tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(48.dp))
-            Spacer(Modifier.height(12.dp))
-            Text(stringResource(R.string.placette_evolution_empty), style = MaterialTheme.typography.titleMedium)
-            Spacer(Modifier.height(4.dp))
-            Text(stringResource(R.string.placette_evolution_empty_desc), style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+    val liveBySession = remember(tiges) { tiges.filter { it.deletedAt == null }.groupBy { it.sessionId } }
+    LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp),
+        contentPadding = PaddingValues(top = 4.dp, bottom = 80.dp)) {
+        item {
+            Text(stringResource(R.string.martelage_plot_history_title), style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.Bold)
         }
-        return
-    }
-    LazyColumn(verticalArrangement = Arrangement.spacedBy(12.dp), contentPadding = PaddingValues(bottom = 80.dp)) {
-        if (managed.isNotEmpty()) item {
-            Text(stringResource(R.string.martelage_plot_history_title), style = MaterialTheme.typography.titleSmall,
-                color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold)
+        if (managed.isEmpty() && legacyByYear.isEmpty()) item {
+            EmptySurveyHistory()
         }
         items(managed, key = { "session-${it.sessionId}" }) { session ->
-            val ownTrees = tiges.filter { it.deletedAt == null && it.sessionId == session.sessionId }
-            val state = when (session.martelageState) {
-                MartelageStates.RUNNING -> stringResource(R.string.martelage_session_running)
-                MartelageStates.PAUSED -> stringResource(R.string.martelage_session_paused)
-                else -> stringResource(R.string.martelage_session_closed)
-            }
-            Card(shape = MaterialTheme.shapes.large, modifier = Modifier.fillMaxWidth()) {
-                Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.SpaceBetween) {
-                        Text(remember(session.dateDebut) {
-                            java.text.DateFormat.getDateTimeInstance(java.text.DateFormat.SHORT, java.text.DateFormat.SHORT)
-                                .format(java.util.Date(session.dateDebut))
-                        }, style = MaterialTheme.typography.titleSmall)
-                        Text(state, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary)
-                    }
-                    Text(stringResource(R.string.martelage_session_revision, session.revisionNumber),
-                        style = MaterialTheme.typography.bodySmall)
-                    Text(stringResource(R.string.martelage_plot_history_count,
-                        ownTrees.size, ownTrees.map { it.essenceCode }.distinct().size), style = MaterialTheme.typography.bodyMedium)
-                    if (session.martelageState != MartelageStates.RUNNING) {
-                        TextButton(onClick = { onOpenSession(session.sessionId) }) {
-                            Icon(Icons.Default.Description, contentDescription = null, modifier = Modifier.size(18.dp))
-                            Text(stringResource(R.string.martelage_synthesis_title), modifier = Modifier.padding(start = 6.dp))
-                        }
-                    }
-                }
-            }
+            val ownTrees = liveBySession[session.sessionId].orEmpty()
+            SurveyHistoryCard(session, ownTrees, surveyContextRepository, contextRevision, onOpenSession)
         }
         if (legacyByYear.isNotEmpty()) item {
             Text(stringResource(R.string.martelage_plot_history_legacy), style = MaterialTheme.typography.titleSmall,

@@ -36,6 +36,7 @@ class FakePlacetteDao : PlacetteDao {
         if (idx >= 0) data[idx] = data[idx].copy(deletedAt = timestamp)
     }
     override suspend fun deletePlacetteById(id: String, timestamp: Long) = deletePlacette(id, timestamp)
+    override suspend fun deleteTigesOfPlacette(parcelleId: String, placetteId: String, timestamp: Long) = Unit
     override suspend fun deletePlacettesByParcelle(parcelleId: String, timestamp: Long) {
         data.indices.forEach { i ->
             if (data[i].parcelleOwnerId == parcelleId) data[i] = data[i].copy(deletedAt = timestamp)

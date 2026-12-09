@@ -73,6 +73,8 @@ import androidx.core.content.ContextCompat
 import com.forestry.counter.R
 import com.forestry.counter.presentation.components.AppMiniDialog
 import com.forestry.counter.presentation.components.HeightClassInputField
+import com.forestry.counter.presentation.components.SurveyHeightReminderDialog
+import com.forestry.counter.presentation.components.SurveyMissingHeightsDialog
 import com.forestry.counter.presentation.components.TreeHeightMeasureDialog
 import com.forestry.counter.presentation.components.WoodQualityDialog
 import com.forestry.counter.presentation.components.TipCard
@@ -468,9 +470,6 @@ fun EssenceDiamScreen(
     BackHandler {
         safeNavigateBack()
     }
-
-    // Compteurs de hauteurs au niveau composable (utilisés dans le Scaffold et les dialogues)
-    val heightTotalPopulated = populatedClasses.size
 
     // Hauteur globales / par classe de diamètre pour cette essence
     var showHeightDialog by remember { mutableStateOf(false) }
@@ -902,7 +901,7 @@ fun EssenceDiamScreen(
     }
 
     // Dialogue de configuration des hauteurs (amélioré)
-    if (showHeightDialog && calculator != null && canWrite) {
+    if (showHeightDialog && !showHeightMeasureDialog && calculator != null && canWrite) {
         val invalidHeightInput = hasInvalidHeightInput(populatedClasses.map { heightByClassInput[it] ?: "" })
         AppMiniDialog(
             onDismissRequest = { showHeightDialog = false },
@@ -1133,126 +1132,51 @@ fun EssenceDiamScreen(
     }
 
     if (showMissingHeightsDialog && canWrite) {
-        val list = missingHeightClasses
-        val tarifLabel = activeTarifMethod?.label ?: ""
-        val descText = if (tarifRequiresHeight && tarifLabel.isNotBlank()) {
-            stringResource(R.string.mandatory_heights_desc_tarif, tarifLabel)
-        } else {
-            stringResource(R.string.mandatory_heights_desc)
+        fun configureHeights(measure: Boolean) {
+            showMissingHeightsDialog = false
+            val fixed = heightModes
+                .filter {
+                    it.essence.equals(essenceCode, true) &&
+                        it.mode.uppercase(Locale.getDefault()) == "FIXED" &&
+                        it.fixed != null && it.fixed > 0.0
+                }
+                .associate { it.diamClass to (it.fixed ?: 0.0) }
+            val manual = martelageHeights[normalizedEssenceCode].orEmpty()
+            heightByClassInput.clear()
+            populatedClasses.forEach { diameter ->
+                val measured = tigesByDiamClass[diameter].orEmpty().mapNotNull { it.hauteurM }
+                    .takeIf { it.isNotEmpty() }?.average()
+                val value = if (selectedSession.managed) measured else manual[diameter] ?: fixed[diameter]
+                if (value != null && value > 0.0) heightByClassInput[diameter] = value.toString()
+            }
+            showHeightDialog = true
+            showHeightMeasureDialog = measure
         }
-        AppMiniDialog(
-            onDismissRequest = { showMissingHeightsDialog = false },
-            animationsEnabled = animationsEnabled,
-            icon = Icons.Default.Warning,
-            title = stringResource(R.string.mandatory_heights_title) + " — $essenceName",
-            description = descText,
-            confirmText = stringResource(R.string.configure_heights),
-            dismissText = stringResource(R.string.mandatory_heights_skip),
-            dismissColor = androidx.compose.ui.graphics.Color(0xFF2E7D32),
-            neutralText = stringResource(R.string.mandatory_heights_snooze_title),
-            onDismiss = {
+        SurveyMissingHeightsDialog(
+            essenceName = essenceName,
+            tarifLabel = activeTarifMethod?.label.orEmpty(),
+            missingClasses = missingHeightClasses,
+            onDismiss = { showMissingHeightsDialog = false },
+            onConfigure = { configureHeights(measure = false) },
+            onMeasure = { configureHeights(measure = true) },
+            onSkip = {
                 showMissingHeightsDialog = false
                 skipMissingHeightsPrompt = true
                 onNavigateBack()
             },
-            onNeutral = {
+            onSnooze = {
                 showMissingHeightsDialog = false
                 snoozeHours = 1
                 showSnoozeHeightsDialog = true
             },
-            onConfirm = {
-                showMissingHeightsDialog = false
-                val fixed = heightModes
-                    .filter {
-                        it.essence.equals(essenceCode, true) &&
-                            it.mode.uppercase(Locale.getDefault()) == "FIXED" &&
-                            it.fixed != null && it.fixed > 0.0
-                    }
-                    .associate { it.diamClass to (it.fixed ?: 0.0) }
-                val manual = martelageHeights[normalizedEssenceCode].orEmpty()
-                heightByClassInput.clear()
-                populatedClasses.forEach { d ->
-                    val measured = tigesByDiamClass[d].orEmpty().mapNotNull { it.hauteurM }.takeIf { it.isNotEmpty() }?.average()
-                    val v = if (selectedSession.managed) measured else manual[d] ?: fixed[d]
-                    if (v != null && v > 0.0) heightByClassInput[d] = v.toString()
-                }
-                showHeightDialog = true
-            }
-        ) {
-            // Contenu amélioré : barre de progression + chips des classes manquantes
-            if (list.isNotEmpty()) {
-                val configured = heightTotalPopulated - list.size
-                val progress = if (heightTotalPopulated > 0) configured.toFloat() / heightTotalPopulated else 0f
-                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    // Barre de progression classes configurées / total
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(8.dp)
-                    ) {
-                        LinearProgressIndicator(
-                            progress = progress,
-                            modifier = Modifier.weight(1f).height(6.dp),
-                            color = if (progress >= 1f) MaterialTheme.colorScheme.primary
-                                    else MaterialTheme.colorScheme.error,
-                            trackColor = MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.3f)
-                        )
-                        Text(
-                            "$configured / $heightTotalPopulated",
-                            style = MaterialTheme.typography.labelMedium,
-                            fontWeight = FontWeight.Bold,
-                            color = if (configured < heightTotalPopulated) MaterialTheme.colorScheme.error
-                                    else MaterialTheme.colorScheme.primary
-                        )
-                    }
-                    // Classes manquantes
-                    Surface(
-                        color = MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.35f),
-                        shape = RoundedCornerShape(10.dp)
-                    ) {
-                        Column(
-                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
-                            verticalArrangement = Arrangement.spacedBy(4.dp)
-                        ) {
-                            Row(
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(6.dp)
-                            ) {
-                                Icon(
-                                    Icons.Default.Height,
-                                    contentDescription = stringResource(R.string.cd_height),
-                                    modifier = Modifier.size(14.dp),
-                                    tint = MaterialTheme.colorScheme.error
-                                )
-                                Text(
-                                    "${list.size} / $heightTotalPopulated",
-                                    style = MaterialTheme.typography.labelMedium,
-                                    fontWeight = FontWeight.SemiBold,
-                                    color = MaterialTheme.colorScheme.onErrorContainer
-                                )
-                            }
-                            Text(
-                                list.joinToString("  ·  ") { d -> "$d cm" },
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onErrorContainer.copy(alpha = 0.85f),
-                                maxLines = 2,
-                                overflow = TextOverflow.Ellipsis
-                            )
-                        }
-                    }
-                }
-            }
-        }
+        )
     }
 
     if (showSnoozeHeightsDialog && canWrite) {
-        AppMiniDialog(
-            onDismissRequest = { showSnoozeHeightsDialog = false },
-            animationsEnabled = animationsEnabled,
-            icon = Icons.Default.Warning,
-            title = stringResource(R.string.mandatory_heights_snooze_title),
-            description = stringResource(R.string.mandatory_heights_desc),
-            confirmText = stringResource(R.string.validate),
-            dismissText = stringResource(R.string.cancel),
+        SurveyHeightReminderDialog(
+            hours = snoozeHours,
+            onSelect = { snoozeHours = it },
+            onDismiss = { showSnoozeHeightsDialog = false },
             onConfirm = {
                 val hours = snoozeHours.coerceAtLeast(1)
                 showSnoozeHeightsDialog = false
@@ -1262,23 +1186,8 @@ fun EssenceDiamScreen(
                     snackbar.showSnackbar(appContext.getString(R.string.mandatory_heights_snoozed_format, hours))
                 }
                 onNavigateBack()
-            }
-        ) {
-            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                listOf(1, 4, 24).forEach { hours ->
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(8.dp)
-                    ) {
-                        RadioButton(
-                            selected = snoozeHours == hours,
-                            onClick = { snoozeHours = hours }
-                        )
-                        Text(stringResource(R.string.mandatory_heights_snooze_format, hours))
-                    }
-                }
-            }
-        }
+            },
+        )
     }
 
     if (showSpecialDialog && specialType != null && canWrite) {

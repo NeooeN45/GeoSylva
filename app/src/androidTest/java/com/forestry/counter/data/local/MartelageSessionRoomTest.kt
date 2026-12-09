@@ -415,8 +415,10 @@ class MartelageSessionRoomTest {
             trees.insertTige(tree("TEST-protected"))
             assertTrue(runCatching { plotRepository.deletePlacette("TEST-plot") }.isFailure)
             assertNotNull(database.placetteDao().getPlacetteById("TEST-plot"))
+            assertNotNull(database.tigeDao().getTigeById("TEST-protected"))
             sessions.pauseMartelage(running.sessionId)
             assertTrue(runCatching { plotRepository.deletePlacette("TEST-plot") }.isFailure)
+            assertNotNull(database.tigeDao().getTigeById("TEST-protected"))
             assertTrue(runCatching { plotRepository.deletePlacettesByParcelle("TEST-parcel") }.isFailure)
             assertNotNull(database.placetteDao().getPlacetteById("TEST-plot-2"))
             plotRepository.deletePlacette("TEST-plot-2")
@@ -424,6 +426,7 @@ class MartelageSessionRoomTest {
             val closed = sessions.closeMartelage(running.sessionId, null)
             plotRepository.deletePlacette("TEST-plot")
             assertNull(database.placetteDao().getPlacetteById("TEST-plot"))
+            assertNull(database.tigeDao().getTigeById("TEST-protected"))
             assertEquals(closed.closedSnapshotJson, sessions.getById(running.sessionId)!!.closedSnapshotJson)
             assertEquals(listOf("TEST-protected"), sessions.getClosedSnapshot(running.sessionId)!!.tiges.map { it.id })
         }

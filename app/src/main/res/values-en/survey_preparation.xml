@@ -15,7 +15,7 @@
     <string name="survey_preparation_consult_action">View the plot</string>
     <string name="survey_preparation_start_failed">The survey did not start. Your observations are preserved. Close this window and check the status before retrying.</string>
     <string name="survey_preparation_context_title">Survey context</string>
-    <string name="survey_preparation_context_description">Enter what you know. Missing information remains unknown and does not prevent your observations from being preserved.</string>
+    <string name="survey_preparation_context_description">Enter the information you have. You can complete this context later.</string>
     <string name="survey_preparation_context_read_only">This context is frozen with the closed version. You can view each section.</string>
     <string name="survey_preparation_unknown">Not specified</string>
     <string name="survey_preparation_reference_known">Reference provided</string>

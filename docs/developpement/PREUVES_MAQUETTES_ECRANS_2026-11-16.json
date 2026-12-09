@@ -7,12 +7,12 @@
   "branche": "docs/decompte-maquettes-ecrans-2026-11-16",
   "source_tests_historique": "8ea8cde4b9c7a283e4404c45f39298ed5375af26",
   "nouveaux_tests_ou_essais": false,
-  "nombre_references": 129,
-  "nombre_references_de_travail": 112,
+  "nombre_references": 140,
+  "nombre_references_de_travail": 113,
   "compteurs": {
     "toutes_references": {
       "technicien": {
-        "codé et raccordé aux données": 11,
+        "codé et raccordé aux données": 22,
         "codé sans données": 1,
         "non codé": 7,
         "à rattacher": 0
@@ -38,7 +38,7 @@
     },
     "references_de_travail": {
       "technicien": {
-        "codé et raccordé aux données": 11,
+        "codé et raccordé aux données": 12,
         "codé sans données": 1,
         "non codé": 4,
         "à rattacher": 0
@@ -8346,6 +8346,490 @@
       "essai_appareil_physique": "aucune preuve",
       "image_originale_chemin": "docs/maquettes/technicien/choisir-une-parcelle-v02.png",
       "image_originale_sha256": "d6c10008806fc13eef35fb891a5c1987a58003dc71eaba7171612a4535d13645"
+    },
+    {
+      "id": "technicien/comparatif-evolution-v01",
+      "famille": "technicien",
+      "numero": 1,
+      "titre": "Évolution de la placette · comparatif V1",
+      "metier": "technicien",
+      "statut_reference": "retenue_decision_sourcee",
+      "reference_de_travail": true,
+      "ecran_kotlin": "app/src/main/java/com/forestry/counter/presentation/screens/forestry/PlacetteDetailScreen.kt",
+      "ligne_ecran": null,
+      "etat": "codé et raccordé aux données",
+      "verification": [
+        "contrôle d’intégrité PNG",
+        "comparaison sur émulateur Android 16 en clair et sombre"
+      ],
+      "navigation": "Forêts → Lanmary → parcelle 23 → placette → Évolution ou fenêtre de la placette.",
+      "donnees": "Démonstration locale. Les lignes d’historique clôturées de la maquette illustrent les états.",
+      "preuves_code": [],
+      "preuves_tests_supports": [],
+      "sources_identite": [
+        {
+          "nature": "rendu original de la maquette interactive Évolution V1",
+          "methode": "PNG exporté dans Chrome et conservé octet pour octet.",
+          "conversation": "01a1f346-7836-7360-b937-94d10167213e",
+          "fichier_source": "comparatif-evolution-v01.png"
+        }
+      ],
+      "decisions_sourcees": [
+        {
+          "nature": "validation_de_la_maquette_evolution_v1",
+          "extrait_exact": "Ok je valide la V1 d’Évolution",
+          "conversation": "01a1f346-7836-7360-b937-94d10167213e",
+          "date": "2026-12-09"
+        }
+      ],
+      "limites": [
+        "La comparaison visuelle utilise l’émulateur Android 16. Le rendu installé est soumis à la revue du Fondateur."
+      ],
+      "image_originale_locale": "présente",
+      "conformite_visuelle": "comparée sur émulateur Android 16",
+      "essai_appareil_physique": "aucune preuve",
+      "image_originale_chemin": "docs/maquettes/technicien/comparatif-evolution-v01.png",
+      "image_originale_sha256": "0a41e93db573e6e73fa42b9b745b55460f32f7826e751c598eeb22984608ae0f"
+    },
+    {
+      "id": "technicien/evolution-v01",
+      "famille": "technicien",
+      "numero": 1,
+      "titre": "Évolution de la placette · thème clair",
+      "metier": "technicien",
+      "statut_reference": "retenue_decision_sourcee",
+      "reference_de_travail": false,
+      "ecran_kotlin": "app/src/main/java/com/forestry/counter/presentation/screens/forestry/PlacetteDetailScreen.kt",
+      "ligne_ecran": null,
+      "etat": "codé et raccordé aux données",
+      "verification": [
+        "contrôle d’intégrité PNG",
+        "comparaison sur émulateur Android 16 en clair et sombre"
+      ],
+      "navigation": "Forêts → Lanmary → parcelle 23 → placette → Évolution ou fenêtre de la placette.",
+      "donnees": "Démonstration locale. Les lignes d’historique clôturées de la maquette illustrent les états.",
+      "preuves_code": [],
+      "preuves_tests_supports": [],
+      "sources_identite": [
+        {
+          "nature": "rendu original de la maquette interactive Évolution V1",
+          "methode": "PNG exporté dans Chrome et conservé octet pour octet.",
+          "conversation": "01a1f346-7836-7360-b937-94d10167213e",
+          "fichier_source": "evolution-v01.png"
+        }
+      ],
+      "decisions_sourcees": [
+        {
+          "nature": "validation_de_la_maquette_evolution_v1",
+          "extrait_exact": "Ok je valide la V1 d’Évolution",
+          "conversation": "01a1f346-7836-7360-b937-94d10167213e",
+          "date": "2026-12-09"
+        }
+      ],
+      "limites": [
+        "La comparaison visuelle utilise l’émulateur Android 16. Le rendu installé est soumis à la revue du Fondateur."
+      ],
+      "image_originale_locale": "présente",
+      "conformite_visuelle": "comparée sur émulateur Android 16",
+      "essai_appareil_physique": "aucune preuve",
+      "image_originale_chemin": "docs/maquettes/technicien/evolution-v01.png",
+      "image_originale_sha256": "e71233f6981be947a1a44e6bcfc11e3a749e923c5dd66caa3fab025eae6b456f"
+    },
+    {
+      "id": "technicien/evolution-sombre-v01",
+      "famille": "technicien",
+      "numero": 1,
+      "titre": "Évolution de la placette · thème sombre",
+      "metier": "technicien",
+      "statut_reference": "retenue_decision_sourcee",
+      "reference_de_travail": false,
+      "ecran_kotlin": "app/src/main/java/com/forestry/counter/presentation/screens/forestry/PlacetteDetailScreen.kt",
+      "ligne_ecran": null,
+      "etat": "codé et raccordé aux données",
+      "verification": [
+        "contrôle d’intégrité PNG",
+        "comparaison sur émulateur Android 16 en clair et sombre"
+      ],
+      "navigation": "Forêts → Lanmary → parcelle 23 → placette → Évolution ou fenêtre de la placette.",
+      "donnees": "Démonstration locale. Les lignes d’historique clôturées de la maquette illustrent les états.",
+      "preuves_code": [],
+      "preuves_tests_supports": [],
+      "sources_identite": [
+        {
+          "nature": "rendu original de la maquette interactive Évolution V1",
+          "methode": "PNG exporté dans Chrome et conservé octet pour octet.",
+          "conversation": "01a1f346-7836-7360-b937-94d10167213e",
+          "fichier_source": "evolution-sombre-v01.png"
+        }
+      ],
+      "decisions_sourcees": [
+        {
+          "nature": "validation_de_la_maquette_evolution_v1",
+          "extrait_exact": "Ok je valide la V1 d’Évolution",
+          "conversation": "01a1f346-7836-7360-b937-94d10167213e",
+          "date": "2026-12-09"
+        }
+      ],
+      "limites": [
+        "La comparaison visuelle utilise l’émulateur Android 16. Le rendu installé est soumis à la revue du Fondateur."
+      ],
+      "image_originale_locale": "présente",
+      "conformite_visuelle": "comparée sur émulateur Android 16",
+      "essai_appareil_physique": "aucune preuve",
+      "image_originale_chemin": "docs/maquettes/technicien/evolution-sombre-v01.png",
+      "image_originale_sha256": "77ddab70f9f0ea58ff7a721440c0e88ac19bbfb2c28bf27ea7cec9f0a14c74b7"
+    },
+    {
+      "id": "technicien/evolution-sans-releve-v01",
+      "famille": "technicien",
+      "numero": 1,
+      "titre": "Évolution · état sans relevé",
+      "metier": "technicien",
+      "statut_reference": "retenue_decision_sourcee",
+      "reference_de_travail": false,
+      "ecran_kotlin": "app/src/main/java/com/forestry/counter/presentation/screens/forestry/PlacetteDetailScreen.kt",
+      "ligne_ecran": null,
+      "etat": "codé et raccordé aux données",
+      "verification": [
+        "contrôle d’intégrité PNG",
+        "comparaison sur émulateur Android 16 en clair et sombre"
+      ],
+      "navigation": "Forêts → Lanmary → parcelle 23 → placette → Évolution ou fenêtre de la placette.",
+      "donnees": "Démonstration locale. Les lignes d’historique clôturées de la maquette illustrent les états.",
+      "preuves_code": [],
+      "preuves_tests_supports": [],
+      "sources_identite": [
+        {
+          "nature": "rendu original de la maquette interactive Évolution V1",
+          "methode": "PNG exporté dans Chrome et conservé octet pour octet.",
+          "conversation": "01a1f346-7836-7360-b937-94d10167213e",
+          "fichier_source": "evolution-sans-releve-v01.png"
+        }
+      ],
+      "decisions_sourcees": [
+        {
+          "nature": "validation_de_la_maquette_evolution_v1",
+          "extrait_exact": "Ok je valide la V1 d’Évolution",
+          "conversation": "01a1f346-7836-7360-b937-94d10167213e",
+          "date": "2026-12-09"
+        }
+      ],
+      "limites": [
+        "La comparaison visuelle utilise l’émulateur Android 16. Le rendu installé est soumis à la revue du Fondateur."
+      ],
+      "image_originale_locale": "présente",
+      "conformite_visuelle": "comparée sur émulateur Android 16",
+      "essai_appareil_physique": "aucune preuve",
+      "image_originale_chemin": "docs/maquettes/technicien/evolution-sans-releve-v01.png",
+      "image_originale_sha256": "3797571300d04f3f4b9934ba351b5fd8b7f9dc734e0721f059cc4ec49c3d3777"
+    },
+    {
+      "id": "technicien/menu-placette-v01",
+      "famille": "technicien",
+      "numero": 1,
+      "titre": "Actions de la placette",
+      "metier": "technicien",
+      "statut_reference": "retenue_decision_sourcee",
+      "reference_de_travail": false,
+      "ecran_kotlin": "app/src/main/java/com/forestry/counter/presentation/screens/forestry/PlacetteReviewComponents.kt",
+      "ligne_ecran": null,
+      "etat": "codé et raccordé aux données",
+      "verification": [
+        "contrôle d’intégrité PNG",
+        "comparaison sur émulateur Android 16 en clair et sombre"
+      ],
+      "navigation": "Forêts → Lanmary → parcelle 23 → placette → Évolution ou fenêtre de la placette.",
+      "donnees": "Démonstration locale. Les lignes d’historique clôturées de la maquette illustrent les états.",
+      "preuves_code": [],
+      "preuves_tests_supports": [],
+      "sources_identite": [
+        {
+          "nature": "rendu original de la maquette interactive Évolution V1",
+          "methode": "PNG exporté dans Chrome et conservé octet pour octet.",
+          "conversation": "01a1f346-7836-7360-b937-94d10167213e",
+          "fichier_source": "menu-placette-v01.png"
+        }
+      ],
+      "decisions_sourcees": [
+        {
+          "nature": "validation_de_la_maquette_evolution_v1",
+          "extrait_exact": "Ok je valide la V1 d’Évolution",
+          "conversation": "01a1f346-7836-7360-b937-94d10167213e",
+          "date": "2026-12-09"
+        }
+      ],
+      "limites": [
+        "La comparaison visuelle utilise l’émulateur Android 16. Le rendu installé est soumis à la revue du Fondateur."
+      ],
+      "image_originale_locale": "présente",
+      "conformite_visuelle": "comparée sur émulateur Android 16",
+      "essai_appareil_physique": "aucune preuve",
+      "image_originale_chemin": "docs/maquettes/technicien/menu-placette-v01.png",
+      "image_originale_sha256": "3049eedb239828d375044f3b701a46003e94cf3839a233bd88404b97bd2d9f3f"
+    },
+    {
+      "id": "technicien/contexte-releve-v01",
+      "famille": "technicien",
+      "numero": 1,
+      "titre": "Contexte du relevé",
+      "metier": "technicien",
+      "statut_reference": "retenue_decision_sourcee",
+      "reference_de_travail": false,
+      "ecran_kotlin": "app/src/main/java/com/forestry/counter/presentation/components/SurveyPreparationDialogs.kt",
+      "ligne_ecran": null,
+      "etat": "codé et raccordé aux données",
+      "verification": [
+        "contrôle d’intégrité PNG",
+        "comparaison sur émulateur Android 16 en clair et sombre"
+      ],
+      "navigation": "Forêts → Lanmary → parcelle 23 → placette → Évolution ou fenêtre de la placette.",
+      "donnees": "Démonstration locale. Les lignes d’historique clôturées de la maquette illustrent les états.",
+      "preuves_code": [],
+      "preuves_tests_supports": [],
+      "sources_identite": [
+        {
+          "nature": "rendu original de la maquette interactive Évolution V1",
+          "methode": "PNG exporté dans Chrome et conservé octet pour octet.",
+          "conversation": "01a1f346-7836-7360-b937-94d10167213e",
+          "fichier_source": "contexte-releve-v01.png"
+        }
+      ],
+      "decisions_sourcees": [
+        {
+          "nature": "validation_de_la_maquette_evolution_v1",
+          "extrait_exact": "Ok je valide la V1 d’Évolution",
+          "conversation": "01a1f346-7836-7360-b937-94d10167213e",
+          "date": "2026-12-09"
+        }
+      ],
+      "limites": [
+        "La comparaison visuelle utilise l’émulateur Android 16. Le rendu installé est soumis à la revue du Fondateur."
+      ],
+      "image_originale_locale": "présente",
+      "conformite_visuelle": "comparée sur émulateur Android 16",
+      "essai_appareil_physique": "aucune preuve",
+      "image_originale_chemin": "docs/maquettes/technicien/contexte-releve-v01.png",
+      "image_originale_sha256": "ed4a3d7a28d2dba595c6990209191b3a117872f5dfe49f3255b22b59bd362948"
+    },
+    {
+      "id": "technicien/demarrer-releve-v01",
+      "famille": "technicien",
+      "numero": 1,
+      "titre": "Démarrer un relevé",
+      "metier": "technicien",
+      "statut_reference": "retenue_decision_sourcee",
+      "reference_de_travail": false,
+      "ecran_kotlin": "app/src/main/java/com/forestry/counter/presentation/components/SurveyPreparationDialogs.kt",
+      "ligne_ecran": null,
+      "etat": "codé et raccordé aux données",
+      "verification": [
+        "contrôle d’intégrité PNG",
+        "comparaison sur émulateur Android 16 en clair et sombre"
+      ],
+      "navigation": "Forêts → Lanmary → parcelle 23 → placette → Évolution ou fenêtre de la placette.",
+      "donnees": "Démonstration locale. Les lignes d’historique clôturées de la maquette illustrent les états.",
+      "preuves_code": [],
+      "preuves_tests_supports": [],
+      "sources_identite": [
+        {
+          "nature": "rendu original de la maquette interactive Évolution V1",
+          "methode": "PNG exporté dans Chrome et conservé octet pour octet.",
+          "conversation": "01a1f346-7836-7360-b937-94d10167213e",
+          "fichier_source": "demarrer-releve-v01.png"
+        }
+      ],
+      "decisions_sourcees": [
+        {
+          "nature": "validation_de_la_maquette_evolution_v1",
+          "extrait_exact": "Ok je valide la V1 d’Évolution",
+          "conversation": "01a1f346-7836-7360-b937-94d10167213e",
+          "date": "2026-12-09"
+        }
+      ],
+      "limites": [
+        "La comparaison visuelle utilise l’émulateur Android 16. Le rendu installé est soumis à la revue du Fondateur."
+      ],
+      "image_originale_locale": "présente",
+      "conformite_visuelle": "comparée sur émulateur Android 16",
+      "essai_appareil_physique": "aucune preuve",
+      "image_originale_chemin": "docs/maquettes/technicien/demarrer-releve-v01.png",
+      "image_originale_sha256": "518991ee7728813fcbb6e47c661a1b6b593ee7615f8fc53b6485a62b07394489"
+    },
+    {
+      "id": "technicien/terminer-releve-v01",
+      "famille": "technicien",
+      "numero": 1,
+      "titre": "Terminer le relevé",
+      "metier": "technicien",
+      "statut_reference": "retenue_decision_sourcee",
+      "reference_de_travail": false,
+      "ecran_kotlin": "app/src/main/java/com/forestry/counter/presentation/screens/forestry/MartelageSessionControls.kt",
+      "ligne_ecran": null,
+      "etat": "codé et raccordé aux données",
+      "verification": [
+        "contrôle d’intégrité PNG",
+        "comparaison sur émulateur Android 16 en clair et sombre"
+      ],
+      "navigation": "Forêts → Lanmary → parcelle 23 → placette → Évolution ou fenêtre de la placette.",
+      "donnees": "Démonstration locale. Les lignes d’historique clôturées de la maquette illustrent les états.",
+      "preuves_code": [],
+      "preuves_tests_supports": [],
+      "sources_identite": [
+        {
+          "nature": "rendu original de la maquette interactive Évolution V1",
+          "methode": "PNG exporté dans Chrome et conservé octet pour octet.",
+          "conversation": "01a1f346-7836-7360-b937-94d10167213e",
+          "fichier_source": "terminer-releve-v01.png"
+        }
+      ],
+      "decisions_sourcees": [
+        {
+          "nature": "validation_de_la_maquette_evolution_v1",
+          "extrait_exact": "Ok je valide la V1 d’Évolution",
+          "conversation": "01a1f346-7836-7360-b937-94d10167213e",
+          "date": "2026-12-09"
+        }
+      ],
+      "limites": [
+        "La comparaison visuelle utilise l’émulateur Android 16. Le rendu installé est soumis à la revue du Fondateur."
+      ],
+      "image_originale_locale": "présente",
+      "conformite_visuelle": "comparée sur émulateur Android 16",
+      "essai_appareil_physique": "aucune preuve",
+      "image_originale_chemin": "docs/maquettes/technicien/terminer-releve-v01.png",
+      "image_originale_sha256": "93dcd55a915a82c49f7d6ac4c41338ab6a1f1dea86e19fe7dc110c27f7cbc19b"
+    },
+    {
+      "id": "technicien/supprimer-placette-v01",
+      "famille": "technicien",
+      "numero": 1,
+      "titre": "Supprimer la placette",
+      "metier": "technicien",
+      "statut_reference": "retenue_decision_sourcee",
+      "reference_de_travail": false,
+      "ecran_kotlin": "app/src/main/java/com/forestry/counter/presentation/screens/forestry/PlacetteReviewComponents.kt",
+      "ligne_ecran": null,
+      "etat": "codé et raccordé aux données",
+      "verification": [
+        "contrôle d’intégrité PNG",
+        "comparaison sur émulateur Android 16 en clair et sombre"
+      ],
+      "navigation": "Forêts → Lanmary → parcelle 23 → placette → Évolution ou fenêtre de la placette.",
+      "donnees": "Démonstration locale. Les lignes d’historique clôturées de la maquette illustrent les états.",
+      "preuves_code": [],
+      "preuves_tests_supports": [],
+      "sources_identite": [
+        {
+          "nature": "rendu original de la maquette interactive Évolution V1",
+          "methode": "PNG exporté dans Chrome et conservé octet pour octet.",
+          "conversation": "01a1f346-7836-7360-b937-94d10167213e",
+          "fichier_source": "supprimer-placette-v01.png"
+        }
+      ],
+      "decisions_sourcees": [
+        {
+          "nature": "validation_de_la_maquette_evolution_v1",
+          "extrait_exact": "Ok je valide la V1 d’Évolution",
+          "conversation": "01a1f346-7836-7360-b937-94d10167213e",
+          "date": "2026-12-09"
+        }
+      ],
+      "limites": [
+        "La comparaison visuelle utilise l’émulateur Android 16. Le rendu installé est soumis à la revue du Fondateur."
+      ],
+      "image_originale_locale": "présente",
+      "conformite_visuelle": "comparée sur émulateur Android 16",
+      "essai_appareil_physique": "aucune preuve",
+      "image_originale_chemin": "docs/maquettes/technicien/supprimer-placette-v01.png",
+      "image_originale_sha256": "506f3d8be6fe5a6c920ec4e6a3a36b0c4e47650959e882e4a20ea021bc87a9c3"
+    },
+    {
+      "id": "technicien/hauteurs-manquantes-v01",
+      "famille": "technicien",
+      "numero": 1,
+      "titre": "Hauteurs manquantes",
+      "metier": "technicien",
+      "statut_reference": "retenue_decision_sourcee",
+      "reference_de_travail": false,
+      "ecran_kotlin": "app/src/main/java/com/forestry/counter/presentation/components/SurveyHeightDialogs.kt",
+      "ligne_ecran": null,
+      "etat": "codé et raccordé aux données",
+      "verification": [
+        "contrôle d’intégrité PNG",
+        "comparaison sur émulateur Android 16 en clair et sombre"
+      ],
+      "navigation": "Forêts → Lanmary → parcelle 23 → placette → Évolution ou fenêtre de la placette.",
+      "donnees": "Démonstration locale. Les lignes d’historique clôturées de la maquette illustrent les états.",
+      "preuves_code": [],
+      "preuves_tests_supports": [],
+      "sources_identite": [
+        {
+          "nature": "rendu original de la maquette interactive Évolution V1",
+          "methode": "PNG exporté dans Chrome et conservé octet pour octet.",
+          "conversation": "01a1f346-7836-7360-b937-94d10167213e",
+          "fichier_source": "hauteurs-manquantes-v01.png"
+        }
+      ],
+      "decisions_sourcees": [
+        {
+          "nature": "validation_de_la_maquette_evolution_v1",
+          "extrait_exact": "Ok je valide la V1 d’Évolution",
+          "conversation": "01a1f346-7836-7360-b937-94d10167213e",
+          "date": "2026-12-09"
+        }
+      ],
+      "limites": [
+        "La comparaison visuelle utilise l’émulateur Android 16. Le rendu installé est soumis à la revue du Fondateur."
+      ],
+      "image_originale_locale": "présente",
+      "conformite_visuelle": "comparée sur émulateur Android 16",
+      "essai_appareil_physique": "aucune preuve",
+      "image_originale_chemin": "docs/maquettes/technicien/hauteurs-manquantes-v01.png",
+      "image_originale_sha256": "ff6c7219313899d470fff9dbe4d3e2c9a4f3efea8d1a245297bcb3bd739d9577"
+    },
+    {
+      "id": "technicien/reporter-rappel-v01",
+      "famille": "technicien",
+      "numero": 1,
+      "titre": "Report du rappel des hauteurs",
+      "metier": "technicien",
+      "statut_reference": "retenue_decision_sourcee",
+      "reference_de_travail": false,
+      "ecran_kotlin": "app/src/main/java/com/forestry/counter/presentation/components/SurveyHeightDialogs.kt",
+      "ligne_ecran": null,
+      "etat": "codé et raccordé aux données",
+      "verification": [
+        "contrôle d’intégrité PNG",
+        "comparaison sur émulateur Android 16 en clair et sombre"
+      ],
+      "navigation": "Forêts → Lanmary → parcelle 23 → placette → Évolution ou fenêtre de la placette.",
+      "donnees": "Démonstration locale. Les lignes d’historique clôturées de la maquette illustrent les états.",
+      "preuves_code": [],
+      "preuves_tests_supports": [],
+      "sources_identite": [
+        {
+          "nature": "rendu original de la maquette interactive Évolution V1",
+          "methode": "PNG exporté dans Chrome et conservé octet pour octet.",
+          "conversation": "01a1f346-7836-7360-b937-94d10167213e",
+          "fichier_source": "reporter-rappel-v01.png"
+        }
+      ],
+      "decisions_sourcees": [
+        {
+          "nature": "validation_de_la_maquette_evolution_v1",
+          "extrait_exact": "Ok je valide la V1 d’Évolution",
+          "conversation": "01a1f346-7836-7360-b937-94d10167213e",
+          "date": "2026-12-09"
+        }
+      ],
+      "limites": [
+        "La comparaison visuelle utilise l’émulateur Android 16. Le rendu installé est soumis à la revue du Fondateur."
+      ],
+      "image_originale_locale": "présente",
+      "conformite_visuelle": "comparée sur émulateur Android 16",
+      "essai_appareil_physique": "aucune preuve",
+      "image_originale_chemin": "docs/maquettes/technicien/reporter-rappel-v01.png",
+      "image_originale_sha256": "287cedd13af7697034b476e0514f94012caa552248cfd7b21f397f2cb7525e5a"
     }
   ],
   "provisoires": [

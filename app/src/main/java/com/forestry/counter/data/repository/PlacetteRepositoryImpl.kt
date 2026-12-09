@@ -160,7 +160,10 @@ class PlacetteRepositoryImpl(
             check(placetteDao.countActiveSessionsForPlot(current.parcelleOwnerId, placetteId) == 0) {
                 "MARTELAGE_ACTIVE_PLOT_DELETE_REFUSED"
             }
-            placetteDao.deletePlacetteById(placetteId, System.currentTimeMillis())
+            val timestamp = System.currentTimeMillis()
+            // Le contrôle du relevé actif et les deux suppressions logiques partagent la transaction.
+            placetteDao.deleteTigesOfPlacette(current.parcelleOwnerId, placetteId, timestamp)
+            placetteDao.deletePlacetteById(placetteId, timestamp)
             checkCurrentAccount(actor)
         }
     }

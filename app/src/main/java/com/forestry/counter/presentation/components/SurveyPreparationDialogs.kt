@@ -1,36 +1,30 @@
 package com.forestry.counter.presentation.components
 
-import android.os.Build
-import android.view.ViewGroup
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.safeDrawingPadding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ExpandLess
 import androidx.compose.material.icons.filled.ExpandMore
-import androidx.compose.material.icons.filled.PlayArrow
+import androidx.compose.material.icons.outlined.AccountTree
+import androidx.compose.material.icons.outlined.CheckCircle
+import androidx.compose.material.icons.outlined.Description
+import androidx.compose.material.icons.outlined.Forest
+import androidx.compose.material.icons.outlined.PlayArrow
+import androidx.compose.material.icons.outlined.TrackChanges
 import androidx.compose.material3.Button
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
@@ -47,9 +41,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.toArgb
-import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
@@ -62,18 +54,12 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.viewinterop.AndroidView
-import androidx.compose.ui.window.Dialog
-import androidx.compose.ui.window.DialogProperties
 import com.forestry.counter.R
 import com.forestry.counter.domain.model.SurveyContextDraft
 import com.forestry.counter.domain.model.SurveyPopulationScope
 import com.forestry.counter.domain.model.SurveyPurpose
 import com.forestry.counter.presentation.screens.forestry.SurveyContextFormState
 import com.forestry.counter.presentation.screens.forestry.SurveyContextUiError
-import eightbitlab.com.blurview.BlurView
-import eightbitlab.com.blurview.RenderEffectBlur
-import eightbitlab.com.blurview.RenderScriptBlur
 
 /** Déclare uniquement la finalité ; aucune population, surface ou complétude n'est présumée. */
 @Composable
@@ -87,17 +73,15 @@ fun SurveyStartDialog(
     val purpose = selectableSurveyPurposes.keys.firstOrNull { it.name == purposeName }
     SurveyDialogPanel(
         title = stringResource(R.string.survey_preparation_start_title),
+        icon = Icons.Outlined.PlayArrow,
         busy = busy,
         onDismiss = onDismiss,
         actions = {
             Button(
                 onClick = { purpose?.let { onStart(SurveyContextDraft(purpose = it)) } },
                 enabled = purpose != null && !busy && !failed,
-                modifier = Modifier.fillMaxWidth().testTag("survey_start_confirm"),
-            ) {
-                Icon(Icons.Default.PlayArrow, contentDescription = null, modifier = Modifier.size(20.dp))
-                Text(stringResource(R.string.survey_preparation_start_action), Modifier.padding(start = 8.dp))
-            }
+                modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("survey_start_confirm"),
+            ) { Text(stringResource(R.string.survey_preparation_start_action)) }
             TextButton(
                 onClick = onDismiss,
                 enabled = !busy,
@@ -106,15 +90,12 @@ fun SurveyStartDialog(
         },
     ) {
         Text(stringResource(R.string.survey_preparation_start_description), style = MaterialTheme.typography.bodyMedium)
-        Text(stringResource(R.string.survey_preparation_objective), style = MaterialTheme.typography.titleSmall,
-            modifier = Modifier.semantics { heading() })
         PurposeChoices(
             selected = purpose,
             enabled = !busy && !failed,
             allowUnknown = false,
             onSelect = { purposeName = it?.name },
         )
-        ContextHint(stringResource(R.string.survey_preparation_start_steps))
         if (failed) ContextErrorText(stringResource(R.string.survey_preparation_start_failed))
     }
 }
@@ -144,6 +125,8 @@ fun SurveyContextDialog(
 
     SurveyDialogPanel(
         title = stringResource(R.string.survey_preparation_context_title),
+        icon = Icons.Outlined.Description,
+        tone = SurveyTone.INVENTORY,
         busy = busy,
         onDismiss = onDismiss,
         actions = {
@@ -158,7 +141,7 @@ fun SurveyContextDialog(
                 Button(
                     onClick = { form.toDraft()?.let(onSave) },
                     enabled = !busy && !needsReload && validation.isValid,
-                    modifier = Modifier.fillMaxWidth().testTag("survey_context_confirm"),
+                    modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("survey_context_confirm"),
                 ) { Text(stringResource(R.string.survey_preparation_save_action)) }
             }
             TextButton(
@@ -179,6 +162,8 @@ fun SurveyContextDialog(
         }
         ContextSection(
             title = stringResource(R.string.survey_preparation_objective),
+            icon = Icons.Outlined.TrackChanges,
+            tone = SurveyTone.INVENTORY,
             summary = purposeLabel(form.purpose),
             tag = "survey_section_objective",
             expanded = objectiveExpanded,
@@ -191,6 +176,8 @@ fun SurveyContextDialog(
         }
         ContextSection(
             title = stringResource(R.string.survey_preparation_population),
+            icon = Icons.Outlined.Forest,
+            tone = SurveyTone.FOREST,
             summary = populationScopeLabel(form.populationScope),
             tag = "survey_section_population",
             expanded = populationExpanded,
@@ -227,6 +214,8 @@ fun SurveyContextDialog(
         }
         ContextSection(
             title = stringResource(R.string.survey_preparation_protocol),
+            icon = Icons.Outlined.AccountTree,
+            tone = SurveyTone.PROTOCOL,
             summary = stringResource(if (form.protocolReference.isBlank()) R.string.survey_preparation_unknown
                 else R.string.survey_preparation_reference_known),
             tag = "survey_section_protocol",
@@ -246,6 +235,8 @@ fun SurveyContextDialog(
         }
         ContextSection(
             title = stringResource(R.string.survey_preparation_realization),
+            icon = Icons.Outlined.CheckCircle,
+            tone = SurveyTone.AMBER,
             summary = if (validation.invalidHorizontalArea) stringResource(R.string.survey_preparation_to_check)
                 else completenessLabel(form.inventoryComplete),
             tag = "survey_section_realization",
@@ -310,72 +301,6 @@ private val SurveyContextFormSaver = listSaver<SurveyContextFormState, String>(
     },
 )
 
-@Composable
-private fun SurveyDialogPanel(
-    title: String,
-    busy: Boolean,
-    onDismiss: () -> Unit,
-    actions: @Composable ColumnScope.() -> Unit,
-    content: @Composable ColumnScope.() -> Unit,
-) {
-    // Fond flouté réel sur API 28 également, comme le démarrage historique de la placette.
-    val host = LocalView.current.rootView.findViewById<ViewGroup>(android.R.id.content)
-    val overlayColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.20f).toArgb()
-    Dialog(
-        onDismissRequest = onDismiss,
-        // Sur API < 31, Compose configure ainsi ADJUST_RESIZE au lieu de laisser Android
-        // déplacer la fenêtre entière au-dessus du clavier et cacher les actions.
-        properties = DialogProperties(usePlatformDefaultWidth = false, dismissOnBackPress = !busy,
-            dismissOnClickOutside = !busy, decorFitsSystemWindows = false),
-    ) {
-        Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-            AndroidView(
-                modifier = Modifier.fillMaxSize(),
-                factory = { context ->
-                    BlurView(context).apply {
-                        if (host != null) {
-                            setupWith(host, if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) RenderEffectBlur()
-                                else RenderScriptBlur(context))
-                                .setFrameClearDrawable(host.background)
-                                .setBlurRadius(16f)
-                                .setBlurAutoUpdate(true)
-                                .setOverlayColor(overlayColor)
-                        }
-                    }
-                },
-            )
-            Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.12f)))
-            // Les insets sont consommés par ces modificateurs : safeDrawing et IME ne
-            // s'additionnent pas deux fois. Le fond flouté continue d'occuper toute la fenêtre.
-            Box(Modifier.fillMaxSize().safeDrawingPadding().imePadding(), contentAlignment = Alignment.Center) {
-                Surface(
-                    modifier = Modifier.padding(16.dp).widthIn(max = 420.dp).fillMaxWidth()
-                        .testTag("survey_dialog_panel"),
-                    shape = RoundedCornerShape(28.dp),
-                    color = MaterialTheme.colorScheme.surface.copy(alpha = 0.96f),
-                    tonalElevation = 6.dp,
-                    shadowElevation = 12.dp,
-                ) {
-                    Column(Modifier.fillMaxWidth().padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                        Column(
-                            Modifier.weight(1f, fill = false).fillMaxWidth().verticalScroll(rememberScrollState()),
-                            verticalArrangement = Arrangement.spacedBy(12.dp),
-                        ) {
-                            // Avec le clavier ou une grande police, le titre participe au
-                            // défilement pour réserver la place des commandes de sauvegarde/fermeture.
-                            Text(title, style = MaterialTheme.typography.headlineSmall,
-                                modifier = Modifier.semantics { heading() })
-                            content()
-                        }
-                        HorizontalDivider()
-                        Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(4.dp), content = actions)
-                    }
-                }
-            }
-        }
-    }
-}
-
 private val selectableSurveyPurposes = mapOf(
     SurveyPurpose.INVENTORY to R.string.survey_preparation_inventory_description,
     SurveyPurpose.MARKING to R.string.survey_preparation_marking_description,
@@ -399,6 +324,7 @@ private fun PurposeChoices(
                 label = purposeLabel(purpose),
                 tag = "survey_purpose_${purpose.name}",
                 description = stringResource(description),
+                purpose = purpose,
                 onSelect = { onSelect(purpose) },
             )
         }
@@ -412,19 +338,21 @@ private fun ChoiceRow(
     label: String,
     tag: String,
     description: String? = null,
+    purpose: SurveyPurpose? = null,
     onSelect: () -> Unit,
 ) {
     val shape = RoundedCornerShape(16.dp)
     Row(
         modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp).testTag(tag).clip(shape)
             .border(BorderStroke(1.dp, if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant), shape)
-            .background(if (selected) MaterialTheme.colorScheme.surfaceContainerHighest else Color.Transparent)
+            .background(if (selected) SurveyTone.FOREST.colors().first else MaterialTheme.colorScheme.surfaceContainerLow)
             .selectable(selected = selected, enabled = enabled, role = Role.RadioButton, onClick = onSelect)
             .padding(horizontal = 12.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         RadioButton(selected = selected, onClick = null, enabled = enabled, modifier = Modifier.clearAndSetSemantics { })
+        if (purpose != null) SurveyBadge(purpose.visualIcon, purpose.visualTone)
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Text(label, style = MaterialTheme.typography.titleSmall)
             description?.let { ContextHint(it) }
@@ -435,19 +363,23 @@ private fun ChoiceRow(
 @Composable
 private fun ContextSection(
     title: String,
+    icon: ImageVector,
+    tone: SurveyTone,
     summary: String,
     tag: String,
     expanded: Boolean,
     onToggle: () -> Unit,
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    Surface(shape = RoundedCornerShape(20.dp), color = MaterialTheme.colorScheme.surfaceContainerLow) {
+    Surface(shape = RoundedCornerShape(14.dp), color = MaterialTheme.colorScheme.surfaceContainerLow,
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)) {
         Column(Modifier.fillMaxWidth()) {
             Row(
-                Modifier.fillMaxWidth().heightIn(min = 64.dp).testTag(tag).clickable(onClick = onToggle).padding(16.dp),
+                Modifier.fillMaxWidth().heightIn(min = 56.dp).testTag(tag).clickable(onClick = onToggle).padding(10.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
+                SurveyBadge(icon, tone)
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     Text(title, style = MaterialTheme.typography.titleMedium, modifier = Modifier.semantics { heading() })
                     ContextHint(summary)

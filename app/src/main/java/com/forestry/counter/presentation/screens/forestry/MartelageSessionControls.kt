@@ -2,23 +2,31 @@ package com.forestry.counter.presentation.screens.forestry
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Pause
 import androidx.compose.material.icons.filled.PlayArrow
-import androidx.compose.material3.AlertDialog
+import androidx.compose.material.icons.outlined.Description
+import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Checkbox
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -32,8 +40,10 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.forestry.counter.R
@@ -49,7 +59,14 @@ import com.forestry.counter.domain.repository.InventaireSessionRepository
 import com.forestry.counter.domain.repository.IdentityRepository
 import com.forestry.counter.domain.repository.SurveyContextRepository
 import com.forestry.counter.presentation.components.SurveyContextDialog
+import com.forestry.counter.presentation.components.SurveyBadge
+import com.forestry.counter.presentation.components.SurveyDialogPanel
 import com.forestry.counter.presentation.components.SurveyStartDialog
+import com.forestry.counter.presentation.components.SurveyTone
+import com.forestry.counter.presentation.components.colors
+import com.forestry.counter.presentation.components.labelResource
+import com.forestry.counter.presentation.components.visualIcon
+import com.forestry.counter.presentation.components.visualTone
 import java.text.DateFormat
 import java.util.Date
 import java.util.Locale
@@ -60,7 +77,7 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
 
-/** Plot-owned field controls. Finish pauses the exact version before its synthesis is reviewed. */
+/** Commandes du relevé de la placette. La synthèse s’ouvre sur la version mise en pause. */
 @Composable
 fun MartelageSessionControls(
     parcelleId: String,
@@ -71,6 +88,7 @@ fun MartelageSessionControls(
     onFeedback: () -> Unit = {},
     identityRepository: IdentityRepository? = null,
     surveyContextRepository: SurveyContextRepository? = null,
+    onContextUpdated: () -> Unit = {},
 ) {
     val accountId = identityRepository?.session?.collectAsStateWithLifecycle()?.value?.accountId
     val generation = identityRepository?.sessionGeneration?.collectAsStateWithLifecycle()?.value
@@ -90,7 +108,7 @@ fun MartelageSessionControls(
     key(parcelleId, placetteId, accountId, generation) {
         ScopedMartelageSessionControls(
             parcelleId, placetteId, sessionRepository, onOpenSessionSynthesis, modifier,
-            onFeedback, surveyContextRepository, requestGuard,
+            onFeedback, surveyContextRepository, requestGuard, onContextUpdated,
         )
     }
 }
@@ -101,6 +119,7 @@ private data class SurveyContextEdit(
     val reload: Int = 0,
 )
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun ScopedMartelageSessionControls(
     parcelleId: String,
@@ -111,6 +130,7 @@ private fun ScopedMartelageSessionControls(
     onFeedback: () -> Unit,
     surveyContextRepository: SurveyContextRepository?,
     requestGuard: () -> Boolean,
+    onContextUpdated: () -> Unit,
 ) {
     var failed by remember(parcelleId, placetteId) { mutableStateOf(false) }
     var readRevision by remember(parcelleId, placetteId, sessionRepository) { mutableStateOf(0) }
@@ -259,43 +279,17 @@ private fun ScopedMartelageSessionControls(
         else -> stringResource(R.string.survey_session_ready)
     }
     val actionsEnabled = !busy && !failed && !readPending && !selection.inconsistent && requestGuard()
+    val purpose = contextRecord?.takeIf { it.sessionId == displayed?.sessionId }?.draft?.purpose
+    val cardBackground = SurveyTone.FOREST.colors().first.copy(alpha = 0.60f)
+        .compositeOver(MaterialTheme.colorScheme.background)
     Card(
         modifier = modifier.fillMaxWidth(),
         shape = RoundedCornerShape(20.dp),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
+        colors = CardDefaults.cardColors(containerColor = cardBackground),
+        elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
     ) {
         Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    Icon(when (displayed?.martelageState) {
-                        MartelageStates.RUNNING -> Icons.Default.PlayArrow
-                        MartelageStates.PAUSED -> Icons.Default.Pause
-                        MartelageStates.CLOSED -> Icons.Default.CheckCircle
-                        else -> Icons.Default.PlayArrow
-                    }, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(20.dp))
-                    Column {
-                        Text(stateLabel, style = MaterialTheme.typography.titleSmall)
-                        if (!contextReadPending && !contextReadFailed) {
-                            contextRecord?.draft?.purpose?.let { purpose ->
-                                Text(stringResource(when (purpose) {
-                                    SurveyPurpose.INVENTORY -> R.string.survey_preparation_inventory
-                                    SurveyPurpose.MARKING -> R.string.survey_preparation_marking
-                                    SurveyPurpose.COMBINED -> R.string.survey_preparation_combined
-                                }), style = MaterialTheme.typography.bodySmall,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant)
-                            }
-                        }
-                        displayed?.let {
-                            Text(stringResource(R.string.martelage_session_revision, it.revisionNumber),
-                                style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                        }
-                    }
-                }
-                if (displayed != null) {
-                    Text(formatMartelageDuration(duration), style = MaterialTheme.typography.titleMedium,
-                        fontFamily = FontFamily.Monospace)
-                }
-            }
+            SurveySessionHeading(stateLabel, displayed, purpose, duration)
             if (active?.recoveryRequired == true) {
                 Text(stringResource(R.string.martelage_session_clock_recovery), style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -313,18 +307,23 @@ private fun ScopedMartelageSessionControls(
                 active != null -> {
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         OutlinedButton(
-                            modifier = Modifier.weight(1f), enabled = actionsEnabled,
+                            modifier = Modifier.weight(1f).heightIn(min = 48.dp), enabled = actionsEnabled,
                             onClick = { perform {
                                 if (active.martelageState == MartelageStates.RUNNING) sessionRepository.pauseMartelage(active.sessionId)
                                 else sessionRepository.resumeMartelage(active.sessionId)
                             } },
                         ) {
+                            Icon(if (active.martelageState == MartelageStates.RUNNING) Icons.Default.Pause
+                                else Icons.Default.PlayArrow, contentDescription = null, modifier = Modifier.size(16.dp))
                             Text(stringResource(if (active.martelageState == MartelageStates.RUNNING)
-                                R.string.martelage_session_pause else R.string.martelage_session_resume))
+                                R.string.martelage_session_pause else R.string.martelage_session_resume),
+                                Modifier.padding(start = 5.dp))
                         }
-                        Button(modifier = Modifier.weight(1f), enabled = actionsEnabled && onOpenSessionSynthesis != null,
+                        Button(modifier = Modifier.weight(1f).heightIn(min = 48.dp),
+                            enabled = actionsEnabled && onOpenSessionSynthesis != null,
                             onClick = { onFeedback(); checkedFinish = false; finishSessionId = active.sessionId }) {
-                            Text(stringResource(R.string.martelage_session_finish))
+                            Icon(Icons.Default.Check, contentDescription = null, modifier = Modifier.size(16.dp))
+                            Text(stringResource(R.string.martelage_session_finish), Modifier.padding(start = 5.dp))
                         }
                     }
                     if (active.martelageState == MartelageStates.PAUSED && onOpenSessionSynthesis != null) {
@@ -354,26 +353,39 @@ private fun ScopedMartelageSessionControls(
                     }
                 }
                 else -> Button(onClick = { onFeedback(); showStartDialog = true }, enabled = actionsEnabled,
-                    modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.survey_session_start)) }
+                    modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
+                    Text(stringResource(R.string.survey_session_start))
+                }
             }
-            if (displayed != null && surveyContextRepository != null) {
-                when {
-                    contextReadPending -> Text(stringResource(R.string.survey_context_loading), style = MaterialTheme.typography.bodySmall)
-                    contextReadFailed -> {
-                        Text(stringResource(R.string.survey_context_read_failed), color = MaterialTheme.colorScheme.error,
-                            style = MaterialTheme.typography.bodySmall)
-                        TextButton(onClick = { contextReadRevision++ }, enabled = actionsEnabled) {
-                            Text(stringResource(R.string.survey_context_retry))
+            if (displayed != null) {
+                if (surveyContextRepository != null || active?.martelageState == MartelageStates.RUNNING) HorizontalDivider()
+                if (surveyContextRepository != null && contextReadFailed) {
+                    Text(stringResource(R.string.survey_context_read_failed), color = MaterialTheme.colorScheme.error,
+                        style = MaterialTheme.typography.bodySmall)
+                }
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
+                    if (surveyContextRepository != null) {
+                        TextButton(
+                            onClick = {
+                                if (contextReadFailed) contextReadRevision++
+                                else if (requestGuard()) {
+                                    contextError = null
+                                    contextEdit = SurveyContextEdit(displayed.sessionId, contextRecord)
+                                }
+                            },
+                            enabled = actionsEnabled && !contextReadPending,
+                            contentPadding = PaddingValues(horizontal = 4.dp),
+                            modifier = Modifier.heightIn(min = 48.dp),
+                        ) {
+                            Icon(Icons.Outlined.Description, contentDescription = null, modifier = Modifier.size(16.dp))
+                            Text(stringResource(when {
+                                contextReadPending -> R.string.survey_context_loading
+                                contextReadFailed -> R.string.survey_context_retry
+                                else -> R.string.survey_context_open
+                            }), Modifier.padding(start = 5.dp))
                         }
                     }
-                    else -> TextButton(onClick = {
-                        if (requestGuard()) {
-                            contextError = null
-                            contextEdit = SurveyContextEdit(displayed.sessionId, contextRecord)
-                        }
-                    }, enabled = actionsEnabled, modifier = Modifier.fillMaxWidth()) {
-                        Text(stringResource(R.string.survey_context_open))
-                    }
+                    MartelageGpsTracking(displayed, enabled = actionsEnabled)
                 }
             }
         }
@@ -410,6 +422,7 @@ private fun ScopedMartelageSessionControls(
                             )
                             check(requestGuard()) { "SURVEY_UI_SCOPE_CHANGED" }
                             contextRecord = saved
+                            onContextUpdated()
                             contextEdit = null
                             contextError = null
                         } catch (cancelled: CancellationException) { throw cancelled }
@@ -431,6 +444,7 @@ private fun ScopedMartelageSessionControls(
                             val refreshed = surveyContextRepository.getContext(edit.sessionId)
                             check(requestGuard()) { "SURVEY_UI_SCOPE_CHANGED" }
                             contextRecord = refreshed
+                            onContextUpdated()
                             contextEdit = edit.copy(record = refreshed, reload = edit.reload + 1)
                             contextError = null
                         } catch (cancelled: CancellationException) { throw cancelled }
@@ -443,42 +457,100 @@ private fun ScopedMartelageSessionControls(
     }
     val finishId = finishSessionId
     if (finishId != null) {
-        AlertDialog(
-            onDismissRequest = { if (!busy) finishSessionId = null },
-            title = { Text(stringResource(R.string.martelage_session_finish_title)) },
-            text = {
-                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                    Text(stringResource(R.string.martelage_session_finish_description))
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Checkbox(checked = checkedFinish, onCheckedChange = { checkedFinish = it }, enabled = !busy)
-                        Text(stringResource(R.string.martelage_session_finish_check), style = MaterialTheme.typography.bodyMedium)
-                    }
-                }
-            },
-            confirmButton = {
-                TextButton(enabled = checkedFinish && actionsEnabled && onOpenSessionSynthesis != null && active?.sessionId == finishId,
-                    onClick = { perform {
-                        sessionRepository.pauseMartelage(finishId)
-                        finishSessionId = null
-                        checkedFinish = false
-                        onOpenSessionSynthesis?.invoke(parcelleId, placetteId, finishId)
-                    } }) { Text(stringResource(R.string.martelage_session_finish_review)) }
-            },
-            dismissButton = { TextButton(onClick = { finishSessionId = null }, enabled = !busy) { Text(stringResource(R.string.cancel)) } },
+        SurveyFinishDialog(
+            busy = busy,
+            checked = checkedFinish,
+            onCheckedChange = { checkedFinish = it },
+            canReview = actionsEnabled && onOpenSessionSynthesis != null && active?.sessionId == finishId,
+            onDismiss = { if (!busy) finishSessionId = null },
+            onReview = { perform {
+                sessionRepository.pauseMartelage(finishId)
+                finishSessionId = null
+                checkedFinish = false
+                onOpenSessionSynthesis?.invoke(parcelleId, placetteId, finishId)
+            } },
         )
     }
     val correctionId = correctionSessionId
     if (correctionId != null) {
-        AlertDialog(
-            onDismissRequest = { if (!busy) correctionSessionId = null },
-            title = { Text(stringResource(R.string.martelage_session_correction_title)) },
-            text = { Text(stringResource(R.string.martelage_session_correction_description)) },
-            confirmButton = { TextButton(enabled = actionsEnabled && latestClosed?.sessionId == correctionId, onClick = { perform {
-                sessionRepository.createCorrection(correctionId)
-                correctionSessionId = null
-            } }) { Text(stringResource(R.string.martelage_session_correction_create)) } },
-            dismissButton = { TextButton(onClick = { correctionSessionId = null }, enabled = !busy) { Text(stringResource(R.string.cancel)) } },
-        )
+        SurveyDialogPanel(
+            title = stringResource(R.string.martelage_session_correction_title),
+            icon = Icons.Outlined.Edit,
+            onDismiss = { if (!busy) correctionSessionId = null },
+            busy = busy,
+            actions = {
+                Button(modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
+                    enabled = actionsEnabled && latestClosed?.sessionId == correctionId, onClick = { perform {
+                        sessionRepository.createCorrection(correctionId)
+                        correctionSessionId = null
+                    } }) { Text(stringResource(R.string.martelage_session_correction_create)) }
+                TextButton(modifier = Modifier.fillMaxWidth(), onClick = { correctionSessionId = null },
+                    enabled = !busy) { Text(stringResource(R.string.cancel)) }
+            },
+        ) { Text(stringResource(R.string.martelage_session_correction_description)) }
+    }
+}
+
+@Composable
+private fun SurveySessionHeading(label: String, session: InventaireSession?, purpose: SurveyPurpose?, duration: Long) {
+    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(9.dp)) {
+        SurveyBadge(if (session == null) Icons.Default.PlayArrow else purpose.visualIcon, purpose.visualTone)
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+            Text(label, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+            if (session != null) {
+                val revision = stringResource(R.string.martelage_session_revision, session.revisionNumber)
+                Text(
+                    if (purpose == null) revision else stringResource(R.string.survey_history_metadata,
+                        stringResource(purpose.labelResource), revision),
+                    style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+        }
+        if (session != null) {
+            Surface(shape = RoundedCornerShape(8.dp), color = MaterialTheme.colorScheme.surfaceContainerLowest) {
+                Text(formatMartelageDuration(duration), Modifier.padding(horizontal = 8.dp, vertical = 6.dp),
+                    style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold)
+            }
+        }
+    }
+}
+
+@Composable
+private fun SurveyFinishDialog(
+    busy: Boolean,
+    checked: Boolean,
+    onCheckedChange: (Boolean) -> Unit,
+    canReview: Boolean,
+    onDismiss: () -> Unit,
+    onReview: () -> Unit,
+) {
+    SurveyDialogPanel(
+        title = stringResource(R.string.martelage_session_finish_title),
+        icon = Icons.Default.Check,
+        busy = busy,
+        onDismiss = onDismiss,
+        actions = {
+            Button(onClick = onReview, enabled = checked && canReview,
+                modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
+                Text(stringResource(R.string.martelage_session_finish_review))
+            }
+            TextButton(onClick = onDismiss, enabled = !busy, modifier = Modifier.fillMaxWidth()) {
+                Text(stringResource(R.string.cancel))
+            }
+        },
+    ) {
+        Text(stringResource(R.string.martelage_session_finish_description), style = MaterialTheme.typography.bodyMedium)
+        Surface(shape = RoundedCornerShape(12.dp), color = MaterialTheme.colorScheme.surfaceContainerLow) {
+            Row(
+                Modifier.fillMaxWidth().heightIn(min = 48.dp)
+                    .toggleable(checked, enabled = !busy, role = Role.Checkbox, onValueChange = onCheckedChange)
+                    .padding(10.dp),
+                verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                Checkbox(checked = checked, onCheckedChange = null, enabled = !busy)
+                Text(stringResource(R.string.martelage_session_finish_check), style = MaterialTheme.typography.bodyMedium)
+            }
+        }
     }
 }
 
