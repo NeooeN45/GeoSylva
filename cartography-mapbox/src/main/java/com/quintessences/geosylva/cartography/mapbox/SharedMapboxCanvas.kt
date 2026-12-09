@@ -106,6 +106,8 @@ fun SharedMapboxCanvas(
     onReticleCoordinateChanged: (MapCoordinate?) -> Unit = {},
     onCameraUserGesture: () -> Unit = {},
     onCameraCommandEvent: (MapCameraCommandEvent) -> Unit = {},
+    /** Apparence des icônes lorsque l’écran fournit son propre fond sous la barre de statut. */
+    statusBarDarkIcons: Boolean? = null,
 ) {
     val statusCallback by rememberUpdatedState(onStatusChanged)
     val diagnosticCallback by rememberUpdatedState(onDiagnostic)
@@ -162,7 +164,11 @@ fun SharedMapboxCanvas(
         statusCallback(MapRenderStatus.Loading(style.id))
     }
     if (!tokenConfigured) {
-        Box(modifier)
+        Box(modifier) {
+            if (statusBarDarkIcons != null) {
+                MapCanvasStatusBarChrome(style, Modifier.align(Alignment.TopCenter), statusBarDarkIcons)
+            }
+        }
         return
     }
 
@@ -200,7 +206,7 @@ fun SharedMapboxCanvas(
                 onCameraCommandEvent = { if (activeRendererKey === rendererKey) cameraCommandEventCallback(it) },
                 onDiagnostic = ::publishDiagnostic)
         }
-        MapCanvasStatusBarChrome(style,Modifier.align(Alignment.TopCenter))
+        MapCanvasStatusBarChrome(style, Modifier.align(Alignment.TopCenter), statusBarDarkIcons)
     }
 }
 

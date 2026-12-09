@@ -2,6 +2,7 @@ package com.forestry.counter.presentation.screens.forestry
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
@@ -124,6 +125,10 @@ fun GeographicSelectionMap(
     onOutsidePreviewChanged: (PlotOutsidePreview) -> Unit = {},
     expandableControls: Boolean = false,
     mapBottomPadding: Dp = 12.dp,
+    floatingToolsAboveFooter: Boolean = false,
+    showControls: Boolean = true,
+    statusBarDarkIcons: Boolean? = null,
+    foreground: (@Composable BoxScope.(isSatellite: Boolean, toggleStyle: () -> Unit, zoomIn: () -> Unit) -> Unit)? = null,
 ) {
     val density = LocalDensity.current
     val latestClick by rememberUpdatedState(onMapClick)
@@ -141,6 +146,7 @@ fun GeographicSelectionMap(
     }
     var framedBoundsKey by rememberSaveable { mutableStateOf<String?>(null) }
     var cameraCommand by remember { mutableStateOf<MapCameraCommand?>(null) }
+    var lastQueryViewport by remember(initialBounds, retry) { mutableStateOf<Pair<ParcelBounds, Double>?>(null) }
     // Keep an unconsumed initial frame across rotation while the SDK is loading.
     var pendingFrameId by rememberSaveable { mutableStateOf<String?>(null) }
     var pendingFrameBounds by rememberSaveable { mutableStateOf<DoubleArray?>(null) }
@@ -262,6 +268,7 @@ fun GeographicSelectionMap(
                     bottom = mapBottomPadding,
                 ),
                 scaleBarVisible = scaleBarVisible,
+                statusBarDarkIcons = statusBarDarkIcons,
                 onCameraChanged = { savedCamera = it },
                 onMapTap = { tap ->
                     val plotId = tap.featureKey?.takeIf { it.layerId == SELECTION_POINTS }?.featureId
@@ -271,7 +278,12 @@ fun GeographicSelectionMap(
                 onViewportChanged = { viewport ->
                     val bounds = viewport.bounds
                     if (bounds.west < bounds.east && bounds.south < bounds.north) {
-                        latestViewport(ParcelBounds(bounds.west, bounds.south, bounds.east, bounds.north), viewport.camera.zoom)
+                        val query = ParcelBounds(bounds.west, bounds.south, bounds.east, bounds.north) to viewport.camera.zoom
+                        // Le pied de page peut changer la zone visible sans déplacer la caméra.
+                        if (query != lastQueryViewport) {
+                            lastQueryViewport = query
+                            latestViewport(query.first, query.second)
+                        }
                     }
                 },
                 onCommandConsumed = { id -> if (cameraCommand?.id == id) cameraCommand = null },
@@ -327,8 +339,9 @@ fun GeographicSelectionMap(
                 savedCamera.copy(zoom = (savedCamera.zoom + delta).coerceIn(2.0, 22.0)),
             )
         }
+        foreground?.invoke(this, preferSatellite, { preferSatellite = !preferSatellite }, { zoom(1.0) })
         val recenterBounds = initialBounds ?: parcelGeometry?.bounds
-        if (expandableControls) {
+        if (showControls && expandableControls) {
             ForestMapToolMenu(
                 onZoomIn = { zoom(1.0) },
                 onZoomOut = { zoom(-1.0) },
@@ -338,8 +351,9 @@ fun GeographicSelectionMap(
                 headerHeight = controlsTopPadding,
                 footerHeight = mapBottomPadding,
                 modifier = Modifier.matchParentSize(),
+                floatingAboveFooter = floatingToolsAboveFooter,
             )
-        } else {
+        } else if (showControls) {
             Surface(
                 modifier = Modifier.align(Alignment.TopEnd).padding(top = controlsTopPadding, end = 12.dp),
                 shape = RoundedCornerShape(20.dp),

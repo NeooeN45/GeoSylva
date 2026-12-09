@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.sizeIn
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
@@ -29,6 +30,7 @@ import androidx.compose.material.icons.filled.Remove
 import androidx.compose.material.icons.filled.Tune
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -61,6 +63,7 @@ internal fun ForestMapToolMenu(
     headerHeight: Dp,
     footerHeight: Dp,
     modifier: Modifier = Modifier,
+    floatingAboveFooter: Boolean = false,
 ) {
     var expanded by rememberSaveable { mutableStateOf(false) }
     var toggleHeight by remember { mutableStateOf(0.dp) }
@@ -69,11 +72,13 @@ internal fun ForestMapToolMenu(
     val navigationHeight = with(density) { insets.getBottom(this).toDp() }
     BackHandler(enabled = expanded) { expanded = false }
     BoxWithConstraints(modifier.windowInsetsPadding(insets)) {
-        val toggleBottom = 12.dp
+        val toggleBottom = if (floatingAboveFooter) maxOf(12.dp, footerHeight - navigationHeight + 8.dp) else 12.dp
         val actionsBottom = maxOf(footerHeight - navigationHeight, toggleHeight + toggleBottom) + 8.dp
-        val menuHeight = (maxHeight - headerHeight - actionsBottom - 8.dp).coerceIn(48.dp, 254.dp)
+        val availableMenuHeight = maxHeight - headerHeight - actionsBottom - 8.dp
+        val useDropdown = floatingAboveFooter && availableMenuHeight < 156.dp
+        val menuHeight = availableMenuHeight.coerceIn(48.dp, 254.dp)
         AnimatedVisibility(
-            visible = expanded,
+            visible = expanded && !useDropdown,
             modifier = Modifier.align(Alignment.BottomEnd).padding(end = 16.dp, bottom = actionsBottom),
         ) {
             Column(
@@ -89,26 +94,67 @@ internal fun ForestMapToolMenu(
                 ForestMapStylePicker(isSatellite, onSelectSatellite)
             }
         }
-        Column(
-            modifier = Modifier.align(Alignment.BottomEnd).padding(end = 16.dp, bottom = toggleBottom)
-                .onSizeChanged { size -> toggleHeight = with(density) { size.height.toDp() } }
-                .clickable(role = Role.Button) { expanded = !expanded },
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(2.dp),
-        ) {
-            Surface(
-                shape = CircleShape,
-                color = if (expanded) MaterialTheme.colorScheme.inverseSurface else MaterialTheme.colorScheme.primaryContainer,
-                contentColor = if (expanded) MaterialTheme.colorScheme.inverseOnSurface else MaterialTheme.colorScheme.onPrimaryContainer,
-                shadowElevation = 4.dp,
-            ) {
-                Box(Modifier.size(56.dp), contentAlignment = Alignment.Center) {
-                    Icon(if (expanded) Icons.Default.Close else Icons.Default.Tune, contentDescription = null)
+        val toggleModifier = Modifier.align(Alignment.BottomEnd).padding(end = 16.dp, bottom = toggleBottom)
+            .onSizeChanged { size -> toggleHeight = with(density) { size.height.toDp() } }
+        val toggleIcon = if (expanded) Icons.Default.Close else Icons.Default.Tune
+        val toggleLabel = stringResource(if (expanded) R.string.close else R.string.forest_map_tools)
+        val toggleColor = if (expanded) MaterialTheme.colorScheme.inverseSurface else MaterialTheme.colorScheme.primaryContainer
+        val toggleContent = if (expanded) MaterialTheme.colorScheme.inverseOnSurface else MaterialTheme.colorScheme.onPrimaryContainer
+        if (floatingAboveFooter) {
+            Box(toggleModifier) {
+                Surface(
+                    onClick = { expanded = !expanded },
+                    shape = CircleShape,
+                    color = toggleColor,
+                    contentColor = toggleContent,
+                    shadowElevation = 6.dp,
+                ) {
+                    Column(
+                        Modifier.sizeIn(minWidth = 68.dp, minHeight = 68.dp).padding(10.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.Center,
+                    ) {
+                        Icon(toggleIcon, contentDescription = null)
+                        Text(toggleLabel, style = MaterialTheme.typography.labelMedium)
+                    }
+                }
+                DropdownMenu(expanded = expanded && useDropdown, onDismissRequest = { expanded = false }) {
+                    MapToolDropdownItem(Icons.Default.Add, R.string.pack_map_zoom_in, onZoomIn)
+                    MapToolDropdownItem(Icons.Default.Remove, R.string.pack_map_zoom_out, onZoomOut)
+                    if (onRecenter != null) {
+                        MapToolDropdownItem(Icons.Default.CenterFocusStrong, R.string.geographic_map_recenter, onRecenter)
+                    }
+                    HorizontalDivider()
+                    MapStyleItems(isSatellite) {
+                        onSelectSatellite(it)
+                        expanded = false
+                    }
                 }
             }
-            MapToolLabel(stringResource(if (expanded) R.string.close else R.string.forest_map_tools))
+        } else {
+            Column(
+                modifier = toggleModifier.clickable(role = Role.Button) { expanded = !expanded },
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(2.dp),
+            ) {
+                Surface(shape = CircleShape, color = toggleColor, contentColor = toggleContent, shadowElevation = 4.dp) {
+                    Box(Modifier.size(56.dp), contentAlignment = Alignment.Center) {
+                        Icon(toggleIcon, contentDescription = null)
+                    }
+                }
+                MapToolLabel(toggleLabel)
+            }
         }
     }
+}
+
+@Composable
+private fun MapToolDropdownItem(icon: ImageVector, label: Int, onClick: () -> Unit) {
+    DropdownMenuItem(
+        text = { Text(stringResource(label)) },
+        leadingIcon = { Icon(icon, contentDescription = null) },
+        onClick = onClick,
+    )
 }
 
 @Composable
@@ -117,19 +163,24 @@ private fun ForestMapStylePicker(isSatellite: Boolean, onSelectSatellite: (Boole
     Box(contentAlignment = Alignment.CenterEnd) {
         MapToolAction(Icons.Default.Layers, stringResource(R.string.forest_map_background)) { choosing = true }
         DropdownMenu(expanded = choosing, onDismissRequest = { choosing = false }) {
-            listOf(true to R.string.map_layer_satellite, false to R.string.forest_map_plan).forEach { (satellite, label) ->
-                DropdownMenuItem(
-                    text = { Text(stringResource(label)) },
-                    onClick = {
-                        onSelectSatellite(satellite)
-                        choosing = false
-                    },
-                    trailingIcon = if (isSatellite == satellite) {
-                        { Icon(Icons.Default.Check, contentDescription = stringResource(R.string.forest_map_style_selected)) }
-                    } else null,
-                )
+            MapStyleItems(isSatellite) {
+                onSelectSatellite(it)
+                choosing = false
             }
         }
+    }
+}
+
+@Composable
+private fun MapStyleItems(isSatellite: Boolean, select: (Boolean) -> Unit) {
+    listOf(true to R.string.map_layer_satellite, false to R.string.forest_map_plan).forEach { (satellite, label) ->
+        DropdownMenuItem(
+            text = { Text(stringResource(label)) },
+            onClick = { select(satellite) },
+            trailingIcon = if (isSatellite == satellite) {
+                { Icon(Icons.Default.Check, contentDescription = stringResource(R.string.forest_map_style_selected)) }
+            } else null,
+        )
     }
 }
 
@@ -141,7 +192,7 @@ private fun MapToolAction(icon: ImageVector, label: String, onClick: () -> Unit)
         verticalAlignment = Alignment.CenterVertically,
     ) {
         MapToolLabel(label)
-        Surface(shape = CircleShape, tonalElevation = 4.dp) {
+        Surface(shape = CircleShape, tonalElevation = 4.dp, shadowElevation = 3.dp) {
             Box(Modifier.size(48.dp), contentAlignment = Alignment.Center) {
                 Icon(icon, contentDescription = null)
             }

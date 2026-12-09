@@ -7,12 +7,12 @@
   "branche": "docs/decompte-maquettes-ecrans-2026-11-16",
   "source_tests_historique": "8ea8cde4b9c7a283e4404c45f39298ed5375af26",
   "nouveaux_tests_ou_essais": false,
-  "nombre_references": 128,
-  "nombre_references_de_travail": 111,
+  "nombre_references": 129,
+  "nombre_references_de_travail": 112,
   "compteurs": {
     "toutes_references": {
       "technicien": {
-        "codé et raccordé aux données": 10,
+        "codé et raccordé aux données": 11,
         "codé sans données": 1,
         "non codé": 7,
         "à rattacher": 0
@@ -38,7 +38,7 @@
     },
     "references_de_travail": {
       "technicien": {
-        "codé et raccordé aux données": 10,
+        "codé et raccordé aux données": 11,
         "codé sans données": 1,
         "non codé": 4,
         "à rattacher": 0
@@ -8298,6 +8298,54 @@
       "essai_appareil_physique": "aucune preuve",
       "image_originale_chemin": "docs/maquettes/technicien/ajouter-une-foret-v02.png",
       "image_originale_sha256": "b0565ef0fad0e4a51dea411cc057234a0d2c6bddb1d4b2184551124121835632"
+    },
+    {
+      "id": "technicien/choisir-une-parcelle-v02",
+      "famille": "technicien",
+      "numero": 2,
+      "titre": "Choisir une parcelle — proposition 02",
+      "metier": "technicien",
+      "statut_reference": "retenue_decision_sourcee",
+      "reference_de_travail": true,
+      "ecran_kotlin": "app/src/main/java/com/forestry/counter/presentation/screens/forestry/ParcelMapCreationScreen.kt",
+      "ligne_ecran": 77,
+      "etat": "codé et raccordé aux données",
+      "verification": [
+        "contrôle d’intégrité PNG",
+        "50 tests JVM ciblés",
+        "recette sur émulateur Android 16 avec Lanmary"
+      ],
+      "navigation": "Explorer → Forêts → dossier de forêt → Créer une parcelle.",
+      "donnees": "Le PNG montre une illustration IA. L’écran Android utilise le fond Mapbox et les géométries du dossier forestier et des couches cartographiques.",
+      "preuves_code": [],
+      "preuves_tests_supports": [],
+      "sources_identite": [
+        {
+          "nature": "maquette d’interface générée par IA",
+          "methode": "Conservation du PNG original sans retouche.",
+          "conversation": "01a1f346-7836-7360-b937-94d10167213e",
+          "fichier_source": "exec-5907ee23-47a1-4c65-adbb-ae616e9b9300.png"
+        }
+      ],
+      "decisions_sourcees": [
+        {
+          "nature": "choix_maquette_choisir_une_parcelle_v02",
+          "extrait_exact": "C'est beaucoup mieux",
+          "conversation": "01a1f346-7836-7360-b937-94d10167213e",
+          "tour": "01a25b4e-84ea-7e40-9fd8-c6bca9603282",
+          "element": "msg_01a25b4e-8628-7882-8143-a0cde392e15f",
+          "date": "2026-12-09"
+        }
+      ],
+      "limites": [
+        "Les essais couvrent les fonds Satellite et Plan, le zoom et la sélection ONF 23 de Lanmary sur émulateur Android 16.",
+        "La revue du rendu installé avec le Fondateur reste ouverte."
+      ],
+      "image_originale_locale": "présente",
+      "conformite_visuelle": "comparée sur émulateur Android 16",
+      "essai_appareil_physique": "aucune preuve",
+      "image_originale_chemin": "docs/maquettes/technicien/choisir-une-parcelle-v02.png",
+      "image_originale_sha256": "d6c10008806fc13eef35fb891a5c1987a58003dc71eaba7171612a4535d13645"
     }
   ],
   "provisoires": [

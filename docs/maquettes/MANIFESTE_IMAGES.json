@@ -2,10 +2,10 @@
   "schema_version": 1,
   "date_audit": "2026-11-16",
   "fuseau_affichage": "Europe/Paris",
-  "references_de_travail_attendues": 111,
+  "references_de_travail_attendues": 112,
   "registre": "docs/developpement/PREUVES_MAQUETTES_ECRANS_2026-11-16.json",
   "definition_original": "Octets de la pièce jointe associée au choix du Fondateur, conservés dans leur format ; aucune reconstruction ni capture du code. La récupération ne certifie pas les pixels de l’application.",
-  "poids_images_octets": 17418110,
+  "poids_images_octets": 20131514,
   "images": [
     {
       "identifiant": "cartographie/54",
@@ -643,6 +643,38 @@
         "date": "2026-12-09",
         "contenu": "Capture 3.0.0 sur émulateur isolé et fond aérien de démonstration généré par IA.",
         "metadonnees": "Blocs PNG contrôlés. Provenance de génération conservée.",
+        "retouche": false
+      }
+    },
+    {
+      "identifiant": "technicien/choisir-une-parcelle-v02",
+      "chemin": "docs/maquettes/technicien/choisir-une-parcelle-v02.png",
+      "sha256": "d6c10008806fc13eef35fb891a5c1987a58003dc71eaba7171612a4535d13645",
+      "largeur": 841,
+      "hauteur": 1870,
+      "format_origine": "PNG",
+      "octets": 2713404,
+      "metier": "technicien",
+      "statut_reference": "retenue",
+      "date_recuperation": "2026-12-09",
+      "source_recuperation": {
+        "nature": "maquette d’interface générée par IA",
+        "methode": "Conservation du PNG original sans retouche.",
+        "conversation": "01a1f346-7836-7360-b937-94d10167213e",
+        "fichier_source": "exec-5907ee23-47a1-4c65-adbb-ae616e9b9300.png"
+      },
+      "decision_fondateur": {
+        "nature": "choix_maquette_choisir_une_parcelle_v02",
+        "extrait_exact": "C'est beaucoup mieux",
+        "conversation": "01a1f346-7836-7360-b937-94d10167213e",
+        "tour": "01a25b4e-84ea-7e40-9fd8-c6bca9603282",
+        "element": "msg_01a25b4e-8628-7882-8143-a0cde392e15f",
+        "date": "2026-12-09"
+      },
+      "controle_publication": {
+        "date": "2026-12-09",
+        "contenu": "Démonstration générée sur l’exemple de la forêt domaniale de Lanmary.",
+        "metadonnees": "Bloc de provenance PNG caBX conservé. Aucun bloc de texte ou EXIF.",
         "retouche": false
       }
     }

@@ -28,7 +28,7 @@
     <string name="parcel_map_onf">ONF parcels</string>
     <string name="parcel_map_onf_pending">The ONF layer is currently unavailable. Cadastre remains available.</string>
     <string name="parcel_map_outside">Choose a point inside this forest boundary.</string>
-    <string name="parcel_map_zoom">Zoom in to display cadastral parcels.</string>
+    <string name="parcel_map_zoom">Zoom in to display parcels</string>
     <string name="parcel_map_truncated">Partial coverage. Zoom in or check the packs for this area.</string>
     <string name="parcel_map_tap">Tap one parcel. A new selection replaces the previous one.</string>
     <string name="parcel_map_name">Parcel name</string>

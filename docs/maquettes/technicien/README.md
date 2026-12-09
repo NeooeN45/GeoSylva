@@ -40,3 +40,20 @@ depuis la carte s’affiche après la sélection d’un contour.
 La [vue aérienne de démonstration](carte-perigord-ajout-ia-v01.png) et son
 [brief](carte-perigord-ajout-ia-v01.md) documentent la maquette. L’écran Android
 utilise les fonds Mapbox et les contours transmis par les sources cartographiques.
+
+## Choisir une parcelle
+
+La [V2 retenue](choisir-une-parcelle-v02.png) est conservée au format PNG
+original. Après le comparatif, le Fondateur a choisi cette version le
+9 décembre 2026 (« C'est beaucoup mieux »). La V2 montre la carte plein écran,
+les sources et le fond en boutons arrondis, les outils repliables et le zoom
+dans le panneau d’aide.
+
+La maquette utilise une illustration générée. Dans l’application installée,
+le fond Satellite est fourni par Mapbox et l’emprise vient du dossier forestier.
+Les actions de nommage et de création s’affichent après le choix d’une parcelle.
+
+La recette sur émulateur Android 16 a couvert les fonds Satellite et Plan, le
+menu d’outils, le zoom et la sélection de la parcelle ONF 23 de Lanmary. Le
+champ de nom reste accessible avec le clavier. La sélection est conservée à
+la rotation et les détails de la parcelle défilent dans le panneau.

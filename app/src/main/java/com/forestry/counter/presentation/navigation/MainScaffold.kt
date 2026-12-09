@@ -1,5 +1,6 @@
 package com.forestry.counter.presentation.navigation
 
+import android.app.Activity
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.tween
@@ -29,6 +30,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -37,9 +39,11 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.core.view.WindowCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.currentBackStackEntryAsState
@@ -66,6 +70,20 @@ import com.forestry.counter.presentation.theme.Motion
 import com.forestry.counter.presentation.theme.Space
 import kotlinx.coroutines.launch
 
+@Composable
+private fun ParcelMapNavigationBar() {
+    val view = LocalView.current
+    val window = (view.context as? Activity)?.window ?: return
+    DisposableEffect(window, view) {
+        val controller = WindowCompat.getInsetsController(window, view)
+        val lightNavigationBar = controller.isAppearanceLightNavigationBars
+        controller.isAppearanceLightNavigationBars = false
+        onDispose {
+            controller.isAppearanceLightNavigationBars = lightNavigationBar
+        }
+    }
+}
+
 /**
  * Scaffold principal avec bottom navigation 5 entrées — spec GEOSYLVA-003 §29.3.
  *
@@ -88,6 +106,9 @@ fun MainScaffold(
 ) {
     val backStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = backStackEntry?.destination?.route
+    val isParcelMap = currentRoute == Screen.CreateParcelle.route
+    val fullScreenMap = isParcelMap || currentRoute == Screen.CreateForest.route
+    if (isParcelMap) ParcelMapNavigationBar()
     val currentDestination = BottomNavDestination.fromRoute(currentRoute)
     val professionCode by app.userPreferences.userProfession.collectAsStateWithLifecycle(initialValue = null)
     val access = remember(professionCode) { JourneyNavigation.access(professionCode) }
@@ -193,7 +214,7 @@ fun MainScaffold(
                 }
             }
         ) { innerPadding ->
-            content(if (currentRoute == Screen.CreateForest.route) Modifier else Modifier.padding(innerPadding))
+            content(if (fullScreenMap) Modifier else Modifier.padding(innerPadding))
         }
 
         if (!isTopLevel && !isPreEntry && currentRoute != Screen.PackManager.route &&

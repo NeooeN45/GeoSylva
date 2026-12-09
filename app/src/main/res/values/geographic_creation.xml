@@ -28,7 +28,7 @@
     <string name="parcel_map_onf">Parcellaire ONF</string>
     <string name="parcel_map_onf_pending">La couche ONF est indisponible pour le moment. Le cadastre reste disponible.</string>
     <string name="parcel_map_outside">Choisissez un point situé dans l’emprise de cette forêt.</string>
-    <string name="parcel_map_zoom">Zoomez pour afficher les parcelles cadastrales.</string>
+    <string name="parcel_map_zoom">Zoomez pour afficher les parcelles</string>
     <string name="parcel_map_truncated">Affichage partiel. Zoomez ou vérifiez les packs de cette zone.</string>
     <string name="parcel_map_tap">Touchez une parcelle. Un nouveau choix remplace le précédent.</string>
     <string name="parcel_map_name">Nom de la parcelle</string>

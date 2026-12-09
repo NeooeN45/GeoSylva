@@ -57,8 +57,8 @@ private fun Context.mapActivity(): Activity? {
 
 /** Non-interactive, local scrim; no system-bar color or navigation-bar appearance is changed. */
 @Composable
-internal fun MapCanvasStatusBarChrome(style: MapboxStyleSpec, modifier: Modifier = Modifier) {
-    val preferredDarkIcons = style.preferredStatusBarDarkIcons() ?: return
+internal fun MapCanvasStatusBarChrome(style: MapboxStyleSpec, modifier: Modifier = Modifier, darkIcons: Boolean? = null) {
+    val preferredDarkIcons = darkIcons ?: style.preferredStatusBarDarkIcons() ?: return
     val view = LocalView.current
     if (view.isInEditMode) return
     val window = view.context.mapActivity()?.window ?: return
@@ -85,5 +85,5 @@ internal fun MapCanvasStatusBarChrome(style: MapboxStyleSpec, modifier: Modifier
         val position = coordinates.positionInWindow()
         coversStatusBar = mapCoversStatusBar(position.x,position.y,coordinates.size.width,coordinates.size.height,view.rootView.width,
             with(density) { inset.roundToPx() })
-    }.then(if (coversStatusBar && style.isPhotographic) Modifier.background(gradient) else Modifier))
+    }.then(if (coversStatusBar && style.isPhotographic && darkIcons == null) Modifier.background(gradient) else Modifier))
 }
