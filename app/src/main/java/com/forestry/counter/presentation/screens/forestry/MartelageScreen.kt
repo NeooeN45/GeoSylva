@@ -24,7 +24,6 @@ import androidx.compose.material.icons.filled.ExpandLess
 import androidx.compose.material.icons.filled.ExpandMore
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.AssistChip
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
@@ -48,7 +47,9 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
@@ -64,7 +65,6 @@ import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.ViewModel
@@ -82,11 +82,13 @@ import com.forestry.counter.domain.calculation.tarifs.TarifCalculator
 import com.forestry.counter.domain.calculation.tarifs.TarifMethod
 import com.forestry.counter.domain.calculation.tarifs.TarifSelection
 import com.forestry.counter.domain.model.MartelageStates
+import com.forestry.counter.domain.model.SurveyPurpose
 import com.forestry.counter.domain.repository.EssenceRepository
 import com.forestry.counter.domain.repository.IbpRepository
 import com.forestry.counter.domain.repository.InventaireSessionRepository
 import com.forestry.counter.domain.repository.ParcelleRepository
 import com.forestry.counter.domain.repository.PlacetteRepository
+import com.forestry.counter.domain.repository.SurveyContextRepository
 import com.forestry.counter.domain.repository.TigeRepository
 import com.forestry.counter.domain.usecase.export.PdfSynthesisExporter
 import com.forestry.counter.domain.usecase.export.IllustratedSynthesisDocument
@@ -103,6 +105,8 @@ import com.forestry.counter.domain.usecase.export.guardedSynthesisOutput
 import com.forestry.counter.domain.usecase.export.synthesisVolumeReasonResource
 import com.forestry.counter.domain.usecase.export.currentSynthesisVolumeReasons
 import com.forestry.counter.domain.usecase.export.synthesisEngineDescriptionResource
+import com.forestry.counter.presentation.components.labelResource
+import com.forestry.counter.presentation.components.visualTone
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -174,6 +178,7 @@ fun MartelageScreen(
     val vm: MartelageViewModel = viewModel(key = "synthesis:$scope:$forestId:$parcelleId:$placetteId", factory = factory)
     val capturedState by vm.uiState.collectAsStateWithLifecycle()
     val state = if (vm.isReadable(capturedState)) capturedState else SynthesisUiState(loading = false)
+    val purpose = SynthesisPurpose(state, sessionRepository as? SurveyContextRepository)
     LaunchedEffect(initialSessionId) { initialSessionId?.let(vm::chooseSession) }
     val busy by vm.busy.collectAsStateWithLifecycle()
     val snackbar = remember { SnackbarHostState() }
@@ -312,11 +317,7 @@ fun MartelageScreen(
         snackbarHost = { SnackbarHost(snackbar) },
         topBar = {
             TopAppBar(title = {
-                Column {
-                    Text(stringResource(R.string.martelage_synthesis_title), fontWeight = FontWeight.Bold)
-                    state.parcel?.let { Text(it.name, maxLines = 1, overflow = TextOverflow.Ellipsis,
-                        style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
-                }
+                Text(stringResource(R.string.martelage_synthesis_title), fontWeight = FontWeight.Bold)
             }, navigationIcon = { IconButton(onClick = onNavigateBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.back)) } },
                 actions = {
                     state.parcel?.let { parcel -> onNavigateToMap?.let { nav -> IconButton(onClick = { nav(parcel.id) }) { Icon(Icons.Default.Map, stringResource(R.string.map_view)) } } }
@@ -353,16 +354,30 @@ fun MartelageScreen(
         },
     ) { padding ->
         Column(Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState()).padding(horizontal = 20.dp, vertical = 12.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp)) {
-            Text(stringResource(R.string.synthesis_intro), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            verticalArrangement = Arrangement.spacedBy(12.dp)) {
             if (parcelleId == null) SelectionButton(
                 label = state.parcel?.name ?: stringResource(R.string.synthesis_choose_parcel),
                 choices = state.parcels.map { it.id to it.name }, selected = state.parcel?.id, onChoose = vm::chooseParcel,
             )
-            if (state.parcel == null) {
+            val parcel = state.parcel
+            if (parcel == null) {
                 SummaryCard(stringResource(R.string.synthesis_choose_parcel)) { Text(stringResource(R.string.synthesis_no_parcel)) }
             } else {
-                CampaignCard(state, vm)
+                val plotName = state.report?.selectedPlotName
+                    ?: state.plots.firstOrNull { it.id == state.selection.plotId }?.name
+                val parcelLabel = if (parcel.name.all(Char::isDigit)) stringResource(R.string.diag_scope_parcel_number, parcel.name) else parcel.name
+                SynthesisSessionHeader(
+                    title = stringResource(if (purpose != null) purpose.labelResource else R.string.synthesis_observations),
+                    sector = listOfNotNull(parcelLabel, plotName).joinToString(" · "),
+                    status = stringResource(when (state.session?.martelageState) {
+                        MartelageStates.CLOSED -> R.string.synthesis_closed
+                        MartelageStates.PAUSED -> R.string.synthesis_paused
+                        MartelageStates.RUNNING -> R.string.synthesis_running
+                        else -> R.string.synthesis_provisional
+                    }),
+                    tone = purpose.visualTone,
+                )
+                CampaignPicker(state, vm)
                 if (state.loading) CircularProgressIndicator()
                 if (state.error) SummaryCard(stringResource(R.string.martelage_synthesis_title)) {
                     Text(stringResource(R.string.synthesis_error), color = MaterialTheme.colorScheme.error)
@@ -379,44 +394,46 @@ fun MartelageScreen(
                 )
                 val report = state.report
                 if (report != null) {
+                    state.dendrometry?.let { DendrometryOverviewCard(it) }
+                    if (!state.closed && state.session?.martelageState in MartelageStates.ACTIVE) {
+                        FilledTonalButton(onClick = { closeConfirmation = true }, enabled = !busy,
+                            modifier = Modifier.fillMaxWidth().heightIn(min = 50.dp), shape = RoundedCornerShape(50)) {
+                            Text(stringResource(if (purpose == SurveyPurpose.MARKING) R.string.synthesis_close else R.string.synthesis_close_survey))
+                        }
+                    }
                     SynthesisSectionSelector(selected = section, onSelected = { sectionName = it.name })
                     when (section) {
                         SynthesisSection.MANAGEMENT -> {
-                            VolumeConditionsCard(report)
-                            state.dendrometry?.let { analysis ->
-                                DendrometryOverviewCard(analysis)
-                                DiameterDistributionCard(analysis)
-                            }
-                            UnqualifiedHeightIndicatorsCard(report.measuredHeightCount, report.observationCount,
-                                onExplainMissing = { showHeightHelp = true })
+                            if (report.perEssence.isNotEmpty()) SummaryCard(stringResource(R.string.synthesis_species)) {
+                                report.perEssence.forEach { row -> SummaryLine(row.name, row.count.toString()) }
+                            } else if (report.observationCount == 0) Text(stringResource(R.string.synthesis_no_observations))
+                            state.dendrometry?.let { DiameterDistributionCard(it) }
                             SynthesisDetails(stringResource(R.string.synthesis_observations), report) {
                                 ObservationSummary(report)
                             }
                             SynthesisDetails(stringResource(R.string.synthesis_calculations), report) {
+                                VolumeConditionsCard(report)
+                                UnqualifiedHeightIndicatorsCard(report.measuredHeightCount, report.observationCount,
+                                    onExplainMissing = { showHeightHelp = true })
                                 CalculationSummary(state, vm, onHeightDialog = { heightDialog = true })
                             }
                         }
                         SynthesisSection.WOOD -> {
-                            VolumeConditionsCard(report)
-                            SummaryCard(stringResource(R.string.synthesis_volume)) {
-                                SummaryLine(stringResource(R.string.synthesis_volume), report.volumeM3?.takeIf {
-                                    it.isFinite() && it >= 0.0
-                                }?.let {
-                                    "${formatSynthesisNumber(it, 3)} m³"
-                                } ?: stringResource(R.string.synthesis_unknown))
-                                Text(stringResource(if (report.isVolumeComplete) R.string.synthesis_volume_complete
-                                    else R.string.synthesis_volume_partial, report.volumeComputedCount, report.observationCount))
-                                Text(stringResource(R.string.synthesis_sections_wood_scope),
-                                    style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            SummaryCard(stringResource(R.string.evolution_detail_volume)) {
+                                report.volumeM3?.takeIf { it.isFinite() && it >= 0.0 }?.let {
+                                    Text("${formatSynthesisNumber(it, 3)} m³", style = MaterialTheme.typography.titleLarge,
+                                        fontWeight = FontWeight.Bold)
+                                    Text(stringResource(R.string.synthesis_sections_wood_scope),
+                                        style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                }
+                                SynthesisVolumeCoverage(report)
                             }
+                            VolumeConditionsCard(report)
                             WoodQualityCoverageCard(report)
                             EconomySummary(report, onNavigateToPriceTablesEditor ?: onNavigateToSettings)
                         }
                         SynthesisSection.ECOLOGY -> EcologicalObservationCard(report)
                     }
-                    if (!state.closed && state.session?.martelageState in MartelageStates.ACTIVE) FilledTonalButton(
-                        onClick = { closeConfirmation = true }, enabled = !busy, modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(18.dp),
-                    ) { Text(stringResource(R.string.synthesis_close), Modifier.padding(vertical = 6.dp)) }
                 }
             }
             Spacer(Modifier.height(18.dp))
@@ -499,35 +516,38 @@ internal fun VolumeConditionsCard(report: SynthesisReport) {
 }
 
 @Composable
-private fun CampaignCard(state: SynthesisUiState, vm: MartelageViewModel) {
-    SummaryCard(stringResource(R.string.synthesis_campaign)) {
-        val sessionLabel = state.session?.let { "${formatSynthesisDate(it.dateDebut)} · ${stringResource(R.string.synthesis_revision, it.revisionNumber)}" }
-            ?: state.selection.legacyDay?.let { stringResource(R.string.synthesis_legacy, it) }
-            ?: stringResource(R.string.synthesis_no_campaign)
-        val choices = state.sessions.map { it.sessionId to "${formatSynthesisDate(it.dateDebut)} · ${stringResource(R.string.synthesis_revision, it.revisionNumber)}" } +
-            state.legacyDays.map { "legacy:$it" to stringResource(R.string.synthesis_legacy, it) }
-        SelectionButton(sessionLabel, choices, state.selection.sessionId ?: state.selection.legacyDay?.let { "legacy:$it" }, onChoose = {
-            if (it.startsWith("legacy:")) vm.chooseLegacyDay(it.removePrefix("legacy:")) else vm.chooseSession(it)
-        })
-        val status = when (state.session?.martelageState) {
-            MartelageStates.CLOSED -> R.string.synthesis_closed
-            MartelageStates.PAUSED -> R.string.synthesis_paused
-            MartelageStates.RUNNING -> R.string.synthesis_running
-            else -> R.string.synthesis_provisional
+private fun SynthesisPurpose(state: SynthesisUiState, repository: SurveyContextRepository?): SurveyPurpose? {
+    val sessionId = state.session?.sessionId ?: return null
+    val storedPurpose by key(sessionId, state.accessSnapshot, repository) {
+        produceState<SurveyPurpose?>(null) {
+            value = try {
+                repository?.getContext(sessionId)?.draft?.purpose
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (_: Exception) {
+                null
+            }
         }
-        AssistChip(onClick = {}, label = { Text(stringResource(status)) })
-        state.session?.placetteId?.let { plotId ->
-            Text(stringResource(R.string.synthesis_plot_scope, state.plots.firstOrNull { it.id == plotId }?.name ?: plotId),
-                style = MaterialTheme.typography.bodySmall)
-        }
-        Text(stringResource(if (state.closed) R.string.synthesis_closed_hint else if (state.session == null) R.string.synthesis_legacy_hint else R.string.synthesis_campaign_hint),
-            style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
+    return storedPurpose?.takeUnless { it == SurveyPurpose.COMBINED }
+}
+
+@Composable
+private fun CampaignPicker(state: SynthesisUiState, vm: MartelageViewModel) {
+    val sessionLabel = state.session?.let { "${formatSynthesisDate(it.dateDebut)} · ${stringResource(R.string.synthesis_revision, it.revisionNumber)}" }
+        ?: state.selection.legacyDay?.let { stringResource(R.string.synthesis_legacy, it) }
+        ?: stringResource(R.string.synthesis_no_campaign)
+    val choices = state.sessions.map { it.sessionId to "${formatSynthesisDate(it.dateDebut)} · ${stringResource(R.string.synthesis_revision, it.revisionNumber)}" } +
+        state.legacyDays.map { "legacy:$it" to stringResource(R.string.synthesis_legacy, it) }
+    SelectionButton(sessionLabel, choices, state.selection.sessionId ?: state.selection.legacyDay?.let { "legacy:$it" }, onChoose = {
+        if (it.startsWith("legacy:")) vm.chooseLegacyDay(it.removePrefix("legacy:")) else vm.chooseSession(it)
+    })
+    if (state.selection.legacyDay != null) Text(stringResource(R.string.synthesis_legacy_hint),
+        style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
 }
 
 @Composable
 private fun ObservationSummary(report: SynthesisReport) {
-    if (report.observationCount == 0) SummaryCard(stringResource(R.string.synthesis_observations)) { Text(stringResource(R.string.synthesis_no_observations)) }
     SummaryCard(stringResource(R.string.synthesis_observations)) {
         SummaryLine(stringResource(R.string.synthesis_stems), report.observationCount.toString())
         SummaryLine(stringResource(R.string.synthesis_sections_recorded_heights), stringResource(R.string.synthesis_coverage, report.measuredHeightCount, report.observationCount))
@@ -537,9 +557,6 @@ private fun ObservationSummary(report: SynthesisReport) {
         report.firstObservationAt?.let { first -> Text("${formatSynthesisDate(first)} — ${formatSynthesisDate(report.lastObservationAt ?: first)}", style = MaterialTheme.typography.bodySmall) }
     }
     SurfaceSummary(report)
-    if (report.perEssence.isNotEmpty()) SummaryCard(stringResource(R.string.synthesis_species)) {
-        report.perEssence.forEach { row -> SummaryLine(row.name, row.count.toString()) }
-    }
     if (report.categories.isNotEmpty()) SummaryCard(stringResource(R.string.synthesis_categories)) {
         report.categories.forEach { (category, count) -> SummaryLine(category, count.toString()) }
     }
@@ -602,8 +619,7 @@ private fun CalculationSummary(state: SynthesisUiState, vm: MartelageViewModel, 
         SummaryLine(stringResource(R.string.synthesis_volume), report.volumeM3?.takeIf {
             it.isFinite() && it >= 0.0
         }?.let { "${formatSynthesisNumber(it, 3)} m³" } ?: stringResource(R.string.synthesis_unknown))
-        Text(stringResource(if (report.isVolumeComplete) R.string.synthesis_volume_complete else R.string.synthesis_volume_partial, report.volumeComputedCount, report.observationCount),
-            style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        SynthesisVolumeCoverage(report)
         SummaryLine(stringResource(R.string.synthesis_diameter), verified?.meanDiameterCm?.let { "${formatSynthesisNumber(it, 1)} cm" } ?: stringResource(R.string.synthesis_unknown))
         SummaryLine(stringResource(R.string.synthesis_quadratic), verified?.quadraticDiameterCm?.let { "${formatSynthesisNumber(it, 1)} cm" } ?: stringResource(R.string.synthesis_unknown))
         if (report.methods.isNotEmpty()) Text(report.methods.joinToString(" · "), style = MaterialTheme.typography.bodySmall)
@@ -627,6 +643,17 @@ private fun CalculationSummary(state: SynthesisUiState, vm: MartelageViewModel, 
         }?.let { "${formatSynthesisNumber(it, 3)} m³" } ?: stringResource(R.string.synthesis_unknown))
         Text(stringResource(R.string.synthesis_coverage, row.volumeComputedCount, row.count), style = MaterialTheme.typography.bodySmall)
     } }
+}
+
+@Composable
+private fun SynthesisVolumeCoverage(report: SynthesisReport) {
+    val label = when {
+        report.volumeComputedCount == 0 || report.volumeM3?.let { it.isFinite() && it >= 0.0 } != true -> R.string.synthesis_volume_unavailable
+        report.isVolumeComplete -> R.string.synthesis_volume_complete
+        else -> R.string.synthesis_volume_partial
+    }
+    Text(stringResource(label, report.volumeComputedCount, report.observationCount),
+        style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
 }
 
 @Composable
@@ -705,7 +732,8 @@ private fun SelectionButton(label: String, choices: List<Pair<String, String>>, 
     var expanded by remember { mutableStateOf(false) }
     Column {
         OutlinedButton(onClick = { expanded = true }, enabled = choices.isNotEmpty(), shape = RoundedCornerShape(14.dp), modifier = Modifier.fillMaxWidth()) {
-            Text(label, Modifier.padding(vertical = 4.dp))
+            Text(label, Modifier.weight(1f).padding(vertical = 4.dp))
+            Icon(Icons.Default.ExpandMore, contentDescription = null)
         }
         DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
             choices.forEach { (id, name) -> DropdownMenuItem(text = { Text(name, fontWeight = if (selected == id) FontWeight.Bold else FontWeight.Normal) }, onClick = { expanded = false; onChoose(id) }) }

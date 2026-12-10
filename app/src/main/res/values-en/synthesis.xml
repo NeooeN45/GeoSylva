@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="synthesis_surface_boundary_warning">The planned footprint touches or crosses a boundary, or its plan is not qualified. Its effective area is unknown, so per-hectare values are unavailable. Tree observations remain available.</string>
-    <string name="synthesis_plot_scope">Marking inventory for plot: %1$s</string>
-    <string name="synthesis_plot_scope_close">This action closes only the marking inventory for this plot, preserving its observations, parameters, results and recorded positions. Other plots remain independent. A correction creates a new revision.</string>
+    <string name="synthesis_plot_scope">Survey area · %1$s</string>
+    <string name="synthesis_plot_scope_close">Closing retains the measurements, parameters and results for this plot. Any correction will create a new revision.</string>
     <string name="synthesis_trace_positions">GPS route positions</string>
     <string name="synthesis_trace_segments">Recorded segments</string>
     <string name="synthesis_trace_precision">Reported position accuracy: %1$s to %2$s m. Pauses and interruptions remain separate.</string>
@@ -22,6 +22,7 @@
     <string name="synthesis_running">Running</string>
     <string name="synthesis_paused">Paused</string>
     <string name="synthesis_observations">Survey</string>
+    <string name="synthesis_wood_tab">Timber</string>
     <string name="synthesis_calculations">Calculations</string>
     <string name="synthesis_economy">Economics</string>
     <string name="synthesis_sources">Sources</string>
@@ -31,7 +32,7 @@
     <string name="synthesis_legacy_hint">These old observations are not linked to a campaign. Filtering by date does not establish a single visit or rule out duplicates.</string>
     <string name="synthesis_closed_hint">Measurements, parameters and results retained at closure. A correction creates a new revision.</string>
     <string name="synthesis_closed_no_calculation">The measurements were closed without stored summary results. Current calculations do not replace this version, and a closed results PDF cannot be exported.</string>
-    <string name="synthesis_no_observations">No stems in this survey. Add measurements during tree marking to see results here.</string>
+    <string name="synthesis_no_observations">Results appear once the first stem is recorded.</string>
     <string name="synthesis_stems">Recorded stems</string>
     <string name="synthesis_heights">Measured heights</string>
     <string name="synthesis_locations">Located stems</string>
@@ -48,6 +49,7 @@
     <string name="synthesis_basal">Recorded stem basal area</string>
     <string name="synthesis_volume">Calculated volume</string>
     <string name="synthesis_volume_partial">Partial volume · %1$d / %2$d stems calculated</string>
+    <string name="synthesis_volume_unavailable">Volume unavailable · %1$d / %2$d stems calculated</string>
     <string name="synthesis_volume_complete">%1$d / %2$d stems calculated</string>
     <string name="synthesis_diameter">Mean diameter</string>
     <string name="synthesis_quadratic">Quadratic diameter</string>
@@ -65,9 +67,9 @@
     <string name="synthesis_reason_tarif">Method not selected</string>
     <string name="synthesis_reason_unqualified_tarif">Unqualified volume method</string>
     <string name="synthesis_volume_conditions_title">Volume method requires verification</string>
-    <string name="synthesis_volume_conditions_body">Your selection is saved. Calculating volume requires a documented method, verified coefficients, an applicable domain and compatible measurements. Your observations remain available.</string>
-    <string name="synthesis_volume_conditions_count">%1$d / %2$d stems await method qualification.</string>
-    <string name="synthesis_volume_conditions_commercial">Volume remains unavailable; it does not constitute a validated commercial quantity.</string>
+    <string name="synthesis_volume_conditions_body">Volume requires a documented method for the relevant conditions, verified coefficients and compatible measurements.</string>
+    <string name="synthesis_volume_conditions_count">Stems awaiting method qualification · %1$d / %2$d</string>
+    <string name="synthesis_volume_conditions_commercial">Commercial volume is unavailable.</string>
     <string name="synthesis_reason_number">Missing tariff number</string>
     <string name="synthesis_reason_height">Missing height</string>
     <string name="synthesis_reason_coefficient">Missing explicit form factor</string>
@@ -93,6 +95,7 @@
     <string name="synthesis_refresh">Reload parameters</string>
     <string name="synthesis_error">The summary could not be loaded or closed. Your data is retained. Reload the page before trying again.</string>
     <string name="synthesis_close">Close tree marking</string>
+    <string name="synthesis_close_survey">Close survey</string>
     <string name="synthesis_close_title">Keep this version?</string>
     <string name="synthesis_close_body">This stops the campaign and retains all its measurements, parameters and results. It applies to the entire campaign, even when viewing one plot. Corrections must create a new revision.</string>
     <string name="synthesis_close_confirm">Confirm closure</string>

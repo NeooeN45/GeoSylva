@@ -3,9 +3,12 @@ package com.forestry.counter.presentation.screens.forestry
 import androidx.annotation.StringRes
 import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
@@ -32,6 +35,7 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -41,10 +45,19 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ColorFilter
+import androidx.compose.ui.graphics.ColorMatrix
+import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
@@ -58,14 +71,40 @@ import com.forestry.counter.R
 import com.forestry.counter.domain.calculation.RecordedDendrometry
 import com.forestry.counter.domain.calculation.RecordedDendrometryStatus
 import com.forestry.counter.domain.calculation.SynthesisReport
+import com.forestry.counter.presentation.components.SurveyTone
+import com.forestry.counter.presentation.components.colors
 import java.text.NumberFormat
 import java.util.Locale
 
 /** Analysis destinations are uses of a dossier, not account roles or profession permissions. */
-enum class SynthesisSection(@StringRes val title: Int, @StringRes val explanation: Int) {
-    MANAGEMENT(R.string.analysis_section_management, R.string.analysis_section_management_description),
-    WOOD(R.string.analysis_section_wood, R.string.analysis_section_wood_description),
+enum class SynthesisSection(@StringRes val title: Int, @StringRes val explanation: Int, @StringRes val tab: Int = title) {
+    MANAGEMENT(R.string.analysis_section_management, R.string.analysis_section_management_description, R.string.synthesis_observations),
+    WOOD(R.string.analysis_section_wood, R.string.analysis_section_wood_description, R.string.synthesis_wood_tab),
     ECOLOGY(R.string.analysis_section_ecology, R.string.analysis_section_ecology_description),
+}
+
+@Composable
+internal fun SynthesisSessionHeader(title: String, sector: String, status: String, tone: SurveyTone) {
+    val dark = MaterialTheme.colorScheme.surface.luminance() < 0.4f
+    val mutedPhoto = remember { ColorFilter.colorMatrix(ColorMatrix().apply { setToSaturation(0.5f) }) }
+    val (badge, badgeText) = tone.colors()
+    Box(Modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp)).heightIn(min = 132.dp), contentAlignment = Alignment.BottomStart) {
+        Image(painterResource(R.drawable.diagnostics_foret_perigord), contentDescription = null,
+            modifier = Modifier.matchParentSize(), contentScale = ContentScale.Crop,
+            colorFilter = if (dark) mutedPhoto else null)
+        Box(Modifier.matchParentSize().background(Brush.verticalGradient(listOf(
+            Color(0xFF142B21).copy(alpha = if (dark) 0.5f else 0.08f), Color(0xF510241A),
+        ))))
+        Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+            Surface(shape = RoundedCornerShape(50), color = badge, contentColor = badgeText) {
+                Text(status, Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
+                    style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.SemiBold)
+            }
+            Text(title, Modifier.semantics { heading() }, color = Color.White,
+                style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
+            Text(sector, color = Color(0xFFF0F5F0), style = MaterialTheme.typography.bodyMedium)
+        }
+    }
 }
 
 @Composable
@@ -79,21 +118,18 @@ fun SynthesisSectionSelector(
     val contentDensity = LocalDensity.current
     val fontScale = contentDensity.fontScale
     Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Text(stringResource(R.string.analysis_section_label), modifier = Modifier.fillMaxWidth(),
-            style = MaterialTheme.typography.labelLarge,
-            color = MaterialTheme.colorScheme.onSurfaceVariant)
         BoxWithConstraints(Modifier.fillMaxWidth()) {
-            if (maxWidth >= 600.dp && fontScale <= 1.4f) {
+            if (maxWidth >= 320.dp && fontScale <= 1.25f) {
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     SynthesisSection.entries.forEach { section ->
                         val buttonModifier = Modifier.weight(1f).heightIn(min = 48.dp)
                             .testTag(sectionTag(section)).semantics { this.selected = section == selected }
                         if (section == selected) {
                             FilledTonalButton(onClick = { onSelected(section) }, modifier = buttonModifier,
-                                shape = RoundedCornerShape(16.dp)) { Text(stringResource(section.title)) }
+                                shape = RoundedCornerShape(50)) { Text(stringResource(section.tab)) }
                         } else {
                             OutlinedButton(onClick = { onSelected(section) }, modifier = buttonModifier,
-                                shape = RoundedCornerShape(16.dp)) { Text(stringResource(section.title)) }
+                                shape = RoundedCornerShape(50)) { Text(stringResource(section.tab)) }
                         }
                     }
                 }
@@ -145,30 +181,28 @@ private fun sectionTag(section: SynthesisSection) =
 fun DendrometryOverviewCard(data: RecordedDendrometry, modifier: Modifier = Modifier) {
     AnalysisCard(stringResource(R.string.analysis_dendrometry_title),
         modifier.testTag("synthesis_dendrometry_overview")) {
-        Text(stringResource(R.string.analysis_recorded_scope), modifier = Modifier.fillMaxWidth(),
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant)
         if (data.status != RecordedDendrometryStatus.AVAILABLE) {
             ProjectionUnavailable()
         } else {
+            val count = integerText(data.recordedCount)
+            val area = data.basalAreaM2?.let {
+                stringResource(R.string.analysis_basal_value, formatSynthesisNumber(it, 3))
+            } ?: stringResource(R.string.analysis_missing_value)
+            val diameter = data.quadraticDiameterCm?.let {
+                stringResource(R.string.analysis_diameter_value, formatSynthesisNumber(it, 1))
+            } ?: stringResource(R.string.analysis_missing_value)
             BoxWithConstraints(Modifier.fillMaxWidth()) {
-                if (maxWidth >= 600.dp && LocalDensity.current.fontScale <= 1.4f) {
-                    Row(horizontalArrangement = Arrangement.spacedBy(20.dp)) {
-                        AnalysisMetric(stringResource(R.string.analysis_count_label), integerText(data.recordedCount), Modifier.weight(1f))
-                        AnalysisMetric(stringResource(R.string.analysis_basal_label),
-                            stringResource(R.string.analysis_basal_value, formatSynthesisNumber(data.basalAreaM2, 3)), Modifier.weight(1f))
-                        AnalysisMetric(stringResource(R.string.analysis_dg_label),
-                            stringResource(R.string.analysis_diameter_value, formatSynthesisNumber(data.quadraticDiameterCm, 1)), Modifier.weight(1f))
+                if (maxWidth >= 300.dp && LocalDensity.current.fontScale <= 1.15f) {
+                    Row(horizontalArrangement = Arrangement.spacedBy(7.dp)) {
+                        SynthesisMetric(R.string.synthesis_stems, count, SurveyTone.INVENTORY, Modifier.weight(1f))
+                        SynthesisMetric(R.string.martelage_basal_area_title, area, SurveyTone.FOREST, Modifier.weight(1f))
+                        SynthesisMetric(R.string.analysis_dg_label, diameter, SurveyTone.PROTOCOL, Modifier.weight(1f))
                     }
                 } else {
-                    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                        AnalysisMetric(stringResource(R.string.analysis_count_label), integerText(data.recordedCount))
-                        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-                        AnalysisMetric(stringResource(R.string.analysis_basal_label),
-                            stringResource(R.string.analysis_basal_value, formatSynthesisNumber(data.basalAreaM2, 3)))
-                        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-                        AnalysisMetric(stringResource(R.string.analysis_dg_label),
-                            stringResource(R.string.analysis_diameter_value, formatSynthesisNumber(data.quadraticDiameterCm, 1)))
+                    Column(verticalArrangement = Arrangement.spacedBy(7.dp)) {
+                        SynthesisMetric(R.string.synthesis_stems, count, SurveyTone.INVENTORY, Modifier.fillMaxWidth())
+                        SynthesisMetric(R.string.martelage_basal_area_title, area, SurveyTone.FOREST, Modifier.fillMaxWidth())
+                        SynthesisMetric(R.string.analysis_dg_label, diameter, SurveyTone.PROTOCOL, Modifier.fillMaxWidth())
                     }
                 }
             }
@@ -180,6 +214,17 @@ fun DendrometryOverviewCard(data: RecordedDendrometry, modifier: Modifier = Modi
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
+        }
+    }
+}
+
+@Composable
+private fun SynthesisMetric(@StringRes label: Int, value: String, tone: SurveyTone, modifier: Modifier) {
+    val (background, foreground) = tone.colors()
+    Surface(modifier.heightIn(min = 92.dp), shape = RoundedCornerShape(14.dp), color = background, contentColor = foreground) {
+        Column(Modifier.padding(9.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Text(value, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+            Text(stringResource(label), style = MaterialTheme.typography.labelMedium)
         }
     }
 }

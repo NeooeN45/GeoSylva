@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="synthesis_surface_boundary_warning">Le contour prévu touche ou dépasse une limite, ou son plan n’est pas qualifié. La surface effective est inconnue : les valeurs à l’hectare ne sont pas calculées. Les mesures des arbres restent disponibles.</string>
-    <string name="synthesis_plot_scope">Martelage de la placette : %1$s</string>
-    <string name="synthesis_plot_scope_close">Cette action clôture uniquement le martelage de cette placette et conserve ses mesures, paramètres, résultats et positions enregistrées. Les autres placettes restent indépendantes. Une correction créera une nouvelle révision.</string>
+    <string name="synthesis_plot_scope">Secteur du relevé · %1$s</string>
+    <string name="synthesis_plot_scope_close">La clôture conserve les mesures, les paramètres et les résultats de cette placette. Toute correction créera une nouvelle révision.</string>
     <string name="synthesis_trace_positions">Positions du parcours GPS</string>
     <string name="synthesis_trace_segments">Segments enregistrés</string>
     <string name="synthesis_trace_precision">Précision déclarée des positions : %1$s à %2$s m. Les pauses et interruptions restent séparées.</string>
@@ -22,6 +22,7 @@
     <string name="synthesis_running">En cours</string>
     <string name="synthesis_paused">En pause</string>
     <string name="synthesis_observations">Relevé</string>
+    <string name="synthesis_wood_tab">Bois</string>
     <string name="synthesis_calculations">Calculs</string>
     <string name="synthesis_economy">Économie</string>
     <string name="synthesis_sources">Sources</string>
@@ -31,7 +32,7 @@
     <string name="synthesis_legacy_hint">Ces observations anciennes ne sont pas rattachées à une campagne. Le filtre par date ne prouve pas une visite unique ni l’absence de doublons.</string>
     <string name="synthesis_closed_hint">Mesures, paramètres et résultats conservés à la clôture. Une correction crée une nouvelle révision.</string>
     <string name="synthesis_closed_no_calculation">Les mesures ont été clôturées sans résultats de synthèse enregistrés. Aucun calcul actuel ne remplace cette version et aucun PDF de résultats clôturés ne peut être exporté.</string>
-    <string name="synthesis_no_observations">Aucune tige dans ce relevé. Ajoutez vos mesures pendant le martelage ; les résultats apparaîtront ici.</string>
+    <string name="synthesis_no_observations">Les résultats apparaissent dès la première tige saisie.</string>
     <string name="synthesis_stems">Tiges relevées</string>
     <string name="synthesis_heights">Hauteurs mesurées</string>
     <string name="synthesis_locations">Tiges géolocalisées</string>
@@ -48,6 +49,7 @@
     <string name="synthesis_basal">Surface terrière des tiges</string>
     <string name="synthesis_volume">Volume calculé</string>
     <string name="synthesis_volume_partial">Volume partiel · %1$d / %2$d tiges calculées</string>
+    <string name="synthesis_volume_unavailable">Volume indisponible · %1$d / %2$d tiges calculées</string>
     <string name="synthesis_volume_complete">%1$d / %2$d tiges calculées</string>
     <string name="synthesis_diameter">Diamètre moyen</string>
     <string name="synthesis_quadratic">Diamètre quadratique</string>
@@ -65,9 +67,9 @@
     <string name="synthesis_reason_tarif">Méthode non choisie</string>
     <string name="synthesis_reason_unqualified_tarif">Méthode de cubage non qualifiée</string>
     <string name="synthesis_volume_conditions_title">Méthode de cubage à vérifier</string>
-    <string name="synthesis_volume_conditions_body">Votre choix est enregistré. Le calcul du volume nécessite une méthode documentée, des coefficients vérifiés, un domaine d’application adapté et des mesures compatibles. Les relevés restent disponibles.</string>
-    <string name="synthesis_volume_conditions_count">%1$d / %2$d tiges attendent la qualification de la méthode.</string>
-    <string name="synthesis_volume_conditions_commercial">Le volume reste indisponible : il ne constitue pas une quantité commerciale validée.</string>
+    <string name="synthesis_volume_conditions_body">Le calcul exige un tarif documenté et adapté, des coefficients vérifiés et des mesures compatibles.</string>
+    <string name="synthesis_volume_conditions_count">Tiges en attente de qualification · %1$d / %2$d</string>
+    <string name="synthesis_volume_conditions_commercial">Volume commercial indisponible.</string>
     <string name="synthesis_reason_number">Numéro de tarif manquant</string>
     <string name="synthesis_reason_height">Hauteur manquante</string>
     <string name="synthesis_reason_coefficient">Coefficient de forme explicite manquant</string>
@@ -93,6 +95,7 @@
     <string name="synthesis_refresh">Recharger les paramètres</string>
     <string name="synthesis_error">La synthèse n’a pas pu être chargée ou clôturée. Vos données sont conservées. Rechargez la page avant de réessayer.</string>
     <string name="synthesis_close">Clôturer le martelage</string>
+    <string name="synthesis_close_survey">Clôturer le relevé</string>
     <string name="synthesis_close_title">Conserver cette version ?</string>
     <string name="synthesis_close_body">Cette action arrête la campagne et conserve toutes ses mesures, paramètres et résultats. Elle concerne toute la campagne, même si vous affichez une seule placette. Les corrections devront créer une nouvelle révision.</string>
     <string name="synthesis_close_confirm">Confirmer la clôture</string>
