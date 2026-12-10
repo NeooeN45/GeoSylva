@@ -23,6 +23,8 @@ génération ou une image uniquement visible dans une conversation ne suffit pas
   V2 retenue pour le choix du contour sur la carte.
 - [Évolution de la placette](technicien/README.md#évolution-de-la-placette)
   conserve la V1 retenue, ses deux thèmes et les fenêtres de la placette.
+- [Diagnostics](technicien/README.md#diagnostics) conserve la V2 retenue,
+  les deux thèmes et la fenêtre de sélection de la placette.
 - [Bilan de récupération du 16 novembre](RECUPERATION_2026-11-16.md) : résultat,
   emplacements examinés, limites et suites proposées.
 - [Originaux de travail introuvables](MAQUETTES_INTROUVABLES_2026-11-16.csv) :

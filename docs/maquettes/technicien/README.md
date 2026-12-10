@@ -77,3 +77,20 @@ Le type affiché reprend l’objectif déclaré dans le contexte du relevé. La
 mention « Relevé » couvre les campagnes sans objectif renseigné. La commande
 « Terminer » ouvre la synthèse après la mise en pause. L’action de clôture
 reste dans la synthèse.
+
+## Diagnostics
+
+Le 10 décembre 2026, le Fondateur a confirmé « Oui je valide la V2 de
+Diagnostics. ». La photo du Périgord occupe toute la largeur du secteur.
+Le choix de la forêt, de la parcelle et de la placette se fait dans des
+panneaux en bas de l’écran. Chaque carte indique le périmètre utilisé.
+
+| État | Clair | Sombre |
+|---|---|---|
+| Écran Diagnostics | [Comparatif](comparatif-diagnostics-v02-clair.png) · [Maquette V2](diagnostics-v02-clair.png) | [Comparatif](comparatif-diagnostics-v02-sombre.png) · [Maquette V2](diagnostics-v02-sombre.png) |
+| Choix de la placette pour l’IBP | [Comparatif](comparatif-menu-placettes-diagnostics-v02-clair.png) · [Menu V2](menu-placettes-diagnostics-v02-clair.png) | [Comparatif](comparatif-menu-placettes-diagnostics-v02-sombre.png) · [Menu V2](menu-placettes-diagnostics-v02-sombre.png) |
+
+L’application utilise une copie WebP de l’[illustration originale du Périgord](fond-forets-perigord-ia-v01.png).
+Le [manifeste](../MANIFESTE_IMAGES.json) enregistre les originaux PNG des huit
+rendus validés avec leurs dimensions, leurs empreintes et la référence à la
+décision.

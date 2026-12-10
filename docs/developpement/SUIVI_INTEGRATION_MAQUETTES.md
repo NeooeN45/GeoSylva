@@ -1,5 +1,10 @@
 # État d’intégration des maquettes et des deux parcours prioritaires
 
+**10 décembre 2026.** [Diagnostics V2](../maquettes/technicien/README.md#diagnostics)
+est intégrée dans le parcours Explorer. Les captures sur l’émulateur Android 16
+montrent l’écran et les menus de choix de forêt, parcelle et placette en clair
+et en sombre. Le rendu installé est soumis à la revue du Fondateur.
+
 **9 décembre 2026.** [Évolution V1](../maquettes/technicien/README.md) et les
 fenêtres de relevé associées sont intégrées. Les captures de la 3.0.0 (11) sur
 l’émulateur Android 16 couvrent les deux thèmes, le menu, le contexte avec

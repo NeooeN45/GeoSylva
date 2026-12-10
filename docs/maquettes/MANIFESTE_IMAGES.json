@@ -2,10 +2,10 @@
   "schema_version": 1,
   "date_audit": "2026-11-16",
   "fuseau_affichage": "Europe/Paris",
-  "references_de_travail_attendues": 113,
+  "references_de_travail_attendues": 114,
   "registre": "docs/developpement/PREUVES_MAQUETTES_ECRANS_2026-11-16.json",
   "definition_original": "Octets de la pièce jointe associée au choix du Fondateur, conservés dans leur format ; aucune reconstruction ni capture du code. La récupération ne certifie pas les pixels de l’application.",
-  "poids_images_octets": 21964214,
+  "poids_images_octets": 32495560,
   "images": [
     {
       "identifiant": "cartographie/54",
@@ -1007,7 +1007,247 @@
         "metadonnees": "En-tête et blocs PNG vérifiés. Aucun bloc de texte ou EXIF.",
         "retouche": false
       }
+    },
+    {
+      "identifiant": "technicien/comparatif-diagnostics-v02-clair",
+      "chemin": "docs/maquettes/technicien/comparatif-diagnostics-v02-clair.png",
+      "sha256": "8297ea9d6e080990db7f40f7138eb897a8f0519d3e489207b831462b444ab0b4",
+      "largeur": 1040,
+      "hauteur": 1119,
+      "format_origine": "PNG",
+      "octets": 250301,
+      "metier": "technicien",
+      "statut_reference": "retenue",
+      "date_recuperation": "2026-12-10",
+      "source_recuperation": {
+        "nature": "rendu original de la maquette interactive Diagnostics V2",
+        "methode": "PNG exporté dans Chrome et conservé octet pour octet.",
+        "conversation": "01a1f346-7836-7360-b937-94d10167213e",
+        "fichier_source": "comparatif-diagnostics-v02-clair.png"
+      },
+      "decision_fondateur": {
+        "nature": "validation_de_la_maquette_diagnostics_v2",
+        "extrait_exact": "Oui je valide la V2 de Diagnostics.",
+        "conversation": "01a1f346-7836-7360-b937-94d10167213e",
+        "date": "2026-12-10"
+      },
+      "controle_publication": {
+        "date": "2026-12-10",
+        "contenu": "Forêt domaniale et placettes de démonstration de la revue Android.",
+        "metadonnees": "En-tête et blocs PNG vérifiés. Aucun bloc de texte ou EXIF.",
+        "retouche": false
+      }
+    },
+    {
+      "identifiant": "technicien/comparatif-diagnostics-v02-sombre",
+      "chemin": "docs/maquettes/technicien/comparatif-diagnostics-v02-sombre.png",
+      "sha256": "429ceb61075d6437a69f9b49ab18abd5b0644b22e7cc78ebb23897950412e705",
+      "largeur": 1040,
+      "hauteur": 1119,
+      "format_origine": "PNG",
+      "octets": 236836,
+      "metier": "technicien",
+      "statut_reference": "retenue",
+      "date_recuperation": "2026-12-10",
+      "source_recuperation": {
+        "nature": "rendu original de la maquette interactive Diagnostics V2",
+        "methode": "PNG exporté dans Chrome et conservé octet pour octet.",
+        "conversation": "01a1f346-7836-7360-b937-94d10167213e",
+        "fichier_source": "comparatif-diagnostics-v02-sombre.png"
+      },
+      "decision_fondateur": {
+        "nature": "validation_de_la_maquette_diagnostics_v2",
+        "extrait_exact": "Oui je valide la V2 de Diagnostics.",
+        "conversation": "01a1f346-7836-7360-b937-94d10167213e",
+        "date": "2026-12-10"
+      },
+      "controle_publication": {
+        "date": "2026-12-10",
+        "contenu": "Forêt domaniale et placettes de démonstration de la revue Android.",
+        "metadonnees": "En-tête et blocs PNG vérifiés. Aucun bloc de texte ou EXIF.",
+        "retouche": false
+      }
+    },
+    {
+      "identifiant": "technicien/comparatif-menu-placettes-diagnostics-v02-clair",
+      "chemin": "docs/maquettes/technicien/comparatif-menu-placettes-diagnostics-v02-clair.png",
+      "sha256": "135c053d82819db137f06f044a220d5b78efdae991a1fb86c9b512e7bf6f7da5",
+      "largeur": 1040,
+      "hauteur": 1119,
+      "format_origine": "PNG",
+      "octets": 205016,
+      "metier": "technicien",
+      "statut_reference": "retenue",
+      "date_recuperation": "2026-12-10",
+      "source_recuperation": {
+        "nature": "rendu original de la maquette interactive Diagnostics V2",
+        "methode": "PNG exporté dans Chrome et conservé octet pour octet.",
+        "conversation": "01a1f346-7836-7360-b937-94d10167213e",
+        "fichier_source": "comparatif-choisir-placette-v02.png"
+      },
+      "decision_fondateur": {
+        "nature": "validation_de_la_maquette_diagnostics_v2",
+        "extrait_exact": "Oui je valide la V2 de Diagnostics.",
+        "conversation": "01a1f346-7836-7360-b937-94d10167213e",
+        "date": "2026-12-10"
+      },
+      "controle_publication": {
+        "date": "2026-12-10",
+        "contenu": "Forêt domaniale et placettes de démonstration de la revue Android.",
+        "metadonnees": "En-tête et blocs PNG vérifiés. Aucun bloc de texte ou EXIF.",
+        "retouche": false
+      }
+    },
+    {
+      "identifiant": "technicien/comparatif-menu-placettes-diagnostics-v02-sombre",
+      "chemin": "docs/maquettes/technicien/comparatif-menu-placettes-diagnostics-v02-sombre.png",
+      "sha256": "fe662fe098b3709a70db674e91a98f6915ef96dfa6dfee035337968cee11758d",
+      "largeur": 1040,
+      "hauteur": 1119,
+      "format_origine": "PNG",
+      "octets": 193924,
+      "metier": "technicien",
+      "statut_reference": "retenue",
+      "date_recuperation": "2026-12-10",
+      "source_recuperation": {
+        "nature": "rendu original de la maquette interactive Diagnostics V2",
+        "methode": "PNG exporté dans Chrome et conservé octet pour octet.",
+        "conversation": "01a1f346-7836-7360-b937-94d10167213e",
+        "fichier_source": "comparatif-choisir-placette-v02-sombre.png"
+      },
+      "decision_fondateur": {
+        "nature": "validation_de_la_maquette_diagnostics_v2",
+        "extrait_exact": "Oui je valide la V2 de Diagnostics.",
+        "conversation": "01a1f346-7836-7360-b937-94d10167213e",
+        "date": "2026-12-10"
+      },
+      "controle_publication": {
+        "date": "2026-12-10",
+        "contenu": "Forêt domaniale et placettes de démonstration de la revue Android.",
+        "metadonnees": "En-tête et blocs PNG vérifiés. Aucun bloc de texte ou EXIF.",
+        "retouche": false
+      }
+    },
+    {
+      "identifiant": "technicien/diagnostics-v02-clair",
+      "chemin": "docs/maquettes/technicien/diagnostics-v02-clair.png",
+      "sha256": "65a472f5423c1a7162dfdc69e5ad3901b00313dc569963c012b6eb9a3128cbbd",
+      "largeur": 396,
+      "hauteur": 881,
+      "format_origine": "PNG",
+      "octets": 128602,
+      "metier": "technicien",
+      "statut_reference": "retenue",
+      "date_recuperation": "2026-12-10",
+      "source_recuperation": {
+        "nature": "rendu original de la maquette interactive Diagnostics V2",
+        "methode": "PNG exporté dans Chrome et conservé octet pour octet.",
+        "conversation": "01a1f346-7836-7360-b937-94d10167213e",
+        "fichier_source": "maquette-v02/placette-clair.png"
+      },
+      "decision_fondateur": {
+        "nature": "validation_de_la_maquette_diagnostics_v2",
+        "extrait_exact": "Oui je valide la V2 de Diagnostics.",
+        "conversation": "01a1f346-7836-7360-b937-94d10167213e",
+        "date": "2026-12-10"
+      },
+      "controle_publication": {
+        "date": "2026-12-10",
+        "contenu": "Forêt domaniale et placettes de démonstration de la revue Android.",
+        "metadonnees": "En-tête et blocs PNG vérifiés. Aucun bloc de texte ou EXIF.",
+        "retouche": false
+      }
+    },
+    {
+      "identifiant": "technicien/diagnostics-v02-sombre",
+      "chemin": "docs/maquettes/technicien/diagnostics-v02-sombre.png",
+      "sha256": "4820e28bcb168acc4fdb63864607da4db428b6142105b80e16fc54d1d718a285",
+      "largeur": 396,
+      "hauteur": 881,
+      "format_origine": "PNG",
+      "octets": 119473,
+      "metier": "technicien",
+      "statut_reference": "retenue",
+      "date_recuperation": "2026-12-10",
+      "source_recuperation": {
+        "nature": "rendu original de la maquette interactive Diagnostics V2",
+        "methode": "PNG exporté dans Chrome et conservé octet pour octet.",
+        "conversation": "01a1f346-7836-7360-b937-94d10167213e",
+        "fichier_source": "maquette-v02/placette-sombre.png"
+      },
+      "decision_fondateur": {
+        "nature": "validation_de_la_maquette_diagnostics_v2",
+        "extrait_exact": "Oui je valide la V2 de Diagnostics.",
+        "conversation": "01a1f346-7836-7360-b937-94d10167213e",
+        "date": "2026-12-10"
+      },
+      "controle_publication": {
+        "date": "2026-12-10",
+        "contenu": "Forêt domaniale et placettes de démonstration de la revue Android.",
+        "metadonnees": "En-tête et blocs PNG vérifiés. Aucun bloc de texte ou EXIF.",
+        "retouche": false
+      }
+    },
+    {
+      "identifiant": "technicien/menu-placettes-diagnostics-v02-clair",
+      "chemin": "docs/maquettes/technicien/menu-placettes-diagnostics-v02-clair.png",
+      "sha256": "304b5ac4e15dbb98a0c907115c991c209f60d387554a9968e29fa82a14a29f59",
+      "largeur": 396,
+      "hauteur": 881,
+      "format_origine": "PNG",
+      "octets": 100182,
+      "metier": "technicien",
+      "statut_reference": "retenue",
+      "date_recuperation": "2026-12-10",
+      "source_recuperation": {
+        "nature": "rendu original de la maquette interactive Diagnostics V2",
+        "methode": "PNG exporté dans Chrome et conservé octet pour octet.",
+        "conversation": "01a1f346-7836-7360-b937-94d10167213e",
+        "fichier_source": "maquette-v02/choisir-placette-clair.png"
+      },
+      "decision_fondateur": {
+        "nature": "validation_de_la_maquette_diagnostics_v2",
+        "extrait_exact": "Oui je valide la V2 de Diagnostics.",
+        "conversation": "01a1f346-7836-7360-b937-94d10167213e",
+        "date": "2026-12-10"
+      },
+      "controle_publication": {
+        "date": "2026-12-10",
+        "contenu": "Forêt domaniale et placettes de démonstration de la revue Android.",
+        "metadonnees": "En-tête et blocs PNG vérifiés. Aucun bloc de texte ou EXIF.",
+        "retouche": false
+      }
+    },
+    {
+      "identifiant": "technicien/menu-placettes-diagnostics-v02-sombre",
+      "chemin": "docs/maquettes/technicien/menu-placettes-diagnostics-v02-sombre.png",
+      "sha256": "475ce60d3bf0425fd70610054171a6cb0cdd45370b9b74b7cd24bdb608ee3613",
+      "largeur": 396,
+      "hauteur": 881,
+      "format_origine": "PNG",
+      "octets": 92131,
+      "metier": "technicien",
+      "statut_reference": "retenue",
+      "date_recuperation": "2026-12-10",
+      "source_recuperation": {
+        "nature": "rendu original de la maquette interactive Diagnostics V2",
+        "methode": "PNG exporté dans Chrome et conservé octet pour octet.",
+        "conversation": "01a1f346-7836-7360-b937-94d10167213e",
+        "fichier_source": "maquette-v02/choisir-placette-sombre.png"
+      },
+      "decision_fondateur": {
+        "nature": "validation_de_la_maquette_diagnostics_v2",
+        "extrait_exact": "Oui je valide la V2 de Diagnostics.",
+        "conversation": "01a1f346-7836-7360-b937-94d10167213e",
+        "date": "2026-12-10"
+      },
+      "controle_publication": {
+        "date": "2026-12-10",
+        "contenu": "Forêt domaniale et placettes de démonstration de la revue Android.",
+        "metadonnees": "En-tête et blocs PNG vérifiés. Aucun bloc de texte ou EXIF.",
+        "retouche": false
+      }
     }
   ],
-  "date_derniere_mise_a_jour": "2026-12-09"
+  "date_derniere_mise_a_jour": "2026-12-10"
 }

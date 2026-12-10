@@ -7,12 +7,12 @@
   "branche": "docs/decompte-maquettes-ecrans-2026-11-16",
   "source_tests_historique": "8ea8cde4b9c7a283e4404c45f39298ed5375af26",
   "nouveaux_tests_ou_essais": false,
-  "nombre_references": 140,
-  "nombre_references_de_travail": 113,
+  "nombre_references": 148,
+  "nombre_references_de_travail": 114,
   "compteurs": {
     "toutes_references": {
       "technicien": {
-        "codé et raccordé aux données": 22,
+        "codé et raccordé aux données": 30,
         "codé sans données": 1,
         "non codé": 7,
         "à rattacher": 0
@@ -38,7 +38,7 @@
     },
     "references_de_travail": {
       "technicien": {
-        "codé et raccordé aux données": 12,
+        "codé et raccordé aux données": 13,
         "codé sans données": 1,
         "non codé": 4,
         "à rattacher": 0
@@ -8830,6 +8830,358 @@
       "essai_appareil_physique": "aucune preuve",
       "image_originale_chemin": "docs/maquettes/technicien/reporter-rappel-v01.png",
       "image_originale_sha256": "287cedd13af7697034b476e0514f94012caa552248cfd7b21f397f2cb7525e5a"
+    },
+    {
+      "id": "technicien/comparatif-diagnostics-v02-clair",
+      "famille": "technicien",
+      "numero": 2,
+      "titre": "Diagnostics · comparatif V2 clair",
+      "metier": "technicien",
+      "statut_reference": "retenue_decision_sourcee",
+      "reference_de_travail": true,
+      "ecran_kotlin": "app/src/main/java/com/forestry/counter/presentation/screens/forestry/DiagnosticScopeLayout.kt",
+      "ligne_ecran": null,
+      "etat": "codé et raccordé aux données",
+      "verification": [
+        "contrôle d’intégrité PNG",
+        "comparaison sur émulateur Android 16 en clair et sombre"
+      ],
+      "navigation": "Explorer → Diagnostics → forêt, parcelle ou placette.",
+      "donnees": "Démonstration locale sur la forêt domaniale de Lanmary, parcelle 23.",
+      "preuves_code": [],
+      "preuves_tests_supports": [],
+      "sources_identite": [
+        {
+          "nature": "rendu original de la maquette interactive Diagnostics V2",
+          "methode": "PNG exporté dans Chrome et conservé octet pour octet.",
+          "conversation": "01a1f346-7836-7360-b937-94d10167213e",
+          "fichier_source": "comparatif-diagnostics-v02-clair.png"
+        }
+      ],
+      "decisions_sourcees": [
+        {
+          "nature": "validation_de_la_maquette_diagnostics_v2",
+          "extrait_exact": "Oui je valide la V2 de Diagnostics.",
+          "conversation": "01a1f346-7836-7360-b937-94d10167213e",
+          "date": "2026-12-10"
+        }
+      ],
+      "limites": [
+        "Le rendu installé est soumis à la revue du Fondateur."
+      ],
+      "image_originale_locale": "présente",
+      "conformite_visuelle": "comparée sur émulateur Android 16",
+      "essai_appareil_physique": "aucune preuve",
+      "image_originale_chemin": "docs/maquettes/technicien/comparatif-diagnostics-v02-clair.png",
+      "image_originale_sha256": "8297ea9d6e080990db7f40f7138eb897a8f0519d3e489207b831462b444ab0b4"
+    },
+    {
+      "id": "technicien/comparatif-diagnostics-v02-sombre",
+      "famille": "technicien",
+      "numero": 2,
+      "titre": "Diagnostics · comparatif V2 sombre",
+      "metier": "technicien",
+      "statut_reference": "retenue_decision_sourcee",
+      "reference_de_travail": false,
+      "ecran_kotlin": "app/src/main/java/com/forestry/counter/presentation/screens/forestry/DiagnosticScopeLayout.kt",
+      "ligne_ecran": null,
+      "etat": "codé et raccordé aux données",
+      "verification": [
+        "contrôle d’intégrité PNG",
+        "comparaison sur émulateur Android 16 en clair et sombre"
+      ],
+      "navigation": "Explorer → Diagnostics → forêt, parcelle ou placette.",
+      "donnees": "Démonstration locale sur la forêt domaniale de Lanmary, parcelle 23.",
+      "preuves_code": [],
+      "preuves_tests_supports": [],
+      "sources_identite": [
+        {
+          "nature": "rendu original de la maquette interactive Diagnostics V2",
+          "methode": "PNG exporté dans Chrome et conservé octet pour octet.",
+          "conversation": "01a1f346-7836-7360-b937-94d10167213e",
+          "fichier_source": "comparatif-diagnostics-v02-sombre.png"
+        }
+      ],
+      "decisions_sourcees": [
+        {
+          "nature": "validation_de_la_maquette_diagnostics_v2",
+          "extrait_exact": "Oui je valide la V2 de Diagnostics.",
+          "conversation": "01a1f346-7836-7360-b937-94d10167213e",
+          "date": "2026-12-10"
+        }
+      ],
+      "limites": [
+        "Le rendu installé est soumis à la revue du Fondateur."
+      ],
+      "image_originale_locale": "présente",
+      "conformite_visuelle": "comparée sur émulateur Android 16",
+      "essai_appareil_physique": "aucune preuve",
+      "image_originale_chemin": "docs/maquettes/technicien/comparatif-diagnostics-v02-sombre.png",
+      "image_originale_sha256": "429ceb61075d6437a69f9b49ab18abd5b0644b22e7cc78ebb23897950412e705"
+    },
+    {
+      "id": "technicien/comparatif-menu-placettes-diagnostics-v02-clair",
+      "famille": "technicien",
+      "numero": 2,
+      "titre": "Diagnostics · comparatif du choix de placette clair",
+      "metier": "technicien",
+      "statut_reference": "retenue_decision_sourcee",
+      "reference_de_travail": false,
+      "ecran_kotlin": "app/src/main/java/com/forestry/counter/presentation/screens/forestry/DiagnosticScopeLayout.kt",
+      "ligne_ecran": null,
+      "etat": "codé et raccordé aux données",
+      "verification": [
+        "contrôle d’intégrité PNG",
+        "comparaison sur émulateur Android 16 en clair et sombre"
+      ],
+      "navigation": "Explorer → Diagnostics → forêt, parcelle ou placette.",
+      "donnees": "Démonstration locale sur la forêt domaniale de Lanmary, parcelle 23.",
+      "preuves_code": [],
+      "preuves_tests_supports": [],
+      "sources_identite": [
+        {
+          "nature": "rendu original de la maquette interactive Diagnostics V2",
+          "methode": "PNG exporté dans Chrome et conservé octet pour octet.",
+          "conversation": "01a1f346-7836-7360-b937-94d10167213e",
+          "fichier_source": "comparatif-choisir-placette-v02.png"
+        }
+      ],
+      "decisions_sourcees": [
+        {
+          "nature": "validation_de_la_maquette_diagnostics_v2",
+          "extrait_exact": "Oui je valide la V2 de Diagnostics.",
+          "conversation": "01a1f346-7836-7360-b937-94d10167213e",
+          "date": "2026-12-10"
+        }
+      ],
+      "limites": [
+        "Le rendu installé est soumis à la revue du Fondateur."
+      ],
+      "image_originale_locale": "présente",
+      "conformite_visuelle": "comparée sur émulateur Android 16",
+      "essai_appareil_physique": "aucune preuve",
+      "image_originale_chemin": "docs/maquettes/technicien/comparatif-menu-placettes-diagnostics-v02-clair.png",
+      "image_originale_sha256": "135c053d82819db137f06f044a220d5b78efdae991a1fb86c9b512e7bf6f7da5"
+    },
+    {
+      "id": "technicien/comparatif-menu-placettes-diagnostics-v02-sombre",
+      "famille": "technicien",
+      "numero": 2,
+      "titre": "Diagnostics · comparatif du choix de placette sombre",
+      "metier": "technicien",
+      "statut_reference": "retenue_decision_sourcee",
+      "reference_de_travail": false,
+      "ecran_kotlin": "app/src/main/java/com/forestry/counter/presentation/screens/forestry/DiagnosticScopeLayout.kt",
+      "ligne_ecran": null,
+      "etat": "codé et raccordé aux données",
+      "verification": [
+        "contrôle d’intégrité PNG",
+        "comparaison sur émulateur Android 16 en clair et sombre"
+      ],
+      "navigation": "Explorer → Diagnostics → forêt, parcelle ou placette.",
+      "donnees": "Démonstration locale sur la forêt domaniale de Lanmary, parcelle 23.",
+      "preuves_code": [],
+      "preuves_tests_supports": [],
+      "sources_identite": [
+        {
+          "nature": "rendu original de la maquette interactive Diagnostics V2",
+          "methode": "PNG exporté dans Chrome et conservé octet pour octet.",
+          "conversation": "01a1f346-7836-7360-b937-94d10167213e",
+          "fichier_source": "comparatif-choisir-placette-v02-sombre.png"
+        }
+      ],
+      "decisions_sourcees": [
+        {
+          "nature": "validation_de_la_maquette_diagnostics_v2",
+          "extrait_exact": "Oui je valide la V2 de Diagnostics.",
+          "conversation": "01a1f346-7836-7360-b937-94d10167213e",
+          "date": "2026-12-10"
+        }
+      ],
+      "limites": [
+        "Le rendu installé est soumis à la revue du Fondateur."
+      ],
+      "image_originale_locale": "présente",
+      "conformite_visuelle": "comparée sur émulateur Android 16",
+      "essai_appareil_physique": "aucune preuve",
+      "image_originale_chemin": "docs/maquettes/technicien/comparatif-menu-placettes-diagnostics-v02-sombre.png",
+      "image_originale_sha256": "fe662fe098b3709a70db674e91a98f6915ef96dfa6dfee035337968cee11758d"
+    },
+    {
+      "id": "technicien/diagnostics-v02-clair",
+      "famille": "technicien",
+      "numero": 2,
+      "titre": "Diagnostics · écran V2 clair",
+      "metier": "technicien",
+      "statut_reference": "retenue_decision_sourcee",
+      "reference_de_travail": false,
+      "ecran_kotlin": "app/src/main/java/com/forestry/counter/presentation/screens/forestry/DiagnosticScopeLayout.kt",
+      "ligne_ecran": null,
+      "etat": "codé et raccordé aux données",
+      "verification": [
+        "contrôle d’intégrité PNG",
+        "comparaison sur émulateur Android 16 en clair et sombre"
+      ],
+      "navigation": "Explorer → Diagnostics → forêt, parcelle ou placette.",
+      "donnees": "Démonstration locale sur la forêt domaniale de Lanmary, parcelle 23.",
+      "preuves_code": [],
+      "preuves_tests_supports": [],
+      "sources_identite": [
+        {
+          "nature": "rendu original de la maquette interactive Diagnostics V2",
+          "methode": "PNG exporté dans Chrome et conservé octet pour octet.",
+          "conversation": "01a1f346-7836-7360-b937-94d10167213e",
+          "fichier_source": "maquette-v02/placette-clair.png"
+        }
+      ],
+      "decisions_sourcees": [
+        {
+          "nature": "validation_de_la_maquette_diagnostics_v2",
+          "extrait_exact": "Oui je valide la V2 de Diagnostics.",
+          "conversation": "01a1f346-7836-7360-b937-94d10167213e",
+          "date": "2026-12-10"
+        }
+      ],
+      "limites": [
+        "Le rendu installé est soumis à la revue du Fondateur."
+      ],
+      "image_originale_locale": "présente",
+      "conformite_visuelle": "comparée sur émulateur Android 16",
+      "essai_appareil_physique": "aucune preuve",
+      "image_originale_chemin": "docs/maquettes/technicien/diagnostics-v02-clair.png",
+      "image_originale_sha256": "65a472f5423c1a7162dfdc69e5ad3901b00313dc569963c012b6eb9a3128cbbd"
+    },
+    {
+      "id": "technicien/diagnostics-v02-sombre",
+      "famille": "technicien",
+      "numero": 2,
+      "titre": "Diagnostics · écran V2 sombre",
+      "metier": "technicien",
+      "statut_reference": "retenue_decision_sourcee",
+      "reference_de_travail": false,
+      "ecran_kotlin": "app/src/main/java/com/forestry/counter/presentation/screens/forestry/DiagnosticScopeLayout.kt",
+      "ligne_ecran": null,
+      "etat": "codé et raccordé aux données",
+      "verification": [
+        "contrôle d’intégrité PNG",
+        "comparaison sur émulateur Android 16 en clair et sombre"
+      ],
+      "navigation": "Explorer → Diagnostics → forêt, parcelle ou placette.",
+      "donnees": "Démonstration locale sur la forêt domaniale de Lanmary, parcelle 23.",
+      "preuves_code": [],
+      "preuves_tests_supports": [],
+      "sources_identite": [
+        {
+          "nature": "rendu original de la maquette interactive Diagnostics V2",
+          "methode": "PNG exporté dans Chrome et conservé octet pour octet.",
+          "conversation": "01a1f346-7836-7360-b937-94d10167213e",
+          "fichier_source": "maquette-v02/placette-sombre.png"
+        }
+      ],
+      "decisions_sourcees": [
+        {
+          "nature": "validation_de_la_maquette_diagnostics_v2",
+          "extrait_exact": "Oui je valide la V2 de Diagnostics.",
+          "conversation": "01a1f346-7836-7360-b937-94d10167213e",
+          "date": "2026-12-10"
+        }
+      ],
+      "limites": [
+        "Le rendu installé est soumis à la revue du Fondateur."
+      ],
+      "image_originale_locale": "présente",
+      "conformite_visuelle": "comparée sur émulateur Android 16",
+      "essai_appareil_physique": "aucune preuve",
+      "image_originale_chemin": "docs/maquettes/technicien/diagnostics-v02-sombre.png",
+      "image_originale_sha256": "4820e28bcb168acc4fdb63864607da4db428b6142105b80e16fc54d1d718a285"
+    },
+    {
+      "id": "technicien/menu-placettes-diagnostics-v02-clair",
+      "famille": "technicien",
+      "numero": 2,
+      "titre": "Diagnostics · menu des placettes V2 clair",
+      "metier": "technicien",
+      "statut_reference": "retenue_decision_sourcee",
+      "reference_de_travail": false,
+      "ecran_kotlin": "app/src/main/java/com/forestry/counter/presentation/screens/forestry/DiagnosticScopeLayout.kt",
+      "ligne_ecran": null,
+      "etat": "codé et raccordé aux données",
+      "verification": [
+        "contrôle d’intégrité PNG",
+        "comparaison sur émulateur Android 16 en clair et sombre"
+      ],
+      "navigation": "Explorer → Diagnostics → forêt, parcelle ou placette.",
+      "donnees": "Démonstration locale sur la forêt domaniale de Lanmary, parcelle 23.",
+      "preuves_code": [],
+      "preuves_tests_supports": [],
+      "sources_identite": [
+        {
+          "nature": "rendu original de la maquette interactive Diagnostics V2",
+          "methode": "PNG exporté dans Chrome et conservé octet pour octet.",
+          "conversation": "01a1f346-7836-7360-b937-94d10167213e",
+          "fichier_source": "maquette-v02/choisir-placette-clair.png"
+        }
+      ],
+      "decisions_sourcees": [
+        {
+          "nature": "validation_de_la_maquette_diagnostics_v2",
+          "extrait_exact": "Oui je valide la V2 de Diagnostics.",
+          "conversation": "01a1f346-7836-7360-b937-94d10167213e",
+          "date": "2026-12-10"
+        }
+      ],
+      "limites": [
+        "Le rendu installé est soumis à la revue du Fondateur."
+      ],
+      "image_originale_locale": "présente",
+      "conformite_visuelle": "comparée sur émulateur Android 16",
+      "essai_appareil_physique": "aucune preuve",
+      "image_originale_chemin": "docs/maquettes/technicien/menu-placettes-diagnostics-v02-clair.png",
+      "image_originale_sha256": "304b5ac4e15dbb98a0c907115c991c209f60d387554a9968e29fa82a14a29f59"
+    },
+    {
+      "id": "technicien/menu-placettes-diagnostics-v02-sombre",
+      "famille": "technicien",
+      "numero": 2,
+      "titre": "Diagnostics · menu des placettes V2 sombre",
+      "metier": "technicien",
+      "statut_reference": "retenue_decision_sourcee",
+      "reference_de_travail": false,
+      "ecran_kotlin": "app/src/main/java/com/forestry/counter/presentation/screens/forestry/DiagnosticScopeLayout.kt",
+      "ligne_ecran": null,
+      "etat": "codé et raccordé aux données",
+      "verification": [
+        "contrôle d’intégrité PNG",
+        "comparaison sur émulateur Android 16 en clair et sombre"
+      ],
+      "navigation": "Explorer → Diagnostics → forêt, parcelle ou placette.",
+      "donnees": "Démonstration locale sur la forêt domaniale de Lanmary, parcelle 23.",
+      "preuves_code": [],
+      "preuves_tests_supports": [],
+      "sources_identite": [
+        {
+          "nature": "rendu original de la maquette interactive Diagnostics V2",
+          "methode": "PNG exporté dans Chrome et conservé octet pour octet.",
+          "conversation": "01a1f346-7836-7360-b937-94d10167213e",
+          "fichier_source": "maquette-v02/choisir-placette-sombre.png"
+        }
+      ],
+      "decisions_sourcees": [
+        {
+          "nature": "validation_de_la_maquette_diagnostics_v2",
+          "extrait_exact": "Oui je valide la V2 de Diagnostics.",
+          "conversation": "01a1f346-7836-7360-b937-94d10167213e",
+          "date": "2026-12-10"
+        }
+      ],
+      "limites": [
+        "Le rendu installé est soumis à la revue du Fondateur."
+      ],
+      "image_originale_locale": "présente",
+      "conformite_visuelle": "comparée sur émulateur Android 16",
+      "essai_appareil_physique": "aucune preuve",
+      "image_originale_chemin": "docs/maquettes/technicien/menu-placettes-diagnostics-v02-sombre.png",
+      "image_originale_sha256": "475ce60d3bf0425fd70610054171a6cb0cdd45370b9b74b7cd24bdb608ee3613"
     }
   ],
   "provisoires": [
@@ -12833,5 +13185,5 @@
     },
     "qualification": "contrôle des fichiers et des preuves de rattachement seulement ; conformité visuelle des écrans non vérifiée ; aucun nouvel essai Android"
   },
-  "date_dernier_ajout_au_registre": "2026-12-09"
+  "date_dernier_ajout_au_registre": "2026-12-10"
 }

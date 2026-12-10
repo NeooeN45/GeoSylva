@@ -20,8 +20,10 @@ est retenue à la place de la V1. La
 [V2 de Choisir une parcelle](../maquettes/technicien/README.md#choisir-une-parcelle)
 est conservée comme référence de l’intégration Android. Le
 [comparatif Évolution V1](../maquettes/technicien/README.md#évolution-de-la-placette)
-ajoute une référence de travail et dix rendus associés. Le registre courant
-compte 140 repères et 113 références de travail.
+ajoute une référence de travail et dix rendus associés. La
+[V2 de Diagnostics](../maquettes/technicien/README.md#diagnostics), validée
+le 10 décembre, ajoute une référence de travail et sept rendus associés.
+Le registre courant compte 148 repères et 114 références de travail.
 Les chiffres ci-dessous décrivent le périmètre historique du 16 novembre.
 
 Le lancement concerne **Technicien forestier, public et privé, et Conducteur de
