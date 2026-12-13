@@ -5,6 +5,8 @@ import java.io.FileOutputStream
 import java.io.IOException
 import java.net.HttpURLConnection
 import java.net.URL
+import java.nio.file.Files
+import java.nio.file.StandardCopyOption
 import java.security.MessageDigest
 import java.util.Properties
 
@@ -247,7 +249,9 @@ private fun writeResumeMetadata(file: File, metadata: ResumeMetadata) {
             properties.store(output, null)
             output.fd.sync()
         }
-        check(temporary.renameTo(file)) { "Impossible d'enregistrer la reprise pour ${file.name}" }
+        // Comme le registre des packs, remplacer les métadonnées en une seule opération.
+        // Un renommage simple peut échouer sous Windows quand le fichier existe déjà.
+        Files.move(temporary.toPath(), file.toPath(), StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING)
     } finally {
         temporary.delete()
     }
