@@ -19,7 +19,9 @@ import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.stateIn
 
-internal enum class ScopedDiagnosticKind { IBP, STATION, RIPISYLVE }
+internal enum class ScopedDiagnosticKind(val requiresPlot: Boolean) {
+    IBP(true), STATION(false), DEPERIS(true), RIPISYLVE(false)
+}
 
 internal data class DiagnosticScopeChoice(
     val forestId: String? = null,
@@ -131,9 +133,9 @@ internal class DiagnosticScopeViewModel(
             if (!diagnosticPlotBelongsToParcel(freshPlot, parcel.id) ||
                 freshPlot.centerWkt != plot.centerWkt || freshPlot.footprintGeoJson != plot.footprintGeoJson) return null
         }
-        if (kind == ScopedDiagnosticKind.IBP && plot == null) return null
+        if (kind.requiresPlot && plot == null) return null
         if (state.value.selectedParcel?.id != parcel.id || state.value.selectedPlot?.id != plot?.id ||
             !readAccess.revalidate(access)) return null
-        return DiagnosticScopeTarget(kind, parcel.id, if (kind == ScopedDiagnosticKind.IBP) plot?.id else null)
+        return DiagnosticScopeTarget(kind, parcel.id, if (kind.requiresPlot) plot?.id else null)
     }
 }

@@ -146,7 +146,7 @@ internal class NativeMapOverlays {
         fun prepareLabel(feature: MapOverlayFeature) {
             val text = feature.label?.takeIf { it.isNotBlank() } ?: return
             val key = LabelKey(text,feature.style.labelColorHex,feature.style.labelSize*fontScale,density,
-                badge = feature.style.labelBadge, badgeOutline = feature.style.colorHex.takeIf { feature.style.labelBadge == MapOverlayLabelBadge.CIRCLE })
+                badge = feature.style.labelBadge, badgeOutline = feature.style.colorHex.takeIf { feature.style.labelBadge != MapOverlayLabelBadge.PILL })
             val shared = activeLabelKeys.contains(key)
             if (!shared && (activeLabelKeys.size >= MAX_ACTIVE_LABELS || !budget.canPrepareNewImage)) { omittedLabels++; return }
             val cached = labelImages[key]?.takeIf { style.hasStyleImage(it.id) }
@@ -449,12 +449,15 @@ private fun labelLayout(text: String, style: MapOverlayStyle, density: Float, fo
 private fun labelBitmap(layout: LabelLayout): Bitmap = with(layout) {
     Bitmap.createBitmap(width,height,Bitmap.Config.ARGB_8888).also { bitmap ->
         Canvas(bitmap).apply {
-            if (badge == MapOverlayLabelBadge.CIRCLE) {
+            if (badge != MapOverlayLabelBadge.PILL) {
+                val filled = badge == MapOverlayLabelBadge.FILLED_CIRCLE
                 val cx = width / 2f; val cy = height / 2f
                 val radius = (minOf(width,height)-outlineWidth-1f).coerceAtLeast(0f)/2f
-                drawCircle(cx,cy,radius,Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.WHITE })
+                drawCircle(cx,cy,radius,Paint(Paint.ANTI_ALIAS_FLAG).apply { color = if (filled) outlineColor else Color.WHITE })
                 drawCircle(cx,cy,radius,Paint(Paint.ANTI_ALIAS_FLAG).apply {
-                    color = outlineColor; style = Paint.Style.STROKE; strokeWidth = outlineWidth
+                    color = if (filled) Color.WHITE else outlineColor
+                    style = Paint.Style.STROKE
+                    strokeWidth = outlineWidth
                 })
                 drawText(display,cx-paint.measureText(display)/2f,cy-(ascent+descent)/2f,paint)
             } else {

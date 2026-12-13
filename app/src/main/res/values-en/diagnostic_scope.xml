@@ -11,7 +11,7 @@
     <string name="diag_scope_parcel_number">Parcel %1$s</string>
     <string name="diag_scope_choose_parcel">Choose a parcel</string>
     <string name="diag_scope_choose_parcel_first">Choose a parcel first</string>
-    <string name="diag_scope_plot">Plot · for IBP</string>
+    <string name="diag_scope_plot">Plot · IBP and DEPERIS</string>
     <string name="diag_scope_choose_plot">Choose a plot</string>
     <string name="diag_scope_without_plot">No plot</string>
     <string name="diag_scope_no_parcels">No parcels are recorded in this area.</string>

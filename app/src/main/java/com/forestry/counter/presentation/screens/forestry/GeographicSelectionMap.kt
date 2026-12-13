@@ -128,6 +128,7 @@ fun GeographicSelectionMap(
     floatingToolsAboveFooter: Boolean = false,
     showControls: Boolean = true,
     statusBarDarkIcons: Boolean? = null,
+    pointBadges: Map<String, Pair<String, String>> = emptyMap(),
     foreground: (@Composable BoxScope.(isSatellite: Boolean, toggleStyle: () -> Unit, zoomIn: () -> Unit) -> Unit)? = null,
 ) {
     val density = LocalDensity.current
@@ -175,13 +176,13 @@ fun GeographicSelectionMap(
 
     // Clear displayed vectors while replacing the input snapshot. An invalid or
     // cancelled parse must not keep vectors from an older authorised selection.
-    val inputSnapshot = remember(featureCollectionJson, selectedFeatureId, plotPoints, parcelGeometry, plotFootprints, gridCells, plotPointIds, selectedPlotId, outsideGeometry) { Any() }
+    val inputSnapshot = remember(featureCollectionJson, selectedFeatureId, plotPoints, parcelGeometry, plotFootprints, gridCells, plotPointIds, selectedPlotId, outsideGeometry, pointBadges) { Any() }
     val preparedData by produceState<SelectionPreparedSnapshot?>(null, inputSnapshot) {
         value = null
         val outcome: Result<List<MapOverlayFeature>> = try {
             Result.success(withContext(Dispatchers.Default) {
                 geographicSelectionFeatures(featureCollectionJson, selectedFeatureId, plotPoints,
-                    parcelGeometry, plotFootprints, gridCells, plotPointIds, selectedPlotId, outsideGeometry)
+                    parcelGeometry, plotFootprints, gridCells, plotPointIds, selectedPlotId, outsideGeometry, pointBadges)
             })
         } catch (cancelled: CancellationException) {
             throw cancelled
@@ -411,6 +412,7 @@ internal fun geographicSelectionFeatures(
     plotPointIds: List<String> = emptyList(),
     selectedPlotId: String? = null,
     outsideFootprint: ParcelGeometry? = null,
+    pointBadges: Map<String, Pair<String, String>> = emptyMap(),
 ): List<MapOverlayFeature> {
     require(raw.length <= 4 * 1024 * 1024)
     require(plotPointIds.isEmpty() || (plotPointIds.size == plotPoints.size && plotPointIds.distinct().size == plotPointIds.size))
@@ -465,12 +467,16 @@ internal fun geographicSelectionFeatures(
     }
     result += labels
     plotPoints.forEachIndexed { index, coordinate ->
+        val badge = plotPointIds.getOrNull(index)?.let(pointBadges::get)
+        val selected = selectedPlotId != null && plotPointIds.getOrNull(index) == selectedPlotId
         result += MapOverlayFeature(MapFeatureKey(SELECTION_POINTS, plotPointIds.getOrNull(index) ?: index.toString()),
             Point.fromLngLat(coordinate.longitude, coordinate.latitude),
-            style = MapOverlayStyle(colorHex = "#176CAA",
-                pointRadius = if (plotPointIds.getOrNull(index) == selectedPlotId) 10.0 else 7.0,
-                labelBadge = MapOverlayLabelBadge.CIRCLE),
-            label = (index + 1).toString(), selectable = plotPointIds.isNotEmpty())
+            style = MapOverlayStyle(colorHex = badge?.second ?: "#176CAA",
+                pointRadius = if (badge != null) (if (selected) 20.0 else 16.0) else if (selected) 10.0 else 7.0,
+                labelSize = if (badge != null && selected) 16.0 else 13.0,
+                labelColorHex = if (badge != null) "#FFFFFF" else "#12285B",
+                labelBadge = if (badge != null) MapOverlayLabelBadge.FILLED_CIRCLE else MapOverlayLabelBadge.CIRCLE),
+            label = badge?.first ?: (index + 1).toString(), selectable = plotPointIds.isNotEmpty())
     }
     if (outsideFootprint != null && selectedPlotId != null && selectedPlotId in plotPointIds) {
         result += MapOverlayFeature(MapFeatureKey("selection-plot-outside", selectedPlotId), selectionGeometry(outsideFootprint),

@@ -11,7 +11,7 @@
     <string name="diag_scope_parcel_number">Parcelle %1$s</string>
     <string name="diag_scope_choose_parcel">Choisir une parcelle</string>
     <string name="diag_scope_choose_parcel_first">Choisir d’abord une parcelle</string>
-    <string name="diag_scope_plot">Placette · pour l’IBP</string>
+    <string name="diag_scope_plot">Placette · IBP et DEPERIS</string>
     <string name="diag_scope_choose_plot">Choisir une placette</string>
     <string name="diag_scope_without_plot">Sans placette</string>
     <string name="diag_scope_no_parcels">Aucune parcelle enregistrée dans ce secteur.</string>

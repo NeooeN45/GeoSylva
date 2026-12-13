@@ -5,7 +5,7 @@
   "references_de_travail_attendues": 114,
   "registre": "docs/developpement/PREUVES_MAQUETTES_ECRANS_2026-11-16.json",
   "definition_original": "Octets de la pièce jointe associée au choix du Fondateur, conservés dans leur format ; aucune reconstruction ni capture du code. La récupération ne certifie pas les pixels de l’application.",
-  "poids_images_octets": 32495560,
+  "poids_images_octets": 36903823,
   "images": [
     {
       "identifiant": "cartographie/54",
@@ -1247,7 +1247,67 @@
         "metadonnees": "En-tête et blocs PNG vérifiés. Aucun bloc de texte ou EXIF.",
         "retouche": false
       }
+    },
+    {
+      "identifiant": "technicien/deperis-v01",
+      "chemin": "docs/maquettes/technicien/deperis-v01.png",
+      "sha256": "491eb42918d51e04df850baf96b80b8a2425027a2b9cdd19de2489d3ec350291",
+      "largeur": 830,
+      "hauteur": 1896,
+      "format_origine": "PNG",
+      "octets": 1931204,
+      "metier": "technicien",
+      "statut_reference": "retenue",
+      "date_recuperation": "2026-12-13",
+      "source_recuperation": {
+        "nature": "ImageGen intégré, maquette originale DEPERIS V1",
+        "methode": "PNG copié sans transformation, contrôle SHA-256.",
+        "conversation": "01a1f346-7836-7360-b937-94d10167213e",
+        "fichier_source": "exec-a24cc2ad-4d7e-4575-adfc-33ba23bcd2aa.png"
+      },
+      "decision_fondateur": {
+        "nature": "validation_de_la_maquette_deperis_v1",
+        "extrait_exact": "Je valide la V1 telle quelle",
+        "conversation": "01a1f346-7836-7360-b937-94d10167213e",
+        "date": "2026-12-13"
+      },
+      "controle_publication": {
+        "date": "2026-12-13",
+        "contenu": "Illustration générée, cas de démonstration de Lanmary.",
+        "metadonnees": "Original préservé. Vérifier les métadonnées avant diffusion.",
+        "retouche": false
+      }
+    },
+    {
+      "identifiant": "technicien/deperis-visite-carte-v01",
+      "chemin": "docs/maquettes/technicien/deperis-visite-carte-v01.png",
+      "sha256": "94892ef40247412d171afe6a048052344c6512d8a0677f5a457b155218801faf",
+      "largeur": 1218,
+      "hauteur": 1291,
+      "format_origine": "PNG",
+      "octets": 2477059,
+      "metier": "technicien",
+      "statut_reference": "retenue",
+      "date_recuperation": "2026-12-13",
+      "source_recuperation": {
+        "nature": "ImageGen intégré, maquette originale DEPERIS V1",
+        "methode": "PNG copié sans transformation, contrôle SHA-256.",
+        "conversation": "01a1f346-7836-7360-b937-94d10167213e",
+        "fichier_source": "exec-200bb011-351f-40a0-990e-62f8b4b52bd1.png"
+      },
+      "decision_fondateur": {
+        "nature": "validation_de_la_maquette_deperis_v1",
+        "extrait_exact": "Je valide les deux écrans",
+        "conversation": "01a1f346-7836-7360-b937-94d10167213e",
+        "date": "2026-12-13"
+      },
+      "controle_publication": {
+        "date": "2026-12-13",
+        "contenu": "Illustration générée, cas de démonstration de Lanmary.",
+        "metadonnees": "Original préservé. Vérifier les métadonnées avant diffusion.",
+        "retouche": false
+      }
     }
   ],
-  "date_derniere_mise_a_jour": "2026-12-10"
+  "date_derniere_mise_a_jour": "2026-12-13"
 }

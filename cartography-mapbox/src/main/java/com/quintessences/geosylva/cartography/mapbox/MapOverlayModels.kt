@@ -27,7 +27,7 @@ enum class MapOverlayPointSymbol { CIRCLE, PIN, PIN_CHECKED }
 enum class MapOverlayFillPattern { HATCH }
 
 /** Display decoration only; the host opts measurement vertices into circular badges. */
-enum class MapOverlayLabelBadge { PILL, CIRCLE }
+enum class MapOverlayLabelBadge { PILL, CIRCLE, FILLED_CIRCLE }
 
 /** Visual side of a point pill; centred badges and invisible anchors keep their existing placement. */
 enum class MapOverlayPointLabelSide { ABOVE, BELOW }

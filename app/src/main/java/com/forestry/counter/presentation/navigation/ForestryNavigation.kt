@@ -127,6 +127,10 @@ sealed class Screen(val route: String) {
         fun createRoute(parcelleId: String) = "diagnostic/menu/$parcelleId"
     }
     object DiagnosticScopes : Screen("diagnostics/scopes")
+    object Deperis : Screen("diagnostics/deperis/{parcelleId}/{placetteId}") {
+        fun createRoute(parcelId: String, plotId: String) =
+            "diagnostics/deperis/${android.net.Uri.encode(parcelId)}/${android.net.Uri.encode(plotId)}"
+    }
     object StationDiagnostic : Screen("diagnostics/station/{parcelleId}") {
         fun createRoute(parcelleId: String) = "diagnostics/station/$parcelleId"
     }

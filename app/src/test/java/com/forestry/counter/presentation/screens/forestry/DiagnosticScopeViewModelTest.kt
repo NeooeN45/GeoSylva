@@ -52,11 +52,14 @@ class DiagnosticScopeViewModelTest {
         runCurrent()
         model.chooseParcel("parcel"); runCurrent()
         assertNull(model.resolveTarget(ScopedDiagnosticKind.IBP, model.state.value))
+        assertNull(model.resolveTarget(ScopedDiagnosticKind.DEPERIS, model.state.value))
         assertEquals(DiagnosticScopeTarget(ScopedDiagnosticKind.STATION, "parcel", null),
             model.resolveTarget(ScopedDiagnosticKind.STATION, model.state.value))
         model.choosePlot("plot"); runCurrent()
         assertEquals(DiagnosticScopeTarget(ScopedDiagnosticKind.IBP, "parcel", "plot"),
             model.resolveTarget(ScopedDiagnosticKind.IBP, model.state.value))
+        assertEquals(DiagnosticScopeTarget(ScopedDiagnosticKind.DEPERIS, "parcel", "plot"),
+            model.resolveTarget(ScopedDiagnosticKind.DEPERIS, model.state.value))
         assertEquals(DiagnosticScopeTarget(ScopedDiagnosticKind.RIPISYLVE, "parcel", null),
             model.resolveTarget(ScopedDiagnosticKind.RIPISYLVE, model.state.value))
     }
@@ -73,6 +76,7 @@ class DiagnosticScopeViewModelTest {
         model.choosePlot("foreign"); runCurrent()
         assertNull(model.state.value.selectedPlot)
         assertNull(model.resolveTarget(ScopedDiagnosticKind.IBP, model.state.value.copy(selectedPlot = foreign)))
+        assertNull(model.resolveTarget(ScopedDiagnosticKind.DEPERIS, model.state.value.copy(selectedPlot = foreign)))
     }
 
     @Test fun canonicalForestLinkCannotBeReplacedByALegacyGroupMatch() = runTest {

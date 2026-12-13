@@ -225,6 +225,8 @@ fun MainScaffold(
             // back navigation remains available; the floating menu must not
             // cover a field action or bypass an unsaved-draft confirmation.
             currentRoute !in setOf(
+                // La saisie avec photo et la fiche cartographique utilisent le bas de l’écran.
+                Screen.Deperis.route,
                 Screen.Worksites.route, Screen.WorksiteMap.route, Screen.WorksiteReceipts.route,
                 Screen.WorksiteExport.route, Screen.FieldJournal.route,
                 Screen.WoodDepots.route, Screen.WoodObjects.route,

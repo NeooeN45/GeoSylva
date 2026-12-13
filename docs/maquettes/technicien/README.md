@@ -94,3 +94,16 @@ L’application utilise une copie WebP de l’[illustration originale du Périgo
 Le [manifeste](../MANIFESTE_IMAGES.json) enregistre les originaux PNG des huit
 rendus validés avec leurs dimensions, leurs empreintes et la référence à la
 décision.
+
+## DEPERIS
+
+Le 13 décembre 2026, le Fondateur a validé la [notation V1](deperis-v01.png)
+puis [le bilan de visite et la carte V1](deperis-visite-carte-v01.png).
+Ces deux originaux ImageGen sont des références visuelles. Les arbres,
+la géographie, les notes et les localisations y sont illustratifs.
+La saisie reste indépendante du martelage. La photographie est facultative.
+Une note validée par l’observateur détermine la classe sanitaire.
+Le bilan distingue les arbres morts. Les points ne représentent que des
+arbres effectivement localisés. Chaque future évolution visuelle fait
+l’objet d’une maquette image avant son développement et d’une comparaison
+avec l’écran installé après validation.

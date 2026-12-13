@@ -45,6 +45,7 @@ fun DiagnosticScopeScreen(
     tigeRepository: TigeRepository,
     readAccess: BusinessReadAccess,
     onIbp: (parcelleId: String, placetteId: String) -> Unit,
+    onDeperis: (parcelleId: String, placetteId: String) -> Unit,
     onStation: (parcelleId: String) -> Unit,
     onRipisylve: (parcelleId: String) -> Unit,
     onBack: () -> Unit,
@@ -73,6 +74,7 @@ fun DiagnosticScopeScreen(
                 if (target == null) snackbar.showSnackbar(context.getString(R.string.diag_scope_changed))
                 else when (kind) {
                     ScopedDiagnosticKind.IBP -> onIbp(target.parcelId, checkNotNull(target.plotId))
+                    ScopedDiagnosticKind.DEPERIS -> onDeperis(target.parcelId, checkNotNull(target.plotId))
                     ScopedDiagnosticKind.STATION -> onStation(target.parcelId)
                     ScopedDiagnosticKind.RIPISYLVE -> onRipisylve(target.parcelId)
                 }

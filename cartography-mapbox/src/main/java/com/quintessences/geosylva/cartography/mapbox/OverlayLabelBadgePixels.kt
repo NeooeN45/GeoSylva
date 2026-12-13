@@ -10,8 +10,8 @@ internal fun overlayLabelBadgePixels(textWidth: Float, textHeight: Float, densit
     require(textWidth.isFinite() && textWidth >= 0 && textHeight.isFinite() && textHeight >= 0)
     require(density.isFinite() && density > 0)
     val width = textWidth + 14f*density
-    val height = textHeight + if (badge == MapOverlayLabelBadge.CIRCLE) 10f*density else 6f*density
-    if (badge == MapOverlayLabelBadge.CIRCLE) {
+    val height = textHeight + if (badge != MapOverlayLabelBadge.PILL) 10f*density else 6f*density
+    if (badge != MapOverlayLabelBadge.PILL) {
         val side = ceil(maxOf(width,height,24f*density)).toInt().coerceAtLeast(1)
         return OverlayLabelBadgePixels(side,side,2f*density)
     }

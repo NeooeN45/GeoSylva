@@ -27,6 +27,7 @@ import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowRight
 import androidx.compose.material.icons.outlined.Check
 import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.Eco
+import androidx.compose.material.icons.outlined.MonitorHeart
 import androidx.compose.material.icons.outlined.ExpandMore
 import androidx.compose.material.icons.outlined.Forest
 import androidx.compose.material.icons.outlined.GpsFixed
@@ -133,11 +134,11 @@ internal fun DiagnosticScopeLayout(
                     ScopedDiagnosticKind.entries.forEach { kind ->
                         val missing = when {
                             parcel == null -> DiagnosticPicker.PARCEL
-                            kind == ScopedDiagnosticKind.IBP && plot == null -> DiagnosticPicker.PLOT
+                            kind.requiresPlot && plot == null -> DiagnosticPicker.PLOT
                             else -> null
                         }
                         val label = when (kind) {
-                            ScopedDiagnosticKind.IBP -> plotLabel ?: stringResource(
+                            ScopedDiagnosticKind.IBP, ScopedDiagnosticKind.DEPERIS -> plotLabel ?: stringResource(
                                 if (parcel == null) R.string.diag_scope_plot_required else R.string.diag_scope_choose_plot,
                             )
                             else -> parcelLabel ?: stringResource(R.string.diag_scope_at_parcel)
@@ -275,6 +276,7 @@ private fun DiagnosticEntry(
     val (title, description, style) = when (kind) {
         ScopedDiagnosticKind.IBP -> Triple(R.string.diag_scope_ibp, R.string.diag_scope_ibp_description, Icons.Outlined.Eco to SurveyTone.FOREST)
         ScopedDiagnosticKind.STATION -> Triple(R.string.diag_scope_station, R.string.diag_scope_station_description, Icons.Outlined.Layers to SurveyTone.AMBER)
+        ScopedDiagnosticKind.DEPERIS -> Triple(R.string.deperis_title, R.string.deperis_subtitle, Icons.Outlined.MonitorHeart to SurveyTone.INVENTORY)
         ScopedDiagnosticKind.RIPISYLVE -> Triple(R.string.diag_scope_ripisylve, R.string.diag_scope_ripisylve_description, Icons.Outlined.Water to SurveyTone.PROTOCOL)
     }
     val (icon, tone) = style

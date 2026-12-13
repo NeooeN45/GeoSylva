@@ -17,6 +17,22 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class GeographicSelectionFeaturesTest {
+    @Test fun `une classe est rattachée à l’identifiant du point même après un tri`() {
+        val points = listOf(ParcelCoordinate(0.82, 45.24), ParcelCoordinate(0.83, 45.25))
+        val result = geographicSelectionFeatures(collection(), null, points, null, emptyList(), emptyList(),
+            listOf("second", "premier"), "premier", pointBadges = mapOf(
+                "premier" to ("A01" to "#0C553A"), "second" to ("A08" to "#AD5505")))
+        val active = result.single { it.key.featureId == "premier" }
+        val other = result.single { it.key.featureId == "second" }
+        assertEquals("A01", active.label)
+        assertEquals("#0C553A", active.style.colorHex)
+        assertEquals("#FFFFFF", active.style.labelColorHex)
+        assertEquals("A08", other.label)
+        assertEquals("#AD5505", other.style.colorHex)
+        assertTrue(active.style.labelSize > other.style.labelSize)
+        assertTrue(active.selectable && other.selectable)
+    }
+
     @Test fun `only the selected candidate outside difference receives a hatch pattern`() {
         val parent = ParcelGeometry.fromWkt("POLYGON ((0 0,10 0,10 10,0 10,0 0))")
         val footprint = ParcelGeometry.fromWkt("POLYGON ((8 2,12 2,12 6,8 6,8 2))")

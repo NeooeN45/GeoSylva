@@ -13,6 +13,7 @@ import com.forestry.counter.presentation.screens.forestry.StandClassificationScr
 import com.forestry.counter.presentation.screens.forestry.SuperCorrelateurScreen
 import com.forestry.counter.presentation.screens.forestry.DiagnosticScopeScreen
 import com.forestry.counter.presentation.screens.forestry.StationDiagnosticScreen
+import com.forestry.counter.presentation.screens.forestry.DeperisScreen
 
 /**
  * Sous-graphe Diagnostic sylvicole, ripisylve et corrélateur.
@@ -34,10 +35,19 @@ fun NavGraphBuilder.diagnosticNavGraph(
             tigeRepository = app.tigeRepository,
             readAccess = app.businessReadAccess,
             onIbp = { pid, plid -> navController.navigate(Screen.IbpEvaluation.createRoute(pid, plid)) },
+            onDeperis = { pid, plid -> navController.navigate(Screen.Deperis.createRoute(pid, plid)) },
             onStation = { pid -> navController.navigate(Screen.StationDiagnostic.createRoute(pid)) },
             onRipisylve = { pid -> navController.navigate(Screen.RipisylveDiagnostic.createRoute(pid)) },
             onBack = { navController.popBackStack() },
         )
+    }
+    composable(Screen.Deperis.route, arguments = listOf(
+        navArgument("parcelleId") { type = NavType.StringType },
+        navArgument("placetteId") { type = NavType.StringType },
+    )) { entry ->
+        val parcelId = entry.arguments?.getString("parcelleId") ?: return@composable
+        val plotId = entry.arguments?.getString("placetteId") ?: return@composable
+        DeperisScreen(parcelId, plotId, app.database, app.businessReadAccess) { navController.popBackStack() }
     }
     composable(Screen.StationDiagnostic.route, arguments = listOf(navArgument("parcelleId") { type = NavType.StringType })) { entry ->
         val parcelleId = entry.arguments?.getString("parcelleId") ?: return@composable
