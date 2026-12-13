@@ -58,6 +58,32 @@ class MockupImagesTest(unittest.TestCase):
         self.write_json()
         return path
 
+    def ajouter_annexe(self, references):
+        path = self.root / "docs/maquettes/REGISTRE_COMPLEMENTS.json"
+        path.write_text(json.dumps({"schema": 1, "references": references}), encoding="utf-8")
+
+    def test_annexe_validee_sans_modifier_laudit(self):
+        path = self.add_image()
+        reference = self.registry["references"].pop()
+        self.write_json()
+        self.ajouter_annexe([reference])
+        self.assertEqual(self.run_cli("--strict")[0], 0)
+        path.write_bytes(b"image modifiee")
+        self.assertIn("SHA-256", self.run_cli()[2])
+
+    def test_annexe_ne_remplace_aucune_reference(self):
+        self.ajouter_annexe(self.registry["references"])
+        self.assertIn("dupliqué", self.run_cli()[2])
+
+    def test_annexe_incomplete_ou_presence_non_prouvee(self):
+        self.ajouter_annexe("invalide")
+        self.assertNotEqual(self.run_cli()[0], 0)
+        self.manifest["references_de_travail_attendues"] = 2
+        self.write_json()
+        self.ajouter_annexe([dict(self.registry["references"][0], id="commun/autre",
+                                  image_originale_locale="présente")])
+        self.assertIn("présence annoncée", self.run_cli()[2])
+
     def run_cli(self, *args):
         with contextlib.redirect_stdout(io.StringIO()) as output:
             with contextlib.redirect_stderr(io.StringIO()) as errors:

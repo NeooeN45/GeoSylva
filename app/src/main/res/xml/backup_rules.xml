@@ -9,5 +9,6 @@
     <exclude domain="database" path="forestry_counter.db"/>
     <exclude domain="database" path="forestry_counter.db-wal"/>
     <exclude domain="database" path="forestry_counter.db-shm"/>
+    <exclude domain="file" path="datastore/survey_tariffs.preferences_pb"/>
     <exclude domain="file" path="datastore/user_preferences.preferences_pb"/>
 </full-backup-content>

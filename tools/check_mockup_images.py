@@ -20,6 +20,7 @@ import sys
 
 REGISTRY = "docs/developpement/PREUVES_MAQUETTES_ECRANS_2026-11-16.json"
 MANIFEST = "docs/maquettes/MANIFESTE_IMAGES.json"
+SUPPLEMENT = "docs/maquettes/REGISTRE_COMPLEMENTS.json"
 STATUSES = {"retenue", "remplacée", "non finalisée"}
 
 
@@ -122,6 +123,14 @@ def check(root):
         images = manifest["images"]
         if not isinstance(references, list) or not isinstance(images, list):
             raise ValueError("references et images doivent être des listes")
+        # Le registre audité reste intact. Les choix postérieurs passent les mêmes contrôles,
+        # y compris la détection des doublons entre l'annexe et les références historiques.
+        if (root / SUPPLEMENT).exists():
+            supplement = load_json(root / SUPPLEMENT)
+            if (not isinstance(supplement, dict) or type(supplement.get("schema")) is not int
+                    or supplement["schema"] != 1 or not isinstance(supplement.get("references"), list)):
+                raise ValueError("annexe des maquettes invalide")
+            references = references + supplement["references"]
         reference_map = {}
         for reference in references:
             if not isinstance(reference, dict) or not isinstance(reference.get("id"), str):

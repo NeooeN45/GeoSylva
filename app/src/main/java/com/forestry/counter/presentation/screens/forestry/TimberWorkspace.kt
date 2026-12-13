@@ -33,6 +33,7 @@ import com.forestry.counter.R
 import com.forestry.counter.data.packs.DepartmentTimberPack
 import com.forestry.counter.data.preferences.FamilyCubageRequest
 import com.forestry.counter.data.preferences.FamilyCubageStore
+import com.forestry.counter.data.preferences.SurveyTariffStore
 import com.forestry.counter.data.sync.hierarchy.BusinessReadAccess
 import com.forestry.counter.domain.calculation.*
 import com.forestry.counter.domain.model.Foret
@@ -68,6 +69,12 @@ internal fun TimberWorkspace(
     val context = LocalContext.current
     val snapshot = state.accessSnapshot ?: return
     val store = remember(access) { FamilyCubageStore(context, access) }
+    val otherStore = remember(access) { SurveyTariffStore(context, access) }
+    val surveyActions = rememberSurveyActions(otherStore, snapshot, source, purpose, busy) {
+        val live = vm.uiState.value
+        live.accessSnapshot == snapshot && live.selection == state.selection && live.familySource() == source &&
+            vm.isReadable(live) && !vm.busy.value
+    }
     val scope = rememberCoroutineScope()
     var request by remember { mutableStateOf<FamilyCubageRequest?>(null) }
     var result by remember { mutableStateOf<FamilyCubageResult?>(null) }
@@ -141,25 +148,27 @@ internal fun TimberWorkspace(
                 Text(stringResource(R.string.synthesis_error), color = MaterialTheme.colorScheme.error)
                 TextButton(onClick = ::restart) { Text(stringResource(R.string.synthesis_refresh)) }
             }
-            else -> FamilyCubagePanel(ticket.opening, { choices ->
-                if (!loading && !busy) {
-                    loading = true
-                    scope.launch {
-                        try {
-                            val captured = currentState
-                            val active = captured.familySource()
-                            val accepted = active?.let { store.confirm(ticket, it, choices) }
-                            if (accepted != null && vm.applyFamilyResult(captured, accepted)) {
-                                tab = WoodTab.VOLUME
-                                result = accepted
-                            } else failed = true
-                        } catch (e: CancellationException) { throw e }
-                        catch (_: Exception) { failed = true }
-                        finally { loading = false }
+            else -> CompositionLocalProvider(LocalSurveyActions provides surveyActions) {
+                FamilyCubagePanel(ticket.opening, { choices ->
+                    if (!loading && !busy) {
+                        loading = true
+                        scope.launch {
+                            try {
+                                val captured = currentState
+                                val active = captured.familySource()
+                                val accepted = active?.let { store.confirm(ticket, it, choices) }
+                                if (accepted != null && vm.applyFamilyResult(captured, accepted)) {
+                                    tab = WoodTab.VOLUME
+                                    result = accepted
+                                } else failed = true
+                            } catch (e: CancellationException) { throw e }
+                            catch (_: Exception) { failed = true }
+                            finally { loading = false }
+                        }
                     }
-                }
-            }, enabled = !busy, sector = location, subtitle = subtitle, details = sector,
-                onBack = onBack, onSkip = ::skip)
+                }, enabled = !busy, sector = location, subtitle = subtitle, details = sector,
+                    onBack = onBack, onSkip = ::skip)
+            }
         }
         if (failed || ticket?.opening?.issue != null) TextButton(onClick = ::skip,
             enabled = !loading && !busy, modifier = Modifier.fillMaxWidth().testTag("wood_skip")) {
@@ -185,7 +194,9 @@ internal fun TimberWorkspace(
                 { tab = it }, { detail -> onPrint(analysis, detail) }, onArchive)
             else -> original(tab)
         }
-        if (tab == WoodTab.VOLUME) ticket?.opening?.survey?.let { AdditionalCubageEntry(it, sector, !busy) }
+        if (tab == WoodTab.VOLUME) CompositionLocalProvider(LocalSurveyActions provides surveyActions) {
+            ticket?.opening?.survey?.let { AdditionalCubageEntry(it, sector, !busy) }
+        }
     }
 }
 

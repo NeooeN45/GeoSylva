@@ -1,0 +1,56 @@
+{
+  "schema": 1,
+  "date": "2026-12-13",
+  "objet": "Références validées après l’audit initial du 16 novembre. Les preuves et les empreintes sont dans MANIFESTE_IMAGES.json.",
+  "references": [
+    {
+      "id": "technicien/deperis-v01",
+      "metier": "technicien",
+      "reference_de_travail": true,
+      "image_originale_locale": "présente",
+      "etat": "maquette validée"
+    },
+    {
+      "id": "technicien/deperis-visite-carte-v01",
+      "metier": "technicien",
+      "reference_de_travail": true,
+      "image_originale_locale": "présente",
+      "etat": "maquette validée"
+    },
+    {
+      "id": "technicien/essences-cubage-v01",
+      "metier": "technicien",
+      "reference_de_travail": true,
+      "image_originale_locale": "présente",
+      "etat": "maquette validée"
+    },
+    {
+      "id": "technicien/volumes-vente-v01",
+      "metier": "technicien",
+      "reference_de_travail": true,
+      "image_originale_locale": "présente",
+      "etat": "maquette validée"
+    },
+    {
+      "id": "technicien/essences-rameaux-v02",
+      "metier": "technicien",
+      "reference_de_travail": true,
+      "image_originale_locale": "présente",
+      "etat": "maquette validée"
+    },
+    {
+      "id": "technicien/selecteur-cubage-v02",
+      "metier": "technicien",
+      "reference_de_travail": true,
+      "image_originale_locale": "présente",
+      "etat": "maquette validée"
+    },
+    {
+      "id": "technicien/autres-methodes-cubage-v01",
+      "metier": "technicien",
+      "reference_de_travail": true,
+      "image_originale_locale": "présente",
+      "etat": "maquette validée"
+    }
+  ]
+}

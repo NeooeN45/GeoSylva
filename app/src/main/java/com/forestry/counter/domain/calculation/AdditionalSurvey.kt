@@ -42,6 +42,13 @@ internal class CubageSurvey(codeInsee: String?, observations: List<CubageStem>) 
         else -> null
     }
 
+    /** Un essai local sans code communal reste possible, sa confirmation exige un rattachement vérifiable. */
+    fun confirmationLimit(method: ExtraMethod): String? = when {
+        method in setOf(LOBSANN, REICHSHOFFEN) && commune.isEmpty() ->
+            "Renseignez le code INSEE de la parcelle pour confirmer cette table locale."
+        else -> limitation(method)
+    }
+
     fun calculate(method: ExtraMethod, values: Map<CubageMeasure, String>, checked: Set<String> = emptySet()): CubageCheckResult {
         limitation(method)?.let { return Refusal(it) }
         val fields = fields(method)
@@ -61,11 +68,7 @@ internal class CubageSurvey(codeInsee: String?, observations: List<CubageStem>) 
         fun number(family: CubageFamily): Int = when (method) {
             LOBSANN -> 12
             REICHSHOFFEN -> if (family == CubageFamily.FEUILLUS) 13 else 11
-            else -> values.getValue(when {
-                !mixed -> N
-                family == CubageFamily.FEUILLUS -> N_BROAD
-                else -> N_CONIFER
-            }).toInt()
+            else -> values.getValue(numberField(family)).toInt()
         }
 
         val totals = linkedMapOf<String, BigDecimal>()
@@ -96,8 +99,8 @@ internal class CubageSurvey(codeInsee: String?, observations: List<CubageStem>) 
         if (!total.isFinite() || total <= 0.0) return Refusal("Volume hors domaine.")
         val rows = totals.map { (code, sum) ->
             val stem = species.getValue(code)
-            CubageSubtotal(stem.family, stem.name, counts.getValue(code), sum.toDouble())
-        }.sortedWith(compareBy({ it.family }, { it.species }))
+            CubageSubtotal(stem.family, stem.name, counts.getValue(code), sum.toDouble(), code)
+        }.sortedWith(compareBy({ it.family }, { it.species }, { it.speciesCode }))
         val labels = if (method in setOf(ALGAN, LOBSANN, REICHSHOFFEN)) families.map {
             val label = if (it == CubageFamily.FEUILLUS) "Feuillus" else "Résineux"
             "$label · Algan n° ${number(it)}"

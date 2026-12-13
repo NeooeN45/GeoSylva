@@ -407,6 +407,7 @@ class ForestryCounterApplication : Application(), com.forestry.counter.data.sync
                 }
             },
             purgeMapboxRegions = offlineMapPackRepository::purgeNativeRegions,
+            clearSurveyTariffs = { com.forestry.counter.data.preferences.clearSurveyTariffs(applicationContext) },
         )
 
         applicationScope.launch {

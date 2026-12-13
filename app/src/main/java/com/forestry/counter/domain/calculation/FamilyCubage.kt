@@ -87,6 +87,7 @@ class FamilyCubageOpening internal constructor(
     val issue: FamilyCubageIssue?,
     internal val stamp: FamilySourceStamp?,
     internal val survey: CubageSurvey? = null,
+    internal val sourceFingerprint: String? = stamp?.fingerprint,
 ) {
     /** Une seule famille sans choix suffit à suspendre le total de la placette. */
     fun preview(tariffs: Map<CubageFamily, FamilyTariff?>): Double? {
@@ -206,7 +207,7 @@ object FamilyCubage {
             val key = code(tree.essenceCode)
             CubageStem(tree.id, families.getValue(key), key, names.getValue(key), tree.diamCm, tree.hauteurM, tree.numero)
         })
-        if (outsideSchaeffer) return FamilyCubageOpening(emptyMap(), FamilyCubageIssue.DIAMETER_OUTSIDE_CLASSES, null, survey)
+        if (outsideSchaeffer) return FamilyCubageOpening(emptyMap(), FamilyCubageIssue.DIAMETER_OUTSIDE_CLASSES, null, survey, fingerprint)
         val prompts = CubageFamily.entries.filter { it in classes }.associateWith { group ->
             val previous = memory[group]
             val diameters = classes.getValue(group)

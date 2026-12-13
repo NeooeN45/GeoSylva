@@ -19,7 +19,9 @@ internal sealed interface CubageCheckResult {
     ) : CubageCheckResult
 }
 
-internal data class CubageSubtotal(val family: CubageFamily, val species: String, val count: Int, val volume: Double)
+internal data class CubageSubtotal(
+    val family: CubageFamily, val species: String, val count: Int, val volume: Double, val speciesCode: String,
+)
 
 /** Paramètres saisis en français. Aucune conversion d’une classe absente ou d’une hauteur inconnue. */
 internal object AdditionalCubage {

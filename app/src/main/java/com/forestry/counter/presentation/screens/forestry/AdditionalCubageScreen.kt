@@ -6,7 +6,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -30,7 +29,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
-/** Calculs en lecture seule. La fermeture du sélecteur ou un changement de relevé invalide le brouillon. */
+/** Le brouillon disparaît à la fermeture. Seule une confirmation explicite enregistre un relevé. */
 @Composable
 internal fun AdditionalCubageEntry(survey: CubageSurvey, sector: String, enabled: Boolean) {
     var open by remember(survey, enabled) { mutableStateOf(false) }
@@ -40,10 +39,20 @@ internal fun AdditionalCubageEntry(survey: CubageSurvey, sector: String, enabled
         Text("Autres méthodes", fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
     }
     if (!open || !enabled) return
+    val hold = LocalSurveyDialog.current
+    DisposableEffect(hold) {
+        hold(true)
+        onDispose { hold(false) }
+    }
     var method by remember { mutableStateOf<ExtraMethod?>(null) }
     var result by remember { mutableStateOf<CubageCheckResult.Total?>(null) }
+    val actions = LocalSurveyActions.current
+    val filters = remember { SurveyCatalogState() }
+    var saved by remember { mutableStateOf<SurveyReport?>(null) }
+    val catalog: () -> Unit = { saved = null; method = null; result = null }
     val back: () -> Unit = {
         when {
+            saved != null -> catalog()
             result != null -> result = null
             method != null -> method = null
             else -> open = false
@@ -65,51 +74,43 @@ internal fun AdditionalCubageEntry(survey: CubageSurvey, sector: String, enabled
                         IconButton(onClick = back, modifier = Modifier.testTag("extra_back")) {
                             Icon(Icons.AutoMirrored.Filled.ArrowBack, "Retour", tint = cubageAccent())
                         }
-                        Text(if (result != null) "Résultat" else active?.title ?: "Autres méthodes",
-                            Modifier.weight(1f).padding(horizontal = 6.dp).semantics { heading() },
-                            fontSize = if (active == null) 22.sp else 20.sp,
-                            fontWeight = FontWeight.SemiBold, lineHeight = 25.sp)
+                        val lotSummary = saved != null || result?.breakdown?.isNotEmpty() == true
+                        val title = when {
+                            lotSummary -> "Synthèse de cubage"
+                            result != null -> "Résultat"
+                            else -> active?.title ?: "Autres méthodes"
+                        }
+                        Column(Modifier.weight(1f).padding(horizontal = 4.dp, vertical = 10.dp)) {
+                            Text(title, Modifier.semantics { heading() }, fontSize = if (active == null || lotSummary) 22.sp else 20.sp,
+                                color = cubageAccent(), fontWeight = FontWeight.Bold, lineHeight = 26.sp)
+                            if (active == null || lotSummary) {
+                                val place = actions?.label ?: sector
+                                Text(listOf(place, stemCount(survey.stems.size)).filter { it.isNotBlank() }.joinToString(" · "),
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium)
+                            }
+                        }
+                        if (lotSummary && actions != null) {
+                            val document = saved
+                            IconButton(onClick = { document?.let { actions.print(it, sector) } },
+                                enabled = document != null && !actions.busy, modifier = Modifier.testTag("extra_top_pdf")) {
+                                Icon(Icons.Default.PictureAsPdf, if (document == null) "PDF après confirmation" else "Exporter le PDF")
+                            }
+                        }
                     }
-                    if (active == null) {
-                        MethodCatalog(survey, catalogScroll) { method = it }
+                    val confirmed = saved
+                    if (confirmed != null) {
+                        SavedSurveyResult(confirmed, sector, catalog)
+                    } else if (active == null) {
+                        MethodCatalog(survey, catalogScroll, filters, actions?.saved, { saved = it }) { method = it }
                     } else key(active, survey) {
                         var lot by remember { mutableStateOf(active.onSurvey) }
                         key(lot) {
                             MethodWorksheet(survey, sector, active, lot, result, { lot = !lot },
-                                { if (method == active && open) result = it }, { result = null; method = null })
+                                { if (method == active && open) result = it }, catalog,
+                                { if (method == active && open) saved = it })
                         }
                     }
                 }
-            }
-        }
-    }
-}
-
-@Composable
-private fun MethodCatalog(survey: CubageSurvey, scroll: ScrollState, select: (ExtraMethod) -> Unit) {
-    Column(Modifier.fillMaxWidth().verticalScroll(scroll).padding(start = 18.dp, end = 18.dp, bottom = 22.dp)) {
-        CubageNote("Calculs complémentaires", "Ces résultats restent séparés de la vente, des PDF et des archives.")
-        for (section in CubageSection.entries) {
-            Text(section.title, Modifier.padding(top = 22.dp, bottom = 4.dp).semantics { heading() },
-                fontWeight = FontWeight.SemiBold, fontSize = 17.sp, color = cubageAccent())
-            for (method in ExtraMethod.entries.filter { it.section == section }) {
-                val available = remember(survey, method) { method.onSurvey && survey.limitation(method) == null }
-                Row(Modifier.fillMaxWidth().testTag("extra_method_${method.name}")
-                    .clickable(role = Role.Button) { select(method) }.heightIn(min = 60.dp)
-                    .padding(vertical = 9.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Column(Modifier.weight(1f)) {
-                        Text(method.title, fontWeight = FontWeight.Medium, fontSize = 16.sp)
-                        val mode = when {
-                            available -> "Relevé ou saisie"
-                            section == CubageSection.CHECKS -> "Extrait publié"
-                            else -> "Saisie manuelle"
-                        }
-                        Text("$mode · ${method.quantity.unit}", style = MaterialTheme.typography.bodyMedium,
-                            color = if (available) cubageAccent() else MaterialTheme.colorScheme.onSurfaceVariant)
-                    }
-                    Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, null, tint = cubageAccent())
-                }
-                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = .55f))
             }
         }
     }
@@ -125,10 +126,9 @@ private fun CubageNote(title: String, text: String) {
 }
 
 @Composable
-private fun MeasureInput(method: ExtraMethod, field: CubageMeasure, value: String, enabled: Boolean,
-    change: (String) -> Unit) {
+internal fun MeasureInput(method: ExtraMethod, field: CubageMeasure, value: String, enabled: Boolean,
+    tag: String = "extra_field_${field.name}", change: (String) -> Unit) {
     val options = remember(method, field) { method.options(field) }
-    val tag = "extra_field_${field.name}"
     val focus = LocalFocusManager.current
     when {
         options.isEmpty() -> OutlinedTextField(value, change, Modifier.fillMaxWidth().testTag(tag),
@@ -177,13 +177,19 @@ private fun MeasureInput(method: ExtraMethod, field: CubageMeasure, value: Strin
 private fun MethodWorksheet(
     survey: CubageSurvey, sector: String, method: ExtraMethod, lot: Boolean,
     result: CubageCheckResult.Total?, switch: () -> Unit,
-    report: (CubageCheckResult.Total?) -> Unit, catalog: () -> Unit,
+    report: (CubageCheckResult.Total?) -> Unit, catalog: () -> Unit, saved: (SurveyReport) -> Unit,
 ) {
     val context = if (lot) listOf(sector, stemCount(survey.stems.size)).filter { it.isNotBlank() }.joinToString(" · ")
         else "Saisie manuelle · hors relevé"
     val fields = remember { if (lot) survey.fields(method) else method.fields.toList() }
     val limit = remember { if (lot) survey.limitation(method) else null }
-    var values by remember { mutableStateOf(emptyMap<CubageMeasure, String>()) }
+    val actions = LocalSurveyActions.current
+    val defaults = if (lot && method == ExtraMethod.ALGAN) actions?.takeUnless { it.readOnly }?.defaults.orEmpty() else emptyMap()
+    var values by remember { mutableStateOf(survey.suggestedNumbers(defaults)) }
+    LaunchedEffect(defaults) {
+        if (values.isEmpty() && result == null) values = survey.suggestedNumbers(defaults)
+    }
+    var accepted by remember { mutableStateOf<SurveyChoice?>(null) }
     var confirmed by remember { mutableStateOf(false) }
     var heights by remember { mutableStateOf(emptySet<String>()) }
     var refusal by remember { mutableStateOf<String?>(null) }
@@ -192,7 +198,14 @@ private fun MethodWorksheet(
     val focus = LocalFocusManager.current
     val scope = rememberCoroutineScope()
     if (result != null) {
-        WorksheetResult(result, context, values, fields, { report(null) }, catalog)
+        val selection = accepted
+        if (lot && actions != null && !actions.readOnly && selection != null) {
+            SurveyWorksheet(actions, survey, result, selection, adopt = { numbers, newTotal ->
+                accepted = selection.copy(values = numbers)
+                values = numbers
+                report(newTotal)
+            }, edit = { report(null) }, catalog = catalog, saved = saved)
+        } else WorksheetResult(result, context, selection?.values ?: values, fields, { report(null) }, catalog)
         return
     }
     Column(Modifier.fillMaxWidth().verticalScroll(scroll).padding(start = 18.dp, end = 18.dp, bottom = 22.dp),
@@ -263,7 +276,16 @@ private fun MethodWorksheet(
                         }
                         busy = false
                         when (outcome) {
-                            is CubageCheckResult.Total -> report(outcome)
+                            is CubageCheckResult.Total -> {
+                                if (lot) {
+                                    // La preuve porte sur ce résultat. Tout retour à la saisie impose une nouvelle vérification.
+                                    accepted = SurveyChoice(method, inputs, confirmed, verified)
+                                    confirmed = false
+                                    heights = emptySet()
+                                    values = inputs - CubageMeasure.ZONE
+                                }
+                                report(outcome)
+                            }
                             is CubageCheckResult.Refusal -> refusal = outcome.reason
                         }
                     }
@@ -297,7 +319,7 @@ private fun HeightChecks(survey: CubageSurvey, heights: Set<String>, enabled: Bo
     }
 }
 
-private fun figure(number: Double, unit: String): String {
+internal fun figure(number: Double, unit: String): String {
     val format = when {
         number > 0 && number < .000001 -> "%.3e"
         number > 0 && number < .001 -> "%.6f"
@@ -307,7 +329,7 @@ private fun figure(number: Double, unit: String): String {
 }
 
 @Composable
-private fun WorksheetResult(result: CubageCheckResult.Total, context: String, values: Map<CubageMeasure, String>,
+internal fun WorksheetResult(result: CubageCheckResult.Total, context: String, values: Map<CubageMeasure, String>,
     fields: List<CubageMeasure>, edit: () -> Unit, catalog: () -> Unit) {
     val method = result.method
     val unit = method.quantity.unit

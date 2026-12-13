@@ -61,6 +61,7 @@ class DeleteAllUserDataUseCase(
     private val resumeCartographicWork: suspend () -> Unit = {},
     private val purgeMapboxRegions: suspend (List<String>) -> Unit = {},
     private val clearHeightReferenceCaptures: suspend () -> Unit = {},
+    private val clearSurveyTariffs: suspend () -> Unit = {},
 ) {
 
     /**
@@ -128,6 +129,7 @@ class DeleteAllUserDataUseCase(
             alerteSanitaireDao.hardDeleteAll()
             observationFloreDao.hardDeleteAll()
         }
+        clearSurveyTariffs()
         clearHeightReferenceCaptures()
         deleteAllPhotos()
         val captures = File(context.cacheDir, "field_capture")

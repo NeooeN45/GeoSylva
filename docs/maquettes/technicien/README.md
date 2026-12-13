@@ -140,3 +140,10 @@ reste nécessaire à chaque confirmation.
 | Total des tiges observées | 19,500 m³ | 19,944 m³ |
 
 [Cas de référence des méthodes](../../developpement/QUALIFICATION_CUBAGE_2026-12-13.md)
+
+## Catalogue et synthèse de cubage
+
+Le 13 décembre 2026, le Fondateur a validé [les deux écrans de la V1](autres-methodes-cubage-v01.png).
+La planche originale réunit la recherche par méthode, les six catégories repliables, le filtre du relevé et la comparaison des numéros par famille. Les deux colonnes donnent les volumes des mêmes tiges, ventilés par essence.
+
+Le lot témoin du sélecteur V2 donne 20,000 m³ en Algan n° 9 et n° 10, puis 21,000 m³ avec le n° 10 pour les deux familles. La maquette illustre les actions proposées. Seule la décision confirmée peut être exportée. La source et les limites sont précisées dans [le guide du cubage complémentaire](../../developpement/CUBAGE_COMPLEMENTAIRE_2026-12-13.md).

@@ -414,7 +414,7 @@ fun MartelageScreen(
                     ?: state.plots.firstOrNull { it.id == state.selection.plotId }?.name
                 val parcelLabel = if (parcel.name.all(Char::isDigit)) stringResource(R.string.diag_scope_parcel_number, parcel.name) else parcel.name
                 if (workspace && family != null && businessReadAccess != null) {
-                    key(family, state.accessSnapshot) {
+                    SurveyWorkspace(family, requireNotNull(state.accessSnapshot), businessReadAccess) {
                         TimberWorkspace(state, family, businessReadAccess, forestRepository,
                             stringResource(purpose?.labelResource ?: R.string.synthesis_observations),
                             vm, busy, scroll, { showExport = true }, { confirmedExport = it }, ::printTimber, onNavigateBack) { page ->

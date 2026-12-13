@@ -3,20 +3,37 @@
 | Champ | Valeur |
 |---|---|
 | Identifiant | GeoSylva · Cubage complémentaire |
-| Version | 1.0.0 |
+| Version | 1.1.0 |
 | Statut | Draft |
 | Date | 2026-12-13 |
 | Auteur | Codex, à la demande du Fondateur |
 
 ## 1. Choisir le mode de calcul
 
-Dans **Synthèse → Cubage → Autres méthodes**, choisir une fiche. La même entrée est disponible au bas de l’onglet du volume confirmé. Une simulation reste locale à la fiche. La quitter ne modifie aucun choix enregistré. Pour rouvrir un calcul complémentaire, il faut ressaisir ses paramètres.
+Dans **Synthèse → Cubage → Autres méthodes**, rechercher par nom, source ou grandeur mesurée. La recherche ignore les accents. **Toutes** donne accès aux 21 fiches en six catégories repliables. **Mon relevé** retient les méthodes dont les entrées de base couvrent le lot. La carte **Pour ce relevé** est un raccourci vers une fiche compatible. Elle ne présume pas de sa précision locale. La même entrée est disponible au bas de l’onglet du volume confirmé. Quitter un essai sans le confirmer laisse le dernier cubage enregistré intact. Pour le retrouver, ouvrir **Autres méthodes → Synthèse confirmée** sur le même lot.
 
 - **Mon relevé** reprend les tiges de la parcelle, de la placette et de la session en cours de consultation. Confirmer les diamètres à 1,30 m. Pour un aménagement, vérifier le rattachement effectif à la forêt concernée. Pour un tarif Douglas individuel, vérifier la hauteur totale de chaque tige.
 - **Saisie manuelle** concerne un cas indépendant. Cette option sert par exemple à cuber une grume ou à vérifier un Douglas isolé dans un mélange. Une fiche manuelle ne complète pas les tiges manquantes d’un lot.
 - **Modifier les paramètres** permet de recalculer le même cas. Le retour à la liste écarte le calcul précédent. Les valeurs d’un mode ne sont jamais réutilisées dans l’autre.
 
-Les deux séries Schaeffer de diamètre restent disponibles dans le [sélecteur par famille](CUBAGE_GROUPES_2026-12-13.md). Les fiches ci-dessous n’alimentent pas le volume confirmé, la vente, les PDF, les préférences Schaeffer ni les archives V4/V5.
+Les deux séries Schaeffer de diamètre restent disponibles dans le [sélecteur par famille](CUBAGE_GROUPES_2026-12-13.md). Le cubage complémentaire possède sa propre confirmation et son PDF. Il laisse inchangés la vente, les paramètres Schaeffer, les chiffres de clôture et les contrats JSON V4 et V5.
+
+### Confirmer un relevé
+
+1. Choisir **Mon relevé**, contrôler la méthode et les mesures, puis **Calculer**. Toute tige non admissible interdit le total. La table commune Algan accepte un numéro par famille présente. Les éditions locales demandent aussi un code INSEE cohérent et la confirmation de l’aménagement. À Reichshoffen, le document utilisé est historique. En Douglas, vérifier la hauteur dominante de la futaie régulière ou chacune des hauteurs totales selon le tarif.
+2. Sur la table commune, changer directement les numéros de la colonne **Retenu** ou **Essai** sous **Tarifs à comparer**. Les deux colonnes portent sur les mêmes arbres et la même grandeur. **Retenir l’essai** échange les deux scénarios. Écarter ou corriger un essai invalide. Quand les deux choix sont identiques, seule la colonne retenue est enregistrée. Une autre édition locale ou une autre découpe demande une nouvelle fiche.
+3. **Mémoriser mes tarifs** propose les numéros Algan communs par famille sur les prochains relevés du même profil. Décocher puis confirmer retire les numéros des seules familles du lot. Les attestations, les régions et les hauteurs sont propres aux mesures du jour. Le retour à la saisie demande une nouvelle vérification.
+4. **Confirmer la synthèse** remplace la précédente décision locale de ce lot. **Enregistrer le PDF** ouvre la destination Android. Un changement de compte, de droits, de tiges ou de décision peut interrompre l’export. Vérifier la destination avant de transmettre le fichier.
+
+Le cas témoin porte sur 10 chênes sessiles à 40 cm et 10 pins maritimes à 30 cm. En Algan n° 9 et n° 10, les volumes sont respectivement de 13 et 7 m³. Avec le n° 10 pour les deux familles, ils deviennent 14 et 7 m³. L’écart d’un mètre cube concerne uniquement les chênes.
+
+### Conservation et rejeu
+
+Le stockage local `survey_tariffs` différencie les profils, les parcelles, les placettes et les sessions par clés hachées. Seuls la version du calcul, l’empreinte des entrées, la date de confirmation, la méthode, ses valeurs et l’éventuel essai sont nécessaires au rejeu. Une somme de contrôle détecte des incohérences locales et ne constitue pas une signature. Les valeurs sont dans le stockage privé Android sans chiffrement applicatif supplémentaire. Les règles de sauvegarde excluent ce fichier. L’effacement global supprime ses choix et invalide les demandes ouvertes. Les fichiers exportés à une destination choisie restent sous la responsabilité du technicien.
+
+Une nouvelle position de suivi GPS ne modifie pas les mesures de cubage. L’empreinte couvre les entrées figées de la parcelle, de la placette et des tiges, ainsi que l’identité de la campagne, la révision, le contexte de session et le catalogue des essences présentes. Le moteur vérifie séparément le cycle de vie de la session et le propriétaire des données. La réouverture d’une révision scellée V2 concordante autorise la lecture d’une décision antérieure à la clôture. Toute nouvelle confirmation reste interdite sur cette révision. Changer de téléphone ou importer le seul JSON historique ne transfère pas la décision locale.
+
+Le PDF A4 indique le périmètre, la date UTC, la version du calcul, une empreinte courte, les paramètres, les sources et les résultats par code d’essence. Un PDF indépendant s’applique uniquement aux cinq fiches admises en mode relevé. Les autres fiches restent des calculs de contrôle.
 
 ## 2. Repères de contrôle
 
@@ -79,6 +96,8 @@ Les 1 893 vérifications de transmission des paramètres de `AdditionalCubageTes
 
 Un essai de grume représente une seule pièce par opération. Les contrôles de la somme des cinq pièces FAO portent sur le cumul des valeurs non arrondies. Seul l’affichage final passe à trois décimales pour les cas de référence.
 
+Les contrôles complémentaires sont reproductibles avec `./gradlew :app:testDebugUnitTest --tests '*SurveyCubageTest' --tests '*DeleteAllUserDataUseCaseTest'`. Les classes Android `SurveyTariffStoreTest`, `AdditionalCubageUiTest` et `SurveySummaryPdfTest` couvrent la persistance, les écrans et le rendu A4. Les essais utilisent des données fictives. Pour qualifier une version terrain, vérifier séparément les droits, la précision forestière et le support d’impression utilisé.
+
 ## 5. Historique
 
-Le 13 décembre 2026, ajout des fiches complémentaires et des contrôles de saisie sur le sélecteur validé.
+Le 13 décembre 2026, ajout des fiches complémentaires et des contrôles de saisie sur le sélecteur validé. La version 1.1 ajoute [le catalogue et la synthèse validés](../maquettes/technicien/autres-methodes-cubage-v01.png), le rejeu, la comparaison et le PDF.

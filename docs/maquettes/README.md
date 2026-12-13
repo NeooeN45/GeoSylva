@@ -63,6 +63,10 @@ historique. Le registre comprend aussi la référence « Choix du métier »
 retenue le 19 novembre. La conformité visuelle se vérifie sur les écrans
 Android, en comparant les captures aux originaux.
 
+## Ajouts après l’audit de novembre
+
+L’[annexe des validations](REGISTRE_COMPLEMENTS.json) accueille les nouvelles références sans réécrire l’état historique. Le 13 décembre 2026, les sept planches Technicien validées, dont le [catalogue et la synthèse](technicien/README.md#catalogue-et-synthèse-de-cubage), s’ajoutent aux 114 références de travail. Le contrôle automatique vérifie les deux listes ensemble. Les règles sur les doublons, les fichiers absents et les empreintes s’appliquent aux deux listes.
+
 ## Contrôle automatique
 
 Depuis la racine du dépôt, Python 3.10 ou plus récent, sans dépendance :

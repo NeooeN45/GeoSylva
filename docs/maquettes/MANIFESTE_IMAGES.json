@@ -2,10 +2,11 @@
   "schema_version": 1,
   "date_audit": "2026-11-16",
   "fuseau_affichage": "Europe/Paris",
-  "references_de_travail_attendues": 114,
+  "references_de_travail_attendues": 121,
+  "annexe": "docs/maquettes/REGISTRE_COMPLEMENTS.json",
   "registre": "docs/developpement/PREUVES_MAQUETTES_ECRANS_2026-11-16.json",
   "definition_original": "Octets de la pièce jointe associée au choix du Fondateur, conservés dans leur format ; aucune reconstruction ni capture du code. La récupération ne certifie pas les pixels de l’application.",
-  "poids_images_octets": 44603456,
+  "poids_images_octets": 46132639,
   "images": [
     {
       "identifiant": "cartographie/54",
@@ -1424,6 +1425,36 @@
       "controle_publication": {
         "date": "2026-12-13",
         "contenu": "Planche de conception. Les 20 tiges et les deux tarifs illustrent un relevé de démonstration.",
+        "metadonnees": "Original préservé. Vérifier les métadonnées avant diffusion.",
+        "retouche": false
+      }
+    },
+    {
+      "identifiant": "technicien/autres-methodes-cubage-v01",
+      "chemin": "docs/maquettes/technicien/autres-methodes-cubage-v01.png",
+      "sha256": "81faa9aa9ca3e2cc517be3f456304e4e68c55a50cb4dad728a87d42b4627e233",
+      "largeur": 1254,
+      "hauteur": 1254,
+      "format_origine": "PNG",
+      "octets": 1529183,
+      "metier": "technicien",
+      "statut_reference": "retenue",
+      "date_recuperation": "2026-12-13",
+      "source_recuperation": {
+        "nature": "ImageGen intégré, catalogue Autres méthodes et synthèse de cubage avec comparaison par essence",
+        "methode": "Copie du PNG sans transformation, contrôle SHA-256.",
+        "conversation": "01a1f346-7836-7360-b937-94d10167213e",
+        "fichier_source": "exec-b32d289a-06f4-4086-8972-3531a0ced7b3.png"
+      },
+      "decision_fondateur": {
+        "nature": "validation_des_deux_ecrans_pour_integration_android",
+        "extrait_exact": "Je valide les deux écrans",
+        "conversation": "01a1f346-7836-7360-b937-94d10167213e",
+        "date": "2026-12-13"
+      },
+      "controle_publication": {
+        "date": "2026-12-13",
+        "contenu": "Maquette IA. Le lot et les résultats comparés constituent un exemple chiffré, distinct du relevé de terrain.",
         "metadonnees": "Original préservé. Vérifier les métadonnées avant diffusion.",
         "retouche": false
       }

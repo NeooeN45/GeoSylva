@@ -70,6 +70,7 @@ class DeleteAllUserDataUseCaseTest {
     private val cartographicTraceDao = mockk<com.forestry.counter.data.local.dao.CartographicTraceDao>(relaxed = true)
     private val offlineMapPackDao = mockk<com.forestry.counter.data.local.dao.OfflineMapPackDao>(relaxed = true)
     private var heightCapturePurgeCount = 0
+    private var surveyPurgeCount = 0
     private val woodDataGate = com.forestry.counter.data.repository.WoodDataAccessGate()
     private var stopCartographicWork: suspend () -> Unit = {}
     private var resumeCartographicWork: suspend () -> Unit = {}
@@ -112,6 +113,7 @@ class DeleteAllUserDataUseCaseTest {
         resumeCartographicWork = { resumeCartographicWorkCount++; resumeCartographicWork() },
         purgeMapboxRegions = { ids -> purgeMapboxRegions(ids) },
         clearHeightReferenceCaptures = { heightCapturePurgeCount++ },
+        clearSurveyTariffs = { surveyPurgeCount++ },
     )
 
     @Test
@@ -156,6 +158,7 @@ class DeleteAllUserDataUseCaseTest {
         // IbpEvaluation : pas de colonne deletedAt (hors Vague C), deleteAll reste physique.
         coVerify(exactly = 1) { ibpEvaluationDao.deleteAll() }
         assertEquals(1, heightCapturePurgeCount)
+        assertEquals(1, surveyPurgeCount)
     }
 
     @Test
@@ -197,6 +200,7 @@ class DeleteAllUserDataUseCaseTest {
             assertEquals("fixture-transaction-failure", failure?.message)
             assertTrue(photo.exists())
             assertEquals(0, heightCapturePurgeCount)
+            assertEquals(0, surveyPurgeCount)
             coVerify(exactly = 0) { tigeDao.hardDeleteAll() }
             coVerify(exactly = 0) { placetteDao.hardDeleteAll() }
         } finally {
@@ -221,6 +225,7 @@ class DeleteAllUserDataUseCaseTest {
         assertFalse(internalBackup.exists())
         assertFalse(externalBackup.exists())
         assertEquals(1, heightCapturePurgeCount)
+        assertEquals(1, surveyPurgeCount)
     }
 
     @Test
@@ -235,6 +240,7 @@ class DeleteAllUserDataUseCaseTest {
             coVerify(exactly = 0) { offlineMapPackDao.allForPurge() }
             coVerify(exactly = 0) { operationDao.runJournalTransaction(any()) }
             assertEquals(0, heightCapturePurgeCount)
+            assertEquals(0, surveyPurgeCount)
             cleanupReleased.complete(Unit)
             assertEquals(DeleteAllUserDataUseCase.DAO_COUNT, execution.await())
             coVerify(exactly = 1) { offlineMapPackDao.allForPurge() }
@@ -280,6 +286,7 @@ class DeleteAllUserDataUseCaseTest {
         resumeCartographicWork = {
             assertTrue(privateArtifacts.none { it.exists() })
             assertEquals(1, heightCapturePurgeCount)
+            assertEquals(1, surveyPurgeCount)
             assertEquals(0, woodDataGate.state.value.pendingPurges)
             order += "resumed"
         }
@@ -314,6 +321,7 @@ class DeleteAllUserDataUseCaseTest {
         assertEquals("TEST-native-second-region-failed", failure?.message)
         assertTrue(photo.exists())
         assertEquals(0, heightCapturePurgeCount)
+        assertEquals(0, surveyPurgeCount)
         assertEquals(1, resumeCartographicWorkCount)
         assertEquals(0, woodDataGate.state.value.pendingPurges)
         coVerify(exactly = 0) { operationDao.runJournalTransaction(any()) }
@@ -326,6 +334,7 @@ class DeleteAllUserDataUseCaseTest {
         assertFalse(photo.exists())
         coVerify(exactly = 1) { offlineMapPackDao.deleteAll() }
         assertEquals(1, heightCapturePurgeCount)
+        assertEquals(1, surveyPurgeCount)
         assertEquals(2, resumeCartographicWorkCount)
     }
 
