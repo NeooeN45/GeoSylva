@@ -6,6 +6,8 @@ import com.forestry.counter.data.sync.hierarchy.BusinessReadAccess
 import com.forestry.counter.domain.calculation.ForestryCalculator
 import com.forestry.counter.domain.calculation.HeightModeEntry
 import com.forestry.counter.domain.calculation.SchaefferClassCubage
+import com.forestry.counter.domain.calculation.FamilyCubageResult
+import com.forestry.counter.domain.calculation.FamilyTariffPlan
 import com.forestry.counter.domain.calculation.SchaefferSeries
 import com.forestry.counter.domain.calculation.SynthesisParameters
 import com.forestry.counter.domain.calculation.SynthesisReport
@@ -109,6 +111,25 @@ class MartelageViewModel(
     private val failed = MutableStateFlow(false)
     private val _busy = MutableStateFlow(false)
     val busy: StateFlow<Boolean> = _busy.asStateFlow()
+
+    // Brouillon mémoire du dernier contexte confirmé, jamais sérialisé avec un compte ou un relevé.
+    private var draft: TimberDraft? = null
+    private var draftAccess: BusinessReadAccess.AccessSnapshot? = null
+    private var draftResult: FamilyCubageResult? = null
+
+    internal fun draftFor(state: SynthesisUiState, result: FamilyCubageResult): TimberDraft {
+        if (!isReadable(state) || state.accessSnapshot != draftAccess || result != draftResult) {
+            draft = null
+            draftAccess = null
+            draftResult = null
+        }
+        if (!isReadable(state)) return TimberDraft()
+        return draft ?: TimberDraft().also {
+            draft = it
+            draftAccess = state.accessSnapshot
+            draftResult = result
+        }
+    }
 
     private val inputs = combine(
         parcelleRepository.getAllParcelles(), tigeRepository.getAllTiges(), essenceRepository.getAllEssences(),
@@ -234,7 +255,7 @@ class MartelageViewModel(
         viewModelScope.launch {
             try {
                 forestryCalculator.saveTarifSelection(selection)
-                parameters.value = parameters.value.copy(tarifSelection = selection, classTariff = null)
+                parameters.value = parameters.value.copy(tarifSelection = selection, classTariff = null, familyPlan = null)
                 failed.value = false
             } catch (error: Exception) {
                 if (error is CancellationException) throw error
@@ -244,7 +265,26 @@ class MartelageViewModel(
     }
 
     fun clearClassTariff() {
-        if (parameters.value.classTariff != null) parameters.value = parameters.value.copy(classTariff = null)
+        if (parameters.value.classTariff != null || parameters.value.familyPlan != null) {
+            parameters.value = parameters.value.copy(classTariff = null, familyPlan = null)
+        }
+    }
+
+    /** Une nouvelle simulation sur un relevé clôturé n'est jamais réinjectée dans le rapport d'origine. */
+    fun applyFamilyResult(state: SynthesisUiState, result: FamilyCubageResult): Boolean {
+        if (state !== uiState.value || state.loading || state.error || !isReadable(state) || _busy.value) return false
+        val session = state.session ?: return false
+        if (result.campaignId != session.campaignId || result.revisionNumber != session.revisionNumber ||
+            result.confirmations.values.any { it.sessionId != session.sessionId || it.plotId != session.placetteId }) return false
+        if (state.closed) return state.sealedCalculation
+        if (session.martelageState !in MartelageStates.ACTIVE) return false
+        parameters.value = parameters.value.copy(
+            classTariff = result.confirmations.values.singleOrNull(),
+            familyPlan = if (result.confirmations.size == 2) FamilyTariffPlan(
+                result.confirmations, result.families, result.sourceFingerprint
+            ) else null,
+        )
+        return true
     }
 
     fun confirmClassTariff(captured: SynthesisUiState, series: SchaefferSeries, number: Int) {
@@ -261,7 +301,7 @@ class MartelageViewModel(
                 }
                 if (captured !== uiState.value || !isReadable(captured)) return@launch
                 if (choice == null) failed.value = true
-                else parameters.value = parameters.value.copy(classTariff = choice)
+                else parameters.value = parameters.value.copy(classTariff = choice, familyPlan = null)
             } finally {
                 _busy.value = false
             }
@@ -306,6 +346,8 @@ class MartelageViewModel(
                     if (scopedPlotId == null) MartelageSnapshotFingerprint.computeLegacyV1(parcel, plots, allTrees)
                     else MartelageSnapshotFingerprint.compute(parcel, plots, allTrees))
                 guard.requireRevalidated()
+                check(state === uiState.value && isReadable(state))
+                if (params.familyPlan != null || params.classTariff != null) check(report.volumeM3 != null)
                 repository.closeMartelage(session.sessionId, calculation)
                 if (guard.isCurrent()) failed.value = false
             } catch (error: Exception) {
@@ -354,10 +396,19 @@ class MartelageViewModel(
         val confirmed = params.classTariff?.takeIf {
             !closed && it.sessionId == session?.sessionId && it.plotId == session.placetteId
         }
+        val plan = params.familyPlan?.takeIf { plan ->
+            !closed && session != null && plan.confirmations.values.all {
+                it.sessionId == session.sessionId && it.plotId == session.placetteId
+            }
+        }
         val activeParams = params.copy(
-            selectedPlotId = plotScope, classTariff = confirmed,
-            tarifSelection = if (confirmed == null) params.tarifSelection else null,
-            sourcePolicy = if (confirmed == null) params.sourcePolicy else SchaefferClassCubage.POLICY,
+            selectedPlotId = plotScope, classTariff = confirmed, familyPlan = plan,
+            tarifSelection = if (confirmed == null && plan == null) params.tarifSelection else null,
+            sourcePolicy = when {
+                plan != null -> FamilyTariffPlan.POLICY
+                confirmed != null -> SchaefferClassCubage.POLICY
+                else -> params.sourcePolicy
+            },
         )
         val report = if (closed) savedReport else if (loaded) SynthesisReportCalculator.calculate(parcel, plots, selectedTrees,
             data.scope.essences.associate { it.code to it.name }, activeParams,

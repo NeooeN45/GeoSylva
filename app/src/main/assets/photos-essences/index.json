@@ -43,13 +43,13 @@
     "fichier": "ch_rouge.jpg",
     "taxon": "Quercus rubra L.",
     "organe": "feuille",
-    "auteur": "szorfia71 / Pl@ntNet",
+    "auteur": "Mizukih3lo / Pl@ntNet",
     "licence": "CC BY-SA",
     "licenceUrl": "",
-    "source": "https://identify.plantnet.org/k-middle-europe/observations/1021978136",
+    "source": "https://identify.plantnet.org/k-middle-europe/observations/1022168626",
     "note": "",
-    "fichierSource": "https://bs.plantnet.org/image/m/3de4c0e637be6e5a768161c06494e877934638ad",
-    "sha256": "dda779e0333675735ffb0b26a500554c95e000de61141b860a0a61d5f4bcd97c"
+    "fichierSource": "https://bs.plantnet.org/image/m/505567f2283b8d3b648d2c9746daa8ae9f271264",
+    "sha256": "b9941dea9d424d476770173ae590127acb54387510d00ea4c1e6449bfa17d377"
   },
   {
     "code": "CH_VERT",
@@ -108,13 +108,13 @@
     "fichier": "chataignier.jpg",
     "taxon": "Castanea sativa Mill.",
     "organe": "feuille",
-    "auteur": "Vincent Passelègue / Pl@ntNet",
+    "auteur": "Mirjam Meinders / Pl@ntNet",
     "licence": "CC BY-SA",
     "licenceUrl": "",
-    "source": "https://identify.plantnet.org/k-southwestern-europe/observations/1022112611",
+    "source": "https://identify.plantnet.org/k-middle-europe/observations/1022302493",
     "note": "",
-    "fichierSource": "https://bs.plantnet.org/image/m/3b6ad7a62679bb4508d9681df909c1217f677d25",
-    "sha256": "685fedc3290e3c2b707134e73be90c60f4c868bfd73574a8b1251f3c344fef95"
+    "fichierSource": "https://bs.plantnet.org/image/m/5097c20ab89a2662e4314aa04578db5bc80077a9",
+    "sha256": "9d5c677004071481fc21dbb7d2761e008d97046d524480faa8d0f28945dbd7d5"
   },
   {
     "code": "FRENE_ELEVE",
@@ -706,13 +706,13 @@
     "fichier": "epicea_commun.jpg",
     "taxon": "Picea abies (L.) H.Karst.",
     "organe": "cone",
-    "auteur": "Jacques Maréchal / Pl@ntNet",
+    "auteur": "Georg Dralle / Pl@ntNet",
     "licence": "CC BY-SA",
     "licenceUrl": "",
-    "source": "https://identify.plantnet.org/k-southwestern-europe/observations/1023532569",
+    "source": "https://identify.plantnet.org/k-middle-europe/observations/1026254086",
     "note": "",
-    "fichierSource": "https://bs.plantnet.org/image/m/03dc6e25ee0f8cd80d6a400933064b81fd70f934",
-    "sha256": "c61fd939fd0686c1dd9c3d75069f24bfa9768bddd6c5c50d9f17e30dd3e06f0a"
+    "fichierSource": "https://bs.plantnet.org/image/m/d43818106de71954a0575789b7c31cb045735987",
+    "sha256": "4bdb56f2df683199e8b0837dcfbdc06410c4dad5515a4a1c0af5205a4714af79"
   },
   {
     "code": "EPICEA_SITKA",
@@ -849,13 +849,13 @@
     "fichier": "cypres_provence.jpg",
     "taxon": "Cupressus sempervirens L.",
     "organe": "cone",
-    "auteur": "andrea.ba / Pl@ntNet",
+    "auteur": "javier_bio / Pl@ntNet",
     "licence": "CC BY-SA",
     "licenceUrl": "",
-    "source": "https://identify.plantnet.org/k-world-flora/observations/1023583554",
+    "source": "https://identify.plantnet.org/k-southwestern-europe/observations/1025499005",
     "note": "",
-    "fichierSource": "https://bs.plantnet.org/image/m/0196e5bde48a7eb96d18f1711c985cfa4f27fecf",
-    "sha256": "11f394debdfc4cf87d341ab4899f8774a34518e25316e3d5e70e3d2f654b60a9"
+    "fichierSource": "https://bs.plantnet.org/image/m/af62ba640b9555594cb08a84c3d897d9b899d8ca",
+    "sha256": "8cabd0ffafe24da15f9d4ba103c045f687f2bda803a02ceea67b1c2c1419ce5f"
   },
   {
     "code": "SEQUOIA_TOUJOURS_VERT",

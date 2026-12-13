@@ -1,5 +1,16 @@
 # Maquettes du parcours Technicien
 
+## Choisir une essence et préparer une vente
+
+Le 13 décembre 2026, le Fondateur a retenu les quatre vues des planches
+[Essences et cubage](essences-cubage-v01.png) et [Volumes et vente](volumes-vente-v01.png).
+Pour le sélecteur, la [variante sur rameau](essences-rameaux-v02.png) précise la décision finale.
+La lumière et le cadrage des vignettes IA sont harmonisés. La loupe ouvre un cliché
+Pl@ntNet crédité lorsqu’il existe. La sélection se fait en touchant la carte.
+
+Les chiffres des planches sont fictifs. Consulter les [conditions de calcul et les limites](../../developpement/SYNTHESES_VENTE_2026-12-13.md)
+avant d’utiliser une estimation.
+
 ## Forêts
 
 Le Fondateur a validé la [maquette V1 de Forêts](forets-v01.png) le 9 décembre

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="essence_field_search">French or Latin name</string>
+    <string name="essence_field_frequent">Common species</string>
+    <string name="essence_field_other">Other species</string>
+    <string name="essence_field_zoom">Enlarge photo of %1$s</string>
+    <string name="essence_field_preview">Photo of %1$s, pinch to zoom</string>
+    <string name="essence_field_unavailable">Photo unavailable</string>
+    <string name="essence_field_select">Select %1$s</string>
+</resources>

@@ -1,0 +1,26 @@
+<resources>
+    <string name="family_cubage_title">Volume estimation methods</string>
+    <string name="family_cubage_hint">Check the volume tables before each calculation.</string>
+    <string name="family_cubage_broad">Broadleaves</string>
+    <string name="family_cubage_conifer">Conifers</string>
+    <plurals name="family_cubage_stems">
+        <item quantity="one">%1$d stem</item>
+        <item quantity="other">%1$d stems</item>
+    </plurals>
+    <string name="family_cubage_method">Choose table</string>
+    <string name="family_cubage_number">No.</string>
+    <string name="family_cubage_number_value">No. %1$d</string>
+    <string name="family_cubage_method_label">%1$s, table series, %2$s</string>
+    <string name="family_cubage_number_label">%1$s, table number, %2$s</string>
+    <string name="family_cubage_default">Use as default</string>
+    <string name="family_cubage_last">Last choice · %1$s No. %2$d</string>
+    <string name="family_cubage_d130">Diameters at 1.30 m</string>
+    <string name="family_cubage_confirm">Confirm volume tables</string>
+    <string name="family_cubage_inactive">Volume tables are unavailable for this survey.</string>
+    <string name="family_cubage_scope">Check the selected parcel, plot and session.</string>
+    <string name="family_cubage_empty">This survey has no stems to measure.</string>
+    <string name="family_cubage_invalid">Check the survey data before calculating volumes.</string>
+    <string name="family_cubage_species_missing">Check that each species belongs to a single group in the catalog.</string>
+    <string name="family_cubage_classes">Available tables require diameter classes from 15 to 100 cm in 5 cm steps.</string>
+    <string name="family_cubage_archive">The archived revision does not allow verification of survey measurements.</string>
+</resources>

@@ -31,6 +31,16 @@ flowchart LR
     gestion --> placettes["Placettes de la parcelle"]
     placettes --> releve["Fiche de la placette"]
     gestion --> synthese["Synthèse de la forêt"]
+    releve --> choix["Sélecteur d’essences"]
+    choix -->|Loupe| photo["Photo Pl@ntNet et crédit"]
+    releve -->|Inventaire ou martelage| tarifs["Tarif par famille"]
+    tarifs -->|Confirmation à 1,30 m| volumes["Volumes"]
+    tarifs -->|Consultation sans recalcul| observations["Relevé"]
+    volumes -->|Produits et qualités| vente["Comparatif de vente"]
+    volumes --> bordereau["Bordereau estimatif"]
+    vente --> prive["Comparatif HT du vendeur"]
+    placettes -->|Visite indépendante| sante["DEPERIS"]
+    sante --> rapport["Bilan, carte et PDF de visite"]
 ```
 
 La gestion de la forêt donne aussi accès à la carte et aux actions du dossier.
@@ -49,14 +59,15 @@ Une méthode de cubage doit être qualifiée pour produire un résultat utilisab
 | Ajouter une forêt | [Maquette V2 validée](../maquettes/technicien/README.md#ajouter-une-forêt), intégration Android en cours de recette | [Capture 3.0.0](../assets/captures/3.0/ajouter-une-foret-technicien.png) |
 | Gestion d’une forêt, parcelles, placettes, relevés, diagnostics et carte | Écrans à présenter au fil du parcours et à valider individuellement | APK 3.0.0 |
 | Comptage et ajout d’essence | Raccourcis nommés au-dessus des classes, astuce mémorisée après fermeture, sélecteur illustré | APK 3.0.0 |
-| Synthèse | Conception dédiée après la revue des autres interfaces Technicien | Synthèse actuelle à présenter |
+| Synthèse d’une placette | [Méthodes, volumes et vente](SYNTHESES_VENTE_2026-12-13.md) | [Planches de référence](../maquettes/technicien/README.md) |
 
 La revue suit un écran à la fois. Dès que le Fondateur valide une maquette, le
 lot inclut son intégration Android, une démonstration de la version installée
 et les retouches retenues avant de passer à l’écran suivant.
 
-Le sélecteur d’essences intègre en local 103 vignettes Pl@ntNet sur les 106
-entrées du catalogue. Le bouton d’information affiche l’auteur, la licence et
+Les 106 entrées du catalogue bénéficient d’une vignette IA sur rameau.
+Les loupes de 103 entrées ouvrent les photos locales Pl@ntNet.
+Le bouton d’information affiche l’auteur, la licence et
 le lien vers l’observation. Les photos conservent leur licence indiquée dans
 [l’index des crédits](../../app/src/main/assets/photos-essences/index.json).
 Le pin noir d’Autriche, le pin laricio de Corse et le pin de Salzmann

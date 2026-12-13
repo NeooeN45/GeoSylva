@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="essence_field_search">Nom français ou latin</string>
+    <string name="essence_field_frequent">Essences fréquentes</string>
+    <string name="essence_field_other">Autres essences</string>
+    <string name="essence_field_zoom">Agrandir la photo de %1$s</string>
+    <string name="essence_field_preview">Photo de %1$s, pincer pour zoomer</string>
+    <string name="essence_field_unavailable">Photo indisponible</string>
+    <string name="essence_field_select">Choisir %1$s</string>
+</resources>

@@ -292,11 +292,18 @@ private class SpecializedReportWriter(
         }.getOrNull()
         if (parameters == null) note(text(R.string.synthesis_specialized_parameters_unknown))
         else {
-            keyValue(text(R.string.synthesis_specialized_param_tarif),
-                parameters.classTariff?.series?.label ?: parameters.tarifSelection?.method ?: unknown())
-            keyValue(text(R.string.synthesis_specialized_param_number),
-                listOfNotNull(parameters.classTariff?.number, parameters.tarifSelection?.schaefferNumero, parameters.tarifSelection?.ifnNumero)
-                    .takeIf { it.isNotEmpty() }?.joinToString(" / ") ?: unknown())
+            if (parameters.familyPlan != null) {
+                parameters.familyPlan.confirmations.toSortedMap().forEach { (group, tariff) ->
+                    keyValue(text(R.string.synthesis_specialized_param_tarif),
+                        "${group.name} · ${tariff.series.label} n° ${tariff.number}")
+                }
+            } else {
+                keyValue(text(R.string.synthesis_specialized_param_tarif),
+                    parameters.classTariff?.series?.label ?: parameters.tarifSelection?.method ?: unknown())
+                keyValue(text(R.string.synthesis_specialized_param_number),
+                    listOfNotNull(parameters.classTariff?.number, parameters.tarifSelection?.schaefferNumero, parameters.tarifSelection?.ifnNumero)
+                        .takeIf { it.isNotEmpty() }?.joinToString(" / ") ?: unknown())
+            }
             keyValue(text(R.string.synthesis_specialized_param_classes), parameters.diameterClasses
                 .takeIf { it.isNotEmpty() }?.joinToString(", ") ?: unknown())
             keyValue(text(R.string.synthesis_specialized_param_policy), parameters.sourcePolicy)

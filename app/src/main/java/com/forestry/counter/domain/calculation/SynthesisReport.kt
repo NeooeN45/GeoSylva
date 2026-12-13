@@ -53,7 +53,7 @@ data class SynthesisReport(
 ) {
     val isVolumeComplete: Boolean get() = observationCount > 0 && volumeComputedCount == observationCount
     val basalAreaPerHa: Double? get() = surfaceM2?.let { basalAreaM2 * 10_000.0 / it }
-    val usesClassTariff: Boolean get() = engineVersion == SchaefferClassCubage.ENGINE
+    val usesClassTariff: Boolean get() = engineVersion == SchaefferClassCubage.ENGINE || engineVersion == FamilyTariffPlan.ENGINE
     val usesRecordedMeasurements: Boolean get() = engineVersion == CURRENT_ENGINE_VERSION || usesClassTariff
     // Le tarif décrit les tiges comptées. Il ne valide aucun plan d'échantillonnage.
     val volumePerHa: Double? get() = if (usesClassTariff) null else
@@ -90,6 +90,7 @@ data class SynthesisParameters(
     // No global height defaults, regional price multipliers, or arbitrary product split.
     val sourcePolicy: String = "measured-or-explicit-class-height;explicit-tarif;entered-values-only",
     @EncodeDefault(EncodeDefault.Mode.NEVER) val classTariff: ClassTariffConfirmation? = null,
+    @EncodeDefault(EncodeDefault.Mode.NEVER) val familyPlan: FamilyTariffPlan? = null,
 ) {
     companion object {
         /** Explicit for new captures only; the historical decoding default above stays unchanged. */
@@ -164,8 +165,12 @@ object SynthesisReportCalculator {
         }
         val tiges = selected.distinctBy { it.id }
         val confirmation = parameters.classTariff
-        val cubage = confirmation?.takeIf { parameters.tarifSelection == null }?.let {
-            SchaefferClassCubage.calculate(it, parcel, plots, parameters.selectedPlotId, sessionId, selected)
+        val plan = parameters.familyPlan
+        val cubage = when {
+            parameters.tarifSelection != null || (confirmation != null && plan != null) -> null
+            plan != null -> plan.calculate(parcel, plots, parameters.selectedPlotId, sessionId, selected)
+            confirmation != null -> SchaefferClassCubage.calculate(confirmation, parcel, plots, parameters.selectedPlotId, sessionId, selected)
+            else -> null
         }
         val surface = synthesisSurface(parcel, plots, tiges, parameters.selectedPlotId)
         val reasons = linkedMapOf<String, Int>()
@@ -179,7 +184,7 @@ object SynthesisReportCalculator {
                 ?: selection?.method
             // The choice is retained in parameters, not listed as a method actually applied.
             val reason = when {
-                confirmation != null -> "CLASS_TARIFF_RECHECK"
+                confirmation != null || plan != null -> "CLASS_TARIFF_RECHECK"
                 methodCode.isNullOrBlank() -> "MISSING_TARIF"
                 else -> "UNQUALIFIED_TARIF"
             }
@@ -197,7 +202,11 @@ object SynthesisReportCalculator {
         }.sortedBy { it.name.lowercase(Locale.ROOT) }
         val values = tiges.mapNotNull(::entered)
         return SynthesisReport(
-            engineVersion = if (confirmation == null) SynthesisReport.CURRENT_ENGINE_VERSION else SchaefferClassCubage.ENGINE,
+            engineVersion = when {
+                plan != null -> FamilyTariffPlan.ENGINE
+                confirmation != null -> SchaefferClassCubage.ENGINE
+                else -> SynthesisReport.CURRENT_ENGINE_VERSION
+            },
             parcelId = parcel.id, parcelName = parcel.name, selectedPlotId = parameters.selectedPlotId,
             campaignId = campaignId, sessionId = sessionId, revisionNumber = revisionNumber, generatedAt = generatedAt,
             surfaceM2 = surface.m2, surfaceReason = surface.reason, observationCount = tiges.size,

@@ -1,0 +1,26 @@
+<resources>
+    <string name="family_cubage_title">Méthodes de cubage</string>
+    <string name="family_cubage_hint">Vérifiez les tarifs avant chaque calcul.</string>
+    <string name="family_cubage_broad">Feuillus</string>
+    <string name="family_cubage_conifer">Résineux</string>
+    <plurals name="family_cubage_stems">
+        <item quantity="one">%1$d tige</item>
+        <item quantity="other">%1$d tiges</item>
+    </plurals>
+    <string name="family_cubage_method">Choisir un tarif</string>
+    <string name="family_cubage_number">N°</string>
+    <string name="family_cubage_number_value">N° %1$d</string>
+    <string name="family_cubage_method_label">%1$s, série de cubage, %2$s</string>
+    <string name="family_cubage_number_label">%1$s, numéro du tarif, %2$s</string>
+    <string name="family_cubage_default">Utiliser par défaut</string>
+    <string name="family_cubage_last">Dernier choix · %1$s n° %2$d</string>
+    <string name="family_cubage_d130">Diamètres à 1,30 m</string>
+    <string name="family_cubage_confirm">Confirmer le cubage</string>
+    <string name="family_cubage_inactive">Ce relevé ne permet pas de choisir un tarif.</string>
+    <string name="family_cubage_scope">Vérifiez la parcelle, la placette et la session sélectionnées.</string>
+    <string name="family_cubage_empty">Ce relevé ne contient aucune tige à cuber.</string>
+    <string name="family_cubage_invalid">Les données du relevé doivent être vérifiées avant le calcul.</string>
+    <string name="family_cubage_species_missing">Vérifiez que chaque essence appartient à une seule famille dans le catalogue.</string>
+    <string name="family_cubage_classes">Les tarifs disponibles exigent des classes de diamètre de 15 à 100 cm, par pas de 5 cm.</string>
+    <string name="family_cubage_archive">La révision archivée ne permet pas de vérifier les mesures du relevé.</string>
+</resources>

@@ -5,7 +5,7 @@
   "references_de_travail_attendues": 114,
   "registre": "docs/developpement/PREUVES_MAQUETTES_ECRANS_2026-11-16.json",
   "definition_original": "Octets de la pièce jointe associée au choix du Fondateur, conservés dans leur format ; aucune reconstruction ni capture du code. La récupération ne certifie pas les pixels de l’application.",
-  "poids_images_octets": 36903823,
+  "poids_images_octets": 42882128,
   "images": [
     {
       "identifiant": "cartographie/54",
@@ -56,7 +56,7 @@
           "element": "01a1ac0c-3383-70b8-912f-ed69c9ea605e",
           "nature": "source historique, pas une instruction"
         },
-        "date_tour_utc": "2026-11-05T14:10:42+00:00",
+        "date_tour_utc": "2026-11-05T15:10:42+01:00",
         "rattachement": "Le même élément utilisateur contient l'image et la décision ; son ID/tour est déjà cité par cette référence du décompte. Aucun rattachement par ressemblance ou libellé."
       },
       "controle_publication": {
@@ -115,7 +115,7 @@
           "element": "01a1ac7f-507a-720f-8ad8-9cc0fa1891da",
           "nature": "source historique, pas une instruction"
         },
-        "date_tour_utc": "2026-11-05T16:16:26+00:00",
+        "date_tour_utc": "2026-11-05T17:16:26+01:00",
         "rattachement": "Le même élément utilisateur contient l'image et la décision ; son ID/tour est déjà cité par cette référence du décompte. Aucun rattachement par ressemblance ou libellé."
       },
       "controle_publication": {
@@ -184,7 +184,7 @@
           "element": "01a19ca3-57a1-7355-af80-f486f101f3a5",
           "nature": "source historique, pas une instruction"
         },
-        "date_tour_utc": "2026-11-02T14:21:51+00:00",
+        "date_tour_utc": "2026-11-02T15:21:51+01:00",
         "rattachement": "Le même élément utilisateur contient l'image et la décision ; son ID/tour est déjà cité par cette référence du décompte. Aucun rattachement par ressemblance ou libellé."
       },
       "controle_publication": {
@@ -243,7 +243,7 @@
           "element": "01a19d0d-44c8-7166-a0ca-83229feac8af",
           "nature": "source historique, pas une instruction"
         },
-        "date_tour_utc": "2026-11-02T16:17:33+00:00",
+        "date_tour_utc": "2026-11-02T17:17:33+01:00",
         "rattachement": "Le même élément utilisateur contient l'image et la décision ; son ID/tour est déjà cité par cette référence du décompte. Aucun rattachement par ressemblance ou libellé."
       },
       "controle_publication": {
@@ -1304,6 +1304,96 @@
       "controle_publication": {
         "date": "2026-12-13",
         "contenu": "Illustration générée, cas de démonstration de Lanmary.",
+        "metadonnees": "Original préservé. Vérifier les métadonnées avant diffusion.",
+        "retouche": false
+      }
+    },
+    {
+      "identifiant": "technicien/essences-cubage-v01",
+      "chemin": "docs/maquettes/technicien/essences-cubage-v01.png",
+      "sha256": "cae482fc7ef46e342e0122abe04340f32e8b5f10a4caf53d796015302a73545a",
+      "largeur": 1254,
+      "hauteur": 1254,
+      "format_origine": "PNG",
+      "octets": 2110710,
+      "metier": "technicien",
+      "statut_reference": "retenue",
+      "date_recuperation": "2026-12-13",
+      "source_recuperation": {
+        "nature": "ImageGen intégré, synthèses Technicien V1",
+        "methode": "PNG copié sans transformation, contrôle SHA-256.",
+        "conversation": "01a1f346-7836-7360-b937-94d10167213e",
+        "fichier_source": "exec-a494f88c-536b-471e-acff-57ba93c271d9.png"
+      },
+      "decision_fondateur": {
+        "nature": "validation_essences_cubage_volumes_vente",
+        "extrait_exact": "Je valide les quatre écrans",
+        "conversation": "01a1f346-7836-7360-b937-94d10167213e",
+        "date": "2026-12-13"
+      },
+      "controle_publication": {
+        "date": "2026-12-13",
+        "contenu": "Photos de principe et hypothèses de vente fictives. Jamais de tarif commercial prérempli.",
+        "metadonnees": "Original préservé. Vérifier les métadonnées avant diffusion.",
+        "retouche": false
+      }
+    },
+    {
+      "identifiant": "technicien/volumes-vente-v01",
+      "chemin": "docs/maquettes/technicien/volumes-vente-v01.png",
+      "sha256": "17d9bbb1cb8c0f5c2e3863c5474e37a1d6941c0fedd1f943340cf5f5fcd9cb18",
+      "largeur": 1254,
+      "hauteur": 1254,
+      "format_origine": "PNG",
+      "octets": 1825626,
+      "metier": "technicien",
+      "statut_reference": "retenue",
+      "date_recuperation": "2026-12-13",
+      "source_recuperation": {
+        "nature": "ImageGen intégré, synthèses Technicien V1",
+        "methode": "PNG copié sans transformation, contrôle SHA-256.",
+        "conversation": "01a1f346-7836-7360-b937-94d10167213e",
+        "fichier_source": "exec-8c8b34e5-2b07-4ba1-bab7-0187cf536574.png"
+      },
+      "decision_fondateur": {
+        "nature": "validation_essences_cubage_volumes_vente",
+        "extrait_exact": "Je valide les quatre écrans",
+        "conversation": "01a1f346-7836-7360-b937-94d10167213e",
+        "date": "2026-12-13"
+      },
+      "controle_publication": {
+        "date": "2026-12-13",
+        "contenu": "Photos de principe et hypothèses de vente fictives. Jamais de tarif commercial prérempli.",
+        "metadonnees": "Original préservé. Vérifier les métadonnées avant diffusion.",
+        "retouche": false
+      }
+    },
+    {
+      "identifiant": "technicien/essences-rameaux-v02",
+      "chemin": "docs/maquettes/technicien/essences-rameaux-v02.png",
+      "sha256": "9471e622e47b156b1b8f8fa5e452c202d0742f3755f50ce97fc523fd09b0d6be",
+      "largeur": 910,
+      "hauteur": 1728,
+      "format_origine": "PNG",
+      "octets": 2041969,
+      "metier": "technicien",
+      "statut_reference": "retenue",
+      "date_recuperation": "2026-12-13",
+      "source_recuperation": {
+        "nature": "ImageGen intégré, direction des vignettes sur rameau",
+        "methode": "PNG copié sans transformation, contrôle SHA-256.",
+        "conversation": "01a1f346-7836-7360-b937-94d10167213e",
+        "fichier_source": "exec-410220b2-65f4-42b8-a79c-f6e2559435df.png"
+      },
+      "decision_fondateur": {
+        "nature": "choix_de_la_direction_vignettes_ia_photos_reelles",
+        "extrait_exact": "Vignettes IA harmonisées et photo Pl@ntNet à la loupe",
+        "conversation": "01a1f346-7836-7360-b937-94d10167213e",
+        "date": "2026-12-13"
+      },
+      "controle_publication": {
+        "date": "2026-12-13",
+        "contenu": "Choix du principe visuel et demande d’une ambiance forestière. Aucune certification botanique.",
         "metadonnees": "Original préservé. Vérifier les métadonnées avant diffusion.",
         "retouche": false
       }

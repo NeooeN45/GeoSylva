@@ -2,6 +2,11 @@ package com.forestry.counter.presentation.screens.forestry
 
 import androidx.lifecycle.ViewModelStore
 import com.forestry.counter.domain.calculation.ForestryCalculator
+import com.forestry.counter.domain.calculation.FamilySelection
+import com.forestry.counter.domain.calculation.FamilyTariff
+import com.forestry.counter.domain.calculation.FamilyCubage
+import com.forestry.counter.domain.calculation.CubageFamily
+import com.forestry.counter.domain.calculation.FamilyTariffPlan
 import com.forestry.counter.domain.calculation.ForestrySynthesisParams
 import com.forestry.counter.domain.calculation.SchaefferSeries
 import com.forestry.counter.domain.calculation.SynthesisParameters
@@ -155,6 +160,30 @@ class MartelagePlotSynthesisTest {
         assertTrue(fixture.closed.isEmpty())
     }
 
+    @Test fun confirmerPuisCloturerLeCubageMixte() = runTest(dispatcher) {
+        val vm = fixture.start(this, "plot-A", mixed = true)
+        val initial = vm.uiState.value
+        val source = requireNotNull(initial.familySource())
+        val choices = mapOf(CubageFamily.FEUILLUS to FamilySelection(FamilyTariff(SchaefferSeries.RAPID, 8), true),
+            CubageFamily.RESINEUX to FamilySelection(FamilyTariff(SchaefferSeries.SLOW, 10), true))
+        val calculated = requireNotNull(FamilyCubage.confirm(source, FamilyCubage.open(source), choices))
+        assertTrue(vm.applyFamilyResult(initial, calculated))
+        runCurrent()
+        assertFalse(vm.applyFamilyResult(initial, calculated))
+        val report = requireNotNull(vm.uiState.value.report)
+        assertEquals(19.5, requireNotNull(report.volumeM3), 0.000001)
+        assertEquals(FamilyTariffPlan.ENGINE, report.engineVersion)
+        vm.closeSelectedSession()
+        runCurrent()
+        val calculation = fixture.closed.single().second
+        val params = Json.decodeFromJsonElement(SynthesisParameters.serializer(), calculation.parameters)
+        assertEquals(calculated.confirmations, params.familyPlan?.confirmations)
+        assertNull(params.classTariff)
+        val closed = Json.decodeFromJsonElement(SynthesisReport.serializer(), calculation.results)
+        assertEquals(report.volumeM3, closed.volumeM3)
+        assertEquals(calculated.sourceFingerprint, calculation.sourceFingerprint)
+    }
+
     private inner class Fixture {
         val parcel = Parcelle("parcel", null, "canonical-forest", "Parcel", 1.0, null, null, null, null, null,
             null, null, null, null, null, null, null, null, createdAt = 1L, updatedAt = 2L)
@@ -191,11 +220,16 @@ class MartelagePlotSynthesisTest {
         }
 
         fun start(scope: TestScope, plotId: String?, tariff: TarifSelection? = null,
-                  closedSnapshot: MartelageSnapshotV1? = null): MartelageViewModel {
+                  closedSnapshot: MartelageSnapshotV1? = null, mixed: Boolean = false): MartelageViewModel {
             val parcels = mockk<ParcelleRepository>(); every { parcels.getAllParcelles() } returns MutableStateFlow(listOf(parcel))
             val plots = mockk<PlacetteRepository>(); every { plots.getPlacettesByParcelle("parcel") } returns MutableStateFlow(listOf(plotA, plotB))
-            val trees = mockk<TigeRepository>(); every { trees.getAllTiges() } returns MutableStateFlow(listOf(treeA, treeB))
-            val essences = mockk<EssenceRepository>(); every { essences.getAllEssences() } returns MutableStateFlow(emptyList())
+            val observations = if (mixed) List(20) { i -> treeA.copy(id = "t$i",
+                essenceCode = if (i < 10) "CH_SESSILE" else "PIN_MARITIME", diamCm = if (i < 10) 40.0 else 30.0)
+            } else listOf(treeA, treeB)
+            val trees = mockk<TigeRepository>(); every { trees.getAllTiges() } returns MutableStateFlow(observations)
+            val essences = mockk<EssenceRepository>()
+            every { essences.getAllEssences() } returns MutableStateFlow(
+                if (mixed) com.forestry.counter.data.local.CanonicalEssences.ALL else emptyList())
             val effectiveSessionA = if (closedSnapshot != null) sessionA.copy(martelageState = MartelageStates.CLOSED,
                 dateFin = closedSnapshot.closedAt, activeDurationMs = closedSnapshot.activeDurationMs) else sessionA
             every { sessions.getByParcelle("parcel") } returns MutableStateFlow(listOf(effectiveSessionA, sessionB, legacy))

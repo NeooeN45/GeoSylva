@@ -393,6 +393,7 @@ fun NavGraphBuilder.forestryFlowNavGraph(
         val placetteId = backStackEntry.arguments?.getString("placetteId")?.takeUnless { it == "none" }
         MartelageScreen(
             scope = scope,
+            forestRepository = app.foretRepository,
             forestId = forestId,
             parcelleId = parcelleId,
             placetteId = placetteId,

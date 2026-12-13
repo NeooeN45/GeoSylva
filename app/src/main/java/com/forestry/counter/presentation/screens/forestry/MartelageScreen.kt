@@ -17,7 +17,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.Download
+import androidx.compose.material.icons.filled.PictureAsPdf
 import androidx.compose.material.icons.filled.Map
 import androidx.compose.material.icons.filled.Description
 import androidx.compose.material.icons.filled.ExpandLess
@@ -93,6 +93,9 @@ import com.forestry.counter.domain.repository.PlacetteRepository
 import com.forestry.counter.domain.repository.SurveyContextRepository
 import com.forestry.counter.domain.repository.TigeRepository
 import com.forestry.counter.domain.usecase.export.PdfSynthesisExporter
+import com.forestry.counter.domain.usecase.export.TimberAnalysis
+import com.forestry.counter.domain.usecase.export.TimberReportPdf
+import com.forestry.counter.domain.repository.ForetRepository
 import com.forestry.counter.domain.usecase.export.IllustratedSynthesisDocument
 import com.forestry.counter.domain.usecase.export.IllustratedSynthesisExporter
 import com.forestry.counter.domain.usecase.export.SpecializedReportType
@@ -126,6 +129,8 @@ private data class CapturedSynthesisExport(
     val guard: SynthesisReadGuard,
     val illustrated: IllustratedSynthesisDocument? = null,
     val specialized: SpecializedSynthesisDocument? = null,
+    val timber: TimberAnalysis? = null,
+    val financial: Boolean = false,
 )
 
 private data class CapturedSpecializedDialog(
@@ -165,6 +170,7 @@ fun MartelageScreen(
     sessionRepository: InventaireSessionRepository? = null,
     initialSessionId: String? = null,
     businessReadAccess: BusinessReadAccess? = null,
+    forestRepository: ForetRepository? = null,
     onNavigateBack: () -> Unit,
 ) {
     val context = LocalContext.current
@@ -192,7 +198,10 @@ fun MartelageScreen(
     var showHeightHelp by remember(state.report?.parcelId, state.report?.sessionId,
         state.report?.revisionNumber, state.accessSnapshot) { mutableStateOf(false) }
     var showExport by remember { mutableStateOf(false) }
-    var closeConfirmation by remember { mutableStateOf(false) }
+    val family = remember(state) { state.familySource() }
+    val workspace = family != null && state.accessSnapshot != null && businessReadAccess != null
+    var confirmedExport by remember(family, state.accessSnapshot) { mutableStateOf(false) }
+    var closeConfirmation by remember(state.session, state.accessSnapshot, state.selection, state.report) { mutableStateOf(false) }
     var heightDialog by remember { mutableStateOf(false) }
     var pendingDocument by remember { mutableStateOf<CapturedSynthesisExport?>(null) }
     var specializedDialog by remember { mutableStateOf<CapturedSpecializedDialog?>(null) }
@@ -224,7 +233,22 @@ fun MartelageScreen(
                 val guard = captured.guard
                 val input = captured.document
                 when (kind) {
-                    "pdf" -> PdfSynthesisExporter.exportGuarded(context, uri, input, guard)
+                    "pdf" -> if (captured.timber == null) {
+                        PdfSynthesisExporter.exportGuarded(context, uri, input, guard)
+                    } else guardedSynthesisOutput(guard, produce = {
+                        TimberReportPdf.render(captured.timber, captured.financial)
+                    }, output = { bytes ->
+                        guard.requireRevalidated()
+                        context.contentResolver.openOutputStream(uri, "wt")?.use { stream ->
+                            var start = 0
+                            while (start < bytes.size) {
+                                guard.requireCurrent()
+                                val count = minOf(8192, bytes.size - start)
+                                stream.write(bytes, start, count)
+                                start += count
+                            }
+                        } ?: error("OUTPUT_UNAVAILABLE")
+                    })
                     "illustrated_pdf" -> IllustratedSynthesisExporter.exportGuarded(context, uri,
                         requireNotNull(captured.illustrated), guard)
                     "specialized_pdf" -> SpecializedSynthesisExporter.exportGuarded(context, uri,
@@ -279,6 +303,20 @@ fun MartelageScreen(
             }
         }
     }
+    fun printTimber(data: TimberAnalysis, financial: Boolean) {
+        val input = document ?: return
+        val original = state
+        coroutines.launch {
+            val initial = vm.captureExportGuard(original) ?: return@launch
+            fun same() = initial.isCurrent() && vm.uiState.value.accessSnapshot == original.accessSnapshot &&
+                vm.uiState.value.familySource() == data.source
+            val guard = SynthesisReadGuard(::same, { initial.requireRevalidated(); same() })
+            if (!guard.isCurrent()) return@launch
+            pendingDocument = CapturedSynthesisExport(input, guard, timber = data, financial = financial)
+            val kind = if (financial) "vente" else "cubage-estimatif"
+            pdfLauncher.launch("GeoSylva-$kind-r${data.source.session.revisionNumber}.pdf")
+        }
+    }
     fun requestSpecializedReports() {
         val input = illustratedDocument?.takeIf { it.document.closed } ?: return
         val originalState = state
@@ -326,8 +364,13 @@ fun MartelageScreen(
                     IconButton(enabled = state.report != null, onClick = { showSources = true }) {
                         Icon(Icons.Default.Description, stringResource(R.string.synthesis_sources))
                     }
-                    IconButton(enabled = document != null, onClick = { showExport = true }) { Icon(Icons.Default.Download, stringResource(R.string.export)) }
-                    DropdownMenu(expanded = showExport, onDismissRequest = { showExport = false }) {
+                    val exportEnabled = document != null && (!workspace || confirmedExport)
+                    IconButton(enabled = exportEnabled, onClick = { showExport = true }) {
+                        Icon(Icons.Default.PictureAsPdf, stringResource(R.string.export))
+                    }
+                    DropdownMenu(expanded = showExport && exportEnabled, onDismissRequest = { showExport = false }) {
+                        if (state.closed) DropdownMenuItem(text = { Text(stringResource(R.string.wood_initial)) },
+                            enabled = false, onClick = {})
                         DropdownMenuItem(text = { Column {
                             Text(stringResource(R.string.specialized_form_export_menu))
                             if (illustratedDocument?.document?.closed != true) Text(
@@ -355,8 +398,10 @@ fun MartelageScreen(
                 })
         },
     ) { padding ->
-        Column(Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState()).padding(horizontal = 20.dp, vertical = 12.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        val scroll = rememberScrollState()
+        Column(Modifier.fillMaxSize().padding(padding).verticalScroll(scroll)
+            .padding(horizontal = if (workspace) 12.dp else 20.dp, vertical = if (workspace) 5.dp else 12.dp),
+            verticalArrangement = Arrangement.spacedBy(if (workspace) 9.dp else 12.dp)) {
             if (parcelleId == null) SelectionButton(
                 label = state.parcel?.name ?: stringResource(R.string.synthesis_choose_parcel),
                 choices = state.parcels.map { it.id to it.name }, selected = state.parcel?.id, onChoose = vm::chooseParcel,
@@ -368,6 +413,38 @@ fun MartelageScreen(
                 val plotName = state.report?.selectedPlotName
                     ?: state.plots.firstOrNull { it.id == state.selection.plotId }?.name
                 val parcelLabel = if (parcel.name.all(Char::isDigit)) stringResource(R.string.diag_scope_parcel_number, parcel.name) else parcel.name
+                if (workspace && family != null && businessReadAccess != null) {
+                    key(family, state.accessSnapshot) {
+                        TimberWorkspace(state, family, businessReadAccess, forestRepository,
+                            stringResource(purpose?.labelResource ?: R.string.synthesis_observations),
+                            vm, busy, scroll, { showExport = true }, { confirmedExport = it }, ::printTimber) { page ->
+                            val report = requireNotNull(state.report)
+                            if (page == WoodTab.ECOLOGY) EcologicalObservationCard(report)
+                            else {
+                                CampaignPicker(state, vm)
+                                if (!state.closed && state.session?.martelageState in MartelageStates.ACTIVE && confirmedExport) {
+                                    FilledTonalButton(onClick = { closeConfirmation = true }, enabled = !busy,
+                                        modifier = Modifier.fillMaxWidth().heightIn(min = 50.dp)) {
+                                        Text(stringResource(if (purpose == SurveyPurpose.MARKING) R.string.synthesis_close
+                                            else R.string.synthesis_close_survey))
+                                    }
+                                }
+                                state.dendrometry?.let { DendrometryOverviewCard(it); DiameterDistributionCard(it) }
+                                SynthesisDetails(stringResource(R.string.synthesis_observations), report) { ObservationSummary(report) }
+                                SynthesisDetails(stringResource(R.string.wood_regulations), report) {
+                                    VolumeConditionsCard(report)
+                                    WoodQualityCoverageCard(report)
+                                    EconomySummary(report, onNavigateToPriceTablesEditor ?: onNavigateToSettings)
+                                    UnqualifiedHeightIndicatorsCard(report.measuredHeightCount, report.observationCount,
+                                        onExplainMissing = { showHeightHelp = true })
+                                    CalculationSummary(state, vm, onHeightDialog = { heightDialog = true })
+                                }
+                            }
+                        }
+                    }
+                    Spacer(Modifier.height(18.dp))
+                    return@Column
+                }
                 SynthesisSessionHeader(
                     title = stringResource(if (purpose != null) purpose.labelResource else R.string.synthesis_observations),
                     sector = listOfNotNull(parcelLabel, plotName).joinToString(" · "),
@@ -449,7 +526,8 @@ fun MartelageScreen(
     )
     if (closeConfirmation) AlertDialog(onDismissRequest = { if (!busy) closeConfirmation = false },
         title = { Text(stringResource(R.string.synthesis_close_title)) }, text = { Text(stringResource(
-            if (state.session?.placetteId != null) R.string.synthesis_plot_scope_close else R.string.synthesis_close_body)) },
+            if (state.session?.placetteId != null) R.string.synthesis_plot_scope_close else R.string.synthesis_close_body) +
+            if (workspace) "\n\n" + stringResource(R.string.wood_end) else "") },
         confirmButton = { TextButton(enabled = !busy, onClick = { closeConfirmation = false; vm.closeSelectedSession() }) { Text(stringResource(R.string.synthesis_close_confirm)) } },
         dismissButton = { TextButton(onClick = { closeConfirmation = false }) { Text(stringResource(R.string.cancel)) } })
     if (heightDialog) ClassHeightDialog(state, onSave = { code, diam, value -> vm.setClassHeight(code, diam, value); heightDialog = false }, onDismiss = { heightDialog = false })

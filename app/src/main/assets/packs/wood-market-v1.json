@@ -1,0 +1,55 @@
+{
+  "schema": 1,
+  "boundariesSha256": "3f25bf4c7b21d62b49ed6368b50f25ddbc6aa04fb4f62220f12d48e988860687",
+  "edition": "2026",
+  "bulletins": [
+    {
+      "territoryId": "department:24",
+      "edition": "Automne 2024",
+      "publisher": "Fibois Nouvelle-Aquitaine · Périgueux",
+      "source": "https://fibois-na.fr/wp-content/uploads/2025/01/V1-OBS-RESS-FOCUS-Prix-bois-sur-pied-24-Automne-2024.pdf#page=5",
+      "ranges": [
+        {
+          "species": "Chêne de pays",
+          "product": "Charpente",
+          "condition": "Grume droite sans gel et à nœuds sains",
+          "unit": "M3",
+          "low": 70,
+          "high": 100
+        },
+        {
+          "species": "Chêne de pays",
+          "product": "Traverses",
+          "condition": "Bois exempt de gel",
+          "unit": "M3",
+          "low": 35,
+          "high": 50
+        },
+        {
+          "species": "Pins dont pin maritime",
+          "product": "Bille de pied, choix 1",
+          "condition": "Circonférence > 170 cm et diamètre > 55 cm",
+          "unit": "M3",
+          "low": 35,
+          "high": 43
+        },
+        {
+          "species": "Pins dont pin maritime",
+          "product": "Surbille, choix 2",
+          "condition": "Petits nœuds, volume unitaire > 1 m³, circonférence > 120 cm et diamètre > 40 cm",
+          "unit": "M3",
+          "low": 25,
+          "high": 33
+        },
+        {
+          "species": "Pins dont pin maritime",
+          "product": "Trituration",
+          "condition": "Diamètre au fin bout de 8 cm, prix à la tonne",
+          "unit": "TONNE",
+          "low": 7,
+          "high": 12
+        }
+      ]
+    }
+  ]
+}
