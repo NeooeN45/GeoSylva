@@ -53,7 +53,11 @@ data class SynthesisReport(
 ) {
     val isVolumeComplete: Boolean get() = observationCount > 0 && volumeComputedCount == observationCount
     val basalAreaPerHa: Double? get() = surfaceM2?.let { basalAreaM2 * 10_000.0 / it }
-    val volumePerHa: Double? get() = surfaceM2?.let { area -> volumeM3?.let { it * 10_000.0 / area } }
+    val usesClassTariff: Boolean get() = engineVersion == SchaefferClassCubage.ENGINE
+    val usesRecordedMeasurements: Boolean get() = engineVersion == CURRENT_ENGINE_VERSION || usesClassTariff
+    // Le tarif décrit les tiges comptées. Il ne valide aucun plan d'échantillonnage.
+    val volumePerHa: Double? get() = if (usesClassTariff) null else
+        surfaceM2?.let { area -> volumeM3?.let { it * 10_000.0 / area } }
     val observationsPerHa: Double? get() = surfaceM2?.let { observationCount * 10_000.0 / it }
 
     companion object {
@@ -77,6 +81,7 @@ data class SynthesisEssenceRow(
 )
 
 @Serializable
+@OptIn(ExperimentalSerializationApi::class)
 data class SynthesisParameters(
     val tarifSelection: TarifSelection? = null,
     val diameterClasses: List<Int> = emptyList(),
@@ -84,6 +89,7 @@ data class SynthesisParameters(
     val selectedPlotId: String? = null,
     // No global height defaults, regional price multipliers, or arbitrary product split.
     val sourcePolicy: String = "measured-or-explicit-class-height;explicit-tarif;entered-values-only",
+    @EncodeDefault(EncodeDefault.Mode.NEVER) val classTariff: ClassTariffConfirmation? = null,
 ) {
     companion object {
         /** Explicit for new captures only; the historical decoding default above stays unchanged. */
@@ -135,10 +141,9 @@ fun synthesisSurface(parcel: Parcelle, plots: List<Placette>, tiges: List<Tige>,
 }
 
 /**
- * Descriptive observations and entered values only. There is no qualified cubage catalog bound
- * to this path: selecting a historical tariff, number, height or coefficient cannot activate it.
- * Raw and class heights stay recorded; neither supplies an implicitly qualified cubage input.
- * Closed reports retain their captured results and engine; this function creates new reports only.
+ * La version 3 reste descriptive. Seule la confirmation explicite des classes à 1,30 m
+ * ouvre le calcul versionné par classes. Les anciennes sélections, hauteurs et coefficients
+ * ne le déclenchent jamais. Aucun recalcul des archives à la lecture.
  */
 object SynthesisReportCalculator {
     fun calculate(
@@ -152,22 +157,32 @@ object SynthesisReportCalculator {
         revisionNumber: Int?,
         generatedAt: Long,
     ): SynthesisReport {
-        val tiges = observations.filter {
+        val selected = observations.filter {
             it.parcelleId == parcel.id && it.deletedAt == null &&
                 (if (sessionId == null) it.sessionId == null else it.sessionId == sessionId) &&
                 (parameters.selectedPlotId == null || it.placetteId == parameters.selectedPlotId)
-        }.distinctBy { it.id }
+        }
+        val tiges = selected.distinctBy { it.id }
+        val confirmation = parameters.classTariff
+        val cubage = confirmation?.takeIf { parameters.tarifSelection == null }?.let {
+            SchaefferClassCubage.calculate(it, parcel, plots, parameters.selectedPlotId, sessionId, selected)
+        }
         val surface = synthesisSurface(parcel, plots, tiges, parameters.selectedPlotId)
         val reasons = linkedMapOf<String, Int>()
         fun code(raw: String) = raw.trim().uppercase(Locale.ROOT)
         val valid = tiges.filter { it.diamCm.isFinite() && it.diamCm > 0.0 }
         valid.forEach { tige ->
+            if (cubage != null) return@forEach
             val essence = code(tige.essenceCode)
             val selection = parameters.tarifSelection
             val methodCode = selection?.essenceOverrides?.entries?.firstOrNull { code(it.key) == essence }?.value
                 ?: selection?.method
             // The choice is retained in parameters, not listed as a method actually applied.
-            val reason = if (methodCode.isNullOrBlank()) "MISSING_TARIF" else "UNQUALIFIED_TARIF"
+            val reason = when {
+                confirmation != null -> "CLASS_TARIFF_RECHECK"
+                methodCode.isNullOrBlank() -> "MISSING_TARIF"
+                else -> "UNQUALIFIED_TARIF"
+            }
             reasons[reason] = (reasons[reason] ?: 0) + 1
         }
         if (valid.size != tiges.size) reasons["INVALID_DIAMETER"] = tiges.size - valid.size
@@ -176,28 +191,28 @@ object SynthesisReportCalculator {
         val rows = tiges.groupBy { code(it.essenceCode) }.map { (essence, trees) ->
             val values = trees.mapNotNull(::entered)
             SynthesisEssenceRow(essence, essenceNames.entries.firstOrNull { code(it.key) == essence }?.value ?: essence,
-                trees.size, trees.sumOf(::g), null, 0,
+                trees.size, trees.sumOf(::g), cubage?.byEssence?.getValue(essence), if (cubage == null) 0 else trees.size,
                 trees.count { it.hauteurM?.let { h -> h.isFinite() && h > 0.0 } == true },
                 values.takeIf { it.isNotEmpty() }?.sum(), values.size)
         }.sortedBy { it.name.lowercase(Locale.ROOT) }
         val values = tiges.mapNotNull(::entered)
         return SynthesisReport(
-            engineVersion = SynthesisReport.CURRENT_ENGINE_VERSION,
+            engineVersion = if (confirmation == null) SynthesisReport.CURRENT_ENGINE_VERSION else SchaefferClassCubage.ENGINE,
             parcelId = parcel.id, parcelName = parcel.name, selectedPlotId = parameters.selectedPlotId,
             campaignId = campaignId, sessionId = sessionId, revisionNumber = revisionNumber, generatedAt = generatedAt,
             surfaceM2 = surface.m2, surfaceReason = surface.reason, observationCount = tiges.size,
             invalidDiameterCount = tiges.size - valid.size,
             measuredHeightCount = tiges.count { it.hauteurM?.let { h -> h.isFinite() && h > 0.0 } == true },
             locatedCount = tiges.count { validGps(it.gpsWkt) },
-            qualityCount = tiges.count { it.qualite != null }, volumeComputedCount = 0,
-            basalAreaM2 = tiges.sumOf(::g), volumeM3 = null,
+            qualityCount = tiges.count { it.qualite != null }, volumeComputedCount = if (cubage == null) 0 else tiges.size,
+            basalAreaM2 = tiges.sumOf(::g), volumeM3 = cubage?.totalM3,
             enteredValueEur = values.takeIf { it.isNotEmpty() }?.sum(), enteredValueCount = values.size,
             meanDiameterCm = valid.takeIf { it.isNotEmpty() }?.map { it.diamCm }?.average(),
             quadraticDiameterCm = valid.takeIf { it.isNotEmpty() }?.let { sqrt(it.sumOf { t -> t.diamCm * t.diamCm } / it.size) },
             firstObservationAt = tiges.minOfOrNull { it.timestamp }, lastObservationAt = tiges.maxOfOrNull { it.timestamp },
             perEssence = rows, categories = tiges.mapNotNull { it.categorie?.takeIf(String::isNotBlank) }.groupingBy { it }.eachCount(),
-            methods = emptyList(), uncomputedReasons = reasons,
-            sourceReferences = listOfNotNull(parcel.source?.takeIf(String::isNotBlank)) +
+            methods = listOfNotNull(cubage?.method), uncomputedReasons = reasons,
+            sourceReferences = listOfNotNull(parcel.source?.takeIf(String::isNotBlank), cubage?.reference) +
                 tiges.mapNotNull { it.source?.takeIf(String::isNotBlank) }.distinct(),
             selectedPlotName = parameters.selectedPlotId?.let { selected ->
                 plots.singleOrNull { it.id == selected && it.parcelleId == parcel.id && it.deletedAt == null }

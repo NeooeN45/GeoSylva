@@ -221,7 +221,7 @@ private class IllustratedReportWriter(
         section(text(R.string.synthesis_illustrated_parameters))
         // Retain every captured field while avoiding a final page of split JSON for new reports.
         // Historical editions keep their original whitespace and pagination.
-        val parameters = Json { prettyPrint = report.engineVersion != SynthesisReport.CURRENT_ENGINE_VERSION }.encodeToString(
+        val parameters = Json { prettyPrint = !report.usesRecordedMeasurements }.encodeToString(
             kotlinx.serialization.json.JsonObject.serializer(), document.parameters)
         paragraph(parameters, size = 8.5f)
         finishPage()

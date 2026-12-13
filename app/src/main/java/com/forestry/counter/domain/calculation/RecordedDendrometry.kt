@@ -114,6 +114,7 @@ object RecordedDendrometryCalculator {
         }
         return RecordedDendrometry(
             status = RecordedDendrometryStatus.AVAILABLE,
+            diameterBasisUnknown = !(report.usesClassTariff && report.isVolumeComplete),
             recordedCount = report.observationCount,
             validDiameterCount = valid.size,
             invalidDiameterCount = report.invalidDiameterCount,

@@ -1,0 +1,23 @@
+<resources>
+    <string name="class_volume">Volume estimé</string>
+    <string name="class_volume_method">Tarif par classes de diamètre</string>
+    <string name="class_volume_choose">Choisir un tarif</string>
+    <string name="class_volume_edit">Changer de tarif</string>
+    <string name="class_volume_remove">Retirer le tarif</string>
+    <string name="class_volume_confirm">Calculer le volume</string>
+    <string name="class_volume_confirm_scope">Je confirme les classes à 1,30 m et le choix de ce tarif pour toutes les tiges de ce relevé.</string>
+    <string name="class_volume_domain">Utilisez les classes de 15 à 100 cm par pas de 5 cm. Un même tarif doit convenir aux essences et au peuplement. Vérifiez le numéro par cubage d’arbres témoins.</string>
+    <string name="class_volume_local">Calcul local par classes à 1,30 m · Tarif choisi sur le terrain. Volume commercial et extrapolation à l’hectare exclus.</string>
+    <string name="class_volume_recheck">Relevé modifié. Confirmez à nouveau le tarif.</string>
+    <string name="class_volume_incompatible">Calcul impossible pour l’ensemble du relevé. Vérifiez les essences et les classes de 15 à 100 cm, par pas de 5 cm.</string>
+    <string name="class_volume_one">1 / 1 tige calculée</string>
+    <string name="class_volume_pivot">À 45 cm, ce tarif donne %1$s m³ par tige.</string>
+    <string name="class_volume_rapid">Schaeffer rapide</string>
+    <string name="class_volume_slow">Schaeffer lent</string>
+    <string name="class_volume_number">Numéro de tarif (1 à 20)</string>
+    <string name="class_volume_by_species">Par essence</string>
+    <string name="class_volume_engine">Calcul local %1$s · Estimation sur les classes déclarées à 1,30 m. L’adaptation au peuplement reste à vérifier sur place.</string>
+    <string name="class_volume_cancel">Annuler</string>
+    <string name="class_volume_from_wood">Le tarif par classes se choisit dans l’onglet Bois.</string>
+    <string name="class_volume_legacy">Anciens réglages de cubage</string>
+</resources>

@@ -26,6 +26,7 @@ import androidx.compose.material.icons.filled.Info
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
@@ -76,6 +77,7 @@ import com.forestry.counter.data.preferences.UserPreferencesManager
 import com.forestry.counter.data.sync.hierarchy.BusinessReadAccess
 import com.forestry.counter.domain.calculation.ForestryCalculator
 import com.forestry.counter.domain.calculation.SynthesisReport
+import com.forestry.counter.domain.calculation.SchaefferSeries
 import com.forestry.counter.domain.calculation.RecordedDendrometryStatus
 import com.forestry.counter.domain.calculation.synthesisDiameterClass
 import com.forestry.counter.domain.calculation.tarifs.TarifCalculator
@@ -394,7 +396,7 @@ fun MartelageScreen(
                 )
                 val report = state.report
                 if (report != null) {
-                    state.dendrometry?.let { DendrometryOverviewCard(it) }
+                    if (section != SynthesisSection.WOOD) state.dendrometry?.let { DendrometryOverviewCard(it) }
                     if (!state.closed && state.session?.martelageState in MartelageStates.ACTIVE) {
                         FilledTonalButton(onClick = { closeConfirmation = true }, enabled = !busy,
                             modifier = Modifier.fillMaxWidth().heightIn(min = 50.dp), shape = RoundedCornerShape(50)) {
@@ -419,15 +421,7 @@ fun MartelageScreen(
                             }
                         }
                         SynthesisSection.WOOD -> {
-                            SummaryCard(stringResource(R.string.evolution_detail_volume)) {
-                                report.volumeM3?.takeIf { it.isFinite() && it >= 0.0 }?.let {
-                                    Text("${formatSynthesisNumber(it, 3)} m³", style = MaterialTheme.typography.titleLarge,
-                                        fontWeight = FontWeight.Bold)
-                                    Text(stringResource(R.string.synthesis_sections_wood_scope),
-                                        style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                                }
-                                SynthesisVolumeCoverage(report)
-                            }
+                            SynthesisVolumeCard(state, busy, vm::confirmClassTariff, vm::clearClassTariff)
                             VolumeConditionsCard(report)
                             WoodQualityCoverageCard(report)
                             EconomySummary(report, onNavigateToPriceTablesEditor ?: onNavigateToSettings)
@@ -592,10 +586,91 @@ private fun SurfaceSummary(report: SynthesisReport) {
 }
 
 @Composable
+internal fun SynthesisVolumeCard(
+    state: SynthesisUiState, busy: Boolean,
+    confirm: (SynthesisUiState, SchaefferSeries, Int) -> Unit, clear: () -> Unit,
+) {
+    val report = state.report ?: return
+    val editable = state.session?.martelageState in MartelageStates.ACTIVE && state.session?.placetteId != null
+    var picker by remember(state.report, state.accessSnapshot) { mutableStateOf(false) }
+    val hasVolume = report.volumeM3?.let { it.isFinite() && it >= 0.0 } == true
+    SummaryCard(stringResource(if (report.usesClassTariff) R.string.class_volume else R.string.evolution_detail_volume)) {
+        if (hasVolume) {
+            Text("${formatSynthesisNumber(report.volumeM3, 3)} m³", style = MaterialTheme.typography.headlineLarge,
+                fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary, modifier = Modifier.testTag("synthesis_m3"))
+            if (report.methods.isNotEmpty()) Text(report.methods.joinToString(" · "), fontWeight = FontWeight.SemiBold)
+        }
+        SynthesisVolumeCoverage(report)
+        if (hasVolume) Text(stringResource(if (report.usesClassTariff) R.string.class_volume_local
+            else R.string.synthesis_sections_wood_scope), style = MaterialTheme.typography.bodySmall)
+        if (editable && report.observationCount > 0) {
+            ClassTariffActions(state, busy, { picker = true }, clear)
+        }
+    }
+    if (picker && editable) ClassTariffDialog(state, { series, n -> picker = false; confirm(state, series, n) }) { picker = false }
+    if (report.usesClassTariff && hasVolume) SummaryCard(stringResource(R.string.class_volume_by_species)) {
+        report.perEssence.forEach { row ->
+            SummaryLine("${row.name} × ${row.count}", "${formatSynthesisNumber(row.volumeM3, 3)} m³")
+        }
+    }
+}
+
+@Composable
+private fun ClassTariffActions(state: SynthesisUiState, busy: Boolean, open: () -> Unit, clear: () -> Unit) {
+    val data = state.dendrometry
+    val compatible = data?.status == RecordedDendrometryStatus.AVAILABLE && data.invalidDiameterCount == 0 &&
+        data.diameterDistribution.all { SchaefferSeries.accepts(it.diameterCm) } &&
+        state.report?.perEssence?.all { it.code.isNotBlank() } == true
+    val selected = state.parameters.classTariff != null
+    if (!compatible) {
+        Text(stringResource(R.string.class_volume_incompatible), color = MaterialTheme.colorScheme.error)
+    } else {
+        if (selected && state.report?.isVolumeComplete != true) Text(stringResource(R.string.class_volume_recheck))
+        FilledTonalButton(onClick = open, enabled = !busy && !state.error,
+            modifier = Modifier.fillMaxWidth().heightIn(min = 50.dp)) {
+            Text(stringResource(if (selected) R.string.class_volume_edit else R.string.class_volume_choose))
+        }
+    }
+    if (selected) TextButton(onClick = clear, enabled = !busy) { Text(stringResource(R.string.class_volume_remove)) }
+}
+
+@Composable
+private fun ClassTariffDialog(state: SynthesisUiState, apply: (SchaefferSeries, Int) -> Unit, dismiss: () -> Unit) {
+    val previous = state.parameters.classTariff
+    var series by remember { mutableStateOf(previous?.series) }
+    var number by remember { mutableStateOf(previous?.number?.toString().orEmpty()) }
+    val n = number.toIntOrNull()?.takeIf { it in 1..20 }
+    var accepted by remember(series, number) { mutableStateOf(false) }
+    AlertDialog(onDismissRequest = dismiss, title = { Text(stringResource(R.string.class_volume_method)) }, text = {
+        Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Text(stringResource(R.string.class_volume_domain))
+            val choices = listOf(SchaefferSeries.RAPID.name to stringResource(R.string.class_volume_rapid),
+                SchaefferSeries.SLOW.name to stringResource(R.string.class_volume_slow))
+            SelectionButton(choices.firstOrNull { it.first == series?.name }?.second ?: stringResource(R.string.synthesis_method_missing),
+                choices, series?.name) { series = SchaefferSeries.valueOf(it) }
+            OutlinedTextField(value = number, onValueChange = { if (it.length <= 2 && it.all { c -> c in '0'..'9' }) number = it },
+                label = { Text(stringResource(R.string.class_volume_number)) }, singleLine = true,
+                isError = number.isNotEmpty() && n == null, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number))
+            if (n != null && series != null) Text(stringResource(R.string.class_volume_pivot,
+                formatSynthesisNumber(series?.volumeM3(n, 45.0), 2)), color = MaterialTheme.colorScheme.primary)
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Checkbox(checked = accepted, onCheckedChange = { accepted = it }, enabled = n != null && series != null)
+                Text(stringResource(R.string.class_volume_confirm_scope), style = MaterialTheme.typography.bodyMedium)
+            }
+        }
+    }, confirmButton = {
+        TextButton(enabled = accepted && n != null && series != null, onClick = {
+            if (accepted && n != null) series?.let { apply(it, n) }
+        }) { Text(stringResource(R.string.class_volume_confirm)) }
+    }, dismissButton = { TextButton(onClick = dismiss) { Text(stringResource(R.string.class_volume_cancel)) } })
+}
+
+@Composable
 private fun CalculationSummary(state: SynthesisUiState, vm: MartelageViewModel, onHeightDialog: () -> Unit) {
     val report = state.report ?: return
     val verified = state.dendrometry?.takeIf { it.status == RecordedDendrometryStatus.AVAILABLE }
-    if (!state.closed) SummaryCard(stringResource(R.string.synthesis_method)) {
+    if (!state.closed && !report.usesClassTariff) SummaryCard(stringResource(R.string.class_volume_legacy)) {
+        Text(stringResource(R.string.class_volume_from_wood), color = MaterialTheme.colorScheme.primary)
         val selection = state.parameters.tarifSelection
         val method = selection?.method?.let { TarifMethod.fromCode(it) }
         SelectionButton(method?.label ?: stringResource(R.string.synthesis_method_missing), TarifMethod.entries.map { it.code to it.label }, method?.code, onChoose = { code ->
@@ -649,6 +724,7 @@ private fun CalculationSummary(state: SynthesisUiState, vm: MartelageViewModel, 
 private fun SynthesisVolumeCoverage(report: SynthesisReport) {
     val label = when {
         report.volumeComputedCount == 0 || report.volumeM3?.let { it.isFinite() && it >= 0.0 } != true -> R.string.synthesis_volume_unavailable
+        report.isVolumeComplete && report.observationCount == 1 -> R.string.class_volume_one
         report.isVolumeComplete -> R.string.synthesis_volume_complete
         else -> R.string.synthesis_volume_partial
     }

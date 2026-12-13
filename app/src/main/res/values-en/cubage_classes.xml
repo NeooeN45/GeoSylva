@@ -1,0 +1,23 @@
+<resources>
+    <string name="class_volume">Estimated volume</string>
+    <string name="class_volume_method">Diameter class tariff</string>
+    <string name="class_volume_choose">Choose a tariff</string>
+    <string name="class_volume_edit">Change tariff</string>
+    <string name="class_volume_remove">Remove tariff</string>
+    <string name="class_volume_confirm">Calculate volume</string>
+    <string name="class_volume_confirm_scope">I confirm the diameter classes at 1.30 m and the choice of this tariff for all stems in this survey.</string>
+    <string name="class_volume_domain">Use classes from 15 to 100 cm in 5 cm steps. One tariff must fit the species and stand. Check its number against sample tree volumes.</string>
+    <string name="class_volume_local">Local calculation by classes at 1.30 m · Field-selected tariff. Excludes merchantable volume and per-hectare extrapolation.</string>
+    <string name="class_volume_recheck">Survey changed. Confirm the tariff again.</string>
+    <string name="class_volume_incompatible">Cannot calculate the entire survey. Check species and classes from 15 to 100 cm in 5 cm steps.</string>
+    <string name="class_volume_one">1 / 1 stem calculated</string>
+    <string name="class_volume_pivot">At 45 cm this tariff gives %1$s m³ per stem.</string>
+    <string name="class_volume_rapid">Schaeffer rapid</string>
+    <string name="class_volume_slow">Schaeffer slow</string>
+    <string name="class_volume_number">Tariff number (1 to 20)</string>
+    <string name="class_volume_by_species">By species</string>
+    <string name="class_volume_engine">Local calculation %1$s · Estimate for declared classes at 1.30 m. Check suitability for the stand in the field.</string>
+    <string name="class_volume_cancel">Cancel</string>
+    <string name="class_volume_from_wood">Choose a class tariff in the Timber tab.</string>
+    <string name="class_volume_legacy">Legacy cubage settings</string>
+</resources>

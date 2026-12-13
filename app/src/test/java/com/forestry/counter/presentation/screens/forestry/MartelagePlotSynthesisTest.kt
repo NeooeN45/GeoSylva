@@ -3,6 +3,7 @@ package com.forestry.counter.presentation.screens.forestry
 import androidx.lifecycle.ViewModelStore
 import com.forestry.counter.domain.calculation.ForestryCalculator
 import com.forestry.counter.domain.calculation.ForestrySynthesisParams
+import com.forestry.counter.domain.calculation.SchaefferSeries
 import com.forestry.counter.domain.calculation.SynthesisParameters
 import com.forestry.counter.domain.calculation.SynthesisReport
 import com.forestry.counter.domain.calculation.SynthesisReportCalculator
@@ -106,10 +107,43 @@ class MartelagePlotSynthesisTest {
         assertEquals(4, parameters.tarifSelection!!.schaefferNumero)
     }
 
+    @Test fun `la cloture conserve le tarif de la placette et le volume avant arrondi`() = runTest(dispatcher) {
+        val vm = fixture.start(this, "plot-A", TarifSelection("ALGAN"))
+        vm.confirmClassTariff(vm.uiState.value, SchaefferSeries.RAPID, 9)
+        runCurrent()
+        val preview = requireNotNull(vm.uiState.value.report)
+        assertEquals(1.275, requireNotNull(preview.volumeM3), 1e-12)
+        vm.closeSelectedSession()
+        runCurrent()
+        val snapshot = fixture.closed.single().second
+        val params = Json.decodeFromJsonElement(SynthesisParameters.serializer(), snapshot.parameters)
+        val report = Json.decodeFromJsonElement(SynthesisReport.serializer(), snapshot.results)
+        assertEquals(preview.volumeM3, report.volumeM3)
+        assertEquals(snapshot.sourceFingerprint, params.classTariff?.sourceFingerprint)
+        assertEquals(9, params.classTariff?.number)
+        assertNull(params.tarifSelection)
+    }
+
+    @Test fun `le tarif et son dialogue ne suivent jamais un changement de releve`() = runTest(dispatcher) {
+        val vm = fixture.start(this, null)
+        val initial = vm.uiState.value
+        vm.confirmClassTariff(initial, SchaefferSeries.SLOW, 9)
+        runCurrent()
+        assertNotNull(vm.uiState.value.report?.volumeM3)
+        vm.chooseSession("session-B")
+        runCurrent()
+        vm.confirmClassTariff(initial, SchaefferSeries.RAPID, 9)
+        runCurrent()
+        assertNull(vm.uiState.value.parameters.classTariff)
+        assertNull(vm.uiState.value.report?.volumeM3)
+    }
+
     @Test fun a_closed_historical_volume_is_read_without_recalculating_with_new_parameters() = runTest(dispatcher) {
         val archived = fixture.historicalSnapshot()
         val before = MartelageSnapshotCodec.encode(archived)
         val vm = fixture.start(this, "plot-A", TarifSelection("COEF_FORME"), archived)
+        vm.confirmClassTariff(vm.uiState.value, SchaefferSeries.RAPID, 9)
+        runCurrent()
         assertTrue(vm.uiState.value.closed)
         assertEquals(SynthesisReport.ENGINE_VERSION, vm.uiState.value.report!!.engineVersion)
         assertEquals(0.89123, vm.uiState.value.report!!.volumeM3!!, 0.0)

@@ -5,6 +5,8 @@ import androidx.lifecycle.viewModelScope
 import com.forestry.counter.data.sync.hierarchy.BusinessReadAccess
 import com.forestry.counter.domain.calculation.ForestryCalculator
 import com.forestry.counter.domain.calculation.HeightModeEntry
+import com.forestry.counter.domain.calculation.SchaefferClassCubage
+import com.forestry.counter.domain.calculation.SchaefferSeries
 import com.forestry.counter.domain.calculation.SynthesisParameters
 import com.forestry.counter.domain.calculation.SynthesisReport
 import com.forestry.counter.domain.calculation.SynthesisReportCalculator
@@ -131,7 +133,10 @@ class MartelageViewModel(
         parcelInputs.map { ReadableParcelInputs(it) }, ReadableParcelInputs(),
     ) { value, access ->
         val policy = checkNotNull(businessReadAccess)
-        if (lastAccess?.let { !policy.isCurrent(it) } == true) selection.value = SynthesisSelection()
+        if (lastAccess?.let { !policy.isCurrent(it) } == true) {
+            clearClassTariff()
+            selection.value = SynthesisSelection()
+        }
         lastAccess = access
         val data = value.data ?: return@observe ReadableParcelInputs()
         val allowedParcels = data.scope.parcels.filter { policy.canReadParcelle(it.id, access) }
@@ -142,6 +147,7 @@ class MartelageViewModel(
             sessions = if (parcel != null) data.sessions else emptyList()), access)
     }?.onEach {
         if (it.data == null) {
+            clearClassTariff()
             if (lastAccess != null) selection.value = SynthesisSelection()
             lastAccess = null
             _busy.value = false
@@ -185,12 +191,21 @@ class MartelageViewModel(
     }
 
     fun chooseParcel(id: String) {
+        clearClassTariff()
         selection.value = SynthesisSelection()
         selectedParcelId.value = id
         failed.value = false
     }
-    fun chooseSession(id: String) { selection.value = SynthesisSelection(sessionId = id, plotId = placetteId); failed.value = false }
-    fun chooseLegacyDay(day: String) { selection.value = SynthesisSelection(legacyDay = day, plotId = placetteId); failed.value = false }
+    fun chooseSession(id: String) {
+        if (id != selection.value.sessionId) clearClassTariff()
+        selection.value = SynthesisSelection(sessionId = id, plotId = placetteId)
+        failed.value = false
+    }
+    fun chooseLegacyDay(day: String) {
+        clearClassTariff()
+        selection.value = SynthesisSelection(legacyDay = day, plotId = placetteId)
+        failed.value = false
+    }
     fun choosePlot(id: String?) {
         if (uiState.value.session?.placetteId != null || (placetteId != null && id != placetteId)) return
         selection.value = selection.value.copy(plotId = id)
@@ -219,11 +234,36 @@ class MartelageViewModel(
         viewModelScope.launch {
             try {
                 forestryCalculator.saveTarifSelection(selection)
-                parameters.value = parameters.value.copy(tarifSelection = selection)
+                parameters.value = parameters.value.copy(tarifSelection = selection, classTariff = null)
                 failed.value = false
             } catch (error: Exception) {
                 if (error is CancellationException) throw error
                 failed.value = true
+            }
+        }
+    }
+
+    fun clearClassTariff() {
+        if (parameters.value.classTariff != null) parameters.value = parameters.value.copy(classTariff = null)
+    }
+
+    fun confirmClassTariff(captured: SynthesisUiState, series: SchaefferSeries, number: Int) {
+        val session = captured.session ?: return
+        val parcel = captured.parcel ?: return
+        val plot = captured.plots.singleOrNull { it.id == session.placetteId } ?: return
+        if (session.martelageState !in MartelageStates.ACTIVE || captured.report == null ||
+            captured.error || captured.loading || !isReadable(captured) || captured !== uiState.value || _busy.value) return
+        _busy.value = true
+        viewModelScope.launch {
+            try {
+                val choice = withContext(calculationDispatcher) {
+                    SchaefferClassCubage.confirm(series, number, parcel, plot, session.sessionId, captured.observations)
+                }
+                if (captured !== uiState.value || !isReadable(captured)) return@launch
+                if (choice == null) failed.value = true
+                else parameters.value = parameters.value.copy(classTariff = choice)
+            } finally {
+                _busy.value = false
             }
         }
     }
@@ -311,7 +351,14 @@ class MartelageViewModel(
             }
         } catch (_: Exception) { invalidSnapshot = true; null } else null
         val plots = if (session?.placetteId != null) data.plots.filter { it.id == session.placetteId } else data.plots
-        val activeParams = params.copy(selectedPlotId = plotScope)
+        val confirmed = params.classTariff?.takeIf {
+            !closed && it.sessionId == session?.sessionId && it.plotId == session.placetteId
+        }
+        val activeParams = params.copy(
+            selectedPlotId = plotScope, classTariff = confirmed,
+            tarifSelection = if (confirmed == null) params.tarifSelection else null,
+            sourcePolicy = if (confirmed == null) params.sourcePolicy else SchaefferClassCubage.POLICY,
+        )
         val report = if (closed) savedReport else if (loaded) SynthesisReportCalculator.calculate(parcel, plots, selectedTrees,
             data.scope.essences.associate { it.code to it.name }, activeParams,
             session?.sessionId, session?.campaignId, session?.revisionNumber, System.currentTimeMillis()) else null

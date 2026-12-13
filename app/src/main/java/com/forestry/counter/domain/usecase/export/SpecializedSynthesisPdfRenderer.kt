@@ -292,9 +292,10 @@ private class SpecializedReportWriter(
         }.getOrNull()
         if (parameters == null) note(text(R.string.synthesis_specialized_parameters_unknown))
         else {
-            keyValue(text(R.string.synthesis_specialized_param_tarif), parameters.tarifSelection?.method ?: unknown())
+            keyValue(text(R.string.synthesis_specialized_param_tarif),
+                parameters.classTariff?.series?.label ?: parameters.tarifSelection?.method ?: unknown())
             keyValue(text(R.string.synthesis_specialized_param_number),
-                listOfNotNull(parameters.tarifSelection?.schaefferNumero, parameters.tarifSelection?.ifnNumero)
+                listOfNotNull(parameters.classTariff?.number, parameters.tarifSelection?.schaefferNumero, parameters.tarifSelection?.ifnNumero)
                     .takeIf { it.isNotEmpty() }?.joinToString(" / ") ?: unknown())
             keyValue(text(R.string.synthesis_specialized_param_classes), parameters.diameterClasses
                 .takeIf { it.isNotEmpty() }?.joinToString(", ") ?: unknown())
@@ -308,9 +309,9 @@ private class SpecializedReportWriter(
                 parameters.heightModes.forEach { entry ->
                     val mode = when (entry.mode.uppercase(java.util.Locale.ROOT)) {
                         "FIXED" -> text(R.string.synthesis_specialized_height_fixed, number(entry.fixed, 2))
-                        "SAMPLES" -> text(if (report.engineVersion == SynthesisReport.CURRENT_ENGINE_VERSION)
+                        "SAMPLES" -> text(if (report.usesRecordedMeasurements)
                             R.string.synthesis_recorded_class_heights else R.string.synthesis_specialized_height_samples)
-                        "DEFAULT" -> text(if (report.engineVersion == SynthesisReport.CURRENT_ENGINE_VERSION)
+                        "DEFAULT" -> text(if (report.usesRecordedMeasurements)
                             R.string.synthesis_recorded_tree_height else R.string.synthesis_specialized_height_default)
                         else -> entry.mode
                     }
