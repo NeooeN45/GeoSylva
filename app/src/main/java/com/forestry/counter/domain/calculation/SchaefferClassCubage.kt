@@ -38,6 +38,17 @@ enum class SchaefferSeries(val methodId: String, val label: String, private val 
         return sum.toDouble() / denominator
     }
 
+    /** Même calcul entier que pour les tiges, en au plus 18 classes pour chaque essai. */
+    internal fun totalByClass(number: Int, classes: Map<Int, Int>): Double? {
+        if (classes.isEmpty()) return null
+        var sum = 0L
+        for ((diameter, count) in classes) {
+            if (count < 1) return null
+            sum += (numerator(number, diameter.toDouble()) ?: return null) * count
+        }
+        return sum.toDouble() / denominator
+    }
+
     companion object {
         fun accepts(diameterCm: Double) = diameterCm in 15.0..100.0 && diameterCm % 5.0 == 0.0
     }

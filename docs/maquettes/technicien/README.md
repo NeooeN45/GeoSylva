@@ -118,3 +118,25 @@ Le bilan distingue les arbres morts. Les points ne représentent que des
 arbres effectivement localisés. Chaque future évolution visuelle fait
 l’objet d’une maquette image avant son développement et d’une comparaison
 avec l’écran installé après validation.
+
+## Cubage par famille
+
+Le 13 décembre 2026, le Fondateur a validé [la V2 du sélecteur et de la comparaison](selecteur-cubage-v02.png)
+pour son intégration sur Android. La planche illustre un martelage fictif à Lanmary.
+Le bandeau de l’application est une illustration forestière générée séparément.
+La forêt, la parcelle, le nombre de tiges et les résultats affichés viennent du relevé.
+
+Le menu de chaque famille réunit la série, le numéro et le choix par défaut.
+Le simulateur remplace uniquement le tarif de la famille sélectionnée dans l’aperçu.
+L’autre famille conserve son estimation. Le changement de tarif s’applique au
+brouillon, sans écrire de préférence pendant la comparaison. L’aide donne accès
+au secteur et au relevé sans recalcul. Une vérification des diamètres à 1,30 m
+reste nécessaire à chaque confirmation.
+
+| Relevé de contrôle | Référence | Essai |
+|---|---:|---:|
+| Dix chênes sessiles de 40 cm | Rapide 8 · 12,000 m³ | Lent 8 · 12,444 m³ |
+| Dix pins maritimes de 30 cm | Lent 10 · 7,500 m³ | Lent 10 · 7,500 m³ |
+| Total des tiges observées | 19,500 m³ | 19,944 m³ |
+
+[Cas de référence des méthodes](../../developpement/QUALIFICATION_CUBAGE_2026-12-13.md)

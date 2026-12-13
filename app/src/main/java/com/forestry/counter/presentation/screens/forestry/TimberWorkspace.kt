@@ -63,7 +63,7 @@ internal fun TimberWorkspace(
     state: SynthesisUiState, source: FamilyCubageSource, access: BusinessReadAccess,
     forestRepository: ForetRepository?, purpose: String, vm: MartelageViewModel,
     busy: Boolean, scroll: ScrollState, onArchive: () -> Unit, allowExport: (Boolean) -> Unit,
-    onPrint: (TimberAnalysis, Boolean) -> Unit, original: @Composable (WoodTab) -> Unit,
+    onPrint: (TimberAnalysis, Boolean) -> Unit, onBack: () -> Unit, original: @Composable (WoodTab) -> Unit,
 ) {
     val context = LocalContext.current
     val snapshot = state.accessSnapshot ?: return
@@ -105,7 +105,14 @@ internal fun TimberWorkspace(
     LaunchedEffect(tab, result, revision, bypass) { scroll.scrollTo(0) }
     val parcel = source.parcel.name.let { if (it.all(Char::isDigit)) stringResource(R.string.diag_scope_parcel_number, it) else it }
     val sector = listOfNotNull(forest?.nom, parcel, source.plot.name).filter { it.isNotBlank() }.joinToString(" · ")
-    WoodBanner(sector, pluralStringResource(R.plurals.wood_status, source.trees.size, purpose, source.trees.size))
+    val subtitle = pluralStringResource(R.plurals.wood_status, source.trees.size, purpose, source.trees.size)
+    val location = listOfNotNull(forest?.nom, parcel).filter { it.isNotBlank() }.joinToString(" · ")
+    if (bypass || result != null || failed || request?.opening?.issue != null) WoodBanner(sector, subtitle)
+    fun skip() {
+        vm.clearClassTariff()
+        tab = WoodTab.SURVEY
+        bypass = true
+    }
     fun restart() {
         allowExport(false)
         request = null
@@ -151,9 +158,10 @@ internal fun TimberWorkspace(
                         finally { loading = false }
                     }
                 }
-            }, enabled = !busy)
+            }, enabled = !busy, sector = location, subtitle = subtitle, details = sector,
+                onBack = onBack, onSkip = ::skip)
         }
-        TextButton(onClick = { vm.clearClassTariff(); tab = WoodTab.SURVEY; bypass = true },
+        if (failed || ticket?.opening?.issue != null) TextButton(onClick = ::skip,
             enabled = !loading && !busy, modifier = Modifier.fillMaxWidth().testTag("wood_skip")) {
             Text(stringResource(R.string.wood_only))
         }

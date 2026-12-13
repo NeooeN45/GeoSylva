@@ -5,7 +5,7 @@
   "references_de_travail_attendues": 114,
   "registre": "docs/developpement/PREUVES_MAQUETTES_ECRANS_2026-11-16.json",
   "definition_original": "Octets de la pièce jointe associée au choix du Fondateur, conservés dans leur format ; aucune reconstruction ni capture du code. La récupération ne certifie pas les pixels de l’application.",
-  "poids_images_octets": 42882128,
+  "poids_images_octets": 44603456,
   "images": [
     {
       "identifiant": "cartographie/54",
@@ -1394,6 +1394,36 @@
       "controle_publication": {
         "date": "2026-12-13",
         "contenu": "Choix du principe visuel et demande d’une ambiance forestière. Aucune certification botanique.",
+        "metadonnees": "Original préservé. Vérifier les métadonnées avant diffusion.",
+        "retouche": false
+      }
+    },
+    {
+      "identifiant": "technicien/selecteur-cubage-v02",
+      "chemin": "docs/maquettes/technicien/selecteur-cubage-v02.png",
+      "sha256": "f78a5f556aab9d21ed4f660cc59832be2d1efbef819fb762441ab74310b95aef",
+      "largeur": 1254,
+      "hauteur": 1254,
+      "format_origine": "PNG",
+      "octets": 1721328,
+      "metier": "technicien",
+      "statut_reference": "retenue",
+      "date_recuperation": "2026-12-13",
+      "source_recuperation": {
+        "nature": "ImageGen intégré, sélecteur de cubage V2 et comparaison par famille",
+        "methode": "Copie du PNG sans transformation, contrôle SHA-256.",
+        "conversation": "01a1f346-7836-7360-b937-94d10167213e",
+        "fichier_source": "exec-5a5e7888-95db-4964-afd2-138ec5d0557c.png"
+      },
+      "decision_fondateur": {
+        "nature": "validation_de_la_v2_pour_integration_android",
+        "extrait_exact": "Oui",
+        "conversation": "01a1f346-7836-7360-b937-94d10167213e",
+        "date": "2026-12-13"
+      },
+      "controle_publication": {
+        "date": "2026-12-13",
+        "contenu": "Planche de conception. Les 20 tiges et les deux tarifs illustrent un relevé de démonstration.",
         "metadonnees": "Original préservé. Vérifier les métadonnées avant diffusion.",
         "retouche": false
       }

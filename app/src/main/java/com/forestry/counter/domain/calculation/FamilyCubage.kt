@@ -55,7 +55,19 @@ enum class FamilyCubageIssue {
     DIAMETER_OUTSIDE_CLASSES, INVALID_SOURCE, INVALID_ARCHIVE,
 }
 
-data class FamilyPrompt(val count: Int, val memory: FamilyTariffMemory, val speciesNames: List<String>)
+data class FamilyPrompt(
+    val count: Int,
+    val memory: FamilyTariffMemory,
+    val speciesNames: List<String>,
+    val speciesCode: String?,
+    val diameters: Map<Int, Int>,
+) {
+    /** Le volume d’essai utilise les classes validées du relevé. Aucune attestation ni écriture. */
+    fun preview(tariff: FamilyTariff?): Double? {
+        if (tariff == null || !tariff.valid) return null
+        return tariff.series.totalByClass(tariff.number, diameters)
+    }
+}
 
 internal data class FamilySourceStamp(
     val fingerprint: String,
@@ -74,7 +86,15 @@ class FamilyCubageOpening internal constructor(
     val groups: Map<CubageFamily, FamilyPrompt>,
     val issue: FamilyCubageIssue?,
     internal val stamp: FamilySourceStamp?,
-)
+) {
+    /** Une seule famille sans choix suffit à suspendre le total de la placette. */
+    fun preview(tariffs: Map<CubageFamily, FamilyTariff?>): Double? {
+        if (issue != null || stamp == null || groups.isEmpty() || tariffs.keys != groups.keys) return null
+        var total = 0.0
+        for ((family, group) in groups) total += group.preview(tariffs[family]) ?: return null
+        return total
+    }
+}
 
 /** Volumes des seules tiges observées. Aucune conversion en volume payable ou en m³/ha. */
 data class FamilyCubageResult(
@@ -148,7 +168,7 @@ object FamilyCubage {
         val families = mutableMapOf<String, CubageFamily>()
         val versions = mutableMapOf<String, Int>()
         val names = mutableMapOf<String, String>()
-        val counts = mutableMapOf<CubageFamily, Int>()
+        val classes = mutableMapOf<CubageFamily, MutableMap<Int, Int>>()
         for (tree in trees) {
             if (tree.id.isBlank() || !ids.add(tree.id) || tree.version < 1 || tree.deletedAt != null ||
                 tree.parcelleId != parcel.id || tree.placetteId != plot.id || tree.sessionId != session.sessionId ||
@@ -163,7 +183,9 @@ object FamilyCubage {
                 names[key] = row.name.trim().ifBlank { key }
                 family(row) ?: return blocked(FamilyCubageIssue.UNKNOWN_SPECIES_FAMILY)
             }
-            counts[group] = counts.getOrDefault(group, 0) + 1
+            val diameters = classes.getOrPut(group) { sortedMapOf() }
+            val diameter = tree.diamCm.toInt()
+            diameters[diameter] = diameters.getOrDefault(diameter, 0) + 1
         }
         val fingerprint = try {
             MartelageSnapshotFingerprint.compute(parcel, listOf(plot), trees)
@@ -171,11 +193,13 @@ object FamilyCubage {
             return blocked(FamilyCubageIssue.INVALID_SOURCE)
         }
         if (closed && !validArchive(source, fingerprint)) return blocked(FamilyCubageIssue.INVALID_ARCHIVE)
-        val prompts = CubageFamily.entries.filter { it in counts }.associateWith { group ->
+        val prompts = CubageFamily.entries.filter { it in classes }.associateWith { group ->
             val previous = memory[group]
-            FamilyPrompt(counts.getValue(group), FamilyTariffMemory(
+            val diameters = classes.getValue(group)
+            val groupNames = names.filterKeys { families[it] == group }
+            FamilyPrompt(diameters.values.sum(), FamilyTariffMemory(
                 previous?.last?.takeIf { it.valid }, previous?.default?.takeIf { it.valid },
-            ), names.filterKeys { families[it] == group }.values.sorted())
+            ), groupNames.values.sorted(), groupNames.keys.singleOrNull(), Collections.unmodifiableMap(diameters))
         }
         val stamp = FamilySourceStamp(fingerprint, session.sessionId, session.campaignId,
             session.revisionNumber, session.version, session.dateFin, names, Collections.unmodifiableMap(families),

@@ -417,7 +417,7 @@ fun MartelageScreen(
                     key(family, state.accessSnapshot) {
                         TimberWorkspace(state, family, businessReadAccess, forestRepository,
                             stringResource(purpose?.labelResource ?: R.string.synthesis_observations),
-                            vm, busy, scroll, { showExport = true }, { confirmedExport = it }, ::printTimber) { page ->
+                            vm, busy, scroll, { showExport = true }, { confirmedExport = it }, ::printTimber, onNavigateBack) { page ->
                             val report = requireNotNull(state.report)
                             if (page == WoodTab.ECOLOGY) EcologicalObservationCard(report)
                             else {

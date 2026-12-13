@@ -47,6 +47,40 @@ class FamilyCubageTest {
     private val choices = mapOf(broad to FamilySelection(rapid, true), conifer to FamilySelection(slow, true))
     private val opening = FamilyCubage.open(source, defaults)
 
+    @Test fun apercuParFamilleEtComparaisonsSansConfirmation() {
+        val chenes = opening.groups.getValue(broad)
+        val pins = opening.groups.getValue(conifer)
+        assertEquals("CH_SESSILE", chenes.speciesCode)
+        assertEquals(mapOf(40 to 10), chenes.diameters)
+        assertEquals(12.0, requireNotNull(chenes.preview(rapid)), 0.0)
+        assertEquals(7.5, requireNotNull(pins.preview(slow)), 0.0)
+        val alternate = FamilyTariff(SchaefferSeries.SLOW, 8)
+        assertEquals(19.944444444444443, requireNotNull(opening.preview(mapOf(broad to alternate, conifer to slow))), 1e-12)
+        assertEquals(12.75, requireNotNull(chenes.preview(rapid.copy(number = 9))), 0.0)
+        assertNull(opening.preview(mapOf(broad to rapid)))
+        assertNull(opening.preview(mapOf(broad to rapid, conifer to null)))
+        assertNull(chenes.preview(rapid.copy(number = 0)))
+        assertNull(chenes.preview(rapid.copy(number = 21)))
+        assertNull(FamilyCubage.open(source.copy(trees = emptyList())).preview(emptyMap()))
+        assertEquals(rapid, chenes.memory.default)
+        assertNull(FamilyCubage.confirm(source, opening, choices + (broad to FamilySelection(alternate, false))))
+    }
+
+    @Test fun apercuDesQuaranteTarifsSurUnReleveHeterogene() {
+        val rows = source.trees.mapIndexed { i, stem -> stem.copy(diamCm = 15.0 + 5.0 * (i % 18)) }
+        val single = source.copy(trees = rows, species = source.species.map { it.copy(categorie = "Feuillu") })
+        val request = FamilyCubage.open(single)
+        val group = request.groups.getValue(broad)
+        assertNull(group.speciesCode)
+        assertEquals(18, group.diameters.size)
+        assertNull(request.preview(mapOf(broad to rapid, conifer to slow)))
+        for (series in SchaefferSeries.entries) for (number in 1..20) {
+            val tariff = FamilyTariff(series, number)
+            val result = FamilyCubage.confirm(single, request, mapOf(broad to FamilySelection(tariff, true)))
+            assertEquals(requireNotNull(result).totalM3, requireNotNull(request.preview(mapOf(broad to tariff))), 0.0)
+        }
+    }
+
     @Test fun `la simulation partage les séries réelles sans conclure une vente`() {
         assertNull(opening.issue)
         assertEquals(10, opening.groups.getValue(broad).count)

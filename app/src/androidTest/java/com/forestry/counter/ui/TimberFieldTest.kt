@@ -172,10 +172,40 @@ class TimberFieldTest {
         compose.mainClock.advanceTimeBy(600)
         android.os.SystemClock.sleep(300)
         compose.waitForIdle()
-        val bitmap = requireNotNull(device.uiAutomation.takeScreenshot())
+        // À la fermeture du dialogue, Compose peut être prêt une image avant la surface Android.
+        // Écarter une trame uniforme sans tenir compte des barres système ni du thème.
+        repeat(8) { attempt ->
+            if (attempt > 0) android.os.SystemClock.sleep(200)
+            device.waitForIdleSync()
+            val bitmap = device.uiAutomation.takeScreenshot() ?: return@repeat
+            try {
+                if (!visibleContent(bitmap)) return@repeat
+                File(context.cacheDir, "test-$name.png").outputStream().use {
+                    check(bitmap.compress(Bitmap.CompressFormat.PNG, 100, it))
+                }
+                return
+            } finally { bitmap.recycle() }
+        }
+        error("Capture Android vide après plusieurs essais pour $name")
+    }
+
+    private fun visibleContent(bitmap: Bitmap): Boolean {
+        val image = if (bitmap.config == Bitmap.Config.HARDWARE) {
+            requireNotNull(bitmap.copy(Bitmap.Config.ARGB_8888, false))
+        } else bitmap
         try {
-            File(context.cacheDir, "test-$name.png").outputStream().use { check(bitmap.compress(Bitmap.CompressFormat.PNG, 100, it)) }
-        } finally { bitmap.recycle() }
+            var low = 255
+            var high = 0
+            for (row in 6..25) for (col in 2..29) {
+                val pixel = image.getPixel(image.width * col / 32, image.height * row / 32)
+                val brightness = (android.graphics.Color.red(pixel) + 2 * android.graphics.Color.green(pixel) +
+                    android.graphics.Color.blue(pixel)) / 4
+                low = minOf(low, brightness)
+                high = maxOf(high, brightness)
+                if (high - low > 45) return true
+            }
+            return false
+        } finally { if (image !== bitmap) image.recycle() }
     }
 
     @Test fun accesAuxTroisOrientationsEtAuComparatif() {
@@ -195,12 +225,12 @@ class TimberFieldTest {
                 Surface(Modifier.fillMaxSize()) {
                     Column(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing).verticalScroll(scroll).padding(12.dp),
                         verticalArrangement = Arrangement.spacedBy(9.dp)) {
-                        Text("Synthèse", style = MaterialTheme.typography.titleLarge)
-                        WoodBanner("Lanmary · Parcelle 23", "Martelage · 20 tiges")
                         if (tab == null) FamilyCubagePanel(opening, {
                             assertEquals(19.5, requireNotNull(FamilyCubage.confirm(src, opening, it)).totalM3, 0.000001)
                             route.value = WoodTab.VOLUME
-                        }) else {
+                        }, sector = "Lanmary · Parcelle 23", subtitle = "Martelage · 20 tiges") else {
+                            Text("Synthèse", style = MaterialTheme.typography.titleLarge)
+                            WoodBanner("Lanmary · Parcelle 23", "Martelage · 20 tiges")
                             WoodTabs(tab) { route.value = it }
                             TimberPanels(sale, draft, tab, pack, { route.value = null }, { route.value = it },
                                 { printed = it }, {})
@@ -210,10 +240,35 @@ class TimberFieldTest {
             }
         }
         fun tap(tag: String) = compose.onNodeWithTag(tag).performScrollTo().performClick()
-        compose.onNodeWithTag("family_confirm").assertIsNotEnabled()
-        tap("family_d130")
+        compose.waitUntil(15000) { compose.onAllNodesWithContentDescription(context.getString(
+            com.forestry.counter.R.string.wood_illustration)).fetchSemanticsNodes().size >= 2 }
         capture("tarifs")
-        tap("family_confirm")
+        tap("family_edit_RESINEUX")
+        tap("family_number_11")
+        tap("family_default_RESINEUX")
+        capture("menu")
+        compose.onNodeWithTag("family_cancel").performClick()
+        tap("family_compare")
+        tap("family_rate_SLOW_8")
+        compose.onNodeWithTag("family_simulated").assertTextContains("19,944 m³")
+        capture("comparaison")
+        tap("family_tab_RESINEUX")
+        tap("family_rate_RAPID_10")
+        capture("comparaison-pins")
+        tap("family_tab_FEUILLUS")
+        compose.runOnIdle { theme.value = ThemeMode.DARK }
+        capture("comparaison-sombre")
+        tap("family_return")
+        capture("tarifs-sombre")
+        tap("family_edit_FEUILLUS")
+        capture("menu-sombre")
+        compose.onNodeWithTag("family_cancel").performClick()
+        compose.runOnIdle { theme.value = ThemeMode.LIGHT }
+        tap("family_review")
+        compose.onNodeWithTag("family_confirm").assertIsNotEnabled()
+        compose.onNodeWithTag("family_d130").performClick()
+        capture("confirmation")
+        compose.onNodeWithTag("family_confirm").performClick()
         compose.onNodeWithText("19,500 m³").assertExists()
         compose.waitUntil(15000) { compose.onAllNodesWithContentDescription(context.getString(
             com.forestry.counter.R.string.wood_illustration)).fetchSemanticsNodes().size >= 2 }
