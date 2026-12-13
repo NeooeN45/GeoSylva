@@ -54,11 +54,12 @@ class PeuplementAvantCoupeCalculatorTest {
         val result = calculator.compute(
             tiges = emptyList(),
             surfacePlacetteM2 = 1000.0,
+            tariff = DouglasTariff.REGULAR_STAND,
             hoM = 25.0,
             hauteurMoyenneParClasse = emptyMap()
         )
         assertEquals(0, result.totals.nTotal)
-        assertApprox(0.0, result.totals.vTotal, msg = "vTotal empty")
+        assertNull(result.totals.vTotal)
         assertApprox(0.0, result.totals.gParcelleTotal, msg = "gTotal empty")
         assertTrue(result.classes.isNotEmpty()) // classes skeleton still present
         assertTrue(result.classes.all { it.nTotal == 0 })
@@ -70,6 +71,7 @@ class PeuplementAvantCoupeCalculatorTest {
         val result = calculator.compute(
             tiges = tiges,
             surfacePlacetteM2 = 0.0,
+            tariff = DouglasTariff.REGULAR_STAND,
             hoM = 25.0,
             hauteurMoyenneParClasse = emptyMap()
         )
@@ -82,6 +84,7 @@ class PeuplementAvantCoupeCalculatorTest {
         val result = calculator.compute(
             tiges = tiges,
             surfacePlacetteM2 = null,
+            tariff = DouglasTariff.REGULAR_STAND,
             hoM = 25.0,
             hauteurMoyenneParClasse = emptyMap()
         )
@@ -101,6 +104,7 @@ class PeuplementAvantCoupeCalculatorTest {
         val result = calculator.compute(
             tiges = tiges,
             surfacePlacetteM2 = surfM2,
+            tariff = DouglasTariff.REGULAR_STAND,
             hoM = ho,
             hauteurMoyenneParClasse = emptyMap()
         )
@@ -123,13 +127,12 @@ class PeuplementAvantCoupeCalculatorTest {
         // G/ha
         assertApprox(gUnit / surfHa, row35.gHa, delta = 0.001, msg = "gHa D=35")
 
-        // Volume total classe : formule = (0.24868 × d² × h + 0.03179 × (d×h - 0.02473)) × N
-        val dM = 35.0 / 100.0
-        val expectedV = (0.24868 * dM.pow(2.0) * ho) + 0.03179 * (dM * ho - 0.02473)
-        assertApprox(expectedV, row35.vTotal, delta = 0.001, msg = "vTotal D=35")
+        // AFOCEL–ONF, guide des douglasaies françaises, p. 146. Valeur calculée en décimal.
+        val expectedV = 0.97056594
+        assertApprox(expectedV, requireNotNull(row35.vTotal), delta = 1e-10, msg = "vTotal D=35")
 
         // Vérification V > 0
-        assertTrue("Volume should be positive", result.totals.vTotal > 0.0)
+        assertTrue("Volume should be positive", requireNotNull(result.totals.vTotal) > 0.0)
     }
 
     // ═══════════════════════════════════════════════════════════
@@ -147,6 +150,7 @@ class PeuplementAvantCoupeCalculatorTest {
         val result = calculator.compute(
             tiges = tiges,
             surfacePlacetteM2 = 1000.0,
+            tariff = DouglasTariff.REGULAR_STAND,
             hoM = 25.0,
             hauteurMoyenneParClasse = emptyMap()
         )
@@ -172,6 +176,7 @@ class PeuplementAvantCoupeCalculatorTest {
         val result = calculator.compute(
             tiges = tiges,
             surfacePlacetteM2 = 2000.0,
+            tariff = DouglasTariff.REGULAR_STAND,
             hoM = 28.0,
             hauteurMoyenneParClasse = emptyMap()
         )
@@ -206,6 +211,7 @@ class PeuplementAvantCoupeCalculatorTest {
         val result = calculator.compute(
             tiges = tiges,
             surfacePlacetteM2 = 1000.0,
+            tariff = DouglasTariff.REGULAR_STAND,
             hoM = 25.0,
             hauteurMoyenneParClasse = customHeights
         )
@@ -225,6 +231,7 @@ class PeuplementAvantCoupeCalculatorTest {
         val result = calculator.compute(
             tiges = tiges,
             surfacePlacetteM2 = 1000.0,
+            tariff = DouglasTariff.REGULAR_STAND,
             hoM = ho,
             hauteurMoyenneParClasse = emptyMap()
         )
@@ -238,26 +245,23 @@ class PeuplementAvantCoupeCalculatorTest {
     // ═══════════════════════════════════════════════════════════
 
     @Test
-    fun `pctBoisNonTritu default values are applied`() {
+    fun `aucune part de trituration sans consigne du technicien`() {
         val tiges = listOf(makeTige(diamCm = 25.0))
 
         val result = calculator.compute(
             tiges = tiges,
             surfacePlacetteM2 = 1000.0,
+            tariff = DouglasTariff.REGULAR_STAND,
             hoM = 25.0,
             hauteurMoyenneParClasse = emptyMap()
         )
 
         val row25 = result.classes.first { it.diamClassCm == 25 }
-        // Default for D=25 is 90.24%
-        assertApprox(90.24, row25.pctBoisNonTritu, delta = 0.01, msg = "pctNonTritu D=25")
-
-        // vTritu = vPerTree × (100 - 90.24)/100
-        val vTrituExpected = row25.vPerTree * (100.0 - 90.24) / 100.0
-        assertApprox(vTrituExpected, row25.vTrituPerTree, delta = 0.001, msg = "vTritu D=25")
-
-        // vBO = vTotal - vTrituClass
-        assertApprox(row25.vTotal - row25.vTrituClass, row25.vBoisOeuvreClass, delta = 0.001, msg = "vBO D=25")
+        assertNotNull(row25.vTotal)
+        assertNull(row25.pctBoisNonTritu)
+        assertNull(row25.vTrituPerTree)
+        assertNull(row25.vBoisOeuvreClass)
+        assertNull(result.totals.vTritu)
     }
 
     @Test
@@ -268,13 +272,16 @@ class PeuplementAvantCoupeCalculatorTest {
         val result = calculator.compute(
             tiges = tiges,
             surfacePlacetteM2 = 1000.0,
+            tariff = DouglasTariff.REGULAR_STAND,
             hoM = 25.0,
             hauteurMoyenneParClasse = emptyMap(),
             pctBoisNonTrituTable = customPct
         )
 
         val row30 = result.classes.first { it.diamClassCm == 30 }
-        assertApprox(50.0, row30.pctBoisNonTritu, delta = 0.01, msg = "custom pctNonTritu")
+        assertApprox(50.0, requireNotNull(row30.pctBoisNonTritu), delta = 0.01, msg = "custom pctNonTritu")
+        assertEquals(requireNotNull(row30.vTotal) / 2, requireNotNull(row30.vTrituClass), 1e-10)
+        assertEquals(row30.vBoisOeuvreClass, result.totals.vTritu)
     }
 
     // ═══════════════════════════════════════════════════════════
@@ -292,6 +299,7 @@ class PeuplementAvantCoupeCalculatorTest {
         val result = calculator.compute(
             tiges = tiges,
             surfacePlacetteM2 = 1000.0,
+            tariff = DouglasTariff.REGULAR_STAND,
             hoM = 25.0,
             hauteurMoyenneParClasse = emptyMap()
         )
@@ -326,6 +334,7 @@ class PeuplementAvantCoupeCalculatorTest {
         val result = calculator.compute(
             tiges = tiges,
             surfacePlacetteM2 = 1000.0,
+            tariff = DouglasTariff.REGULAR_STAND,
             hoM = 25.0,
             hauteurMoyenneParClasse = emptyMap()
         )
@@ -342,9 +351,9 @@ class PeuplementAvantCoupeCalculatorTest {
         assertNotNull("pctN Cat3 on D=50", row50.pctNCategory)
 
         // Cat1: 2/6, Cat2: 2/6, Cat3: 2/6
-        assertApprox(2.0 / 6.0, row20.pctNCategory!!, delta = 0.001, msg = "pctN Cat1")
-        assertApprox(2.0 / 6.0, row30.pctNCategory!!, delta = 0.001, msg = "pctN Cat2")
-        assertApprox(2.0 / 6.0, row50.pctNCategory!!, delta = 0.001, msg = "pctN Cat3")
+        assertApprox(2.0 / 6.0, requireNotNull(row20.pctNCategory), delta = 0.001, msg = "pctN Cat1")
+        assertApprox(2.0 / 6.0, requireNotNull(row30.pctNCategory), delta = 0.001, msg = "pctN Cat2")
+        assertApprox(2.0 / 6.0, requireNotNull(row50.pctNCategory), delta = 0.001, msg = "pctN Cat3")
     }
 
     // ═══════════════════════════════════════════════════════════
@@ -361,6 +370,7 @@ class PeuplementAvantCoupeCalculatorTest {
         val result = calculator.compute(
             tiges = tiges,
             surfacePlacetteM2 = surfM2,
+            tariff = DouglasTariff.REGULAR_STAND,
             hoM = ho,
             hauteurMoyenneParClasse = emptyMap()
         )
@@ -382,6 +392,7 @@ class PeuplementAvantCoupeCalculatorTest {
         val result = calculator.compute(
             tiges = tiges,
             surfacePlacetteM2 = 1000.0,
+            tariff = DouglasTariff.REGULAR_STAND,
             hoM = 25.0,
             hauteurMoyenneParClasse = emptyMap()
         )
@@ -392,9 +403,9 @@ class PeuplementAvantCoupeCalculatorTest {
             if (row.nTotal > 0) {
                 assertTrue(
                     "V/tree at D=$d (${row.vPerTree}) should be > prev ($prevV)",
-                    row.vPerTree > prevV
+                    requireNotNull(row.vPerTree) > prevV
                 )
-                prevV = row.vPerTree
+                prevV = requireNotNull(row.vPerTree)
             }
         }
     }
@@ -408,6 +419,7 @@ class PeuplementAvantCoupeCalculatorTest {
         val result = calculator.compute(
             tiges = listOf(makeTige(diamCm = 40.0)),
             surfacePlacetteM2 = 1000.0,
+            tariff = DouglasTariff.REGULAR_STAND,
             hoM = 25.0,
             hauteurMoyenneParClasse = emptyMap()
         )
@@ -432,6 +444,7 @@ class PeuplementAvantCoupeCalculatorTest {
         val result = calculator.compute(
             tiges = tiges,
             surfacePlacetteM2 = 1000.0,
+            tariff = DouglasTariff.REGULAR_STAND,
             hoM = 25.0,
             hauteurMoyenneParClasse = emptyMap()
         )
@@ -452,6 +465,7 @@ class PeuplementAvantCoupeCalculatorTest {
         val result500 = calculator.compute(
             tiges = tiges,
             surfacePlacetteM2 = 500.0, // 0.05 ha
+            tariff = DouglasTariff.REGULAR_STAND,
             hoM = 25.0,
             hauteurMoyenneParClasse = emptyMap()
         )
@@ -459,6 +473,7 @@ class PeuplementAvantCoupeCalculatorTest {
         val result2000 = calculator.compute(
             tiges = tiges,
             surfacePlacetteM2 = 2000.0, // 0.2 ha
+            tariff = DouglasTariff.REGULAR_STAND,
             hoM = 25.0,
             hauteurMoyenneParClasse = emptyMap()
         )
@@ -473,10 +488,80 @@ class PeuplementAvantCoupeCalculatorTest {
 
         // V/ha should also scale
         assertApprox(
-            result500.totals.vTotalHa,
-            result2000.totals.vTotalHa * 4.0,
+            requireNotNull(result500.totals.vTotalHa),
+            requireNotNull(result2000.totals.vTotalHa) * 4.0,
             delta = 0.1,
             msg = "V/ha scaling"
         )
+    }
+
+    @Test fun `une tige de Douglas avec sa hauteur totale utilise le terme constant intact`() {
+        val trees = listOf(makeTige(diamCm = 40.0, hauteurM = 20.0))
+        val individual = calculator.compute(trees, 1000.0, 28.0, mapOf(40 to 30.0),
+            tariff = DouglasTariff.INDIVIDUAL, confirmedTotalHeightsM = mapOf(trees.single().id to 20.0))
+        assertEquals(1.025366, requireNotNull(individual.totals.vTotal), 1e-12)
+        val stand = calculator.compute(trees, 1000.0, 28.0, emptyMap(), tariff = DouglasTariff.REGULAR_STAND)
+        assertEquals(1.4038584, requireNotNull(stand.totals.vTotal), 1e-12)
+        assertEquals(10.25366, requireNotNull(individual.totals.vTotalHa), 1e-10)
+        assertNull(calculator.compute(trees, 1000.0, 28.0, emptyMap()).totals.vTotal)
+    }
+
+    @Test fun `les 59 Douglas ONF sont cubés en bois fort 7 cm avant toute autre découpe`() {
+        val trees = mapOf(20 to 2, 30 to 12, 40 to 30, 50 to 15).flatMap { (d, n) ->
+            List(n) { makeTige(diamCm = d.toDouble()) }
+        }
+        val stand = calculator.compute(trees, 10000.0, 28.0, emptyMap(), tariff = DouglasTariff.REGULAR_STAND)
+        assertEquals(59, stand.totals.nTotal)
+        assertEquals(85.20819915, requireNotNull(stand.totals.vTotal), 1e-10)
+        assertNull(stand.totals.vBoisOeuvre)
+        assertNull(stand.totals.vTritu)
+    }
+
+    @Test fun `pas de tarif implicite de mélange ni de substitution de hauteur`() {
+        val d = makeTige(diamCm = 40.0, hauteurM = 20.0)
+        val unsupported = listOf(
+            d.copy(id = "p", parcelleId = "autre"),
+            d.copy(id = "w", placetteId = "autre"),
+            d.copy(id = "s", sessionId = "autre"),
+            d.copy(id = "e", essenceCode = "EPICEA_COMMUN"),
+            d.copy(id = "h", hauteurM = null),
+            d.copy(id = "f", hauteurM = Double.NaN),
+            d.copy(id = "x", diamCm = 19.0),
+            d.copy(id = "y", diamCm = 76.0),
+            d.copy(id = "z", deletedAt = 1234L),
+            d,
+        )
+        for (other in unsupported) {
+            val result = calculator.compute(listOf(d, other), 2000.0, 35.0, mapOf(40 to 20.0),
+                tariff = DouglasTariff.INDIVIDUAL, confirmedTotalHeightsM = mapOf(d.id to 20.0, other.id to 20.0))
+            assertNull(result.totals.vTotal)
+            assertNull(result.totals.vTotalHa)
+            assertTrue(result.classes.all { it.vTotal == null })
+        }
+        for (heights in listOf(emptyMap(), mapOf(d.id to 21.0), mapOf(d.id to 20.0, "autre" to 10.0))) {
+            assertNull(calculator.compute(listOf(d), 1000.0, 28.0, emptyMap(),
+                tariff = DouglasTariff.INDIVIDUAL, confirmedTotalHeightsM = heights).totals.vTotal)
+        }
+        val unknown = calculator.compute(listOf(d), 1000.0, null, mapOf(40 to 20.0),
+            tariff = DouglasTariff.REGULAR_STAND)
+        assertNull(unknown.totals.vTotal)
+    }
+
+    @Test fun `les diamètres réels et hauteurs individuelles sont conservés dans le cubage`() {
+        val trees = listOf(makeTige(diamCm = 39.0, hauteurM = 20.0), makeTige(diamCm = 41.0, hauteurM = 25.0))
+        val result = calculator.compute(trees, 1000.0, null, emptyMap(),
+            pctBoisNonTrituTable = mapOf(40 to 101.0), tariff = DouglasTariff.INDIVIDUAL,
+            confirmedTotalHeightsM = mapOf(trees.first().id to 20.0, trees.last().id to 25.0))
+        assertEquals(2.3259117600, requireNotNull(result.totals.vTotal), 1e-12)
+        assertNull(result.totals.vBoisOeuvre)
+        assertNull(result.totals.pctBoisNonTrituGlobal)
+    }
+
+    @Test fun `une demi classe est rattachée à la classe supérieure quel que soit le tri`() {
+        val trees = listOf(makeTige(diamCm = 22.5))
+        for (classes in listOf(listOf(20, 25), listOf(25, 20))) {
+            val result = calculator.compute(trees, 1000.0, 25.0, emptyMap(), allowedClasses = classes)
+            assertEquals(25, result.classes.single { it.nTotal > 0 }.diamClassCm)
+        }
     }
 }

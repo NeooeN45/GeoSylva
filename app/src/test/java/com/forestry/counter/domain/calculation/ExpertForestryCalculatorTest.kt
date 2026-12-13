@@ -570,13 +570,31 @@ class ExpertForestryCalculatorTest {
     }
 
     @Test
-    fun `should_fall_back_to_generic_parameters_for_essence_absent_from_database`() {
-        // Une essence absente de SylvicultureDatabase (28 essences) doit
-        // utiliser le repli générique plutôt que planter.
+    fun `aucun coefficient de secours pour les identifiants absents ou non rapprochés`() {
         val calc = buildCalculator()
-        val volume = calc.schumacherHallVolume("ESSENCE_INCONNUE_TEST", 40.0, 22.0)
+        for (code in listOf("ESSENCE_INCONNUE_TEST", "CH_SESSILE", "")) {
+            org.junit.Assert.assertThrows(IllegalArgumentException::class.java) {
+                calc.schumacherHallVolume(code, 40.0, 20.0)
+            }
+        }
+        for (d in listOf(6.99, 80.01, 800.0, Double.NaN, Double.POSITIVE_INFINITY, Double.MAX_VALUE)) {
+            org.junit.Assert.assertNull(calc.schumacherHallVolumeOrNull("QUPE", d, 20.0))
+        }
+        for (h in listOf(4.99, 45.01, 250.0, Double.NaN, Double.POSITIVE_INFINITY)) {
+            org.junit.Assert.assertNull(calc.schumacherHallVolumeOrNull("QUPE", 40.0, h))
+        }
+        assertNotNull(calc.schumacherHallVolumeOrNull("QUPE", 7.0, 5.0))
+        assertNotNull(calc.schumacherHallVolumeOrNull("QUPE", 80.0, 45.0))
+    }
 
-        assertTrue("Le repli générique doit produire un volume positif", volume > 0.0)
+    @Test
+    fun `le calcul amélioré ne substitue ni tarif ni essence ni hauteur`() = kotlinx.coroutines.runBlocking {
+        val repo = FakeParameterRepository(emptyMap())
+        val base = ForestryCalculator(repo)
+        val enhanced = EnhancedForestryCalculator(base, ExpertForestryCalculator(base, repo), repo)
+        org.junit.Assert.assertNull(enhanced.computeEnhancedVolume("CH_SESSILE", 40.0, 20.0))
+        org.junit.Assert.assertNull(enhanced.computeEnhancedVolume("QUPE", 40.0, null))
+        org.junit.Assert.assertNull(enhanced.computeEnhancedVolume("QUPE", 40.0, 1.0))
     }
 
     @Test
@@ -595,13 +613,6 @@ class ExpertForestryCalculatorTest {
             volumeAbal,
             0.0001
         )
-        // Garde-fou : le volume sourc ABBA doit différer du repli générique
-        // (-2.0, 2.0, 1.0) pour garantir qu'on n'utilise pas silencieusement
-        // le repli non sourcé.
-        val volumeRepli = calc.schumacherHallVolume("ESSENCE_INCONNUE_TEST", 40.0, 22.0)
-        assertTrue(
-            "ABBA doit utiliser des coefficients sourcés distincts du repli générique",
-            abs(volumeAbba - volumeRepli) > 0.01
-        )
+        assertTrue(volumeAbba.isFinite() && volumeAbba > 0)
     }
 }

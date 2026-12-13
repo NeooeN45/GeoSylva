@@ -14,27 +14,12 @@ class EnhancedForestryCalculator(
     private val parameterRepository: ParameterRepository
 ) {
     
-    /**
-     * Calcule le volume avec méthode scientifique优先
-     * Utilise Schumacher-Hall validé si disponible, sinon fallback sur système existant
-     */
+    /** Un appel incomplet ne doit jamais déclencher un changement silencieux de méthode. */
     suspend fun computeEnhancedVolume(
         essenceCode: String,
         diamCm: Double,
         hauteurM: Double?
-    ): Double? {
-        // Priorité au modèle scientifique Schumacher-Hall
-        if (hauteurM != null && hauteurM > 0) {
-            return try {
-                expertCalculator.schumacherHallVolume(essenceCode, diamCm, hauteurM)
-            } catch (e: Exception) {
-                // Fallback sur calculateur existant
-                baseCalculator.computeV(essenceCode, diamCm, hauteurM)
-            }
-        }
-        
-        return baseCalculator.computeV(essenceCode, diamCm, hauteurM)
-    }
+    ): Double? = hauteurM?.let { expertCalculator.schumacherHallVolumeOrNull(essenceCode, diamCm, it) }
     
     /**
      * Analyse experte d'un peuplement
@@ -165,8 +150,8 @@ class EnhancedForestryCalculator(
         val hauteurActuelle = estimateHauteurFromDiameter(diametreActuel, essenceCode)
         val hauteurFuture = estimateHauteurFromDiameter(croissanceFuture, essenceCode)
         
-        val volumeActuel = expertCalculator.schumacherHallVolume(essenceCode, diametreActuel, hauteurActuelle)
-        val volumeFuture = expertCalculator.schumacherHallVolume(essenceCode, croissanceFuture, hauteurFuture)
+        val volumeActuel = expertCalculator.schumacherHallVolumeOrNull(essenceCode, diametreActuel, hauteurActuelle)
+        val volumeFuture = expertCalculator.schumacherHallVolumeOrNull(essenceCode, croissanceFuture, hauteurFuture)
         
         return GrowthSimulation(
             diametreActuel = diametreActuel,
@@ -176,7 +161,7 @@ class EnhancedForestryCalculator(
             hauteurFuture = hauteurFuture,
             volumeActuel = volumeActuel,
             volumeFuture = volumeFuture,
-            volumeAccroissement = volumeFuture - volumeActuel,
+            volumeAccroissement = if (volumeFuture != null && volumeActuel != null) volumeFuture - volumeActuel else null,
             accroissementAnnuelMoyen = accroissementAnnuelMoyen
         )
     }
@@ -369,9 +354,9 @@ data class GrowthSimulation(
     val diametreAccroissement: Double,
     val hauteurActuelle: Double,
     val hauteurFuture: Double,
-    val volumeActuel: Double,
-    val volumeFuture: Double,
-    val volumeAccroissement: Double,
+    val volumeActuel: Double?,
+    val volumeFuture: Double?,
+    val volumeAccroissement: Double?,
     val accroissementAnnuelMoyen: Double
 )
 

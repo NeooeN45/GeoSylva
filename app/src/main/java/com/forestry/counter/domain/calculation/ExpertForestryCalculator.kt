@@ -370,15 +370,15 @@ class ExpertForestryCalculator(
         diametreCm: Double,
         hauteurM: Double
     ): Double {
-        val params = getSchumacherHallParameters(essenceCode)
-        
-        require(diametreCm > 0) { "Le diamètre doit être positif" }
-        require(hauteurM > 0) { "La hauteur doit être positive" }
-        
-        val lnD = ln(diametreCm)
-        val lnH = ln(hauteurM)
-        val exponent = params.a + params.b * lnD + params.c * lnH
-        return exp(exponent)
+        return requireNotNull(schumacherHallVolumeOrNull(essenceCode, diametreCm, hauteurM)) {
+            "Essence absente du catalogue historique ou dimensions incompatibles avec Schumacher-Hall."
+        }
+    }
+
+    /** Relecture du catalogue historique uniquement. Aucune présomption de calibration locale. */
+    internal fun schumacherHallVolumeOrNull(essenceCode: String, diametreCm: Double, hauteurM: Double): Double? {
+        val fiche = SylvicultureDatabase.findById(essenceCode) ?: return null
+        return SylvicultureDatabase.volume(fiche, diametreCm, hauteurM)
     }
     
     /**
@@ -551,31 +551,6 @@ class ExpertForestryCalculator(
             A = baseParams.A * stationFactor,
             k = baseParams.k * stationFactor
         )
-    }
-    
-    /**
-     * Coefficients Schumacher-Hall (a, b, c) pour une essence.
-     *
-     * Source principale : [SylvicultureDatabase] (28 essences, coefficients
-     * Vallet et al. (2006) ajustés sur placettes IFN — voir sa docstring).
-     * Les alias historiques (ex: "ABAL" pour le Sapin pectiné "ABBA") sont
-     * résolus par [SylvicultureDatabase.findById].
-     * Repli sur des valeurs génériques uniquement pour une essence absente
-     * de cette base (⚠ non sourcées par publication spécifique — à
-     * remplacer dès qu'une essence manquante est ajoutée à
-     * SylvicultureDatabase plutôt que laissée sur ce repli).
-     */
-    private fun getSchumacherHallParameters(essenceCode: String): SchumacherHallParameters {
-        SylvicultureDatabase.findById(essenceCode)?.let { fiche ->
-            return SchumacherHallParameters(fiche.cubageA, fiche.cubageB, fiche.cubageC)
-        }
-        // Repli générique non sourcé — uniquement pour les essences absentes
-        // de SylvicultureDatabase. QUIL/QURU/FASY/ABAL/QUPE/QUPES/QUPU y sont
-        // toutes présentes (ou aliasées) et ne doivent jamais tomber ici.
-        return when (essenceCode.uppercase()) {
-            "FASY" -> SchumacherHallParameters(-2.2, 2.1, 0.95)
-            else -> SchumacherHallParameters(-2.0, 2.0, 1.0)
-        }
     }
     
     private fun getOptimalEssences(classeStation: Int): List<String> {

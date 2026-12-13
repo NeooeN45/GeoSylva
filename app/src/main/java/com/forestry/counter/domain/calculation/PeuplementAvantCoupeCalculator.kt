@@ -6,9 +6,31 @@ import kotlin.math.pow
 import kotlin.math.sqrt
 
 /**
- * Calcul reproduisant le tableau Excel "Peuplement avant coupe" pour les résineux (Douglas en priorité).
- *
- * Les classes de diamètre sont fixées à : 20,25,30,35,40,45,50,55,60,65,70,75 cm.
+ * Douglas en France, guide ONF des douglasaies françaises, pp. 145–151. Volume géométrique
+ * à la découpe de 7 cm. Domaine local limité à D20–75 comme le tableau avant coupe.
+ */
+enum class DouglasTariff {
+    REGULAR_STAND, INDIVIDUAL;
+
+    fun volume7M3(essenceCode: String, diameterCm: Double, dominantHeightM: Double?, treeHeightM: Double?): Double? {
+        if (essenceCode != "DOUGLAS_VERT" || diameterCm !in 20.0..75.0) return null
+        val h = (when (this) {
+            REGULAR_STAND -> dominantHeightM
+            INDIVIDUAL -> treeHeightM
+        }) ?: return null
+        if (!h.isFinite() || h <= 1.3) return null
+        val d = diameterCm / 100.0
+        val volume = when (this) {
+            REGULAR_STAND -> 0.279347 * d * d * h + 0.995149 * d * d - 0.00684
+            INDIVIDUAL -> 0.24868 * d * d * h + 0.03179 * d * h - 0.02473
+        }
+        return volume.takeIf { it.isFinite() && it > 0.0 }
+    }
+}
+
+/**
+ * Les effectifs et surfaces terrières restent disponibles pour les mélanges. Seuls les Douglas
+ * avec tarif explicite peuvent être cubés. Un volume inconnu reste nul au sens Kotlin (null).
  */
 class PeuplementAvantCoupeCalculator {
 
@@ -23,12 +45,12 @@ class PeuplementAvantCoupeCalculator {
         val gHa: Double,
         val pctGCategory: Double?,
         val dmContribution: Double, // (D_m * N_classe) terme pour la moyenne pondérée globale
-        val vPerTree: Double,
-        val vTotal: Double,
-        val vTrituPerTree: Double,
-        val vTrituClass: Double,
-        val vBoisOeuvreClass: Double,
-        val pctBoisNonTritu: Double,
+        val vPerTree: Double?,
+        val vTotal: Double?,
+        val vTrituPerTree: Double?,
+        val vTrituClass: Double?,
+        val vBoisOeuvreClass: Double?,
+        val pctBoisNonTritu: Double?,
         val hMoyenne: Double
     )
 
@@ -40,13 +62,13 @@ class PeuplementAvantCoupeCalculator {
         val dmGlobalM: Double,
         val surfaceTerriereMoyenne: Double,
         val sPct: Double,
-        val vTotal: Double,
-        val vTritu: Double,
-        val vBoisOeuvre: Double,
-        val vTotalHa: Double,
-        val vTrituHa: Double,
-        val vBoisOeuvreHa: Double,
-        val pctBoisNonTrituGlobal: Double,
+        val vTotal: Double?,
+        val vTritu: Double?,
+        val vBoisOeuvre: Double?,
+        val vTotalHa: Double?,
+        val vTrituHa: Double?,
+        val vBoisOeuvreHa: Double?,
+        val pctBoisNonTrituGlobal: Double?,
         val pctEssenceByTiges: Map<String, Double>
     )
 
@@ -60,7 +82,10 @@ class PeuplementAvantCoupeCalculator {
      * @param tiges toutes les tiges de la placette (ou de la parcelle si pas de placette), déjà filtrées si besoin.
      * @param surfacePlacetteM2 surface en m². Si <= 0, le résultat sera tout à 0.
      * @param hoM hauteur dominante Ho (m).
-     * @param hauteurMoyenneParClasse dictionnaire diam_cm -> hauteur moyenne (m). Si absent, on retombe sur Ho.
+     * @param hauteurMoyenneParClasse hauteurs descriptives en mètres. Jamais utilisées pour le cubage.
+     * @param tariff choix explicite selon la structure et le type de hauteur disponible.
+     * @param confirmedTotalHeightsM hauteurs totales individuelles confirmées, indexées par tige.
+     * @param pctBoisNonTrituTable proportions en % renseignées par classe. Aucun défaut commercial.
      */
     fun compute(
         tiges: List<Tige>,
@@ -68,10 +93,14 @@ class PeuplementAvantCoupeCalculator {
         hoM: Double?,
         hauteurMoyenneParClasse: Map<Int, Double>,
         allowedClasses: List<Int> = listOf(20,25,30,35,40,45,50,55,60,65,70,75),
-        pctBoisNonTrituTable: Map<Int, Double> = defaultPctBoisNonTritu
+        pctBoisNonTrituTable: Map<Int, Double> = emptyMap(),
+        tariff: DouglasTariff? = null,
+        confirmedTotalHeightsM: Map<String, Double> = emptyMap(),
     ): ResultatPeuplementAvantCoupe {
         val surfM2 = surfacePlacetteM2 ?: 0.0
-        if (surfM2 <= 0.0 || tiges.isEmpty()) {
+        require(allowedClasses.isNotEmpty() && allowedClasses.all { it > 0 } &&
+            allowedClasses.distinct().size == allowedClasses.size) { "Classes invalides ou dupliquées." }
+        if (!surfM2.isFinite() || surfM2 <= 0.0 || tiges.isEmpty()) {
             val emptyRows = allowedClasses.map { d ->
                 ClassRow(
                     diamClassCm = d,
@@ -84,12 +113,12 @@ class PeuplementAvantCoupeCalculator {
                     gHa = 0.0,
                     pctGCategory = null,
                     dmContribution = 0.0,
-                    vPerTree = 0.0,
-                    vTotal = 0.0,
-                    vTrituPerTree = 0.0,
-                    vTrituClass = 0.0,
-                    vBoisOeuvreClass = 0.0,
-                    pctBoisNonTritu = pctBoisNonTrituTable[d] ?: 0.0,
+                    vPerTree = null,
+                    vTotal = null,
+                    vTrituPerTree = null,
+                    vTrituClass = null,
+                    vBoisOeuvreClass = null,
+                    pctBoisNonTritu = null,
                     hMoyenne = hauteurMoyenneParClasse[d] ?: (hoM ?: 0.0)
                 )
             }
@@ -101,20 +130,21 @@ class PeuplementAvantCoupeCalculator {
                 dmGlobalM = 0.0,
                 surfaceTerriereMoyenne = 0.0,
                 sPct = 0.0,
-                vTotal = 0.0,
-                vTritu = 0.0,
-                vBoisOeuvre = 0.0,
-                vTotalHa = 0.0,
-                vTrituHa = 0.0,
-                vBoisOeuvreHa = 0.0,
-                pctBoisNonTrituGlobal = 0.0,
+                vTotal = null,
+                vTritu = null,
+                vBoisOeuvre = null,
+                vTotalHa = null,
+                vTrituHa = null,
+                vBoisOeuvreHa = null,
+                pctBoisNonTrituGlobal = null,
                 pctEssenceByTiges = emptyMap()
             )
             return ResultatPeuplementAvantCoupe(emptyRows, totals)
         }
 
         val surfaceHa = surfM2 / 10000.0
-        val ho = hoM ?: 0.0
+        val ho = hoM?.takeIf { it.isFinite() && it > 0.0 } ?: 0.0
+        val volumes = tariff?.let { completeVolumes(it, tiges, hoM, surfaceHa, confirmedTotalHeightsM) }
 
         // Regrouper les tiges par classe de diamètre arrondie à la classe fixée.
         val byClassAndEssence: Map<Int, Map<String, List<Tige>>> = tiges.groupBy { diamToClassFixed(it.diamCm, allowedClasses) }
@@ -122,10 +152,9 @@ class PeuplementAvantCoupeCalculator {
 
         val nByClass: MutableMap<Int, Int> = mutableMapOf()
         val gParcelleByClass: MutableMap<Int, Double> = mutableMapOf()
-        val vTotalByClass: MutableMap<Int, Double> = mutableMapOf()
-        val vTrituByClass: MutableMap<Int, Double> = mutableMapOf()
-        val vBoisOeuvreByClass: MutableMap<Int, Double> = mutableMapOf()
-
+        val split = volumes != null && byClassAndEssence.keys.all { d ->
+            pctBoisNonTrituTable[d]?.let { it in 0.0..100.0 } == true
+        }
         val classRows = mutableListOf<ClassRow>()
 
         // Pré-calcul pour catégories de grosseur
@@ -147,24 +176,19 @@ class PeuplementAvantCoupeCalculator {
             val hClasse = hauteurMoyenneParClasse[d] ?: ho
 
             val dM = d / 100.0
-            val vTotalClasse = if (nTotalClass > 0 && hClasse > 0.0) {
-                volumeTotalClasse(dM, hClasse, nTotalClass)
-            } else 0.0
-
-            val vParTige = if (nTotalClass > 0) vTotalClasse / nTotalClass else 0.0
-
-            val pctNonTritu = pctBoisNonTrituTable[d] ?: 0.0
-            val pctTritu = (100.0 - pctNonTritu).coerceAtLeast(0.0)
-            val vTrituPerTree = vParTige * (pctTritu / 100.0)
-            val vTrituClasse = vTrituPerTree * nTotalClass
-            val vBoisOeuvreClasse = vTotalClasse - vTrituClasse
+            val vTotalClasse = volumes?.let { perTree ->
+                essMap.values.sumOf { group -> group.sumOf { perTree.getValue(it.id) } }
+            }
+            val vParTige = if (nTotalClass > 0) vTotalClasse?.div(nTotalClass) else null
+            val pctNonTritu = if (split && nTotalClass > 0) pctBoisNonTrituTable[d] else null
+            val vTrituClasse = if (vTotalClasse != null && pctNonTritu != null) {
+                vTotalClasse * ((100.0 - pctNonTritu) / 100.0)
+            } else null
+            val vTrituPerTree = vTrituClasse?.div(nTotalClass)
+            val vBoisOeuvreClasse = vTrituClasse?.let { requireNotNull(vTotalClasse) - it }
 
             nByClass[d] = nTotalClass
             gParcelleByClass[d] = gParcelle
-            vTotalByClass[d] = vTotalClasse
-            vTrituByClass[d] = vTrituClasse
-            vBoisOeuvreByClass[d] = vBoisOeuvreClasse
-
             val dmContribution = dM * nTotalClass
 
             classRows += ClassRow(
@@ -202,18 +226,13 @@ class PeuplementAvantCoupeCalculator {
             10746.0 / (ho * sqrt(nHaTotal))
         } else 0.0
 
-        val vTotalGlobal = vTotalByClass.values.sum()
-        val vTrituGlobal = vTrituByClass.values.sum()
-        val vBoisOeuvreGlobal = vBoisOeuvreByClass.values.sum()
-
-        val facteurHa = if (surfaceHa > 0.0) 1.0 / surfaceHa else 0.0
-        val vTotalHa = vTotalGlobal * facteurHa
-        val vTrituHa = vTrituGlobal * facteurHa
-        val vBoisOeuvreHa = vBoisOeuvreGlobal * facteurHa
-
-        val pctBoisNonTrituGlobal = if (vTotalGlobal > 0.0) {
-            (vBoisOeuvreGlobal / vTotalGlobal) * 100.0
-        } else 0.0
+        val vTotalGlobal = volumes?.values?.sum()
+        val vTrituGlobal = if (split) classRows.mapNotNull { it.vTrituClass }.sum() else null
+        val vBoisOeuvreGlobal = if (split) classRows.mapNotNull { it.vBoisOeuvreClass }.sum() else null
+        val vTotalHa = vTotalGlobal?.div(surfaceHa)
+        val vTrituHa = vTrituGlobal?.div(surfaceHa)
+        val vBoisOeuvreHa = vBoisOeuvreGlobal?.div(surfaceHa)
+        val pctBoisNonTrituGlobal = vBoisOeuvreGlobal?.let { it / requireNotNull(vTotalGlobal) * 100.0 }
 
         val nParEssenceTotal: Map<String, Int> = byClassAndEssence
             .flatMap { (_, emap) -> emap.mapValues { it.value.size }.entries }
@@ -275,30 +294,29 @@ class PeuplementAvantCoupeCalculator {
         return (PI / 4.0) * dM.pow(2.0)
     }
 
-    private fun volumeTotalClasse(dM: Double, hM: Double, nClasse: Int): Double {
-        return ((0.24868 * dM.pow(2.0) * hM) + 0.03179 * (dM * hM - 0.02473)) * nClasse.toDouble()
+    // Aucun résultat partiel et aucun arrondi du diamètre pour entrer dans le domaine du tarif.
+    private fun completeVolumes(
+        tariff: DouglasTariff, trees: List<Tige>, dominantHeightM: Double?, surfaceHa: Double,
+        confirmedTotalHeightsM: Map<String, Double>,
+    ): Map<String, Double>? {
+        val first = trees.first()
+        if (first.parcelleId.isBlank() || trees.any {
+                it.parcelleId != first.parcelleId || it.placetteId != first.placetteId ||
+                    it.sessionId != first.sessionId
+            }) return null
+        if (tariff == DouglasTariff.INDIVIDUAL && (confirmedTotalHeightsM.size != trees.size ||
+                trees.any { it.hauteurM == null || confirmedTotalHeightsM[it.id] != it.hauteurM }
+            )) return null
+        val volumes = mutableMapOf<String, Double>()
+        for (tree in trees) {
+            if (tree.deletedAt != null || tree.id.isBlank() || tree.id in volumes) return null
+            volumes[tree.id] = tariff.volume7M3(tree.essenceCode, tree.diamCm, dominantHeightM, confirmedTotalHeightsM[tree.id])
+                ?: return null
+        }
+        val perHa = volumes.values.sum() / surfaceHa
+        return volumes.takeIf { perHa.isFinite() && perHa > 0 }
     }
 
-    private fun diamToClassFixed(diamCm: Double, allowed: List<Int>): Int {
-        // Approximer au plus proche des classes autorisées (20..75 step 5)
-        val dInt = diamCm.toInt()
-        return allowed.minByOrNull { kotlin.math.abs(it - dInt) } ?: dInt
-    }
-
-    companion object {
-        val defaultPctBoisNonTritu: Map<Int, Double> = mapOf(
-            20 to 79.56,
-            25 to 90.24,
-            30 to 91.03,
-            35 to 94.66,
-            40 to 94.69,
-            45 to 96.44,
-            50 to 96.34,
-            55 to 97.38,
-            60 to 0.0,
-            65 to 0.0,
-            70 to 0.0,
-            75 to 0.0
-        )
-    }
+    private fun diamToClassFixed(diamCm: Double, allowed: List<Int>): Int =
+        requireNotNull(allowed.minWithOrNull(compareBy<Int> { kotlin.math.abs(it - diamCm) }.thenByDescending { it }))
 }

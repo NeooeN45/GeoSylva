@@ -84,12 +84,11 @@ object SylvicultureDatabase {
      * Retourne null si les paramètres sont hors gamme.
      */
     fun volume(essence: FicheEssence, diamCm: Double, hauteurM: Double): Double? {
-        // V = exp(a + b·ln(D) + c·ln(H)) — Schumacher & Hall (1933), coefficients Vallet et al. (2006)
-        // Plage de validité : D ∈ [7;80] cm, H ∈ [5;45] m.
-        if (diamCm <= 0 || hauteurM <= 0) return null
+        // Bornes du catalogue historique. La provenance et le territoire restent à qualifier par essence.
+        if (diamCm !in 7.0..80.0 || hauteurM !in 5.0..45.0) return null
         return kotlin.math.exp(
             essence.cubageA + essence.cubageB * kotlin.math.ln(diamCm) + essence.cubageC * kotlin.math.ln(hauteurM)
-        )
+        ).takeIf { it.isFinite() && it > 0.0 }
     }
 
     /** Lookup par ID (code essence canonique, ex: "QUPE" ou "FASY"). */

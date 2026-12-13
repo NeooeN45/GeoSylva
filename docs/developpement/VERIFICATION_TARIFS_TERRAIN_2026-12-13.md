@@ -1,5 +1,7 @@
 # Vérification des tarifs de terrain · 13 décembre 2026
 
+> **Mise à jour.** Voir la [qualification complémentaire](QUALIFICATION_CUBAGE_2026-12-13.md). Elle remplace le constat sur le repli Schumacher-Hall désormais supprimé, précise la troisième entrée de la méthode IGN depuis 2014 et distingue les tables Algan. Le présent document conserve l’état antérieur.
+
 Cette vérification porte sur les relevés sur pied de GeoSylva Technicien, base Android `076aa8c`, et sur le contrôle séparé des bois récoltés.
 
 Les deux séries Schaeffer de `SchaefferClassCubage` permettent de calculer le volume estimé des **tiges effectivement relevées**. Une méthode mémorisée aide à la saisie. Elle reste à confirmer selon le peuplement, son âge, sa forme, la convention de mesure, le produit visé et les références locales. L’essence ou le département seul ne détermine aucun numéro. La répartition par famille ne rend pas homogènes des peuplements différents.
