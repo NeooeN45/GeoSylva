@@ -215,6 +215,7 @@ fun FamilyCubagePanel(
 ) {
     if (opening.issue != null) {
         Text(stringResource(issueMessage(opening.issue)), color = MaterialTheme.colorScheme.onSurfaceVariant)
+        opening.survey?.let { AdditionalCubageEntry(it, details, enabled) }
         return
     }
     key(opening) {
@@ -227,7 +228,7 @@ fun FamilyCubagePanel(
             CubageWindow()
             Surface(modifier.fillMaxSize(), color = cubagePaper, contentColor = MaterialTheme.colorScheme.onSurface) {
                 val safeArea = hostInsets.union(WindowInsets.safeDrawing).asPaddingValues()
-                CubageContent(state, sector, subtitle, enabled, back, safeArea)
+                CubageContent(state, sector, subtitle, details, enabled, back, safeArea)
             }
             CubageOverlays(state, details, subtitle, enabled, onSkip, onConfirm)
         }
@@ -237,7 +238,7 @@ fun FamilyCubagePanel(
 /** La fenêtre flottante Android peut décaler le contenu sous les gestes de navigation.
  * Aligner son origine sur celle de l'activité et ne réserver les barres qu'une seule fois. */
 @Composable
-private fun CubageWindow() {
+internal fun CubageWindow() {
     val view = LocalView.current
     val light = cubageLight
     SideEffect {
@@ -254,7 +255,7 @@ private fun CubageWindow() {
 }
 
 @Composable
-private fun CubageContent(state: CubageDrafts, sector: String, subtitle: String, enabled: Boolean,
+private fun CubageContent(state: CubageDrafts, sector: String, subtitle: String, details: String, enabled: Boolean,
     back: () -> Unit, safeArea: PaddingValues) {
     BoxWithConstraints(Modifier.fillMaxSize().padding(safeArea),
         contentAlignment = Alignment.TopCenter) {
@@ -269,7 +270,7 @@ private fun CubageContent(state: CubageDrafts, sector: String, subtitle: String,
                     if (state.comparing) CompareRates(state, compact)
                     else {
                         if (sector.isNotBlank()) CubageBanner(sector, subtitle, compact) { state.help = true }
-                        CubageGroups(state, compact, enabled)
+                        CubageGroups(state, compact, enabled, details)
                     }
                 }
                 CubageFooter(state, enabled, compact)
@@ -313,7 +314,7 @@ private fun CubageBanner(sector: String, subtitle: String, compact: Boolean, sho
 }
 
 @Composable
-private fun CubageGroups(state: CubageDrafts, compact: Boolean, enabled: Boolean) {
+private fun CubageGroups(state: CubageDrafts, compact: Boolean, enabled: Boolean, details: String) {
     Column(Modifier.fillMaxWidth().padding(horizontal = 17.dp), horizontalAlignment = Alignment.CenterHorizontally) {
         state.groups.entries.forEachIndexed { index, (family, group) ->
             if (index > 0) HorizontalDivider(Modifier.padding(vertical = if (compact) 11.dp else 19.dp))
@@ -331,11 +332,12 @@ private fun CubageGroups(state: CubageDrafts, compact: Boolean, enabled: Boolean
             }
         }
         TextButton(onClick = state::compare, enabled = enabled && state.total != null,
-            modifier = Modifier.padding(vertical = if (compact) 2.dp else 10.dp).testTag("family_compare")) {
+            modifier = Modifier.padding(top = if (compact) 2.dp else 10.dp).testTag("family_compare")) {
             Icon(Icons.Default.Balance, null)
             Spacer(Modifier.width(10.dp))
             Text(stringResource(R.string.cub_v2_compare), fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
         }
+        state.opening.survey?.let { AdditionalCubageEntry(it, details, enabled) }
         if (state.total == null) Text(stringResource(R.string.cub_v2_pending), style = MaterialTheme.typography.bodyMedium)
     }
 }

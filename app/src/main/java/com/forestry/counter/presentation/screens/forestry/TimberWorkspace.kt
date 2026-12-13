@@ -185,6 +185,7 @@ internal fun TimberWorkspace(
                 { tab = it }, { detail -> onPrint(analysis, detail) }, onArchive)
             else -> original(tab)
         }
+        if (tab == WoodTab.VOLUME) ticket?.opening?.survey?.let { AdditionalCubageEntry(it, sector, !busy) }
     }
 }
 

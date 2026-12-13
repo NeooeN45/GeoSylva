@@ -86,6 +86,7 @@ class FamilyCubageOpening internal constructor(
     val groups: Map<CubageFamily, FamilyPrompt>,
     val issue: FamilyCubageIssue?,
     internal val stamp: FamilySourceStamp?,
+    internal val survey: CubageSurvey? = null,
 ) {
     /** Une seule famille sans choix suffit à suspendre le total de la placette. */
     fun preview(tariffs: Map<CubageFamily, FamilyTariff?>): Double? {
@@ -169,12 +170,14 @@ object FamilyCubage {
         val versions = mutableMapOf<String, Int>()
         val names = mutableMapOf<String, String>()
         val classes = mutableMapOf<CubageFamily, MutableMap<Int, Int>>()
+        var outsideSchaeffer = false
         for (tree in trees) {
             if (tree.id.isBlank() || !ids.add(tree.id) || tree.version < 1 || tree.deletedAt != null ||
                 tree.parcelleId != parcel.id || tree.placetteId != plot.id || tree.sessionId != session.sessionId ||
                 tree.essenceCode.isBlank()
             ) return blocked(FamilyCubageIssue.INVALID_TREE)
-            if (!SchaefferSeries.accepts(tree.diamCm)) return blocked(FamilyCubageIssue.DIAMETER_OUTSIDE_CLASSES)
+            if (!tree.diamCm.isFinite() || tree.diamCm <= 0.0) return blocked(FamilyCubageIssue.DIAMETER_OUTSIDE_CLASSES)
+            if (!SchaefferSeries.accepts(tree.diamCm)) outsideSchaeffer = true
             val key = code(tree.essenceCode)
             val group = families.getOrPut(key) {
                 val row = catalog[key]?.singleOrNull()?.takeIf { it.version >= 1 }
@@ -183,6 +186,10 @@ object FamilyCubage {
                 names[key] = row.name.trim().ifBlank { key }
                 family(row) ?: return blocked(FamilyCubageIssue.UNKNOWN_SPECIES_FAMILY)
             }
+            if (key == "DOUGLAS_VERT" && group != CubageFamily.RESINEUX) {
+                return blocked(FamilyCubageIssue.UNKNOWN_SPECIES_FAMILY)
+            }
+            if (outsideSchaeffer) continue
             val diameters = classes.getOrPut(group) { sortedMapOf() }
             val diameter = tree.diamCm.toInt()
             diameters[diameter] = diameters.getOrDefault(diameter, 0) + 1
@@ -193,6 +200,13 @@ object FamilyCubage {
             return blocked(FamilyCubageIssue.INVALID_SOURCE)
         }
         if (closed && !validArchive(source, fingerprint)) return blocked(FamilyCubageIssue.INVALID_ARCHIVE)
+        // Les autres méthodes peuvent accepter une mesure continue ou une classe supérieure à D100.
+        // La portée, le catalogue, les doublons et l'archive sont vérifiés avant de leur ouvrir les tiges.
+        val survey = CubageSurvey(parcel.codeInseeCommune, trees.map { tree ->
+            val key = code(tree.essenceCode)
+            CubageStem(tree.id, families.getValue(key), key, names.getValue(key), tree.diamCm, tree.hauteurM, tree.numero)
+        })
+        if (outsideSchaeffer) return FamilyCubageOpening(emptyMap(), FamilyCubageIssue.DIAMETER_OUTSIDE_CLASSES, null, survey)
         val prompts = CubageFamily.entries.filter { it in classes }.associateWith { group ->
             val previous = memory[group]
             val diameters = classes.getValue(group)
@@ -204,7 +218,7 @@ object FamilyCubage {
         val stamp = FamilySourceStamp(fingerprint, session.sessionId, session.campaignId,
             session.revisionNumber, session.version, session.dateFin, names, Collections.unmodifiableMap(families),
             Collections.unmodifiableMap(versions))
-        return FamilyCubageOpening(Collections.unmodifiableMap(prompts), null, stamp)
+        return FamilyCubageOpening(Collections.unmodifiableMap(prompts), null, stamp, survey)
     }
 
     /** Refuse un consentement périmé, toute famille manquante ou surnuméraire et tout total partiel. */

@@ -28,6 +28,12 @@ object SanityChecker {
     private const val COEF_FORME_MIN = 0.15
     private const val COEF_FORME_MAX = 0.85
 
+    /** Contrôles de saisie de GeoSylva. Ces limites ne décrivent pas la calibration d'un tarif. */
+    internal fun plausibleTreeHeight(heightM: Double) = heightM in HEIGHT_MIN_M..HEIGHT_MAX_M
+    internal fun plausibleTreeDiameter(diameterCm: Double) = diameterCm in DIAM_MIN_CM..DIAM_MAX_CM
+    internal fun plausibleStand(basalArea: Double, volume: Double) =
+        basalArea in 0.0..G_HA_ERROR_HIGH && volume in 0.0..V_HA_ERROR_HIGH
+
     // ── Bornes par arbre ──
     private const val VOL_TREE_MAX_M3 = 30.0
     private const val VOL_TREE_WARN_M3 = 15.0
