@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="profession_choice_intro">Choisissez le profil qui correspond à votre activité sur le terrain.</string>
-    <string name="profession_onf">Technicien ONF</string>
-    <string name="profession_cnpf">Technicien CNPF</string>
-    <string name="profession_ddt">Agent DDT</string>
+    <string name="profession_technician_public">Technicien public</string>
+    <string name="profession_technician_private">Technicien privé</string>
+    <string name="profession_choice_sector">Votre ancien profil ne précise pas votre secteur. Choisissez le métier qui vous correspond.</string>
     <string name="profession_organisation_note">Le choix du métier ne valide pas votre appartenance à une organisation. Son accord reste nécessaire pour accéder à son espace.</string>
 </resources>

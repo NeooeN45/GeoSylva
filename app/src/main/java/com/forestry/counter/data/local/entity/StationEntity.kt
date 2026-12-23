@@ -1,5 +1,8 @@
 package com.forestry.counter.data.local.entity
 
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.encodeToString
+import com.forestry.counter.domain.model.station.StationSurvey
 import androidx.room.ColumnInfo
 import androidx.room.Entity
 import androidx.room.ForeignKey
@@ -73,16 +76,23 @@ data class StationEntity(
     val auteur: String? = null,
     val source: String? = null,
     @ColumnInfo(name = "version", defaultValue = "1")
-    val version: Int = 1
+    val version: Int = 1,
+    val surveyJson: String? = null
 ) {
     fun toDomain(): StationObservation {
+        val survey = surveyJson?.let { raw ->
+            runCatching { codec.decodeFromString(StationSurvey.serializer(),raw) }
+                .getOrNull()?.takeIf { it.schema == 2 && it.error() == null }
+        }
         return StationObservation(
+            survey = survey,
+            surveyUnreadable = surveyJson != null && survey == null,
             id = id,
             parcelleId = parcelleId,
             observerName = observerName,
             observationDate = observationDate,
             isDraft = isDraft,
-            photos = parsePhotos(photosJson),
+            photos = survey?.photos ?: parsePhotos(photosJson),
             latitude = latitude,
             longitude = longitude,
             altitudeM = altitudeM,
@@ -104,7 +114,7 @@ data class StationEntity(
             gradientTrophique = gradientTrophique,
             gradientLumineux = gradientLumineux,
             gradientHumique = gradientHumique,
-            especesIndicatrices = parseEspeces(especesIndicatricesJson),
+            especesIndicatrices = survey?.confirmed?.map { it.name } ?: parseEspeces(especesIndicatricesJson),
             especesXerophiles = especesXerophiles,
             especesMesophiles = especesMesophiles,
             especesHygrophiles = especesHygrophiles,
@@ -117,8 +127,12 @@ data class StationEntity(
     }
 
     companion object {
+        private val codec = Json { encodeDefaults = true }
+
         fun fromDomain(obs: StationObservation): StationEntity {
+            require(!obs.surveyUnreadable)
             return StationEntity(
+                surveyJson = obs.survey?.let { codec.encodeToString(it) },
                 id = obs.id,
                 parcelleId = obs.parcelleId,
                 observerName = obs.observerName,

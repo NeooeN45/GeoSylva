@@ -19,7 +19,6 @@
     <string name="fc_plot_parameters">Paramètres</string>
     <string name="fc_plot_distribution">Répartition</string>
     <string name="fc_plot_list">Liste des placettes</string>
-    <string name="fc_plot_count">%1$d placettes</string>
     <string name="fc_planned">Planifiées</string>
     <string name="fc_planned_single">Planifiée</string>
     <string name="fc_target_area">Surface cible</string>

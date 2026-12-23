@@ -97,6 +97,8 @@ object StationPdfExporter {
         obs: StationObservation,
         parcelleNom: String = ""
     ) {
+        require(!obs.surveyUnreadable)
+        if (obs.survey != null) return exportStationSurvey(context,uri,obs,parcelleNom)
         val result = StationDiagnosticEngine.diagnose(obs)
         val doc = PdfDocument()
         try {

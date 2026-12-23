@@ -10,6 +10,14 @@ interface PlacetteDao {
     @Query("SELECT * FROM placettes WHERE parcelleOwnerId = :parcelleId AND deletedAt IS NULL ORDER BY placetteId ASC")
     fun getPlacettesByParcelle(parcelleId: String): Flow<List<PlacetteEntity>>
 
+    @Query("SELECT * FROM placettes WHERE deletedAt IS NULL")
+    fun observeLivePlots(): Flow<List<PlacetteEntity>>
+
+    // Inclure les suppressions logiques pour ne pas réutiliser un numéro de terrain.
+    @Query("""SELECT name FROM placettes WHERE parcelleOwnerId = :parcelleId
+        AND name IS NOT NULL AND (type IS NULL OR type != 'ENTIRE_PARCEL')""")
+    suspend fun plotNamesForNumbering(parcelleId: String): List<String>
+
     @Query("SELECT * FROM placettes WHERE deletedAt IS NULL ORDER BY placetteId ASC")
     suspend fun getAllPlacettesNow(): List<PlacetteEntity>
 

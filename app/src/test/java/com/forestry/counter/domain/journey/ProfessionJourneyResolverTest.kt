@@ -7,8 +7,10 @@ import org.junit.Test
 
 class ProfessionJourneyResolverTest {
     @Test
-    fun `the twelve current codes resolve without changing persisted values`() {
+    fun `les codes actuels et historiques conservent leur identite`() {
         val expected = mapOf(
+            "technicien_public" to ProfessionProfile.PUBLIC_TECHNICIAN,
+            "technicien_prive" to ProfessionProfile.PRIVATE_TECHNICIAN,
             "forestier_onf" to ProfessionProfile.ONF,
             "forestier_cnpf" to ProfessionProfile.CNPF,
             "forestier_ddt" to ProfessionProfile.DDT,
@@ -25,6 +27,21 @@ class ProfessionJourneyResolverTest {
         expected.forEach { (code, profile) ->
             assertEquals(code, profile, ProfessionJourneyResolver.resolve(code))
             assertEquals(code, ProfessionJourneyResolver.resolve(code).code)
+        }
+    }
+
+    @Test
+    fun `les deux secteurs gardent les outils de gestion et les memes controles`() {
+        fun acces(code: String) = NavigationFeaturePolicy.evaluate(
+            code, JourneyFeature.entries.toSet(), nowEpochSeconds = 1L,
+        )
+        val historique = acces("technicien_forestier")
+        listOf("technicien_public", "technicien_prive").forEach { code ->
+            val resultat = acces(code)
+            assertEquals(ProfessionJourney.MANAGEMENT, resultat.profile.journey)
+            assertEquals(historique.copy(profile = resultat.profile), resultat)
+            assertFalse(resultat.allows(JourneyFeature.MISSIONS))
+            assertFalse(resultat.allows(JourneyFeature.WORKSITES))
         }
     }
 

@@ -4,60 +4,19 @@ package com.forestry.counter.domain.model
 object IbpCriterionData {
     const val REFERENCE_VERSION = "IBP FR v3.2"
     const val REFERENCE_DATE = "2026-02-02"
-    const val REFERENCE_URL = "https://www.cnpf.fr/sites/socle/files/2026-02/IBP%20FR%20v3.2%20260202.pdf"
+    const val REFERENCE_URL = IbpCnpf.FICHE
 
 
     // ── A – Essences autochtones ─────────────────────────────────────
-    val speciesGenres: List<String> = listOf(
-        "Alisier / Cormier / Sorbier (Sorbus)",
-        "Arbousier (Arbutus)",
-        "Aulne (Alnus)",
-        "Bouleau (Betula)",
-        "Charme / Charme houblon (Carpinus / Ostrya)",
-        "Châtaignier (Castanea)",
-        "Chêne à feuilles caduques (pédonculé, sessile, pubescent…)",
-        "Chêne à feuilles persistantes (yeuse, liège…)",
-        "Épicéa (Picea)",
-        "Érable (Acer)",
-        "Frêne (Fraxinus)",
-        "Genévrier thurifère (Juniperus thurifera)",
-        "Hêtre (Fagus)",
-        "If (Taxus)",
-        "Merisier / Cerisier à grappes (Prunus avium/padus)",
-        "Mélèze (Larix)",
-        "Micocoulier (Celtis)",
-        "Noyer commun (Juglans regia)",
-        "Orme (Ulmus)",
-        "Peuplier / Tremble (Populus)",
-        "Pin (Pinus)",
-        "Poirier / Pommier (Pyrus / Malus)",
-        "Sapin (Abies)",
-        "Saule (Salix)",
-        "Tilleul (Tilia)"
-    )
+    val speciesGenres = GenresIbp.courants.map { (id,nom) -> "$nom ($id)" }
 
-    /** Auto-compute score A from selected genres count and growth conditions. */
-    fun scoreA(selectedGenres: List<String>, conditions: IbpGrowthConditions): Int {
-        val n = selectedGenres.size
-        return when (conditions) {
-            IbpGrowthConditions.SUBALPINE -> when {
-                n == 0 -> 0
-                n == 1 -> 1
-                n == 2 -> 2
-                else -> 5
-            }
-            else -> when {
-                n <= 1 -> 0
-                n == 2 -> 1
-                n <= 4 -> 2
-                else -> 5
-            }
-        }
-    }
+    // Compatibilité des anciens appels. La saisie V2 requiert une classe de couvert explicite.
+    fun scoreA(selectedGenres: List<String>, conditions: IbpGrowthConditions): Int =
+        IbpCnpf.a(selectedGenres.distinct().size, 50.0, if (conditions == IbpGrowthConditions.SUBALPINE) 3 else 1)
 
     // ── B – Structure verticale ──────────────────────────────────────
     val strataLayers: List<String> = listOf(
-        "Herbacée et semi-ligneuse (< 0,5 m)",
+        "Herbacée et semi-ligneuse",
         "Ligneux très bas (< 1,5 m)",
         "Ligneux bas (1,5 à 7 m)",
         "Ligneux intermédiaire (7 à 18 m, cas 1)",
@@ -65,12 +24,7 @@ object IbpCriterionData {
     )
 
     /** Auto-compute score B from number of strata present. */
-    fun scoreB(selectedStrata: List<String>): Int = when (selectedStrata.size) {
-        0, 1 -> 0
-        2 -> 1
-        3, 4 -> 2
-        else -> 5
-    }
+    fun scoreB(selectedStrata: List<String>): Int = IbpCnpf.b(selectedStrata.distinct().size)
 
     // ── C – Bois morts sur pied ──────────────────────────────────────
     val deadwoodStandingGuide: List<String> = listOf(
@@ -83,14 +37,14 @@ object IbpCriterionData {
     val deadwoodGroundGuide: List<String> = listOf(
         "BMg (grosse dim.) : D > 37,5 cm — seuil 3/ha → 5 pts, 1/ha → 2 pts",
         "BMm (dim. moy.) : 17,5 < D < 37,5 cm — total BMm+BMg ≥ 1/ha → 1 pt si BMg < 1/ha",
-        "Compter troncs au sol, souches < 1 m, parties couchées > 45°"
+        "Compter troncs au sol, parties couchées > 45°"
     )
 
     // ── E – Très gros bois vivants ───────────────────────────────────
     val bigTreesGuide: List<String> = listOf(
         "TGB (très gros bois) : D > 67,5 cm — seuil 5/ha → 5 pts, 1/ha → 2 pts",
         "GB (gros bois) : 47,5 < D < 67,5 cm — total GB+TGB ≥ 1/ha → 1 pt si TGB < 1/ha",
-        "Sur stations très peu fertiles : réduire seuils de 20 cm (D > 47,5 pour TGB)"
+        "Sur stations très peu fertiles : D > 37,5 cm pour les TGB"
     )
 
     // ── F – Dendromicrohabitats (dmh) ────────────────────────────────
@@ -122,7 +76,7 @@ object IbpCriterionData {
 
     // ── H – Continuité temporelle ────────────────────────────────────
     val forestContinuityOptions: List<String> = listOf(
-        "0 pt – Forêt récente : terrain entièrement défriché puis reboisé (après 1950)",
+        "0 pt – Forêt récente : terrain entièrement défriché puis reboisé (depuis le milieu du XIXe siècle)",
         "2 pts – État boisé partiellement continu : défrichement local, reboisement partiel",
         "5 pts – Forêt ancienne : état boisé continu depuis au moins le XIXe siècle (carte d'état-major)"
     )
@@ -134,20 +88,16 @@ object IbpCriterionData {
         "Rivière, fleuve, estuaire ou delta (> 8 m de large)",
         "Bras mort ou méandre abandonné",
         "Mer ou océan (en bordure de peuplement)",
-        "Lac ou plan d'eau profond (> 2 m)",
-        "Étang, lagune ou plan d'eau peu profond (≤ 2 m)",
-        "Mare ou autre petit point d'eau (< 100 m²)",
+        "Lac ou plan d'eau profond (> 3 m)",
+        "Étang, lagune ou plan d'eau peu profond (≤ 3 m)",
+        "Mare ou petit point d’eau · 5 000 m² et 2 m de profondeur au maximum, fond éclairé",
         "Tourbière, bas-marais ou lande humide",
         "Zone marécageuse, aulnaie ou saulaie marécageuse",
-        "Source ou suintement permanent"
+        "Source ou suintement"
     )
 
     /** Auto-compute score I/J from count of selected types. */
-    fun scoreIJ(selectedTypes: List<String>): Int = when (selectedTypes.size) {
-        0 -> 0
-        1 -> 2
-        else -> 5
-    }
+    fun scoreIJ(selectedTypes: List<String>): Int = IbpCnpf.ij(selectedTypes.distinct().size)
 
     // ── J – Milieux rocheux ──────────────────────────────────────────
     val rockyTypes: List<String> = listOf(
@@ -161,7 +111,7 @@ object IbpCriterionData {
         "Chaos de gros blocs (> 2 m de Ø)",
         "Gros blocs épars (> 20 cm) ou affleurements rocheux divers",
         "Banc de galets (hors lit mineur actif)",
-        "Dépôt de sables fins peu végétalisé (alluvions, dune)",
+        "Dépôt de sédiments fins peu végétalisé (alluvions, dune)",
         "Berge verticale meuble ou paroi de matériau meuble peu végétalisée"
     )
 
@@ -230,11 +180,7 @@ object IbpCriterionData {
     fun scoreGFromPct(
         pct: Float,
         conditions: IbpGrowthConditions = IbpGrowthConditions.LOWLAND
-    ): Int = when {
-        pct in 1f..5f -> 5
-        pct > 0f      -> if (conditions == IbpGrowthConditions.SUBALPINE) 5 else 2
-        else          -> 0
-    }
+    ): Int = IbpCnpf.g(pct.toDouble(), if (conditions == IbpGrowthConditions.SUBALPINE) 3 else 1)
 
     // ── Detailed field protocols (IBP v3.2) ─────────────────────────
 
@@ -242,7 +188,8 @@ object IbpCriterionData {
         "Compter les genres autochtones : arbre vivant de hauteur > 50 cm ou arbre mort.",
         "Un seul genre par espèce : Quercus pedonculé = Quercus sessile = 1 genre « Chêne ».",
         "Cas 1, 2 et 4 : 0 pt = 0–1 genre | 1 pt = 2 | 2 pts = 3–4 | 5 pts = ≥ 5.",
-        "Cas 3 (subalpin) : 0 pt = 0 | 1 pt = 1 | 2 pts = 2 | 5 pts = ≥ 3.",
+        "Cas 3 et cas 2 dérogatoire : 0 pt = 0 | 1 pt = 1 | 2 pts = 2 | 5 pts = ≥ 3.",
+        "Couvert autochtone inférieur à 50 % : au plus deux points.",
         "Attention : espèces introduites (Douglas, Mélèze du Japon…) ne comptent PAS."
     )
 
@@ -302,7 +249,7 @@ object IbpCriterionData {
         "Outil de référence : carte d'état-major (vers 1866) via Géoportail.",
         "Forêt ancienne = état boisé continu depuis au moins le XIXe siècle → 5 pts.",
         "Indices terrain d'ancienneté : sol grumeleux, géophytes vernaux, lierre épais, hêtraie-chênaie dense.",
-        "Défrichement local partiel = 2 pts | entièrement défriché après 1950 = 0 pt."
+        "Défrichement local partiel = 2 pts | entièrement défriché depuis le milieu du XIXe siècle = 0 pt."
     )
 
     val protocolI: List<String> = listOf(

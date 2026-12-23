@@ -9,6 +9,7 @@ import com.forestry.counter.data.service.MetadataService
 import com.forestry.counter.data.sync.hierarchy.BusinessReadAccess
 import com.forestry.counter.domain.model.Foret
 import com.forestry.counter.domain.repository.ForetRepository
+import com.forestry.counter.domain.repository.CheckedForestWrites
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 
@@ -19,7 +20,7 @@ class ForetRepositoryImpl(
     private val operationDao: ParcelSyncOperationDao,
     private val mutationGuardFactory: ((String?) -> (() -> Boolean))? = null,
     private val readAccess: BusinessReadAccess? = null,
-) : ForetRepository {
+) : ForetRepository, CheckedForestWrites {
     override fun getAll(): Flow<List<Foret>> {
         val source = dao.getAll().map { list -> list.map { it.toDomain() } }
         val policy = readAccess ?: return source
@@ -38,27 +39,40 @@ class ForetRepositoryImpl(
         val defaults = metadataService.enrichForCreate(foret)
         dao.insert(defaults.copy(auteur = actor ?: "anonymous", source = foret.source ?: defaults.source).toEntity())
     }
-    override suspend fun update(foret: Foret) = mutate(foret.foretId) { actor ->
-        check(dao.getById(foret.foretId) != null) { "FOREST_NOT_AVAILABLE" }
-        dao.update(metadataService.enrichForUpdate(foret, baseVersion = foret.version).copy(auteur = actor ?: "anonymous").toEntity())
+    override suspend fun update(foret: Foret) = updateChecked(foret) { true }
+    override suspend fun updateChecked(foret: Foret, stillCurrent: () -> Boolean) = mutate(foret.foretId, stillCurrent) { actor ->
+        val previous = checkNotNull(dao.getById(foret.foretId)) { "FOREST_NOT_AVAILABLE" }
+        check(previous.version == foret.version) { "FOREST_VERSION_CONFLICT" }
+        val next = metadataService.enrichForUpdate(foret, baseVersion = previous.version)
+            .copy(auteur = actor ?: "anonymous", updatedAt = System.currentTimeMillis())
+        // Ces deux valeurs de persistance ne font pas partie du formulaire ni du modèle métier.
+        dao.update(next.toEntity().copy(uuid = previous.uuid, provenance = previous.provenance))
     }
-    override suspend fun deleteById(id: String) = mutate(id) {
-        check(dao.getById(id) != null) { "FOREST_NOT_AVAILABLE" }
+    override suspend fun deleteById(id: String) = delete(id, null) { true }
+    override suspend fun deleteChecked(id: String, expectedVersion: Int, stillCurrent: () -> Boolean) =
+        delete(id, expectedVersion, stillCurrent)
+
+    private suspend fun delete(id: String, expectedVersion: Int?, stillCurrent: () -> Boolean) = mutate(id, stillCurrent) {
+        val entity = checkNotNull(dao.getById(id)) { "FOREST_NOT_AVAILABLE" }
+        check(expectedVersion == null || entity.version == expectedVersion) { "FOREST_VERSION_CONFLICT" }
         check(dao.countActiveSessionsForForest(id) == 0) { "MARTELAGE_ACTIVE_FOREST_DELETE_REFUSED" }
         dao.deleteById(id, System.currentTimeMillis())
     }
 
-    private suspend fun mutate(id: String, write: suspend (String?) -> Unit) {
+    private suspend fun mutate(id: String, formCurrent: () -> Boolean = { true }, write: suspend (String?) -> Unit) {
         val actor = metadataService.currentAccountId()
         val current = mutationGuardFactory?.invoke(actor) ?: { metadataService.currentAccountId() == actor }
         operationDao.runJournalTransaction {
-            check(current()) { "MUTATION_SESSION_CHANGED" }
-            val accounts = (syncDao.getHierarchyAccountsForForest(id) + syncDao.getLegacyAccountsForForest(id)).distinct()
+            check(current() && formCurrent()) { "MUTATION_SESSION_CHANGED" }
+            // Même périmètre que la lecture, y compris les opérations en attente et les anciens liens.
+            val accounts = syncDao.getBusinessReadOwners().asSequence()
+                .filter { it.scope == "FOREST" && it.objectId == id }
+                .map { it.accountId }.distinct().toList()
             check(accounts.size <= 1 && (accounts.isEmpty() || actor != null && accounts.single() == actor)) {
                 "FOREST_LINKED_TO_ANOTHER_ACCOUNT"
             }
             write(actor)
-            check(current()) { "MUTATION_SESSION_CHANGED" }
+            check(current() && formCurrent()) { "MUTATION_SESSION_CHANGED" }
         }
     }
 }

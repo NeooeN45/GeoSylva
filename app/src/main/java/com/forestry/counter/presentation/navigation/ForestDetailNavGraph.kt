@@ -79,14 +79,20 @@ fun NavGraphBuilder.forestDetailNavGraph(
         })
         ForestDetailScreen(
             viewModel = viewModel,
+            app = app,
             onNavigateBack = { navController.popBackStack() },
-            onNavigateToParcelles = { parcelleId ->
-                navController.navigate(Screen.Placettes.createRoute(parcelleId))
+            onDeleted = {
+                if (!navController.popBackStack(Screen.ForestManagement.route, inclusive = true)) {
+                    navController.popBackStack()
+                }
             },
-            onCreateParcelle = { foretId ->
-                navController.navigate(Screen.CreateParcelle.createRoute(foretId))
+            navigate = { navController.navigate(it) },
+            navigateToTab = { route ->
+                navController.navigate(route) {
+                    popUpTo(navController.graph.startDestinationId) { inclusive = false }
+                    launchSingleTop = true
+                }
             },
-            onEditForet = { /* TODO Lot 2 : edit wizard */ },
         )
     }
 
@@ -146,10 +152,11 @@ fun NavGraphBuilder.forestDetailNavGraph(
     ) { backStackEntry ->
         val parcelleId = backStackEntry.arguments?.getString("parcelleId") ?: return@composable
         val viewModel = viewModel<CreatePlacetteViewModel>(backStackEntry, factory = viewModelFactory {
-            initializer { CreatePlacetteViewModel(app.placetteRepository, parcelleId, app.parcelleRepository) }
+            initializer { CreatePlacetteViewModel(app.placetteRepository, parcelleId, app.parcelleRepository, forestRepository = app.foretRepository) }
         })
         CreatePlacetteWizard(
             viewModel = viewModel,
+            preferences = app.userPreferences,
             onNavigateBack = { navController.popBackStack() },
             onCreated = { navController.popBackStack() },
         )

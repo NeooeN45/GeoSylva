@@ -23,7 +23,6 @@ import androidx.compose.material.icons.filled.Description
 import androidx.compose.material.icons.filled.ExpandLess
 import androidx.compose.material.icons.filled.ExpandMore
 import androidx.compose.material.icons.filled.Info
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Checkbox
@@ -39,7 +38,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
@@ -58,7 +56,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.heading
@@ -112,6 +109,11 @@ import com.forestry.counter.domain.usecase.export.currentSynthesisVolumeReasons
 import com.forestry.counter.domain.usecase.export.synthesisEngineDescriptionResource
 import com.forestry.counter.presentation.components.labelResource
 import com.forestry.counter.presentation.components.visualTone
+import com.quintessences.geosylva.cartography.ui.dialog.GeoContextDialog
+import com.quintessences.geosylva.cartography.ui.dialog.GeoDialogConfirmButton
+import com.quintessences.geosylva.cartography.ui.dialog.GeoDialogDismissButton
+import com.quintessences.geosylva.cartography.ui.dialog.GeoDialogKind
+import com.quintessences.geosylva.cartography.ui.dialog.GeoDialogNotice
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -171,6 +173,7 @@ fun MartelageScreen(
     initialSessionId: String? = null,
     businessReadAccess: BusinessReadAccess? = null,
     forestRepository: ForetRepository? = null,
+    fieldRepository: com.forestry.counter.domain.repository.FieldRepository? = null,
     onNavigateBack: () -> Unit,
 ) {
     val context = LocalContext.current
@@ -415,7 +418,7 @@ fun MartelageScreen(
                 val parcelLabel = if (parcel.name.all(Char::isDigit)) stringResource(R.string.diag_scope_parcel_number, parcel.name) else parcel.name
                 if (workspace && family != null && businessReadAccess != null) {
                     SurveyWorkspace(family, requireNotNull(state.accessSnapshot), businessReadAccess) {
-                        TimberWorkspace(state, family, businessReadAccess, forestRepository,
+                        TimberWorkspace(state, family, businessReadAccess, forestRepository, fieldRepository,
                             stringResource(purpose?.labelResource ?: R.string.synthesis_observations),
                             vm, busy, scroll, { showExport = true }, { confirmedExport = it }, ::printTimber, onNavigateBack) { page ->
                             val report = requireNotNull(state.report)
@@ -510,26 +513,36 @@ fun MartelageScreen(
             Spacer(Modifier.height(18.dp))
         }
     }
-    if (showSources && state.report != null) ModalBottomSheet(onDismissRequest = { showSources = false }) {
-        val maxHeight = LocalConfiguration.current.screenHeightDp.dp * 0.8f
-        Column(Modifier.fillMaxWidth().heightIn(max = maxHeight).verticalScroll(rememberScrollState())
-            .padding(horizontal = 20.dp, vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
-            Text(stringResource(R.string.synthesis_sources), style = MaterialTheme.typography.headlineSmall)
-            SourcesSummary(state, archiveSuccess)
-            Spacer(Modifier.height(16.dp))
-        }
-    }
+    if (showSources && state.report != null) GeoContextDialog(
+        kind = GeoDialogKind.INFO,
+        onDismissRequest = { showSources = false },
+        title = { Text(stringResource(R.string.synthesis_sources)) },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
+                SourcesSummary(state, archiveSuccess)
+            }
+        },
+        confirmButton = {
+            GeoDialogConfirmButton(onClick = { showSources = false }) { Text(stringResource(R.string.diag_compris)) }
+        },
+    )
     if (showHeightHelp && state.report != null) HeightProtocolHelpDialog(
         recordedHeightCount = state.report.measuredHeightCount,
         observationCount = state.report.observationCount,
         onDismiss = { showHeightHelp = false },
     )
-    if (closeConfirmation) AlertDialog(onDismissRequest = { if (!busy) closeConfirmation = false },
-        title = { Text(stringResource(R.string.synthesis_close_title)) }, text = { Text(stringResource(
-            if (state.session?.placetteId != null) R.string.synthesis_plot_scope_close else R.string.synthesis_close_body) +
-            if (workspace) "\n\n" + stringResource(R.string.wood_end) else "") },
-        confirmButton = { TextButton(enabled = !busy, onClick = { closeConfirmation = false; vm.closeSelectedSession() }) { Text(stringResource(R.string.synthesis_close_confirm)) } },
-        dismissButton = { TextButton(onClick = { closeConfirmation = false }) { Text(stringResource(R.string.cancel)) } })
+    if (closeConfirmation) GeoContextDialog(
+        kind = GeoDialogKind.SENSITIVE,
+        onDismissRequest = { if (!busy) closeConfirmation = false },
+        title = { Text(stringResource(R.string.synthesis_close_title)) }, text = {
+            GeoDialogNotice(sensitive = true) {
+                Text(stringResource(
+                    if (state.session?.placetteId != null) R.string.synthesis_plot_scope_close else R.string.synthesis_close_body) +
+                    if (workspace) "\n\n" + stringResource(R.string.wood_end) else "")
+            }
+        },
+        confirmButton = { GeoDialogConfirmButton(enabled = !busy, onClick = { closeConfirmation = false; vm.closeSelectedSession() }) { Text(stringResource(R.string.synthesis_close_confirm)) } },
+        dismissButton = { GeoDialogDismissButton(onClick = { closeConfirmation = false }) { Text(stringResource(R.string.cancel)) } })
     if (heightDialog) ClassHeightDialog(state, onSave = { code, diam, value -> vm.setClassHeight(code, diam, value); heightDialog = false }, onDismiss = { heightDialog = false })
     // Keep the exact captured input and permission across the form and Android document picker.
     val capturedSpecialized = specializedDialog?.takeIf { it.guard.isCurrent() }
@@ -719,7 +732,10 @@ private fun ClassTariffDialog(state: SynthesisUiState, apply: (SchaefferSeries, 
     var number by remember { mutableStateOf(previous?.number?.toString().orEmpty()) }
     val n = number.toIntOrNull()?.takeIf { it in 1..20 }
     var accepted by remember(series, number) { mutableStateOf(false) }
-    AlertDialog(onDismissRequest = dismiss, title = { Text(stringResource(R.string.class_volume_method)) }, text = {
+    GeoContextDialog(
+        kind = GeoDialogKind.EDIT,
+        bodyOwnsScroll = true,
+        onDismissRequest = dismiss, title = { Text(stringResource(R.string.class_volume_method)) }, text = {
         Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Text(stringResource(R.string.class_volume_domain))
             val choices = listOf(SchaefferSeries.RAPID.name to stringResource(R.string.class_volume_rapid),
@@ -737,10 +753,10 @@ private fun ClassTariffDialog(state: SynthesisUiState, apply: (SchaefferSeries, 
             }
         }
     }, confirmButton = {
-        TextButton(enabled = accepted && n != null && series != null, onClick = {
+        GeoDialogConfirmButton(enabled = accepted && n != null && series != null, onClick = {
             if (accepted && n != null) series?.let { apply(it, n) }
         }) { Text(stringResource(R.string.class_volume_confirm)) }
-    }, dismissButton = { TextButton(onClick = dismiss) { Text(stringResource(R.string.class_volume_cancel)) } })
+    }, dismissButton = { GeoDialogDismissButton(onClick = dismiss) { Text(stringResource(R.string.class_volume_cancel)) } })
 }
 
 @Composable
@@ -866,7 +882,9 @@ private fun ClassHeightDialog(state: SynthesisUiState, onSave: (String, Int, Dou
     var selected by remember { mutableStateOf(groups.firstOrNull()) }
     var height by remember(selected) { mutableStateOf("") }
     val parsed = height.trim().replace(',', '.').toDoubleOrNull()?.takeIf { it.isFinite() && it > 0.0 }
-    AlertDialog(onDismissRequest = onDismiss,
+    GeoContextDialog(
+        kind = GeoDialogKind.EDIT,
+        onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.synthesis_height_modes)) },
         text = { Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Text(stringResource(R.string.synthesis_height_mode_hint))
@@ -877,8 +895,8 @@ private fun ClassHeightDialog(state: SynthesisUiState, onSave: (String, Int, Dou
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal), singleLine = true,
                 isError = height.isNotBlank() && parsed == null, modifier = Modifier.fillMaxWidth())
         } },
-        confirmButton = { TextButton(enabled = parsed != null && selected != null, onClick = { selected?.let { onSave(it.first, it.second, parsed!!) } }) { Text(stringResource(R.string.synthesis_height_save)) } },
-        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } })
+        confirmButton = { GeoDialogConfirmButton(enabled = parsed != null && selected != null, onClick = { selected?.let { onSave(it.first, it.second, parsed!!) } }) { Text(stringResource(R.string.synthesis_height_save)) } },
+        dismissButton = { GeoDialogDismissButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } })
 }
 
 @Composable

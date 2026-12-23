@@ -31,6 +31,10 @@ import androidx.compose.ui.window.Dialog
 import androidx.core.content.FileProvider
 import com.forestry.counter.R
 import com.forestry.counter.domain.model.station.DiagnosticPhoto
+import com.quintessences.geosylva.cartography.ui.dialog.GeoContextDialog
+import com.quintessences.geosylva.cartography.ui.dialog.GeoDialogConfirmButton
+import com.quintessences.geosylva.cartography.ui.dialog.GeoDialogDismissButton
+import com.quintessences.geosylva.cartography.ui.dialog.GeoDialogKind
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import android.graphics.Bitmap
@@ -401,7 +405,8 @@ private fun EmptyPhotoPlaceholder(onClick: () -> Unit) {
 
 @Composable
 private fun PhotoSourceDialog(onCamera: () -> Unit, onGallery: () -> Unit, onDismiss: () -> Unit) {
-    AlertDialog(
+    GeoContextDialog(
+        kind = GeoDialogKind.EDIT,
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.photo_add_title), fontWeight = FontWeight.Bold) },
         text = {
@@ -419,7 +424,7 @@ private fun PhotoSourceDialog(onCamera: () -> Unit, onGallery: () -> Unit, onDis
             }
         },
         confirmButton = {},
-        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } }
+        dismissButton = { GeoDialogDismissButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } }
     )
 }
 
@@ -439,7 +444,8 @@ private fun PhotoEditDialog(
         )
     }
 
-    AlertDialog(
+    GeoContextDialog(
+        kind = GeoDialogKind.EDIT,
         onDismissRequest = onDismiss,
         title = { Text(if (initial == null) stringResource(R.string.station_photo_new) else stringResource(R.string.station_photo_edit), fontWeight = FontWeight.Bold) },
         text = {
@@ -479,12 +485,11 @@ private fun PhotoEditDialog(
             }
         },
         confirmButton = {
-            Button(
-                onClick = { onConfirm(legend, selectedCategory.label) },
-                colors = ButtonDefaults.buttonColors(containerColor = StationDiagColors.forestGreen)
+            GeoDialogConfirmButton(
+                onClick = { onConfirm(legend, selectedCategory.label) }
             ) { Text(stringResource(R.string.validate)) }
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } }
+        dismissButton = { GeoDialogDismissButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } }
     )
 }
 

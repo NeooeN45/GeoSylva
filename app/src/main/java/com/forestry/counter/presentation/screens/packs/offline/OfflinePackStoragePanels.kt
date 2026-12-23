@@ -16,8 +16,6 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.pluralStringResource
@@ -26,6 +24,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.forestry.counter.R
+import com.quintessences.geosylva.cartography.ui.dialog.*
 import com.forestry.counter.data.local.entity.OfflineMapPackEntity
 import com.forestry.counter.data.packs.offline.OfflinePackRemoval
 import com.forestry.counter.data.packs.offline.OfflinePackStatus
@@ -139,8 +138,7 @@ fun OfflinePackStoragePanel(
 private fun removable(row: OfflineMapPackEntity, running: Set<String>) = !row.selectedVersion && row.id !in running &&
     row.status !in setOf(OfflinePackStatus.DOWNLOADING.name, OfflinePackStatus.VERIFYING.name)
 
-/** Exact reviewed registry identities; native shared resources and business data are never promised as reclaimed. */
-@OptIn(ExperimentalMaterial3Api::class)
+/** Ne promettre de libérer ni les ressources natives partagées ni les données métier. */
 @Composable
 internal fun OfflinePackRemovalSheet(
     removals: List<OfflinePackRemoval>,
@@ -149,9 +147,13 @@ internal fun OfflinePackRemovalSheet(
     onDismiss: () -> Unit,
 ) {
     val reviewed = removals.map { removal -> packs.firstOrNull { it.id == removal.id } }
-    OfflinePackConfirmationSheet(onDismiss, "offline_removal_confirmation_sheet") {
-            Column(Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                Text(pluralStringResource(R.plurals.offline_remove_selected_count, removals.size, removals.size), style = MaterialTheme.typography.headlineSmall)
+    GeoContextDialog(
+        kind = GeoDialogKind.SENSITIVE,
+        modifier = Modifier.testTag("offline_removal_confirmation_sheet"),
+        onDismissRequest = onDismiss,
+        title = { Text(pluralStringResource(R.plurals.offline_remove_selected_count, removals.size, removals.size)) },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 reviewed.forEach { row ->
                     Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
                         Text(row?.name ?: stringResource(R.string.offline_removal_missing_content), style = MaterialTheme.typography.titleMedium)
@@ -161,21 +163,25 @@ internal fun OfflinePackRemovalSheet(
                     HorizontalDivider()
                 }
                 Text(stringResource(R.string.offline_storage_gain_unknown), style = MaterialTheme.typography.bodySmall)
-                Text(stringResource(R.string.offline_removal_coverage_warning), style = MaterialTheme.typography.bodySmall)
+                GeoDialogNotice(sensitive = true) { Text(stringResource(R.string.offline_removal_coverage_warning)) }
                 if (packs.any { it.selectedVersion && removals.none { removal -> removal.id == it.id } }) {
                     PreservationLine(stringResource(R.string.offline_removal_preserved_active))
                 }
                 PreservationLine(stringResource(R.string.offline_removal_preserved_business))
             }
-            Button(onConfirm, enabled = reviewed.all { it != null }, modifier = Modifier.fillMaxWidth().padding(top = 10.dp)
-                .heightIn(min = 48.dp).testTag("offline_removal_confirm"),
-                colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFA64327), contentColor = Color.White)) {
-                Text(stringResource(R.string.offline_remove_from_phone))
-            }
-            TextButton(onDismiss, Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("offline_removal_cancel")) {
+        },
+        dismissButton = {
+            GeoDialogDismissButton(onDismiss, Modifier.testTag("offline_removal_cancel")) {
                 Text(stringResource(R.string.offline_cancel))
             }
-    }
+        },
+        confirmButton = {
+            GeoDialogConfirmButton(onConfirm, enabled = reviewed.all { it != null },
+                modifier = Modifier.testTag("offline_removal_confirm")) {
+                Text(stringResource(R.string.offline_remove_from_phone))
+            }
+        },
+    )
 }
 
 @Composable

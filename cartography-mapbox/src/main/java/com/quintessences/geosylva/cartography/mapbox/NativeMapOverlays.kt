@@ -23,6 +23,17 @@ import kotlin.math.ceil
 internal const val OVERLAY_LAYER_PROPERTY = "gs_layer_id"
 internal const val OVERLAY_FEATURE_PROPERTY = "gs_feature_id"
 
+/** Un même tireté peut appartenir au fond et au tracé de travail. */
+internal data class GroupeDeTraits(val premierPlan: Boolean, val tirets: List<Double>) {
+    val cle = (if (premierPlan) "prioritaire/" else "") + tirets.joinToString(",")
+}
+
+private fun MapOverlayStyle.groupe() = GroupeDeTraits(foreground,lineDashArray)
+
+internal fun groupesDeTraits(scene: MapOverlayScene): List<GroupeDeTraits> =
+    scene.features.map { it.style.groupe() }.distinct()
+        .sortedWith(compareBy<GroupeDeTraits> { it.premierPlan }.thenBy { it.cle })
+
 /** No business attributes are published to the SDK other than display and opaque selection IDs. */
 internal fun overlayFeatureCollection(scene: MapOverlayScene, labelImages: Map<MapFeatureKey, String> = emptyMap(),
     pinImages: Map<MapFeatureKey, String> = emptyMap(), patternImages: Map<MapFeatureKey, String> = emptyMap(),
@@ -35,7 +46,11 @@ internal fun overlayFeatureCollection(scene: MapOverlayScene, labelImages: Map<M
             dataId?.let { addStringProperty(MAP_OVERLAY_DATA_ID_PROPERTY,it) }
             item.label?.takeIf { it.isNotBlank() }?.take(96)?.let { addStringProperty(MAP_OVERLAY_LABEL_PROPERTY,it) }
             addBooleanProperty("gs_selectable", item.selectable)
-            addNumberProperty("gs_label_priority", if (item.key == scene.selectedKey) 0 else 1)
+            addNumberProperty("gs_label_priority", when {
+                item.key == scene.selectedKey -> 0
+                item.style.foreground -> 1
+                else -> 2
+            })
             addStringProperty("gs_color", item.style.colorHex)
             addNumberProperty("gs_width", item.style.lineWidth + if (item.key == scene.selectedKey) 2.0 else 0.0)
             addNumberProperty("gs_radius", item.style.pointRadius +
@@ -50,7 +65,7 @@ internal fun overlayFeatureCollection(scene: MapOverlayScene, labelImages: Map<M
             addNumberProperty("gs_opacity", item.style.opacity)
             addNumberProperty("gs_fill_opacity", item.style.fillOpacity * item.style.opacity)
             addStringProperty("gs_point_symbol", item.style.pointSymbol.name)
-            addStringProperty("gs_dash", item.style.lineDashArray.joinToString(","))
+            addStringProperty("gs_dash", item.style.groupe().cle)
             val labelPlacement = pointLabelPlacement(item.style,item.key == scene.selectedKey,pinImages.containsKey(item.key),renderDensity)
             addStringProperty("gs_label_point_anchor",labelPlacement.anchor)
             addProperty("gs_label_point_offset",JsonArray().apply { add(0.0); add(labelPlacement.offsetY) })
@@ -90,7 +105,7 @@ internal class NativeMapOverlays {
     private val labelImages = LinkedHashMap<LabelKey, ImageAsset>(16, 0.75f, true)
     private var sourceInstalled = false
     private var imageSerial = 0L
-    private var layerPatterns: List<List<Double>>? = null
+    private var layerPatterns: List<GroupeDeTraits>? = null
     private var lastStatus: MapOverlayStatus? = null
     private val sourceAck = OverlaySourceAckGate()
     private var acknowledgedResult: MapOverlayStatus.Applied? = null
@@ -161,7 +176,7 @@ internal class NativeMapOverlays {
         try {
             val prioritized = imagePriority(scene)
             // A selected label gets its budget before every optional raster decoration.
-            prioritized.firstOrNull { it.key == scene.selectedKey }?.let(::prepareLabel)
+            prioritized.filter { it.key == scene.selectedKey || it.style.foreground }.forEach(::prepareLabel)
             prioritized.forEach { feature ->
                 if (needsPinSprite(feature)) {
                     // Identical dimensions/colour cannot reuse a sprite with a different interior glyph.
@@ -178,7 +193,7 @@ internal class NativeMapOverlays {
                     if (id == null) omittedPatterns++ else activePatterns[feature.key] = id
                 }
             }
-            prioritized.filterNot { it.key == scene.selectedKey }.forEach(::prepareLabel)
+            prioritized.filterNot { it.key == scene.selectedKey || it.style.foreground }.forEach(::prepareLabel)
         } catch (_: Exception) { return fail(style, MapOverlayFailure.LABEL) }
 
         val collection = try { overlayFeatureCollection(scene,activeImages,activePins,activePatterns,dataId,density) }
@@ -196,7 +211,7 @@ internal class NativeMapOverlays {
         } catch (_: Exception) { return fail(style, MapOverlayFailure.SOURCE) }
 
         try {
-            val patterns = scene.features.map { it.style.lineDashArray }.distinct().sortedBy { it.joinToString(",") }
+            val patterns = groupesDeTraits(scene)
             if (patterns != layerPatterns) {
                 // Retain IDs when native removal fails, so cleanup/retry never forgets an owned layer.
                 for (id in layers.asReversed().toList()) {
@@ -213,10 +228,11 @@ internal class NativeMapOverlays {
                     filter = expression("all",eq(expression("geometry-type"),Value("Polygon")),
                         eq(get("gs_fill_pattern"),Value(MapOverlayFillPattern.HATCH.name))))
                 // Dash arrays stay constant per layer rather than unsupported data-driven dash paint.
-                patterns.forEachIndexed { index, dash ->
+                patterns.forEachIndexed { index, groupe ->
+                    val dash = groupe.tirets
                     val geometry = expression("any", eq(expression("geometry-type"), Value("LineString")),
                         eq(expression("geometry-type"), Value("Polygon")))
-                    val filter = expression("all", eq(get("gs_dash"), Value(dash.joinToString(","))), geometry)
+                    val filter = expression("all", eq(get("gs_dash"), Value(groupe.cle)), geometry)
                     val layout = hashMapOf("line-cap" to Value("round"), "line-join" to Value("round"))
                     val casing = hashMapOf("line-color" to get("gs_stroke_color"), "line-width" to get("gs_casing_width"), "line-opacity" to get("gs_opacity"))
                     val paint = hashMapOf("line-color" to get("gs_color"), "line-width" to get("gs_width"), "line-opacity" to get("gs_opacity"))
@@ -450,11 +466,17 @@ private fun labelBitmap(layout: LabelLayout): Bitmap = with(layout) {
     Bitmap.createBitmap(width,height,Bitmap.Config.ARGB_8888).also { bitmap ->
         Canvas(bitmap).apply {
             if (badge != MapOverlayLabelBadge.PILL) {
-                val filled = badge == MapOverlayLabelBadge.FILLED_CIRCLE
+                val filled = badge != MapOverlayLabelBadge.CIRCLE
                 val cx = width / 2f; val cy = height / 2f
                 val radius = (minOf(width,height)-outlineWidth-1f).coerceAtLeast(0f)/2f
-                drawCircle(cx,cy,radius,Paint(Paint.ANTI_ALIAS_FLAG).apply { color = if (filled) outlineColor else Color.WHITE })
-                drawCircle(cx,cy,radius,Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                fun background(brush: Paint) {
+                    if (badge == MapOverlayLabelBadge.GRID_EDGE) {
+                        drawRoundRect(cx - radius, cy - radius, cx + radius, cy + radius,
+                            radius * .57f, radius * .57f, brush)
+                    } else drawCircle(cx, cy, radius, brush)
+                }
+                background(Paint(Paint.ANTI_ALIAS_FLAG).apply { color = if (filled) outlineColor else Color.WHITE })
+                background(Paint(Paint.ANTI_ALIAS_FLAG).apply {
                     color = if (filled) Color.WHITE else outlineColor
                     style = Paint.Style.STROKE
                     strokeWidth = outlineWidth

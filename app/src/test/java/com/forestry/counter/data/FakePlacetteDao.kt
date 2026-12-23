@@ -9,8 +9,12 @@ import kotlinx.coroutines.flow.flowOf
 class FakePlacetteDao : PlacetteDao {
     val data = mutableListOf<PlacetteEntity>()
 
+    override fun observeLivePlots() = flowOf(data.filter { it.deletedAt == null })
     override fun getPlacettesByParcelle(parcelleId: String): Flow<List<PlacetteEntity>> =
         flowOf(data.filter { it.parcelleOwnerId == parcelleId && it.deletedAt == null })
+    override suspend fun plotNamesForNumbering(parcelleId: String) = data.filter {
+        it.parcelleOwnerId == parcelleId && it.type != "ENTIRE_PARCEL"
+    }.mapNotNull { it.name }
     override fun getPlacetteByIdFlow(id: String): Flow<PlacetteEntity?> =
         flowOf(data.find { it.placetteId == id && it.deletedAt == null })
     override suspend fun getPlacetteById(id: String): PlacetteEntity? =

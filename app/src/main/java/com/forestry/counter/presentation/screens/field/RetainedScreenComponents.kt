@@ -12,6 +12,9 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.forestry.counter.R
+import com.quintessences.geosylva.cartography.ui.dialog.GeoContextDialog
+import com.quintessences.geosylva.cartography.ui.dialog.GeoDialogConfirmButton
+import com.quintessences.geosylva.cartography.ui.dialog.GeoDialogKind
 
 /** Shared presentation only: values and permissions are supplied by the existing hosts. */
 @Composable internal fun RetainedHelp(title: String, body: String, modifier: Modifier = Modifier) {
@@ -19,8 +22,10 @@ import com.forestry.counter.R
     IconButton({ open = true }, modifier.sizeIn(minWidth = 48.dp, minHeight = 48.dp)) {
         Icon(Icons.Outlined.Info, stringResource(R.string.retained_explain, title), Modifier.size(18.dp))
     }
-    if (open) AlertDialog(onDismissRequest = { open = false }, title = { Text(title) },
-        text = { Text(body) }, confirmButton = { TextButton({ open = false }) { Text(stringResource(R.string.retained_close)) } })
+    if (open) GeoContextDialog(
+        kind = GeoDialogKind.INFO,
+        onDismissRequest = { open = false }, title = { Text(title) },
+        text = { Text(body) }, confirmButton = { GeoDialogConfirmButton({ open = false }) { Text(stringResource(R.string.retained_close)) } })
 }
 
 @Composable internal fun RetainedHeading(title: String, help: String? = null) {

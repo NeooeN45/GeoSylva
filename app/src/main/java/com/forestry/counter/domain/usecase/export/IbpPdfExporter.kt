@@ -69,20 +69,20 @@ object IbpPdfExporter {
         val valuePaint = Paint().apply { color = Color.parseColor("#212121"); textSize = 11f; isFakeBoldText = true; isAntiAlias = true }
 
         canvas.drawText("ÉVALUATEUR", margin + 12f, y + 18f, labelPaint)
-        canvas.drawText(eval.evaluatorName.ifBlank { "—" }, margin + 12f, y + 34f, valuePaint)
+        canvas.drawText(court(eval.evaluatorName.ifBlank { "—" },valuePaint,175f), margin + 12f, y + 34f, valuePaint)
         canvas.drawText("DATE D'OBSERVATION", margin + 200f, y + 18f, labelPaint)
         canvas.drawText(dateFormat.format(Date(eval.observationDate)), margin + 200f, y + 34f, valuePaint)
         canvas.drawText("PLACETTE", margin + 360f, y + 18f, labelPaint)
         val displayName = placetteName.ifBlank { eval.placetteId.take(12) }
-        canvas.drawText(displayName, margin + 360f, y + 34f, valuePaint)
+        canvas.drawText(court(displayName,valuePaint,147f), margin + 360f, y + 34f, valuePaint)
         canvas.drawText("Page 1/2", margin + 360f, y + 50f, labelPaint)
 
         y += 80f
 
         // ── Score summary ────────────────────────────────────────
         val scoreTotal = eval.scoreTotal
-        val level = eval.levelColor()
-        val levelColor = ibpLevelColorInt(level)
+        val zone = eval.answers.zone
+        val levelColor = Color.parseColor("#15583A")
 
         val scoreBg = Paint().apply { color = levelColor; isAntiAlias = true; alpha = 30 }
         canvas.drawRoundRect(margin, y, w - margin, y + 90f, 8f, 8f, scoreBg)
@@ -103,20 +103,20 @@ object IbpPdfExporter {
         val levelBgPaint = Paint().apply { color = levelColor; isAntiAlias = true }
         canvas.drawRoundRect(margin + 140f, y + 22f, margin + 300f, y + 50f, 4f, 4f, levelBgPaint)
         val levelTextPaint = Paint().apply { color = Color.WHITE; textSize = 13f; isFakeBoldText = true; isAntiAlias = true }
-        canvas.drawText(ibpLevelLabel(level), margin + 148f, y + 41f, levelTextPaint)
+        canvas.drawText(if (eval.isComplete) "Somme indicative" else "Incomplet", margin + 148f, y + 41f, levelTextPaint)
 
         // Sub-scores
         val subLabelPaint = Paint().apply { color = Color.parseColor("#757575"); textSize = 9f; isAntiAlias = true }
         val subValPaint = Paint().apply { color = Color.parseColor("#212121"); textSize = 14f; isFakeBoldText = true; isAntiAlias = true }
         val aScore = eval.scoreA; val bScore = eval.scoreB
-        canvas.drawText("Groupe A (peuplement)", margin + 320f, y + 28f, subLabelPaint)
+        canvas.drawText("Peuplement A–G", margin + 320f, y + 28f, subLabelPaint)
         canvas.drawText("${if (aScore >= 0) aScore else "—"} / 35", margin + 320f, y + 46f, subValPaint)
-        canvas.drawText("Groupe B (contexte)", margin + 440f, y + 28f, subLabelPaint)
+        canvas.drawText("Contexte H–J", margin + 440f, y + 28f, subLabelPaint)
         canvas.drawText("${if (bScore >= 0) bScore else "—"} / 15", margin + 440f, y + 46f, subValPaint)
 
         // Interpretation
         val commentPaint = Paint().apply { color = Color.parseColor("#424242"); textSize = 10f; isAntiAlias = true }
-        canvas.drawText(ibpLevelCommentShort(level), margin + 24f, y + 82f, commentPaint)
+        canvas.drawText(if (zone == null) eval.answers.methodLabel else "Biodiversité potentielle · Peuplement " + IbpCnpf.classePeuplement(aScore).lowercase() + "  /  Contexte " + IbpCnpf.classeContexte(bScore).lowercase(), margin + 24f, y + 82f, commentPaint)
 
         y += 110f
 
@@ -131,31 +131,29 @@ object IbpPdfExporter {
 
         y += 24f
 
-        // ── Recommendations ───────────────────────────────────────
-        val recTitlePaint = Paint().apply { color = Color.parseColor("#2E7D32"); textSize = 12f; isFakeBoldText = true; isAntiAlias = true }
-        canvas.drawText("Recommandations de gestion", margin, y, recTitlePaint)
-        y += 14f
-
         val recPaint = Paint().apply { color = Color.parseColor("#424242"); textSize = 10f; isAntiAlias = true }
-        ibpLevelRecommendationsStatic(level).forEach { rec ->
-            canvas.drawText("• $rec", margin + 8f, y, recPaint)
-            y += 15f
+        if (zone != null) {
+            val format = java.text.NumberFormat.getNumberInstance(Locale.FRANCE)
+            val etendue = if (zone.lineaire) format.format(zone.longueurM) + " m linéaires"
+                else zone.surfaceM2?.let { format.format(it) + " m²" } ?: "Surface à préciser"
+            canvas.drawText("${zone.methode.titre}   ·   ${etendue}   ·   Cas ${zone.cas}" +
+                if (zone.exceptionCas2) " avec dérogation pour A et G" else "", margin, y, recPaint)
+            y += 16f
+            canvas.drawText("Les deux composantes s’interprètent séparément. La somme ne définit pas une classe CNPF.",margin,y,recPaint)
+            y += 20f
         }
-
-        y += 14f
 
         // ── Score radar / table ───────────────────────────────────
         val sectionTitle = Paint().apply { color = Color.parseColor("#1B5E20"); textSize = 12f; isFakeBoldText = true; isAntiAlias = true }
-        canvas.drawText("Détail des 10 critères — Groupe A (Peuplement)", margin, y, sectionTitle)
+        canvas.drawText("Peuplement et gestion · Facteurs A à G", margin, y, sectionTitle)
         y += 10f
 
-        drawCriteriaTable(canvas, eval, IbpCriterionId.GROUP_A, margin, y, w, Color.parseColor("#2E7D32"))
-        y += IbpCriterionId.GROUP_A.size * 28f + 10f
+        y = drawCriteriaTable(canvas, eval, IbpCriterionId.GROUP_A, margin, y, w, Color.parseColor("#2E7D32")) + 24f
 
         // ── Notes ─────────────────────────────────────────────────
         if (eval.globalNote.isNotBlank()) {
             val noteLabelPaint = Paint().apply { color = Color.parseColor("#2E7D32"); textSize = 11f; isFakeBoldText = true; isAntiAlias = true }
-            canvas.drawText("Notes de terrain :", margin, y, noteLabelPaint)
+            canvas.drawText("Notes de terrain", margin, y, noteLabelPaint)
             y += 15f
             val notePaint = Paint().apply { color = Color.parseColor("#424242"); textSize = 10f; isAntiAlias = true }
             val maxWidth = (w - 2 * margin).toInt()
@@ -174,18 +172,17 @@ object IbpPdfExporter {
         val headerPaint = Paint().apply { color = Color.parseColor("#1565C0"); isAntiAlias = true }
         canvas.drawRect(0f, 0f, w.toFloat(), 60f, headerPaint)
         val titlePaint = Paint().apply { color = Color.WHITE; textSize = 16f; isFakeBoldText = true; isAntiAlias = true }
-        canvas.drawText("IBP — Groupe B & Synthèse — ${eval.answers.methodLabel}", margin, 38f, titlePaint)
+        canvas.drawText("Contexte et synthèse — ${eval.answers.methodLabel}", margin, 38f, titlePaint)
         y = 80f
 
         // Group B table
         val sectionTitle = Paint().apply { color = Color.parseColor("#1565C0"); textSize = 12f; isFakeBoldText = true; isAntiAlias = true }
-        canvas.drawText("Groupe B — Critères contextuels", margin, y, sectionTitle)
+        canvas.drawText("Contexte · Facteurs H à J", margin, y, sectionTitle)
         y += 10f
-        drawCriteriaTable(canvas, eval, IbpCriterionId.GROUP_B, margin, y, w, Color.parseColor("#1565C0"))
-        y += IbpCriterionId.GROUP_B.size * 28f + 20f
+        y = drawCriteriaTable(canvas, eval, IbpCriterionId.GROUP_B, margin, y, w, Color.parseColor("#1565C0")) + 24f
 
         // Radar chart (simple)
-        canvas.drawText("Synthèse radar des 10 critères", margin, y, sectionTitle)
+        canvas.drawText("Profil des dix facteurs", margin, y, sectionTitle)
         y += 14f
         drawRadarChart(canvas, eval, margin, y, (w - 2 * margin).toInt(), 220)
         y += 240f
@@ -197,16 +194,15 @@ object IbpPdfExporter {
 
         val smallPaint = Paint().apply { color = Color.parseColor("#616161"); textSize = 9f; isAntiAlias = true }
         val criteria = if (eval.answers.isCurrentMethod) listOf(
-            "A – Essences autochtones" to "0: 0–1 genre | 1: 2 genres | 2: 3–4 genres | 5: ≥5 genres (plaine/mont.)",
-            "B – Structure verticale" to "0: 0–1 strate | 1: 2 strates | 2: 3–4 strates | 5: 5 strates",
-            "C – Bois morts sur pied" to "0: aucun | 1: BMm≥1/ha (BMg<1) | 2: BMg≥1/ha | 5: BMg≥3/ha",
-            "D – Bois morts au sol" to "0: aucun | 1: BMm≥1/ha (BMg<1) | 2: BMg≥1/ha | 5: BMg≥3/ha",
-            "E – Très gros bois vivants" to "0: TGB<1 & GB<1/ha | 1: GB≥1/ha (TGB<1) | 2: TGB≥1/ha | 5: TGB≥5/ha",
-            "F – Dendromicrohabitats" to "Somme plafonnée à 2/groupe | 0: <2 | 1: 2–<3 | 2: 3–<8 | 5: ≥8",
-            "G – Milieux ouverts florifères" to "0: 0% | 2: <1% ou >5% | 5: 1–5% surface ouverte",
-            "H – Continuité temporelle" to "0: forêt récente | 2: boisé partiel | 5: forêt ancienne (XIXe)",
-            "I – Milieux aquatiques" to "0: aucun type | 2: 1 type | 5: ≥2 types",
-            "J – Milieux rocheux" to "0: aucun type | 2: 1 type | 5: ≥2 types"
+            "A – Essences autochtones" to "Genres retenus selon le cas. Plafond de 2 si le couvert est inférieur à 50 %.",
+            "B – Structure verticale" to "Retenir les strates atteignant 20 % de couvert.",
+            "C et D – Bois morts" to "Distinguer les bois sur pied et au sol. Diamètres selon le cas.",
+            "E – Très gros bois vivants" to "Distinguer les très gros bois des gros bois.",
+            "F – Dendromicrohabitats" to "Plafond par groupe de 2 arbres/ha ou de 7 arbres/km en linéaire.",
+            "G – Milieux ouverts" to "Pourcentage florifère selon le cas et prise en compte des lisières.",
+            "H – Continuité" to "Vérifier l’état boisé depuis le minimum forestier du XIXe siècle.",
+            "I – Milieux aquatiques" to "Types distincts en forêt et en bordure, hors épisodes de crue.",
+            "J – Milieux rocheux" to "Surface cumulée strictement supérieure à 20 m² par type."
         ) else listOf("Méthode historique" to "Scores conservés sans recalcul avec le référentiel v3.2.")
         criteria.forEach { (name, desc) ->
             val labelPaint = Paint().apply { color = Color.parseColor("#424242"); textSize = 9f; isFakeBoldText = true; isAntiAlias = true }
@@ -226,7 +222,7 @@ object IbpPdfExporter {
         drawFooter(canvas, "Rapport IBP — GeoSylva — Page 2/2", w, h)
     }
 
-    private fun drawCriteriaTable(canvas: Canvas, eval: IbpEvaluation, criteria: List<IbpCriterionId>, x: Float, startY: Float, w: Int, accentColor: Int) {
+    private fun drawCriteriaTable(canvas: Canvas, eval: IbpEvaluation, criteria: List<IbpCriterionId>, x: Float, startY: Float, w: Int, accentColor: Int): Float {
         var y = startY
         val rowH = 28f
         val colWidths = floatArrayOf(60f, 200f, 50f, w - x * 2 - 320f)
@@ -238,7 +234,7 @@ object IbpPdfExporter {
         canvas.drawText("Code", x + 6f, y + 18f, headPaint)
         canvas.drawText("Critère", x + colWidths[0] + 4f, y + 18f, headPaint)
         canvas.drawText("Score", x + colWidths[0] + colWidths[1] + 4f, y + 18f, headPaint)
-        canvas.drawText("Option choisie", x + colWidths[0] + colWidths[1] + colWidths[2] + 4f, y + 18f, headPaint)
+        canvas.drawText("Observations", x + colWidths[0] + colWidths[1] + colWidths[2] + 4f, y + 18f, headPaint)
         y += rowH
 
         criteria.forEachIndexed { i, cid ->
@@ -262,11 +258,11 @@ object IbpPdfExporter {
             val cellPaint = Paint().apply { color = Color.parseColor("#424242"); textSize = 9f; isAntiAlias = true }
             val codePaint = Paint().apply { color = accentColor; textSize = 9f; isFakeBoldText = true; isAntiAlias = true }
             canvas.drawText(cid.displayCode, x + 6f, y + 18f, codePaint)
-            canvas.drawText(ibpCriterionTitleStatic(cid), x + colWidths[0] + 4f, y + 18f, cellPaint)
+            canvas.drawText(ibpCriterionTitleStatic(cid).substringAfter(" – "), x + colWidths[0] + 4f, y + 18f, cellPaint)
             canvas.drawText(if (isAnswered) "$score / 5" else "—", x + colWidths[0] + colWidths[1] + 8f, y + 18f, cellPaint)
             if (isAnswered) {
-                val optionShort = ibpOptionShort(cid, score)
-                canvas.drawText(optionShort.take(42), x + colWidths[0] + colWidths[1] + colWidths[2] + 4f, y + 18f, cellPaint)
+                val optionShort = observation(eval.answers.zone,cid)
+                canvas.drawText(court(optionShort,cellPaint,colWidths[3]), x + colWidths[0] + colWidths[1] + colWidths[2] + 4f, y + 18f, cellPaint)
             }
 
             // Border
@@ -274,6 +270,8 @@ object IbpPdfExporter {
             canvas.drawRect(x, y, w - x, y + rowH, border)
             y += rowH
         }
+        // Le bas mesuré comprend la ligne d’en-tête et chaque facteur.
+        return y
     }
 
     private fun drawRadarChart(canvas: Canvas, eval: IbpEvaluation, x: Float, startY: Float, w: Int, h: Int) {
@@ -353,56 +351,6 @@ object IbpPdfExporter {
         if (line.isNotEmpty()) canvas.drawText(line, x, y, paint)
     }
 
-    private fun ibpLevelColorInt(level: IbpLevel): Int = when (level) {
-        IbpLevel.VERY_LOW  -> Color.parseColor("#C62828")
-        IbpLevel.LOW       -> Color.parseColor("#E65100")
-        IbpLevel.MEDIUM    -> Color.parseColor("#F9A825")
-        IbpLevel.GOOD      -> Color.parseColor("#2E7D32")
-        IbpLevel.VERY_GOOD -> Color.parseColor("#1565C0")
-    }
-
-    private fun ibpLevelLabel(level: IbpLevel): String = when (level) {
-        IbpLevel.VERY_LOW  -> "Très faible potentiel"
-        IbpLevel.LOW       -> "Faible potentiel"
-        IbpLevel.MEDIUM    -> "Moyen potentiel"
-        IbpLevel.GOOD      -> "Bon potentiel"
-        IbpLevel.VERY_GOOD -> "Très bon potentiel"
-    }
-
-    private fun ibpLevelCommentShort(level: IbpLevel): String = when (level) {
-        IbpLevel.VERY_LOW  -> "Peuplement peu favorable à la biodiversité — mesures urgentes nécessaires."
-        IbpLevel.LOW       -> "Potentiel limité — quelques éléments peuvent être améliorés."
-        IbpLevel.MEDIUM    -> "Potentiel moyen — maintien et enrichissement progressif recommandés."
-        IbpLevel.GOOD      -> "Bon potentiel biodiversité — conserver et renforcer les éléments favorables."
-        IbpLevel.VERY_GOOD -> "Excellent potentiel — gestion douce préservant tous les éléments habitats."
-    }
-
-    private fun ibpLevelRecommendationsStatic(level: IbpLevel): List<String> = when (level) {
-        IbpLevel.VERY_LOW -> listOf(
-            "Conserver et favoriser la diversification des essences indigènes.",
-            "Laisser en place quelques arbres morts sur pied et au sol.",
-            "Réduire la pression de coupe, favoriser les îlots de sénescence."
-        )
-        IbpLevel.LOW -> listOf(
-            "Identifier et protéger les arbres à très forte valeur biologique.",
-            "Maintenir le bois mort existant et en laisser se former.",
-            "Favoriser le développement de la végétation du sous-bois."
-        )
-        IbpLevel.MEDIUM -> listOf(
-            "Conserver les gros bois et les arbres porteurs de dendromicrohabitats.",
-            "Renforcer les connexions avec les habitats voisins.",
-            "Enrichir la lisière avec des espèces arbustives indigènes."
-        )
-        IbpLevel.GOOD -> listOf(
-            "Maintenir la gestion actuelle favorable à la biodiversité.",
-            "Renforcer la continuité forestière en preservant les vieux arbres."
-        )
-        IbpLevel.VERY_GOOD -> listOf(
-            "Gestion très douce recommandée — préserver tous les éléments habitats.",
-            "Documenter et valoriser ce peuplement comme référence territoriale."
-        )
-    }
-
     private fun ibpCriterionTitleStatic(id: IbpCriterionId): String = when (id) {
         IbpCriterionId.E1  -> "A – Essences autochtones"
         IbpCriterionId.E2  -> "B – Structure verticale"
@@ -410,22 +358,40 @@ object IbpPdfExporter {
         IbpCriterionId.BMS -> "C – Bois morts sur pied"
         IbpCriterionId.BMC -> "D – Bois morts au sol"
         IbpCriterionId.DMH -> "F – Dendromicrohabitats (dmh)"
-        IbpCriterionId.VS  -> "G – Milieux ouverts florifers"
+        IbpCriterionId.VS  -> "G – Milieux ouverts florifères"
         IbpCriterionId.CF  -> "H – Continuité temporelle"
         IbpCriterionId.CO  -> "I – Milieux aquatiques"
         IbpCriterionId.HC  -> "J – Milieux rocheux"
     }
 
-    private fun ibpOptionShort(id: IbpCriterionId, score: Int): String = when (id) {
-        IbpCriterionId.E1  -> when (score) { 0 -> "0–1 genre"; 1 -> "2 genres"; 2 -> "3–4 genres"; else -> "≥5 genres" }
-        IbpCriterionId.E2  -> when (score) { 0 -> "0–1 strate"; 1 -> "2 strates"; 2 -> "3–4 strates"; else -> "5 strates" }
-        IbpCriterionId.BMS -> when (score) { 0 -> "Aucun"; 1 -> "BMm≥1/ha (BMg<1)"; 2 -> "BMg≥1/ha"; else -> "BMg≥3/ha" }
-        IbpCriterionId.BMC -> when (score) { 0 -> "Aucun"; 1 -> "BMm≥1/ha (BMg<1)"; 2 -> "BMg≥1/ha"; else -> "BMg≥3/ha" }
-        IbpCriterionId.GB  -> when (score) { 0 -> "TGB<1/ha, GB<1/ha"; 1 -> "GB≥1/ha (TGB<1)"; 2 -> "TGB≥1/ha"; else -> "TGB≥5/ha" }
-        IbpCriterionId.DMH -> when (score) { 0 -> "<2 arbres/ha"; 1 -> "2 arbres/ha"; 2 -> "3–4 arbres/ha"; else -> "≥5 arbres/ha" }
-        IbpCriterionId.VS  -> when (score) { 0 -> "0% surface"; 2 -> "<1% ou >5%"; else -> "1–5% surface" }
-        IbpCriterionId.CF  -> when (score) { 0 -> "Forêt récente"; 2 -> "État boisé partiel"; else -> "Forêt ancienne" }
-        IbpCriterionId.CO  -> when (score) { 0 -> "Aucun type"; 2 -> "1 type"; else -> "2 types et plus" }
-        IbpCriterionId.HC  -> when (score) { 0 -> "Aucun type"; 2 -> "1 type"; else -> "2 types et plus" }
+    private fun court(texte:String, peinture:Paint, largeur:Float):String {
+        if (peinture.measureText(texte) <= largeur) return texte
+        return texte.take(peinture.breakText(texte,true,largeur - peinture.measureText("…"),null)) + "…"
+    }
+
+    private fun effectif(n:Int, nom:String) = "$n " + nom + if (n > 1) "s" else ""
+
+    private fun observation(zone:IbpZone?,id:IbpCriterionId):String {
+        val m = zone?.mesures?.get(id.displayCode) ?: return "Note historique"
+        val valeurs = m.valeurs
+        return when (id.displayCode) {
+            "A" -> effectif(m.choix.size,"genre") + " · couvert " +
+                if (m.couvertHaut ?: (valeurs.firstOrNull()?.let { it >= 50 } == true)) "≥ 50 %" else "< 50 %"
+            "B" -> effectif(if (valeurs.isEmpty()) m.choix.size else valeurs.count { it >= 20 },"strate") + " à 20 % ou plus"
+            "C","D" -> "${valeurs[0].toInt()} gros et ${valeurs[1].toInt()} moyens"
+            "E" -> "${valeurs[0].toInt()} très gros et ${valeurs[1].toInt()} gros"
+            "F" -> effectif(valeurs.count { it > 0 },"groupe") + " avec observations"
+            "G" -> if (m.choix.isNotEmpty()) "Lisière florifère" else
+                valeurs.single().toString().replace('.',',') + " %" +
+                    if (zone.lisiereHorsZoneM > 0) " + ${zone.lisiereHorsZoneM} m de lisière" else ""
+            "H" -> when (m.choix.single()) {
+                "ANCIENNE" -> "Forêt ancienne"
+                "RECENTE" -> "Forêt récente"
+                "SOL_TRAVAILLE" -> "Reboisement avec travail du sol en plein"
+                else -> "Continuité partielle"
+            }
+            "I" -> effectif(m.choix.size,"type")
+            else -> effectif(valeurs.count { it > 20 },"type") + " de plus de 20 m²"
+        }
     }
 }

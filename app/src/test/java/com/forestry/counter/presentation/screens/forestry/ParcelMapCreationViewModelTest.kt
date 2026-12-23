@@ -337,6 +337,19 @@ class ParcelMapCreationViewModelTest {
         assertEquals(ParcelMapSource.CADASTRE, model.state.value.source)
     }
 
+    @Test fun `le secteur du technicien ne suffit pas pour activer la source ONF`() = runTest(dispatcher) {
+        maps.available += ParcelMapSource.ONF
+        val model = loaded()
+        listOf("technicien_public", "technicien_prive", "forestier_ddt", "forestier_cnpf").forEach { code ->
+            profession.value = code
+            runCurrent()
+            assertFalse(code, model.state.value.onfProfession)
+            assertFalse(code, model.sourceAvailable(ParcelMapSource.ONF))
+            model.changeSource(ParcelMapSource.ONF)
+            assertEquals(code, ParcelMapSource.CADASTRE, model.state.value.source)
+        }
+    }
+
     @Test fun `qualified ONF source can replace cadastre for explicit ONF profession`() = runTest(dispatcher) {
         profession.value = "forestier_onf"
         maps.available += ParcelMapSource.ONF

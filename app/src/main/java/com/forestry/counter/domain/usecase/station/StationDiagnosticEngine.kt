@@ -110,6 +110,7 @@ object StationDiagnosticEngine {
     // ─────────────────────────────────────────────────────────────────
 
     fun diagnose(obs: StationObservation, dendro: DendroContext? = null): StationResult {
+        require(obs.survey == null && !obs.surveyUnreadable) { "Une fiche V2 exige une clé stationnelle applicable." }
         val floristDiag = analyseFloristique(obs)
         val contraH  = contrainteHydrique(obs)
         val contraT  = contrainteTrophique(obs)
@@ -223,6 +224,7 @@ object StationDiagnosticEngine {
     // ─────────────────────────────────────────────────────────────────
 
     fun evaluateCompatibility(essence: EssenceAutecology, obs: StationObservation): EssenceCompatibilityResult {
+        require(obs.survey == null && !obs.surveyUnreadable) { "Compatibilité indisponible pour cette fiche." }
         val reasons = mutableListOf<String>()
         var level = CompatibilityLevel.OPTIMUM
 

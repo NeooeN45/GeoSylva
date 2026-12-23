@@ -8,14 +8,12 @@ import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Add
@@ -61,10 +59,18 @@ import com.forestry.counter.presentation.utils.rememberHapticFeedback
 import com.forestry.counter.presentation.utils.rememberSoundFeedback
 import com.forestry.counter.presentation.utils.StaggerEntrance
 import com.forestry.counter.domain.repository.GroupRepository
+import com.forestry.counter.data.packs.AdministrativeTerritoryCoverage
+import java.io.IOException
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.catch
+import kotlinx.coroutines.flow.firstOrNull
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import java.util.UUID
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
 import com.forestry.counter.R
 import android.os.Build
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class, ExperimentalFoundationApi::class)
@@ -105,17 +111,6 @@ fun ParcellesScreen(
 
     var editParcelle by remember { mutableStateOf<Parcelle?>(null) }
     var deleteParcelle by remember { mutableStateOf<Parcelle?>(null) }
-    var name by remember { mutableStateOf("") }
-    var surface by remember { mutableStateOf("") }
-    var shape by remember { mutableStateOf("") }
-    var slopePct by remember { mutableStateOf("") }
-    var aspect by remember { mutableStateOf("") }
-    var access by remember { mutableStateOf("") }
-    var altitudeM by remember { mutableStateOf("") }
-    var remarks by remember { mutableStateOf("") }
-    var tolerance by remember { mutableStateOf("") }
-    var samplingMode by remember { mutableStateOf("CIRCULAR") }
-    var sampleArea by remember { mutableStateOf("2000") }
     val group by remember(groupRepository, forestId, managedForest != null) {
         if (managedForest == null && forestId != null) groupRepository.getGroupById(forestId)
         else kotlinx.coroutines.flow.flowOf(null)
@@ -131,7 +126,7 @@ fun ParcellesScreen(
     val animationsEnabled by userPreferences.animationsEnabled.collectAsStateWithLifecycle(initialValue = true)
     val pressScale by userPreferences.pressScale.collectAsStateWithLifecycle(initialValue = 0.96f)
     val animDurationShort by userPreferences.animDurationShort.collectAsStateWithLifecycle(initialValue = 140)
-    val backgroundImageEnabled by userPreferences.backgroundImageEnabled.collectAsStateWithLifecycle(initialValue = true)
+    val backgroundImageEnabled by userPreferences.backgroundImageEnabled.collectAsStateWithLifecycle(initialValue = false)
     val backgroundImageUri by userPreferences.backgroundImageUri.collectAsStateWithLifecycle(initialValue = null)
     val haptic = rememberHapticFeedback()
     val sound = rememberSoundFeedback()
@@ -140,7 +135,21 @@ fun ParcellesScreen(
         if (hapticEnabled) haptic.performWithIntensity(hapticIntensity)
         if (soundEnabled) sound.click()
     }
-    val toleranceOptions = listOf("5", "10", "15", "20", "25", "30")
+    var busy by remember { mutableStateOf(false) }
+    var errorMessage by remember { mutableStateOf<String?>(null) }
+    fun beginEdit(parcel: Parcelle) {
+        if (!canUseManagedState() || busy) return
+        playClickFeedback()
+        errorMessage = null
+        editParcelle = parcel
+    }
+
+    suspend fun stillAvailable(parcel: Parcelle): Boolean {
+        if (!validateManagedState()) return false
+        val current = parcelleRepository.getParcelleById(parcel.id).firstOrNull() ?: return false
+        return current == parcel && current.deletedAt == null && canUseManagedState()
+    }
+
 
     fun addParcelle() {
         if (!canUseManagedState()) return
@@ -186,7 +195,47 @@ fun ParcellesScreen(
         return
     }
 
-    Box(modifier = Modifier.fillMaxSize()) {
+    if (managedForest != null) {
+        val background = departmentBackdrop(managedForest.departement)
+        // Chaque ligne visible observe ses propres placettes via le dépôt soumis aux droits du compte.
+        val counts: (String) -> Flow<PlotSummary> = remember(placetteRepository, managedForest.foretId) {
+            { id ->
+                placetteRepository.getPlacettesByParcelle(id)
+                    .map { rows ->
+                        val active = rows.filter { it.deletedAt == null && it.parcelleId == id }
+                        val whole = active.count { it.type == "ENTIRE_PARCEL" }
+                        PlotSummary(active.size - whole, whole)
+                    }
+                    .catch { failure ->
+                        if (failure is CancellationException) throw failure
+                        emit(PlotSummary(0))
+                    }
+            }
+        }
+        Box(Modifier.fillMaxSize()) {
+            key(managedForest.foretId) {
+                ParcelListContent(
+                    title = managedForest.nom,
+                    parcels = parcelles,
+                    background = if (backgroundImageEnabled) backgroundImageUri ?: background else null,
+                    plotCounts = counts, onBack = { onNavigateBack?.invoke() }, onAdd = { addParcelle() },
+                    onMap = { playClickFeedback(); onNavigateToMap?.invoke() },
+                    onJournal = onOpenFieldJournal,
+                    onSynthesis = { playClickFeedback(); onNavigateToMartelage?.invoke(managedForest.foretId) },
+                    onDetails = { playClickFeedback(); onNavigateToForestDetails?.invoke() },
+                    onOpen = { p -> playClickFeedback(); onNavigateToPlacettes(p.id) },
+                    onEdit = { beginEdit(it) },
+                    onDelete = { p ->
+                        if (canUseManagedState() && !busy) {
+                            playClickFeedback()
+                            deleteParcelle = p
+                        }
+                    },
+                )
+            }
+            SnackbarHost(snackbar, Modifier.align(Alignment.BottomCenter).padding(bottom = 174.dp))
+        }
+    } else Box(modifier = Modifier.fillMaxSize()) {
         if (backgroundImageEnabled) {
             val uriString = backgroundImageUri
             if (uriString != null) {
@@ -219,7 +268,7 @@ fun ParcellesScreen(
                     title = {
                         Column {
                             Text(
-                                managedForest?.nom ?: stringResource(R.string.parcelles_title),
+                                stringResource(R.string.parcelles_title),
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis,
                                 style = MaterialTheme.typography.titleLarge
@@ -265,7 +314,7 @@ fun ParcellesScreen(
                                 Icon(Icons.Default.Map, contentDescription = stringResource(R.string.map_view))
                             }
                         }
-                        if (forestId != null && managedForest == null) {
+                        if (forestId != null) {
                             IconButton(onClick = {
                                 playClickFeedback()
                                 renameProjectName = group?.name ?: ""
@@ -288,12 +337,11 @@ fun ParcellesScreen(
             floatingActionButton = {
                 FloatingActionButton(
                     onClick = {
-                        if (managedForest == null && onNavigateToCreateParcelle != null && forestId != null) {
+                        if (onNavigateToCreateParcelle != null && forestId != null) {
                             onNavigateToCreateParcelle(forestId)
                         } else addParcelle()
                     },
-                    modifier = if (managedForest != null) Modifier.padding(bottom = 80.dp)
-                        else Modifier.offset(x = 8.dp),
+                    modifier = Modifier.offset(x = 8.dp),
                 ) {
                     Icon(Icons.Default.Add, contentDescription = stringResource(R.string.create_parcelle))
                 }
@@ -411,21 +459,7 @@ fun ParcellesScreen(
                                             playClickFeedback()
                                             onNavigateToPlacettes(p.id)
                                         },
-                                        onEdit = {
-                                            playClickFeedback()
-                                            editParcelle = p
-                                            name = p.name
-                                            surface = p.surfaceHa?.toString() ?: ""
-                                            shape = p.shape ?: ""
-                                            slopePct = p.slopePct?.toString() ?: ""
-                                            aspect = p.aspect ?: ""
-                                            access = p.access ?: ""
-                                            altitudeM = p.altitudeM?.toString() ?: ""
-                                            remarks = p.remarks ?: ""
-                                            tolerance = p.tolerancePct?.toString() ?: ""
-                                            samplingMode = p.samplingMode ?: "CIRCULAR"
-                                            sampleArea = p.sampleAreaM2?.toString() ?: "2000"
-                                        },
+                                        onEdit = { beginEdit(p) },
                                         onDelete = {
                                             playClickFeedback()
                                             deleteParcelle = p
@@ -443,176 +477,96 @@ fun ParcellesScreen(
         }
     }
 
-    if (editParcelle != null) {
-        AppMiniDialog(
-            onDismissRequest = { editParcelle = null },
-            animationsEnabled = animationsEnabled,
-            icon = Icons.Default.Edit,
-            title = stringResource(R.string.parcelle_defaults_title),
-            confirmText = stringResource(R.string.save),
-            dismissText = stringResource(R.string.cancel),
-            onConfirm = {
-                val p = editParcelle ?: return@AppMiniDialog
-                scope.launch {
-                    if (!validateManagedState()) return@launch
-                    parcelleRepository.updateParcelle(
-                        p.copy(
-                            name = name.trim().ifBlank { p.name },
-                            surfaceHa = surface.toDoubleOrNull(),
-                            shape = shape.trim().ifBlank { null },
-                            slopePct = slopePct.replace(',', '.').toDoubleOrNull(),
-                            aspect = aspect.trim().ifBlank { null },
-                            access = access.trim().ifBlank { null },
-                            altitudeM = altitudeM.replace(',', '.').toDoubleOrNull(),
-                            samplingMode = samplingMode.trim().ifBlank { null },
-                            sampleAreaM2 = sampleArea.toDoubleOrNull(),
-                            targetSpeciesCsv = p.targetSpeciesCsv,
-                            objectifType = p.objectifType,
-                            objectifVal = p.objectifVal,
-                            tolerancePct = tolerance.toDoubleOrNull(),
-                            remarks = remarks.trim().ifBlank { null },
-                            updatedAt = System.currentTimeMillis()
-                        )
-                    )
-                    snackbar.showSnackbar(context.getString(R.string.parcelle_updated))
-                    editParcelle = null
-                }
+    editParcelle?.let { parcel ->
+        if (parcelles.none { it.id == parcel.id && it.foretId == parcel.foretId && it.deletedAt == null }) {
+            LaunchedEffect(parcel.id) { editParcelle = null }
+            return@let
+        }
+        key(parcel.id, parcel.foretId) {
+            val profession by userPreferences.userProfession.collectAsStateWithLifecycle(initialValue = null)
+            val application = context.applicationContext as? com.forestry.counter.ForestryCounterApplication
+            val stationFlow = remember(parcel.id, application) {
+                application?.stationEnvironnementaleRepository?.getByParcelle(parcel.id)
+                    ?.catch { failure -> if (failure is CancellationException) throw failure }
+                    ?: kotlinx.coroutines.flow.flowOf(null)
             }
-        ) {
-            val scrollState = rememberScrollState()
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .heightIn(max = 520.dp)
-                    .verticalScroll(scrollState),
-                verticalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                OutlinedTextField(
-                    value = name,
-                    onValueChange = { name = it },
-                    label = { Text(stringResource(R.string.name)) },
-                    modifier = Modifier.fillMaxWidth()
-                )
-                OutlinedTextField(
-                    value = surface,
-                    onValueChange = { surface = it },
-                    label = { Text(stringResource(R.string.surface_ha)) },
-                    modifier = Modifier.fillMaxWidth()
-                )
-                OutlinedTextField(
-                    value = shape,
-                    onValueChange = { shape = it },
-                    label = { Text(stringResource(R.string.parcelle_shape)) },
-                    modifier = Modifier.fillMaxWidth()
-                )
-                OutlinedTextField(
-                    value = slopePct,
-                    onValueChange = { txt -> slopePct = txt.filter { ch -> ch.isDigit() || ch == '.' || ch == ',' } },
-                    label = { Text(stringResource(R.string.parcelle_slope_pct)) },
-                    modifier = Modifier.fillMaxWidth()
-                )
-                OutlinedTextField(
-                    value = aspect,
-                    onValueChange = { aspect = it },
-                    label = { Text(stringResource(R.string.parcelle_aspect)) },
-                    modifier = Modifier.fillMaxWidth()
-                )
-                OutlinedTextField(
-                    value = access,
-                    onValueChange = { access = it },
-                    label = { Text(stringResource(R.string.parcelle_access)) },
-                    modifier = Modifier.fillMaxWidth()
-                )
-                OutlinedTextField(
-                    value = altitudeM,
-                    onValueChange = { txt -> altitudeM = txt.filter { ch -> ch.isDigit() || ch == '.' || ch == ',' } },
-                    label = { Text(stringResource(R.string.parcelle_altitude_m)) },
-                    modifier = Modifier.fillMaxWidth()
-                )
-
-                var samplingExpanded by remember { mutableStateOf(false) }
-                ExposedDropdownMenuBox(expanded = samplingExpanded, onExpandedChange = { samplingExpanded = !samplingExpanded }) {
-                    val samplingModeLabel = when (samplingMode) {
-                        "CIRCULAR" -> stringResource(R.string.sampling_mode_circular)
-                        "FIXED_AREA" -> stringResource(R.string.sampling_mode_fixed_area)
-                        else -> samplingMode
-                    }
-                    OutlinedTextField(
-                        value = samplingModeLabel,
-                        onValueChange = {},
-                        readOnly = true,
-                        label = { Text(stringResource(R.string.sampling_mode)) },
-                        trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = samplingExpanded) },
-                        modifier = Modifier.menuAnchor().fillMaxWidth()
-                    )
-                    ExposedDropdownMenu(expanded = samplingExpanded, onDismissRequest = { samplingExpanded = false }) {
-                        listOf("CIRCULAR", "FIXED_AREA").forEach { opt ->
-                            val optLabel = when (opt) {
-                                "CIRCULAR" -> stringResource(R.string.sampling_mode_circular)
-                                "FIXED_AREA" -> stringResource(R.string.sampling_mode_fixed_area)
-                                else -> opt
+            val station by stationFlow.collectAsStateWithLifecycle(initialValue = null)
+            val summary = remember(parcel.id, placetteRepository) {
+                placetteRepository.getPlacettesByParcelle(parcel.id).map { rows ->
+                    val active = rows.filter { it.deletedAt == null && it.parcelleId == parcel.id }
+                    val whole = active.count { it.type == "ENTIRE_PARCEL" }
+                    PlotSummary(active.size - whole, whole)
+                }.catch { failure -> if (failure is CancellationException) throw failure }
+            }
+            val count by summary.collectAsStateWithLifecycle(initialValue = null)
+            ParcelInfoDialog(
+                parcel, managedForest, managedForest?.nom ?: group?.name, count, profession == "forestier_onf",
+                station = station?.takeIf { it.parcelleId == parcel.id },
+                busy = busy, error = errorMessage, dismiss = { if (!busy) editParcelle = null },
+                save = save@{ updated ->
+                    if (busy) return@save
+                    busy = true
+                    errorMessage = null
+                    scope.launch {
+                        try {
+                            if (!stillAvailable(parcel)) {
+                                editParcelle = null
+                                snackbar.showSnackbar(context.getString(R.string.parcel_list_unavailable))
+                                return@launch
                             }
-                            DropdownMenuItem(text = { Text(optLabel) }, onClick = { samplingMode = opt; samplingExpanded = false })
+                            if (updated != parcel) {
+                                parcelleRepository.updateParcelle(updated.copy(updatedAt = System.currentTimeMillis()))
+                            }
+                            editParcelle = null
+                            busy = false
+                            if (updated != parcel) snackbar.showSnackbar(context.getString(R.string.parcelle_updated))
+                        } catch (cancelled: CancellationException) {
+                            throw cancelled
+                        } catch (_: Exception) {
+                            errorMessage = context.getString(R.string.parcel_list_failed)
+                        } finally {
+                            busy = false
                         }
                     }
-                }
-
-                OutlinedTextField(
-                    value = tolerance,
-                    onValueChange = { txt ->
-                        tolerance = txt.filter { ch -> ch.isDigit() || ch == '.' || ch == ',' }
-                    },
-                    label = { Text(stringResource(R.string.tolerance_pct_label)) },
-                    modifier = Modifier.fillMaxWidth()
-                )
-                FlowRow(
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(8.dp)
-                ) {
-                    toleranceOptions.forEach { v ->
-                        AssistChip(
-                            onClick = { tolerance = v },
-                            label = { Text(v) },
-                            leadingIcon = null,
-                            enabled = true
-                        )
-                    }
-                }
-
-                OutlinedTextField(
-                    value = remarks,
-                    onValueChange = { remarks = it },
-                    label = { Text(stringResource(R.string.parcelle_remarks)) },
-                    modifier = Modifier.fillMaxWidth()
-                )
-            }
+                },
+            )
         }
     }
 
     val p = deleteParcelle
     if (p != null) {
         AppMiniDialog(
-            onDismissRequest = { deleteParcelle = null },
+            onDismissRequest = { if (!busy) deleteParcelle = null },
+            confirmEnabled = !busy,
             animationsEnabled = animationsEnabled,
             icon = Icons.Default.Delete,
             title = stringResource(R.string.delete_parcelle_title),
             description = stringResource(R.string.delete_parcelle_confirm_format, p.name),
+            warning = stringResource(R.string.plots_parcel_warning),
             confirmText = stringResource(R.string.delete),
             dismissText = stringResource(R.string.cancel),
             confirmIsDestructive = true,
             onConfirm = {
+                if (busy) return@AppMiniDialog
+                busy = true
                 scope.launch {
-                    try {
-                        if (!validateManagedState()) return@launch
-                        // The repository checks active sessions before one atomic cascade,
-                        // for canonical forests and historical groups alike.
-                        parcelleRepository.deleteParcelle(p.id)
+                    val message = try {
+                        if (!stillAvailable(p)) R.string.parcel_list_unavailable
+                        else {
+                            // Le dépôt conserve la vérification des sessions actives et la suppression atomique.
+                            parcelleRepository.deleteParcelle(p.id)
+                            R.string.parcelle_deleted
+                        }
+                    } catch (cancelled: CancellationException) {
+                        throw cancelled
+                    } catch (failure: Exception) {
+                        if (failure.message == "MARTELAGE_ACTIVE_PARCEL_DELETE_REFUSED") R.string.parcel_list_delete_blocked
+                        else R.string.parcel_list_failed
+                    } finally {
                         deleteParcelle = null
-                        snackbar.showSnackbar(context.getString(R.string.parcelle_deleted))
-                    } catch (e: Exception) {
-                        deleteParcelle = null
-                        snackbar.showSnackbar(e.message ?: context.getString(R.string.error))
+                        busy = false
                     }
+                    snackbar.showSnackbar(context.getString(message))
                 }
             }
         )
@@ -657,7 +611,10 @@ fun ParcellesScreen(
     }
 }
 
-private enum class ParcelleSort {
+internal fun parcelDecimal(text: String): Double? =
+    text.trim().replace(',', '.').toDoubleOrNull()?.takeIf { it.isFinite() }
+
+internal enum class ParcelleSort {
     NAME,
     SURFACE,
     UPDATED_AT
@@ -712,4 +669,25 @@ private fun ParcelleCard(
             }
         )
     }
+}
+
+internal data class PlotSummary(val points: Int, val whole: Int = 0)
+
+@Composable
+internal fun departmentBackdrop(department: String?): Int? {
+    val context = LocalContext.current
+    val assets = context.applicationContext.assets
+    val background by produceState<Int?>(null, department, assets) {
+        value = withContext(Dispatchers.IO) {
+            val names = try {
+                assets.open(AdministrativeTerritoryCoverage.ASSET_PATH).use(AdministrativeTerritoryCoverage::departmentNames)
+            } catch (_: IOException) {
+                emptyMap()
+            } catch (_: IllegalArgumentException) {
+                emptyMap()
+            }
+            forestBackground(ForestDepartments(names).resolve(department)?.code)
+        }
+    }
+    return background
 }

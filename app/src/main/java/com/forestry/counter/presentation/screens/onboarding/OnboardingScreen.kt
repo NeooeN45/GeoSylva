@@ -63,6 +63,11 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.forestry.counter.R
 import com.forestry.counter.presentation.theme.Primary
+import com.quintessences.geosylva.cartography.ui.dialog.GeoContextDialog
+import com.quintessences.geosylva.cartography.ui.dialog.GeoDialogConfirmButton
+import com.quintessences.geosylva.cartography.ui.dialog.GeoDialogDismissButton
+import com.quintessences.geosylva.cartography.ui.dialog.GeoDialogKind
+import com.quintessences.geosylva.cartography.ui.dialog.GeoDialogNotice
 import kotlinx.coroutines.launch
 
 private enum class PageCategory(val labelFr: String, val color: Color) {
@@ -391,12 +396,13 @@ fun OnboardingScreen(onComplete: () -> Unit) {
 
     // Decline confirmation dialog
     if (showDeclineDialog) {
-        AlertDialog(
+        GeoContextDialog(
+            kind = GeoDialogKind.SENSITIVE,
             onDismissRequest = { showDeclineDialog = false },
             title = { Text(stringResource(R.string.onboarding_decline)) },
-            text = { Text(stringResource(R.string.onboarding_decline_message)) },
+            text = { GeoDialogNotice(sensitive = true) { Text(stringResource(R.string.onboarding_decline_message)) } },
             confirmButton = {
-                TextButton(onClick = {
+                GeoDialogConfirmButton(onClick = {
                     showDeclineDialog = false
                     (context as? Activity)?.finishAffinity()
                 }) {
@@ -404,7 +410,7 @@ fun OnboardingScreen(onComplete: () -> Unit) {
                 }
             },
             dismissButton = {
-                TextButton(onClick = { showDeclineDialog = false }) {
+                GeoDialogDismissButton(onClick = { showDeclineDialog = false }) {
                     Text(stringResource(R.string.onboarding_accept))
                 }
             }

@@ -57,3 +57,7 @@ L’assemblage documentaire des 101 territoires conserve une preuve d’origine 
 - Le rapport DEPERIS rassemble l’état sanitaire, les classes par essence, le repérage des arbres localisés et le registre des notes. Les observations sans GPS restent dans le registre. La présentation suit les usages de la [fiche de massif de la DRAAF](https://draaf.auvergne-rhone-alpes.agriculture.gouv.fr/IMG/html/2601.html) et du [bilan sanitaire du DSF](https://draaf.normandie.agriculture.gouv.fr/IMG/pdf/20260114-resultats_du_road_sampling_chenes_en.pdf#page=1). Le document est émis par GeoSylva. Aucune homologation administrative n’est revendiquée.
 
 La recette automatisée couvre des cas synthétiques. Avant un usage commercial, contrôler les mesures et la réception sur des lots réels, la sélection des tarifs avec des arbres témoins et la pertinence locale des critères de qualité.
+
+## Suivi du chantier
+
+La [fiche du 14 décembre](QUALITE_VENTE_CHANTIER_2026-12-14.md) décrit le passage de la ventilation commerciale au tri et le calcul des écarts sur réceptions validées.

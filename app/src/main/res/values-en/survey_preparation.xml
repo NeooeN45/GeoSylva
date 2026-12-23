@@ -12,7 +12,7 @@
     <string name="survey_preparation_combined_limit">This choice declares the survey objective. Separate designation management will be added in a later step.</string>
     <string name="survey_preparation_start_steps">The timer appears at the top of the page. Pause, resume, then finish to review the synthesis. Each survey remains dated and independent.</string>
     <string name="survey_preparation_start_action">Start the survey</string>
-    <string name="survey_preparation_consult_action">View the plot</string>
+    <string name="survey_preparation_consult_action">View without starting</string>
     <string name="survey_preparation_start_failed">The survey did not start. Your observations are preserved. Close this window and check the status before retrying.</string>
     <string name="survey_preparation_context_title">Survey context</string>
     <string name="survey_preparation_context_description">Enter the information you have. You can complete this context later.</string>

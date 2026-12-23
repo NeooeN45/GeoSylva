@@ -110,7 +110,7 @@ class Migration46To47Test {
 
         val current = open()
         try {
-            assertEquals(49, current.openHelper.writableDatabase.version)
+            assertEquals(51, current.openHelper.writableDatabase.version)
             assertEquals(PAYLOAD, current.fieldDao().entry("TEST-legacy-control")?.payload)
             assertEquals(HASH, current.fieldDao().entry("TEST-legacy-control")?.sha256)
             assertTrue(current.fieldControlBasisDao().forObject(OWNER_A, OBJECT_ID).isEmpty())

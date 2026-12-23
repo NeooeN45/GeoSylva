@@ -33,6 +33,11 @@ import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.unit.sp
 import com.quintessences.geosylva.cartography.ui.R
+import com.quintessences.geosylva.cartography.ui.dialog.GeoContextDialog
+import com.quintessences.geosylva.cartography.ui.dialog.GeoDialogConfirmButton
+import com.quintessences.geosylva.cartography.ui.dialog.GeoDialogDismissButton
+import com.quintessences.geosylva.cartography.ui.dialog.GeoDialogKind
+import com.quintessences.geosylva.cartography.ui.dialog.GeoDialogNotice
 import com.quintessences.geosylva.cartography.ui.forestry.ForestrySourceDetails
 
 private val Ink = Color(0xFF102C70)
@@ -154,17 +159,21 @@ private fun LayerHeader(state: LayerWorkspaceState, actions: LayerWorkspaceActio
             Icon(Icons.Outlined.Close, stringResource(R.string.layer_close))
         }
     }
-    if (help) AlertDialog(onDismissRequest = { help = false }, title = { Text(stringResource(title(state.panel))) },
+    if (help) GeoContextDialog(
+        kind = GeoDialogKind.INFO,
+        onDismissRequest = { help = false }, title = { Text(stringResource(title(state.panel))) },
         text = { Text(stringResource(when (state.panel) {
             LayerPanel.IMPORT, LayerPanel.FORMATS, LayerPanel.PREVIEW -> R.string.layer_import_limit
             LayerPanel.APPEARANCE -> R.string.layer_size_caution
             LayerPanel.COLOR -> R.string.layer_color_hint
             LayerPanel.FILTER, LayerPanel.DATA -> R.string.layer_filter_help
             else -> R.string.layer_source_preserved
-        })) }, confirmButton = { TextButton({ help = false }) { Text(stringResource(R.string.layer_close)) } })
-    if (confirmDelete) AlertDialog(onDismissRequest = { confirmDelete = false }, title = { Text(stringResource(R.string.layer_delete)) },
-        text = { Text(stringResource(R.string.layer_delete_confirm)) }, confirmButton = { TextButton({ confirmDelete = false; actions.onDeleteLayer() }) { Text(stringResource(R.string.layer_delete)) } },
-        dismissButton = { TextButton({ confirmDelete = false }) { Text(stringResource(R.string.layer_cancel)) } })
+        })) }, confirmButton = { GeoDialogConfirmButton({ help = false }) { Text(stringResource(R.string.layer_close)) } })
+    if (confirmDelete) GeoContextDialog(
+        kind = GeoDialogKind.SENSITIVE,
+        onDismissRequest = { confirmDelete = false }, title = { Text(stringResource(R.string.layer_delete)) },
+        text = { GeoDialogNotice(sensitive = true) { Text(stringResource(R.string.layer_delete_confirm)) } }, confirmButton = { GeoDialogConfirmButton({ confirmDelete = false; actions.onDeleteLayer() }) { Text(stringResource(R.string.layer_delete)) } },
+        dismissButton = { GeoDialogDismissButton({ confirmDelete = false }) { Text(stringResource(R.string.layer_cancel)) } })
 }
 private fun title(panel: LayerPanel): Int = when (panel) {
     LayerPanel.LIBRARY -> R.string.layer_library
@@ -277,7 +286,10 @@ private fun title(panel: LayerPanel): Int = when (panel) {
         Icon(Icons.Outlined.Info, null, Modifier.size(19.dp))
         Text(stringResource(R.string.layer_source_details), Modifier.padding(start = 8.dp))
     }
-    if (details) AlertDialog(onDismissRequest = { details = false }, title = { Text(stringResource(R.string.layer_source)) },
+    if (details) GeoContextDialog(
+        kind = GeoDialogKind.INFO,
+        bodyOwnsScroll = true,
+        onDismissRequest = { details = false }, title = { Text(stringResource(R.string.layer_source)) },
         text = {
             Column(Modifier.heightIn(max = 420.dp).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 ForestrySourceDetails(title = state.filename,
@@ -293,7 +305,7 @@ private fun title(panel: LayerPanel): Int = when (panel) {
                 Text(state.sourceHash, fontSize = 11.sp)
                 if (state.sourceBasicAttributes) Text(stringResource(R.string.layer_basic_attributes), fontSize = 12.sp, color = Secondary)
             }
-        }, confirmButton = { TextButton({ details = false }) { Text(stringResource(R.string.layer_close)) } })
+        }, confirmButton = { GeoDialogConfirmButton({ details = false }) { Text(stringResource(R.string.layer_close)) } })
 }
 @Composable private fun SourceRow(label: String, value: String) {
     Row(Modifier.fillMaxWidth().heightIn(min = 36.dp).padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {

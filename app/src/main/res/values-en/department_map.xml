@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="department_map_description">Select departments on the map or in the list</string>
+    <string name="department_map_expand">Expand map</string>
+    <string name="department_map_choose">Select on the map</string>
+    <string name="department_map_overview">Show all of France, including overseas departments</string>
+    <string name="department_map_confirm">Confirm (%1$d)</string>
+    <string name="department_map_credit">© IGN</string>
+    <string name="department_map_source">Boundary source and licence</string>
+    <string name="department_map_source_details">These boundaries help you select departments. They do not indicate whether a pack is available.</string>
+</resources>

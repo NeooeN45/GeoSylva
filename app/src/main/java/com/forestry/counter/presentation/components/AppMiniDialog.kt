@@ -5,19 +5,14 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.Row
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.dp
+import com.quintessences.geosylva.cartography.ui.dialog.*
 
 @Composable
 fun AppMiniDialog(
@@ -36,66 +31,53 @@ fun AppMiniDialog(
     confirmEnabled: Boolean = true,
     confirmIsDestructive: Boolean = false,
     dismissColor: Color? = null,
-    content: (@Composable ColumnScope.() -> Unit)? = null
+    bodyOwnsScroll: Boolean = false,
+    warning: String? = null,
+    content: (@Composable ColumnScope.() -> Unit)? = null,
 ) {
-    val dismissAction = onDismiss ?: onDismissRequest
-
-    AlertDialog(
+    val kind = when {
+        confirmIsDestructive -> GeoDialogKind.SENSITIVE
+        dismissText.isNullOrBlank() -> GeoDialogKind.INFO
+        else -> GeoDialogKind.EDIT
+    }
+    GeoContextDialog(
+        kind = kind,
         onDismissRequest = onDismissRequest,
         modifier = modifier,
+        bodyOwnsScroll = bodyOwnsScroll,
         icon = icon?.let { { Icon(it, contentDescription = null) } },
         title = { Text(title) },
         text = {
             Column(
-                modifier = Modifier
-                    .fillMaxWidth()
+                modifier = Modifier.fillMaxWidth()
                     .then(if (animationsEnabled) Modifier.animateContentSize() else Modifier),
-                verticalArrangement = Arrangement.spacedBy(8.dp)
+                verticalArrangement = Arrangement.spacedBy(14.dp),
             ) {
                 if (!description.isNullOrBlank()) {
-                    Text(
-                        text = description,
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
+                    if (confirmIsDestructive && warning.isNullOrBlank()) {
+                        GeoDialogNotice(sensitive = true) { Text(description) }
+                    } else {
+                        Text(description)
+                    }
                 }
                 content?.invoke(this)
+                if (!warning.isNullOrBlank()) {
+                    GeoDialogNotice(sensitive = true) { Text(warning) }
+                }
             }
         },
         confirmButton = {
-            val colors = if (confirmIsDestructive) {
-                ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error)
-            } else {
-                ButtonDefaults.textButtonColors()
-            }
-            TextButton(
-                onClick = onConfirm,
-                enabled = confirmEnabled,
-                colors = colors
-            ) {
-                Text(confirmText)
-            }
+            GeoDialogConfirmButton(onClick = onConfirm, enabled = confirmEnabled) { Text(confirmText) }
         },
         dismissButton = {
-            val hasNeutral = !neutralText.isNullOrBlank() && onNeutral != null
-            val hasDismiss = !dismissText.isNullOrBlank()
-            if (hasNeutral || hasDismiss) {
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    if (hasNeutral) {
-                        TextButton(onClick = { onNeutral?.invoke() }) {
-                            Text(neutralText.orEmpty())
-                        }
-                    }
-                    if (hasDismiss) {
-                        val dColors = if (dismissColor != null)
-                            ButtonDefaults.textButtonColors(contentColor = dismissColor)
-                        else ButtonDefaults.textButtonColors()
-                        TextButton(onClick = dismissAction, colors = dColors) {
-                            Text(dismissText.orEmpty())
-                        }
-                    }
+            if (!neutralText.isNullOrBlank() && onNeutral != null) {
+                GeoDialogDismissButton(onClick = onNeutral) { Text(neutralText) }
+            }
+            if (!dismissText.isNullOrBlank()) {
+                GeoDialogDismissButton(onClick = onDismiss ?: onDismissRequest, color = dismissColor) {
+                    Text(dismissText)
                 }
             }
-        }
+        },
     )
 }

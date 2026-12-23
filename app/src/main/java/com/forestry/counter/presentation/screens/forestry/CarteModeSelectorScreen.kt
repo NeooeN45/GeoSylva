@@ -4,6 +4,13 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.dp
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
@@ -47,24 +54,28 @@ enum class CarteMode { MAPS, RECHERCHE, LIBRE }
  * Écran d'accueil de l'onglet Carte : sélection du mode, rien d'autre.
  * Toujours le premier écran affiché en arrivant sur l'onglet (l'onglet ne
  * mémorise pas le dernier mode utilisé — voir MainScaffold.navigateToTab).
- * Seuls 3 choix existent : chaque bouton occupe un tiers de la hauteur
- * disponible, pas de défilement.
+ * Conserver trois choix lisibles au changement de taille de la fenêtre.
  */
 @Composable
 fun CarteModeSelectorScreen(
     onSelectMode: (CarteMode) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    Box(modifier = modifier.fillMaxSize()) {
+    BoxWithConstraints(modifier = modifier.fillMaxSize()) {
         Image(
             painter = painterResource(id = R.drawable.forest_background),
             contentDescription = null,
             modifier = Modifier.fillMaxSize(),
             contentScale = ContentScale.Crop,
         )
-        Column(modifier = Modifier.fillMaxSize().padding(Space.screenH)) {
+        val large = maxWidth > maxHeight && maxWidth >= 600.dp
+        val echelle = LocalDensity.current.fontScale.coerceAtLeast(1f)
+        val reduit = large || maxHeight < 680.dp * echelle
+        val defilement = if (reduit) Modifier.verticalScroll(rememberScrollState()) else Modifier
+        Column(modifier = Modifier.fillMaxSize().then(defilement).padding(Space.screenH)) {
             Column(
-                modifier = Modifier.fillMaxWidth().padding(top = Space.xl, bottom = Space.lg),
+                modifier = Modifier.fillMaxWidth().padding(top = if (large) 0.dp else Space.xl,
+                    bottom = if (large) Space.sm else Space.lg),
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
                 Surface(
@@ -77,7 +88,7 @@ fun CarteModeSelectorScreen(
                     ) {
                         Text(
                             stringResource(R.string.carte_mode_title),
-                            style = MaterialTheme.typography.displaySmall,
+                            style = if (large) MaterialTheme.typography.titleLarge else MaterialTheme.typography.displaySmall,
                             fontWeight = FontWeight.Bold,
                             textAlign = TextAlign.Center,
                             color = MaterialTheme.colorScheme.onBackground,
@@ -92,17 +103,14 @@ fun CarteModeSelectorScreen(
                     }
                 }
             }
-            Column(
-                modifier = Modifier.fillMaxSize(),
-                verticalArrangement = Arrangement.spacedBy(Space.md),
-            ) {
+            val boutons: @Composable (Modifier) -> Unit = { place ->
                 CarteModeCard(
                     icon = Icons.Default.Map,
                     title = stringResource(R.string.carte_mode_maps_title),
                     description = stringResource(R.string.carte_mode_maps_desc),
                     accent = SemanticInfo,
                     onClick = { onSelectMode(CarteMode.MAPS) },
-                    modifier = Modifier.weight(1f),
+                    modifier = place,
                 )
                 CarteModeCard(
                     icon = Icons.Default.TravelExplore,
@@ -110,7 +118,7 @@ fun CarteModeSelectorScreen(
                     description = stringResource(R.string.carte_mode_recherche_desc),
                     accent = SemanticSuccess,
                     onClick = { onSelectMode(CarteMode.RECHERCHE) },
-                    modifier = Modifier.weight(1f),
+                    modifier = place,
                 )
                 CarteModeCard(
                     icon = Icons.Default.Public,
@@ -118,8 +126,17 @@ fun CarteModeSelectorScreen(
                     description = stringResource(R.string.carte_mode_libre_desc),
                     accent = MaterialTheme.colorScheme.primary,
                     onClick = { onSelectMode(CarteMode.LIBRE) },
-                    modifier = Modifier.weight(1f),
+                    modifier = place,
                 )
+            }
+            if (large) {
+                Row(Modifier.fillMaxWidth(),horizontalArrangement = Arrangement.spacedBy(Space.md)) {
+                    boutons(Modifier.weight(1f).heightIn(min = 142.dp * echelle))
+                }
+            } else {
+                Column(Modifier.fillMaxSize(),verticalArrangement = Arrangement.spacedBy(Space.md)) {
+                    boutons(if (reduit) Modifier.heightIn(min = 154.dp * echelle) else Modifier.weight(1f))
+                }
             }
         }
     }

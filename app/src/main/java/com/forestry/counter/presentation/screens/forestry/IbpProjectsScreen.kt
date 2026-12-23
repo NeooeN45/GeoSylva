@@ -42,6 +42,11 @@ import com.forestry.counter.domain.model.Placette
 import com.forestry.counter.domain.repository.PlacetteRepository
 import com.forestry.counter.domain.repository.ParcelleRepository
 import com.forestry.counter.domain.usecase.export.IbpQgisExporter
+import com.quintessences.geosylva.cartography.ui.dialog.GeoContextDialog
+import com.quintessences.geosylva.cartography.ui.dialog.GeoDialogConfirmButton
+import com.quintessences.geosylva.cartography.ui.dialog.GeoDialogDismissButton
+import com.quintessences.geosylva.cartography.ui.dialog.GeoDialogKind
+import com.quintessences.geosylva.cartography.ui.dialog.GeoDialogNotice
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
@@ -261,7 +266,11 @@ fun IbpProjectsScreen(
             onDismissRequest = { showDeleteDialog = null },
             onConfirm = {
                 showDeleteDialog = null
-                scope.launch { ibpRepository.delete(eval.id) }
+                scope.launch {
+                    try { ibpRepository.deleteChecked(eval) { true } }
+                    catch (e: kotlinx.coroutines.CancellationException) { throw e }
+                    catch (_: Exception) { snackbar.showSnackbar("La suppression du relevé a échoué.") }
+                }
             },
             onDismiss = { showDeleteDialog = null }
         )
@@ -274,17 +283,19 @@ private fun AppMiniDialogForIbp(
     onConfirm: () -> Unit,
     onDismiss: () -> Unit
 ) {
-    AlertDialog(
+    GeoContextDialog(
+        kind = GeoDialogKind.SENSITIVE,
         onDismissRequest = onDismissRequest,
         icon = { Icon(Icons.Default.Delete, contentDescription = null) },
-        title = { Text(stringResource(R.string.ibp_delete_confirm)) },
+        title = { Text(stringResource(R.string.ibp_delete)) },
+        text = { GeoDialogNotice(sensitive = true) { Text(stringResource(R.string.ibp_delete_confirm)) } },
         confirmButton = {
-            TextButton(onClick = onConfirm, colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error)) {
+            GeoDialogConfirmButton(onClick = onConfirm) {
                 Text(stringResource(R.string.delete))
             }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) }
+            GeoDialogDismissButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) }
         }
     )
 }
@@ -338,7 +349,7 @@ private fun IbpProjectCard(
                         color = levelColor
                     )
                     Text(
-                        if (isComplete) "/ 20" else "NC",
+                        if (isComplete) "/ 50" else "NC",
                         style = MaterialTheme.typography.labelSmall,
                         color = levelColor.copy(alpha = 0.7f)
                     )
@@ -412,7 +423,9 @@ private fun IbpCreateDialog(
         loadingPlacettes = false
     }
 
-    AlertDialog(
+    GeoContextDialog(
+        kind = GeoDialogKind.EDIT,
+        bodyOwnsScroll = true,
         onDismissRequest = onDismiss,
         icon = { Icon(Icons.Default.EmojiNature, contentDescription = null, tint = SemanticSuccess) },
         title = {
@@ -498,10 +511,10 @@ private fun IbpCreateDialog(
             }
         },
         confirmButton = {
-            TextButton(
+            GeoDialogConfirmButton(
                 onClick = {
-                    val pid = selectedParcelle?.id ?: return@TextButton
-                    val plid = selectedPlacette?.id ?: return@TextButton
+                    val pid = selectedParcelle?.id ?: return@GeoDialogConfirmButton
+                    val plid = selectedPlacette?.id ?: return@GeoDialogConfirmButton
                     onCreate(pid, plid)
                 },
                 enabled = selectedParcelle != null && selectedPlacette != null
@@ -510,7 +523,7 @@ private fun IbpCreateDialog(
             }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) }
+            GeoDialogDismissButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) }
         }
     )
 }

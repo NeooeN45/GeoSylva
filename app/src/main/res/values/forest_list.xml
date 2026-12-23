@@ -8,7 +8,17 @@
     <string name="forest_list_action_error">Ce dossier ne peut pas être ouvert pour le moment. Réessayez.</string>
     <string name="forest_list_empty">Aucune forêt enregistrée</string>
     <string name="forest_list_empty_help">Ajoutez une forêt sur la carte, ou consultez vos dossiers historiques.</string>
-    <string name="forest_list_area">Surface du contour : environ %1$s ha</string>
+    <plurals name="forest_list_count">
+        <item quantity="one">%1$d dossier</item>
+        <item quantity="other">%1$d dossiers</item>
+    </plurals>
+    <string name="forest_list_department">%1$s · %2$s</string>
+    <string name="forest_list_department_unknown">Département non renseigné</string>
+    <string name="forest_list_manual">Saisie manuelle</string>
+    <string name="forest_list_import">Import</string>
+    <string name="forest_list_sync">Synchronisation</string>
+    <string name="forest_list_area">≈ %1$s ha</string>
+    <string name="forest_list_metadata">%1$s  ·  %2$s</string>
     <string name="forest_list_area_unknown">Surface non renseignée</string>
     <string name="forest_list_source">Source : %1$s</string>
 </resources>

@@ -126,7 +126,8 @@ internal fun downloadWithChecksum(
             var readTotal = resumeFrom
             connection.inputStream.use { input ->
                 FileOutputStream(destination, resuming).use { output ->
-                    val buffer = ByteArray(DEFAULT_BUFFER_SIZE)
+                    // Limiter la quantité reçue entre deux contrôles d’annulation.
+                    val buffer = ByteArray(64 * 1024)
                     while (true) {
                         checkCancellation()
                         val read = input.read(buffer)
@@ -264,7 +265,7 @@ private fun clearPartial(destination: File, metadataFile: File) {
 
 private fun updateDigest(file: File, digest: MessageDigest, checkCancellation: () -> Unit) {
     file.inputStream().use { input ->
-        val buffer = ByteArray(DEFAULT_BUFFER_SIZE)
+        val buffer = ByteArray(128 * 1024)
         while (true) {
             checkCancellation()
             val read = input.read(buffer)

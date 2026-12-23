@@ -46,6 +46,10 @@ import com.forestry.counter.domain.diagnostic.*
 import com.forestry.counter.domain.model.Essence
 import com.forestry.counter.presentation.components.SurveyTone
 import com.forestry.counter.presentation.components.colors
+import com.quintessences.geosylva.cartography.ui.dialog.GeoContextDialog
+import com.quintessences.geosylva.cartography.ui.dialog.GeoDialogConfirmButton
+import com.quintessences.geosylva.cartography.ui.dialog.GeoDialogDismissButton
+import com.quintessences.geosylva.cartography.ui.dialog.GeoDialogKind
 import java.util.UUID
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.catch
@@ -158,11 +162,14 @@ internal fun DeperisVisit(
             }
         }
     }
-    if (guide) AlertDialog(onDismissRequest = { guide = false },
+    if (guide) GeoContextDialog(
+        kind = GeoDialogKind.INFO,
+        bodyOwnsScroll = true,
+        onDismissRequest = { guide = false },
         title = { Text(stringResource(R.string.deperis_scale)) },
         text = { Text(stringResource(R.string.deperis_scope) + "\n\n" + stringResource(R.string.deperis_instructions) +
             "\n\n" + stringResource(R.string.deperis_source), Modifier.verticalScroll(rememberScrollState())) },
-        confirmButton = { TextButton(onClick = { guide = false }) { Text("OK") } })
+        confirmButton = { GeoDialogConfirmButton(onClick = { guide = false }) { Text("OK") } })
 }
 
 @Composable
@@ -293,10 +300,12 @@ private fun DeperisTreeForm(
     }
     if (edit) {
         var input by remember { mutableStateOf(tag) }
-        AlertDialog(onDismissRequest = { edit = false }, title = { Text(stringResource(R.string.deperis_reference)) },
+        GeoContextDialog(
+            kind = GeoDialogKind.EDIT,
+            onDismissRequest = { edit = false }, title = { Text(stringResource(R.string.deperis_reference)) },
             text = { OutlinedTextField(input, { if (it.length <= 48) input = it }, singleLine = true) },
-            confirmButton = { TextButton({ tag = input.trim(); edit = false }, enabled = input.isNotBlank()) { Text("OK") } },
-            dismissButton = { TextButton({ edit = false }) { Text(stringResource(R.string.deperis_back)) } })
+            confirmButton = { GeoDialogConfirmButton({ tag = input.trim(); edit = false }, enabled = input.isNotBlank()) { Text("OK") } },
+            dismissButton = { GeoDialogDismissButton({ edit = false }) { Text(stringResource(R.string.deperis_back)) } })
     }
     if (picker) EssenceSelectionSheet(stringResource(R.string.deperis_species),
         candidates = remember(data.species) { data.species.map {

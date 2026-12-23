@@ -40,6 +40,29 @@ class PlacetteBatchCreationTest {
         coEvery { dao.insertNewPlacettes(any()) } coAnswers { written.addAll(firstArg()) }
     }
 
+    @Test fun aucun_doublon_apres_lecture_du_dernier_numero_en_transaction() = runTest {
+        coEvery { dao.plotNamesForNumbering("fixture-parent") } returns listOf("Placette 8", "Plot 9")
+        assertEquals(10L, repository.nextPlotNumber("fixture-parent"))
+        val failure = runCatching {
+            repository.insertPlacettesForParcelle(listOf(point("nouveau").copy(name = "Placette 9")))
+        }.exceptionOrNull()
+        assertTrue(failure is com.forestry.counter.domain.model.PlotNumberConflict)
+        assertTrue(written.isEmpty())
+        repository.insertPlacettesForParcelle(listOf(point("nouveau").copy(name = "Placette 10")))
+        assertEquals("Placette 10", written.single().name)
+    }
+
+    @Test fun une_creation_unitaire_ne_peut_pas_reutiliser_un_numero() = runTest {
+        coEvery { dao.plotNamesForNumbering("fixture-parent") } returns listOf("Placette 1", "Plot 2")
+        val duplicate = runCatching {
+            repository.insertPlacette(point("autre").copy(name = "Chênaie 2"))
+        }.exceptionOrNull()
+        assertTrue(duplicate is com.forestry.counter.domain.model.PlotNumberConflict)
+        assertTrue(written.isEmpty())
+        repository.insertPlacette(point("autre").copy(name = "Chênaie 3"))
+        assertEquals("Chênaie 3", written.single().name)
+    }
+
     @Test fun `batch snapshots one author for all points`() = runTest {
         repository.insertPlacettesForParcelle(listOf(point("fixture-one"), point("fixture-two", "POINT (2.6 46.6)")))
         assertTrue(authorReads >= 2) // Pure identity checks are separate from the one metadata snapshot.

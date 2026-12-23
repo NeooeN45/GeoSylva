@@ -19,6 +19,10 @@ import com.forestry.counter.domain.location.trace.*
 import com.forestry.counter.domain.repository.CartographicStoreResult
 import com.forestry.counter.domain.repository.CartographicTraceDocument
 import com.forestry.counter.domain.usecase.maps.MapDataScope
+import com.quintessences.geosylva.cartography.ui.dialog.GeoContextDialog
+import com.quintessences.geosylva.cartography.ui.dialog.GeoDialogConfirmButton
+import com.quintessences.geosylva.cartography.ui.dialog.GeoDialogDismissButton
+import com.quintessences.geosylva.cartography.ui.dialog.GeoDialogKind
 import com.quintessences.geosylva.cartography.ui.trace.*
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
@@ -170,12 +174,16 @@ fun MapTraceHost(
         override fun onSelectPortion(id: String) { controller.selectPortion(id); onFrame() }
     }
     TraceWorkspace(ui, handlers, modifier, canvas)
-    if (runtime.issue == TraceRuntimeIssue.PERMISSION) AlertDialog(onDismissRequest = { controller.dismissIssue() },
+    if (runtime.issue == TraceRuntimeIssue.PERMISSION) GeoContextDialog(
+        kind = GeoDialogKind.INFO,
+        onDismissRequest = { controller.dismissIssue() },
         title = { Text(stringResource(R.string.map_trace_permission_error)) },
-        confirmButton = { TextButton(onClick = { controller.dismissIssue(); onRequestPermissions() }) { Text(stringResource(R.string.map_trace_apply)) } },
-        dismissButton = { TextButton(onClick = { controller.dismissIssue() }) { Text(stringResource(R.string.map_trace_close)) } })
+        confirmButton = { GeoDialogConfirmButton(onClick = { controller.dismissIssue(); onRequestPermissions() }) { Text(stringResource(R.string.map_trace_apply)) } },
+        dismissButton = { GeoDialogDismissButton(onClick = { controller.dismissIssue() }) { Text(stringResource(R.string.map_trace_close)) } })
     when (dialog) {
-        TraceHostDialog.OPTIONS -> AlertDialog(onDismissRequest = { dialog = null }, title = { Text(stringResource(R.string.map_trace_options)) },
+        TraceHostDialog.OPTIONS -> GeoContextDialog(
+            kind = GeoDialogKind.INFO,
+            onDismissRequest = { dialog = null }, title = { Text(stringResource(R.string.map_trace_options)) },
             text = { Column {
                 if (runtime.screen == TraceScreen.CAPTURE) TextButton(onClick = { controller.finish(); dialog = null }) { Text(stringResource(R.string.map_trace_notification_finish)) }
                 else {
@@ -183,8 +191,11 @@ fun MapTraceHost(
                     TextButton(onClick = { controller.newTrace(); dialog = null }) { Text(stringResource(R.string.map_trace_new)) }
                 }
                 TextButton(onClick = { dialog = TraceHostDialog.METHOD }) { Text(stringResource(R.string.map_trace_method_title)) }
-            } }, confirmButton = { TextButton(onClick = { dialog = null }) { Text(stringResource(R.string.map_trace_close)) } })
-        TraceHostDialog.LIBRARY -> AlertDialog(onDismissRequest = { dialog = null }, title = { Text(stringResource(R.string.map_trace_library)) },
+            } }, confirmButton = { GeoDialogConfirmButton(onClick = { dialog = null }) { Text(stringResource(R.string.map_trace_close)) } })
+        TraceHostDialog.LIBRARY -> GeoContextDialog(
+            kind = GeoDialogKind.INFO,
+            bodyOwnsScroll = true,
+            onDismissRequest = { dialog = null }, title = { Text(stringResource(R.string.map_trace_library)) },
             text = { Column(Modifier.heightIn(max = 350.dp).verticalScroll(rememberScrollState())) {
                 if (runtime.library.isEmpty()) Text(stringResource(R.string.map_trace_library_empty))
                 runtime.library.forEach { item ->
@@ -195,21 +206,26 @@ fun MapTraceHost(
                         }
                     }
                 }
-            } }, confirmButton = { TextButton(onClick = { dialog = null }) { Text(stringResource(R.string.map_trace_close)) } })
+            } }, confirmButton = { GeoDialogConfirmButton(onClick = { dialog = null }) { Text(stringResource(R.string.map_trace_close)) } })
         TraceHostDialog.SETTINGS -> TraceSettings(policy, onDismiss = { dialog = null }, onApply = { controller.configure(it); dialog = null })
-        TraceHostDialog.HELP, TraceHostDialog.METHOD -> AlertDialog(onDismissRequest = { dialog = null }, title = { Text(stringResource(R.string.map_trace_method_title)) },
+        TraceHostDialog.HELP, TraceHostDialog.METHOD -> GeoContextDialog(
+            kind = GeoDialogKind.INFO,
+            bodyOwnsScroll = true,
+            onDismissRequest = { dialog = null }, title = { Text(stringResource(R.string.map_trace_method_title)) },
             text = { Column(Modifier.heightIn(max = 430.dp).verticalScroll(rememberScrollState())) {
                 if (dialog == TraceHostDialog.HELP) Text(stringResource(R.string.map_trace_help_capture))
                 Text(stringResource(R.string.map_trace_method_body, snapshot?.calculationMethod ?: SphericalTraceDistance.METHOD_ID,
                     number(policy.maximumHorizontalAccuracyM), policy.maximumFixAgeNanos / 1_000_000_000,
                     number(policy.minimumPointDistanceM), policy.maximumObservationGapNanos / 1_000_000_000))
                 if (runtime.selected?.sourceTraceId != null) Text(stringResource(R.string.map_trace_copy_source))
-            } }, confirmButton = { TextButton(onClick = { dialog = null }) { Text(stringResource(R.string.map_trace_close)) } })
+            } }, confirmButton = { GeoDialogConfirmButton(onClick = { dialog = null }) { Text(stringResource(R.string.map_trace_close)) } })
         TraceHostDialog.SHARE -> shareDocument?.let { document ->
-            AlertDialog(onDismissRequest = { if (!shareBusy) { dialog = null; shareDocument = null } },
+            GeoContextDialog(
+                kind = GeoDialogKind.INFO,
+                onDismissRequest = { if (!shareBusy) { dialog = null; shareDocument = null } },
                 title = { Text(stringResource(R.string.map_trace_share_preview)) },
                 text = { Text(stringResource(R.string.map_trace_share_contents, document.snapshot.portions.size, document.snapshot.acceptedPointCount)) },
-                confirmButton = { TextButton(enabled = !shareBusy, onClick = {
+                confirmButton = { GeoDialogConfirmButton(enabled = !shareBusy, onClick = {
                     work.launch {
                         shareBusy = true
                         try {
@@ -232,19 +248,24 @@ fun MapTraceHost(
                         }
                     }
                 }) { Text(stringResource(R.string.map_trace_share_confirm)) } },
-                dismissButton = { TextButton(enabled = !shareBusy, onClick = { dialog = null; shareDocument = null }) { Text(stringResource(R.string.map_trace_close)) } })
+                dismissButton = { GeoDialogDismissButton(enabled = !shareBusy, onClick = { dialog = null; shareDocument = null }) { Text(stringResource(R.string.map_trace_close)) } })
         }
         null -> Unit
     }
-    if (exportError) AlertDialog(onDismissRequest = { exportError = false }, text = { Text(stringResource(R.string.map_trace_share_error)) },
-        confirmButton = { TextButton(onClick = { exportError = false }) { Text(stringResource(R.string.map_trace_close)) } })
+    if (exportError) GeoContextDialog(
+        kind = GeoDialogKind.INFO,
+        onDismissRequest = { exportError = false }, text = { Text(stringResource(R.string.map_trace_share_error)) },
+        confirmButton = { GeoDialogConfirmButton(onClick = { exportError = false }) { Text(stringResource(R.string.map_trace_close)) } })
 }
 
 @Composable
 private fun TraceSettings(policy: TraceCapturePolicy, onDismiss: () -> Unit, onApply: (TraceCapturePolicy) -> Unit) {
     var accuracy by remember { mutableFloatStateOf(policy.maximumHorizontalAccuracyM.toFloat()) }
     var spacing by remember { mutableFloatStateOf(policy.minimumPointDistanceM.toFloat()) }
-    AlertDialog(onDismissRequest = onDismiss, title = { Text(stringResource(R.string.map_trace_settings_title)) }, text = {
+    GeoContextDialog(
+        kind = GeoDialogKind.EDIT,
+        bodyOwnsScroll = true,
+        onDismissRequest = onDismiss, title = { Text(stringResource(R.string.map_trace_settings_title)) }, text = {
         Column(Modifier.verticalScroll(rememberScrollState())) {
             Text(stringResource(R.string.map_trace_max_accuracy, number(accuracy.toDouble())))
             Slider(accuracy, onValueChange = { accuracy = it }, valueRange = 3f..50f, steps = 46)
@@ -252,8 +273,8 @@ private fun TraceSettings(policy: TraceCapturePolicy, onDismiss: () -> Unit, onA
             Slider(spacing, onValueChange = { spacing = it }, valueRange = 1f..10f, steps = 8)
             Text(stringResource(R.string.map_trace_settings_help))
         }
-    }, confirmButton = { TextButton(onClick = { onApply(policy.copy(maximumHorizontalAccuracyM = accuracy.toDouble(), minimumPointDistanceM = spacing.toDouble())) }) { Text(stringResource(R.string.map_trace_apply)) } },
-        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.map_trace_close)) } })
+    }, confirmButton = { GeoDialogConfirmButton(onClick = { onApply(policy.copy(maximumHorizontalAccuracyM = accuracy.toDouble(), minimumPointDistanceM = spacing.toDouble())) }) { Text(stringResource(R.string.map_trace_apply)) } },
+        dismissButton = { GeoDialogDismissButton(onClick = onDismiss) { Text(stringResource(R.string.map_trace_close)) } })
 }
 private enum class TraceHostDialog { OPTIONS, LIBRARY, SETTINGS, HELP, METHOD, SHARE }
 private fun number(value: Double): String = NumberFormat.getNumberInstance().apply { maximumFractionDigits = 1 }.format(value)

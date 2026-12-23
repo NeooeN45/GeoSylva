@@ -1,5 +1,11 @@
 package com.forestry.counter.presentation.screens.forestry
 
+import com.forestry.counter.data.preferences.PlotMarkerColor
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.input.pointer.PointerEventPass
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.BoxScope
@@ -91,6 +97,93 @@ private const val SELECTION_POINTS = "selection-plot-points"
 private const val SELECTION_FOOTPRINTS = "selection-plot-footprints"
 private const val SELECTION_GRID = "selection-grid-cells"
 
+data class PlotMarkers(
+    val numbers: Map<String, String>,
+    val color: PlotMarkerColor,
+    val gridBoundaryIds: Set<String>? = null,
+    val compact: Boolean = false,
+)
+
+/** Une cible de 48 dp, centrée sur la pastille dessinée par Mapbox. */
+internal fun gridHit(centres: Map<String, Offset>, position: Offset, radius: Float): String? {
+    if (radius <= 0f || !radius.isFinite()) return null
+    var best = radius * radius
+    var result: String? = null
+    for ((id, centre) in centres) {
+        val distance = (centre - position).getDistanceSquared()
+        if (distance < best) {
+            best = distance
+            result = id
+        }
+    }
+    return result
+}
+
+/** Observer le toucher sur le fond natif sans intercepter le défilement ni le pincement. */
+private fun Modifier.gridTaps(key: Any, onTap: (Offset) -> Unit): Modifier = pointerInput(key) {
+    awaitEachGesture {
+        val first = awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
+        val slop = viewConfiguration.touchSlop
+        val timeout = viewConfiguration.longPressTimeoutMillis
+        while (true) {
+            val event = awaitPointerEvent(PointerEventPass.Initial)
+            val touch = event.changes.singleOrNull() ?: break
+            if (touch.id != first.id || touch.uptimeMillis - first.uptimeMillis >= timeout ||
+                (touch.position - first.position).getDistanceSquared() > slop * slop) break
+            if (!touch.pressed) {
+                if (touch.previousPressed) onTap(touch.position)
+                break
+            }
+        }
+    }
+}
+
+/** Recolorer les centres déjà préparés sans relire le contour ni réinitialiser la caméra. */
+internal fun List<MapOverlayFeature>.withPlotMarkers(
+    markers: PlotMarkers?, selectedId: String?,
+): List<MapOverlayFeature> {
+    if (markers == null) return this
+    return map { feature ->
+        if (markers.gridBoundaryIds != null && feature.key.layerId != SELECTION_POINTS) {
+            when (feature.key.layerId) {
+                SELECTION_PARENT -> return@map feature.copy(style = feature.style.copy(
+                    colorHex = "#36C995", strokeColorHex = "#F8FFED", lineWidth = 2.0,
+                    strokeWidth = 1.0, fillOpacity = 0.06,
+                ))
+                SELECTION_GRID -> return@map feature.copy(style = feature.style.copy(
+                    colorHex = "#FFFFFF", lineWidth = 0.9, opacity = 0.42,
+                ))
+                SELECTION_FOOTPRINTS -> return@map feature.copy(style = feature.style.copy(
+                    colorHex = "#E8FFEC", lineWidth = 1.8, fillOpacity = 0.12,
+                ))
+                "selection-plot-outside" -> return@map feature.copy(style = feature.style.copy(colorHex = "#FFBE67"))
+                else -> return@map feature
+            }
+        }
+        if (feature.key.layerId != SELECTION_POINTS) return@map feature
+        val number = markers.numbers[feature.key.featureId] ?: return@map feature
+        val selected = feature.key.featureId == selectedId
+        markers.gridBoundaryIds?.let { edges ->
+            val edge = feature.key.featureId in edges
+            val tone = if (markers.color == PlotMarkerColor.SAGE) "#24634C" else markers.color.hex
+            return@map feature.copy(label = number, style = feature.style.copy(
+                colorHex = if (edge) "#FBD489" else tone,
+                pointRadius = if (markers.compact) 8.0 else 10.0,
+                labelSize = when { selected -> 18.0; markers.compact -> 12.0; else -> 15.0 },
+                labelColorHex = if (edge) "#4B2900" else "#FFFFFF",
+                labelBadge = if (edge) MapOverlayLabelBadge.GRID_EDGE else MapOverlayLabelBadge.GRID_CIRCLE,
+            ))
+        }
+        // Si le budget des étiquettes est épuisé, un point reste visible et sélectionnable.
+        // Son rayon est plus petit que la pastille pour ne pas doubler le liseré blanc.
+        feature.copy(label = number, style = feature.style.copy(
+            colorHex = markers.color.hex, pointRadius = if (selected) 12.0 else 11.0,
+            labelSize = if (selected) 24.0 else 20.0, labelColorHex = "#FFFFFF",
+            labelBadge = MapOverlayLabelBadge.FILLED_CIRCLE,
+        ))
+    }
+}
+
 /**
  * Shared Mapbox renderer for forest/parcel selection and plot planning.
  *
@@ -129,6 +222,9 @@ fun GeographicSelectionMap(
     showControls: Boolean = true,
     statusBarDarkIcons: Boolean? = null,
     pointBadges: Map<String, Pair<String, String>> = emptyMap(),
+    plotMarkers: PlotMarkers? = null,
+    forestPreview: Boolean = false,
+    forestParcelBadge: Boolean = false,
     foreground: (@Composable BoxScope.(isSatellite: Boolean, toggleStyle: () -> Unit, zoomIn: () -> Unit) -> Unit)? = null,
 ) {
     val density = LocalDensity.current
@@ -194,8 +290,21 @@ fun GeographicSelectionMap(
     // produceState restarts after composition: an input identity prevents its
     // previous value being rendered for one frame in a new scope/selection.
     val renderData = preparedData?.takeIf { it.inputSnapshot === inputSnapshot }?.outcome
-    val scene = remember(renderData, selectedFeatureId, selectedPlotId) {
-        val features = renderData?.getOrNull().orEmpty()
+    val scene = remember(renderData, selectedFeatureId, selectedPlotId, plotMarkers, forestParcelBadge, forestPreview) {
+        val prepared = renderData?.getOrNull().orEmpty().withPlotMarkers(plotMarkers, selectedPlotId)
+        val features = if (!forestParcelBadge) prepared else prepared.map { feature ->
+            when (feature.key.layerId) {
+                SELECTION_POINTS -> feature.copy(style = feature.style.copy(
+                    pointRadius = 8.0, labelBadge = MapOverlayLabelBadge.CIRCLE,
+                    labelSize = if (forestPreview) 16.0 else 19.0, labelColorHex = "#123525",
+                ))
+                SELECTION_PARENT -> feature.copy(style = feature.style.copy(
+                    colorHex = "#FAFFDE", strokeColorHex = "#144B34", fillOpacity = 0.06,
+                    lineWidth = 2.3, strokeWidth = 1.4,
+                ))
+                else -> feature
+            }
+        }
         MapOverlayScene(
             scopeId = sceneScope,
             revision = sequence.incrementAndGet(),
@@ -228,28 +337,52 @@ fun GeographicSelectionMap(
             pendingFrameBounds = doubleArrayOf(bounds.west, bounds.south, bounds.east, bounds.north)
             pendingFrameId = UUID.randomUUID().toString()
         }
-        val frameCommand = remember(pendingFrameId, pendingFrameBounds, widthPx, heightPx, density, controlsTopPadding, mapBottomPadding, expandableControls) {
+        val onGrid = plotMarkers?.gridBoundaryIds != null
+        val gridAnchors = remember(onGrid, plotPoints, plotPointIds) {
+            if (!onGrid || plotPoints.size != plotPointIds.size) emptyMap()
+            else plotPoints.indices.associate { i ->
+                plotPointIds[i] to MapCoordinate(plotPoints[i].longitude, plotPoints[i].latitude)
+            }
+        }
+        // Les coordonnées d’affichage viennent du moteur natif. Une ancienne grille ne peut plus être touchée.
+        var projected by remember(gridAnchors, style, retry) { mutableStateOf<Map<String, Offset>>(emptyMap()) }
+        val mapArea = if (!onGrid) Modifier.fillMaxSize() else Modifier.fillMaxSize().gridTaps(scene.revision) { tap ->
+            val applied = lastAppliedScene
+            if (applied?.scopeId == scene.scopeId && applied.revision == scene.revision) {
+                gridHit(projected, tap, 24f * density.density)?.let { latestPlotSelected(it) }
+            }
+        }
+        val short = onGrid && maxHeight < 411.dp
+        val horizontalZoom = !short && maxHeight < 545.dp
+        val gridPadding = when { short -> 68; onGrid -> 20; else -> 28 }
+        val fitKey = if (onGrid) "/$widthPx/$heightPx/$controlsTopPadding" else ""
+        val frameCommand = remember(pendingFrameId, pendingFrameBounds, widthPx, heightPx, density, controlsTopPadding, mapBottomPadding, expandableControls, forestPreview, fitKey) {
             val bounds = pendingFrameBounds
             pendingFrameId?.takeIf { bounds != null }?.let { id ->
                 requireNotNull(bounds)
                 MapCameraFitCommand(
                     id = id,
                     coordinates = listOf(MapCoordinate(bounds[0], bounds[1]), MapCoordinate(bounds[2], bounds[3])),
-                    paddingTopPx = padding(maxOf(98, controlsTopPadding.value.toInt() + 12), heightPx, 0.5),
-                    paddingLeftPx = padding(28, widthPx, 0.15),
-                    paddingBottomPx = padding(maxOf(62, mapBottomPadding.value.toInt() + 16), heightPx,
+                    paddingTopPx = padding(when {
+                        short -> controlsTopPadding.value.toInt()
+                        onGrid -> controlsTopPadding.value.toInt() + 54
+                        forestPreview -> 22
+                        else -> maxOf(98, controlsTopPadding.value.toInt() + 12)
+                    }, heightPx, 0.5),
+                    paddingLeftPx = padding(gridPadding, widthPx, if (onGrid) 0.24 else 0.15),
+                    paddingBottomPx = padding(if (forestPreview) 28 else maxOf(62, mapBottomPadding.value.toInt() + 16), heightPx,
                         if (expandableControls) 0.32 else 0.2),
-                    paddingRightPx = padding(74, widthPx, 0.25),
+                    paddingRightPx = padding(when { onGrid && !horizontalZoom -> 70; onGrid || forestPreview -> gridPadding; else -> 74 }, widthPx, 0.25),
                 )
             }
         }
-        LaunchedEffect(initialBounds, widthPx, heightPx) {
+        LaunchedEffect(initialBounds, widthPx, heightPx, fitKey) {
             val bounds = initialBounds ?: return@LaunchedEffect
             val boundsKey = "${bounds.west},${bounds.south},${bounds.east},${bounds.north}"
-            if (framedBoundsKey != boundsKey && widthPx.isFinite() && heightPx.isFinite() && widthPx > 0 && heightPx > 0) {
+            if (framedBoundsKey != boundsKey + fitKey && widthPx.isFinite() && heightPx.isFinite() && widthPx > 0 && heightPx > 0) {
                 // A request is not an applied frame. Preserve a matching
                 // restored pending request until the native SDK consumes it.
-                if (pendingFrameId == null || pendingFrameBounds?.joinToString(",") != boundsKey) frame(bounds)
+                if (onGrid || pendingFrameId == null || pendingFrameBounds?.joinToString(",") != boundsKey) frame(bounds)
             }
         }
         key(retry) {
@@ -258,7 +391,9 @@ fun GeographicSelectionMap(
                 style = style,
                 initialCamera = savedCamera,
                 relief = MapRelief(enabled = style.demSourceUrl != null),
-                modifier = Modifier.fillMaxSize(),
+                modifier = mapArea,
+                anchors = gridAnchors,
+                onAnchorsProjected = { if (onGrid) projected = it },
                 cameraCommand = cameraCommand,
                 frameCommand = frameCommand,
                 overlays = scene,
@@ -290,7 +425,7 @@ fun GeographicSelectionMap(
                 onCommandConsumed = { id -> if (cameraCommand?.id == id) cameraCommand = null },
                 onFrameCommandConsumed = { id ->
                     if (pendingFrameId == id) {
-                        framedBoundsKey = pendingFrameBounds?.joinToString(",")
+                        framedBoundsKey = pendingFrameBounds?.joinToString(",")?.plus(fitKey)
                         pendingFrameId = null
                         pendingFrameBounds = null
                     }
@@ -312,8 +447,12 @@ fun GeographicSelectionMap(
         )
         if (!networkAvailable) MapOfflineConnectivityBadge(
             Modifier.align(Alignment.TopStart)
-                .padding(start = 12.dp, top = if (expandableControls) controlsTopPadding + 8.dp else 100.dp))
-        if (outsideDisplayStatus != PlotOutsidePreview.NotRequested) {
+                .padding(start = 12.dp, top = when {
+                    onGrid -> controlsTopPadding + 54.dp
+                    expandableControls -> controlsTopPadding + 8.dp
+                    else -> 100.dp
+                }))
+        if (!onGrid && outsideDisplayStatus != PlotOutsidePreview.NotRequested) {
             Surface(Modifier.align(Alignment.BottomCenter).padding(start = 12.dp, end = 12.dp, bottom = 48.dp).widthIn(max = 330.dp),
                 shape = RoundedCornerShape(14.dp), color = MaterialTheme.colorScheme.surface.copy(alpha = .97f)) {
                 Text(stringResource(when (outsideDisplayStatus) {
@@ -342,7 +481,13 @@ fun GeographicSelectionMap(
         }
         foreground?.invoke(this, preferSatellite, { preferSatellite = !preferSatellite }, { zoom(1.0) })
         val recenterBounds = initialBounds ?: parcelGeometry?.bounds
-        if (showControls && expandableControls) {
+        if (showControls && onGrid) {
+            GridMapZoom(
+                Modifier.align(Alignment.TopEnd).padding(top = controlsTopPadding, end = 12.dp),
+                horizontal = horizontalZoom,
+                onZoom = ::zoom, onFit = { recenterBounds?.let(::frame) },
+            )
+        } else if (showControls && expandableControls) {
             ForestMapToolMenu(
                 onZoomIn = { zoom(1.0) },
                 onZoomOut = { zoom(-1.0) },

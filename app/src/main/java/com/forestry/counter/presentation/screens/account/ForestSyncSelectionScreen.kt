@@ -17,7 +17,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.AccountCircle
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -59,6 +58,10 @@ import com.forestry.counter.presentation.viewmodel.ForestSyncTotals
 import com.forestry.counter.presentation.viewmodel.GeoSylvaViewModelFactory
 import com.forestry.counter.presentation.viewmodel.forestSyncTotals
 import com.forestry.counter.presentation.viewmodel.isMissingForestBackupRecovery
+import com.quintessences.geosylva.cartography.ui.dialog.GeoContextDialog
+import com.quintessences.geosylva.cartography.ui.dialog.GeoDialogConfirmButton
+import com.quintessences.geosylva.cartography.ui.dialog.GeoDialogDismissButton
+import com.quintessences.geosylva.cartography.ui.dialog.GeoDialogKind
 
 /** Explicit whole-forest consent; missing-copy recovery requires a separate confirmation. */
 @OptIn(ExperimentalMaterial3Api::class)
@@ -188,7 +191,9 @@ fun ForestSyncSelectionScreen(
         val remote = preview.remote
         val readOnly = state.previewSummary
         val canRetryMissingBackup = state.previewAllowsMissingBackupRetry && remote == null
-        AlertDialog(onDismissRequest = vm::dismissPreview,
+        GeoContextDialog(
+            kind = GeoDialogKind.INFO,
+            onDismissRequest = vm::dismissPreview,
             title = { Text(stringResource(R.string.forest_sync_preview_title)) },
             text = { Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Text(preview.localName, fontWeight = FontWeight.SemiBold)
@@ -209,14 +214,14 @@ fun ForestSyncSelectionScreen(
                     style = MaterialTheme.typography.bodySmall)
             } },
             confirmButton = {
-                if (canRetryMissingBackup) TextButton(onClick = vm::confirmMissingBackupRetry, enabled = !state.busy) {
+                if (canRetryMissingBackup) GeoDialogConfirmButton(onClick = vm::confirmMissingBackupRetry, enabled = !state.busy) {
                     Text(stringResource(R.string.forest_sync_missing_retry))
-                } else TextButton(onClick = vm::dismissPreview, enabled = !state.busy) {
+                } else GeoDialogConfirmButton(onClick = vm::dismissPreview, enabled = !state.busy) {
                     Text(stringResource(R.string.forest_sync_keep_both))
                 }
             },
             dismissButton = {
-                if (canRetryMissingBackup) TextButton(onClick = vm::dismissPreview, enabled = !state.busy) {
+                if (canRetryMissingBackup) GeoDialogDismissButton(onClick = vm::dismissPreview, enabled = !state.busy) {
                     Text(stringResource(R.string.cancel))
                 }
             })

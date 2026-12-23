@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="department_map_description">Départements à sélectionner sur la carte ou dans la liste</string>
+    <string name="department_map_expand">Agrandir la carte</string>
+    <string name="department_map_choose">Choisir sur la carte</string>
+    <string name="department_map_overview">Voir toute la France, outre-mer compris</string>
+    <string name="department_map_confirm">Valider (%1$d)</string>
+    <string name="department_map_credit">© IGN</string>
+    <string name="department_map_source">Source et licence des contours</string>
+    <string name="department_map_source_details">Ces contours servent à choisir les départements. Ils ne renseignent pas sur la disponibilité des packs.</string>
+</resources>

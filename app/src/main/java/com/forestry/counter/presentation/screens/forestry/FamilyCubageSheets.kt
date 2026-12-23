@@ -27,6 +27,10 @@ import androidx.compose.ui.unit.sp
 import com.forestry.counter.R
 import com.forestry.counter.domain.calculation.*
 import com.forestry.counter.domain.usecase.export.woodVolume
+import com.quintessences.geosylva.cartography.ui.dialog.GeoContextDialog
+import com.quintessences.geosylva.cartography.ui.dialog.GeoDialogConfirmButton
+import com.quintessences.geosylva.cartography.ui.dialog.GeoDialogDismissButton
+import com.quintessences.geosylva.cartography.ui.dialog.GeoDialogKind
 import java.util.Locale
 import kotlin.math.abs
 
@@ -43,7 +47,10 @@ internal fun CubageOverlays(state: CubageDrafts, sector: String, subtitle: Strin
 @Composable
 private fun ReviewCubage(state: CubageDrafts, sector: String, enabled: Boolean, confirm: (Map<CubageFamily, FamilySelection>) -> Unit) {
     var checked by remember { mutableStateOf(false) }
-    AlertDialog(onDismissRequest = { state.review = false },
+    GeoContextDialog(
+        kind = GeoDialogKind.EDIT,
+        bodyOwnsScroll = true,
+        onDismissRequest = { state.review = false },
         title = { Text(stringResource(R.string.cub_v2_check)) },
         text = {
             Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -56,7 +63,7 @@ private fun ReviewCubage(state: CubageDrafts, sector: String, enabled: Boolean, 
             }
         },
         confirmButton = {
-            TextButton(onClick = {
+            GeoDialogConfirmButton(onClick = {
                 if (checked && state.review && state.total != null) {
                     state.review = false
                     confirm(state.choices.mapValues { (_, draft) -> FamilySelection(requireNotNull(draft.tariff), true, draft.action) })
@@ -65,13 +72,16 @@ private fun ReviewCubage(state: CubageDrafts, sector: String, enabled: Boolean, 
                 Text(stringResource(R.string.family_cubage_confirm))
             }
         }, dismissButton = {
-            TextButton(onClick = { state.review = false }) { Text(stringResource(R.string.cancel)) }
+            GeoDialogDismissButton(onClick = { state.review = false }) { Text(stringResource(R.string.cancel)) }
         })
 }
 
 @Composable
 private fun CubageHelp(state: CubageDrafts, sector: String, subtitle: String, enabled: Boolean, onSkip: (() -> Unit)?) {
-    AlertDialog(onDismissRequest = { state.help = false },
+    GeoContextDialog(
+        kind = GeoDialogKind.INFO,
+        bodyOwnsScroll = true,
+        onDismissRequest = { state.help = false },
         title = { Text(stringResource(if (state.comparing) R.string.cub_v2_compare else R.string.family_cubage_title)) },
         text = {
             Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -85,10 +95,10 @@ private fun CubageHelp(state: CubageDrafts, sector: String, subtitle: String, en
                 Text(stringResource(R.string.cub_v2_memo))
             }
         }, confirmButton = {
-            TextButton(onClick = { state.help = false }) { Text(stringResource(R.string.close)) }
+            GeoDialogConfirmButton(onClick = { state.help = false }) { Text(stringResource(R.string.close)) }
         }, dismissButton = {
             if (onSkip != null && !state.comparing) {
-                TextButton(onClick = { state.help = false; onSkip() }, enabled = enabled,
+                GeoDialogDismissButton(onClick = { state.help = false; onSkip() }, enabled = enabled,
                     modifier = Modifier.testTag("family_skip")) { Text(stringResource(R.string.wood_only)) }
             }
         })

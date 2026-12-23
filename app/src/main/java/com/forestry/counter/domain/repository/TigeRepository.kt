@@ -40,6 +40,9 @@ interface TigeRepository {
     ): Boolean
     suspend fun setTigeHeight(tigeId: String, heightM: Double?): Boolean
 
+    /** Refuse le lot entier si une des tiges de la campagne a changé entre-temps. */
+    suspend fun setSessionHeights(sessionId: String, changes: Map<Tige, Double>)
+
     suspend fun setTigeGps(
         tigeId: String,
         wkt: String,

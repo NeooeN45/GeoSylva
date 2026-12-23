@@ -30,6 +30,10 @@ import androidx.compose.ui.unit.dp
 import androidx.core.content.FileProvider
 import com.forestry.counter.R
 import com.forestry.counter.domain.model.station.DiagnosticPhoto
+import com.quintessences.geosylva.cartography.ui.dialog.GeoContextDialog
+import com.quintessences.geosylva.cartography.ui.dialog.GeoDialogConfirmButton
+import com.quintessences.geosylva.cartography.ui.dialog.GeoDialogDismissButton
+import com.quintessences.geosylva.cartography.ui.dialog.GeoDialogKind
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.io.File
@@ -102,7 +106,8 @@ fun DiagnosticPhotoCaptureSection(
     }
 
     if (showSourceDialog) {
-        AlertDialog(
+        GeoContextDialog(
+            kind = GeoDialogKind.EDIT,
             onDismissRequest = { showSourceDialog = false },
             title = { Text(stringResource(R.string.photo_add_title)) },
             text = {
@@ -151,7 +156,8 @@ fun DiagnosticPhotoCaptureSection(
     }
 
     if (showTypeDialog && pendingUri != null) {
-        AlertDialog(
+        GeoContextDialog(
+            kind = GeoDialogKind.EDIT,
             onDismissRequest = { showTypeDialog = false; pendingUri = null },
             title = { Text(stringResource(R.string.photo_classify)) },
             text = {
@@ -180,7 +186,7 @@ fun DiagnosticPhotoCaptureSection(
                 }
             },
             confirmButton = {
-                Button(onClick = {
+                GeoDialogConfirmButton(onClick = {
                     pendingUri?.let { uri -> onAddPhoto(uri, legendText, selectedType) }
                     pendingUri = null
                     legendText = ""
@@ -188,7 +194,7 @@ fun DiagnosticPhotoCaptureSection(
                 }) { Text(stringResource(R.string.validate)) }
             },
             dismissButton = {
-                TextButton(onClick = { showTypeDialog = false; pendingUri = null }) {
+                GeoDialogDismissButton(onClick = { showTypeDialog = false; pendingUri = null }) {
                     Text(stringResource(R.string.cancel))
                 }
             }

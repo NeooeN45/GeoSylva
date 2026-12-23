@@ -29,7 +29,6 @@ import androidx.compose.material.icons.filled.ExpandMore
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.Refresh
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -79,6 +78,11 @@ import com.forestry.counter.presentation.viewmodel.AccountNotice
 import com.forestry.counter.presentation.viewmodel.AccountUiState
 import com.forestry.counter.presentation.viewmodel.AccountViewModel
 import com.forestry.counter.presentation.viewmodel.GeoSylvaViewModelFactory
+import com.quintessences.geosylva.cartography.ui.dialog.GeoContextDialog
+import com.quintessences.geosylva.cartography.ui.dialog.GeoDialogConfirmButton
+import com.quintessences.geosylva.cartography.ui.dialog.GeoDialogDismissButton
+import com.quintessences.geosylva.cartography.ui.dialog.GeoDialogKind
+import com.quintessences.geosylva.cartography.ui.dialog.GeoDialogNotice
 import java.text.DateFormat
 import java.util.Date
 
@@ -507,7 +511,8 @@ private fun ProfileDetailsCard(
         }
     }
     if (editing) {
-        AlertDialog(
+        GeoContextDialog(
+            kind = GeoDialogKind.EDIT,
             onDismissRequest = { editing = false },
             title = { Text(stringResource(R.string.account_edit_profile)) },
             text = {
@@ -528,7 +533,7 @@ private fun ProfileDetailsCard(
                 }
             },
             confirmButton = {
-                TextButton(
+                GeoDialogConfirmButton(
                     onClick = {
                         onUpdateDisplayName(displayName)
                         editing = false
@@ -538,7 +543,7 @@ private fun ProfileDetailsCard(
                 ) { Text(stringResource(R.string.action_save)) }
             },
             dismissButton = {
-                TextButton(onClick = { editing = false }) {
+                GeoDialogDismissButton(onClick = { editing = false }) {
                     Text(stringResource(R.string.action_cancel))
                 }
             },
@@ -859,12 +864,13 @@ private fun LogoutCard(
         }
     }
     if (confirming) {
-        AlertDialog(
+        GeoContextDialog(
+            kind = GeoDialogKind.SENSITIVE,
             onDismissRequest = { confirming = false },
             title = { Text(stringResource(R.string.account_management_logout_confirm_title)) },
-            text = { Text(stringResource(R.string.account_management_logout_confirm_hint)) },
+            text = { GeoDialogNotice(sensitive = true) { Text(stringResource(R.string.account_management_logout_confirm_hint)) } },
             confirmButton = {
-                TextButton(
+                GeoDialogConfirmButton(
                     onClick = {
                         confirming = false
                         onLogout()
@@ -873,7 +879,7 @@ private fun LogoutCard(
                 ) { Text(stringResource(R.string.account_logout)) }
             },
             dismissButton = {
-                TextButton(onClick = { confirming = false }) {
+                GeoDialogDismissButton(onClick = { confirming = false }) {
                     Text(stringResource(R.string.action_cancel))
                 }
             },

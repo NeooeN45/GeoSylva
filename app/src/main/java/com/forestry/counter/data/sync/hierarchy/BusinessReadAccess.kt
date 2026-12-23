@@ -34,6 +34,8 @@ class BusinessReadAccess(private val identity: IdentityRepository, private val d
     private var observed: Pair<List<BusinessReadOwner>, List<BusinessReadParcelParent>>? = null
     private var observing: Job? = null
     private val ownershipChanges = MutableStateFlow(0L)
+    /** Avertit les lecteurs après la publication des nouvelles règles de propriété. */
+    internal val ownershipEvents: Flow<Long> get() = ownershipChanges
 
     /** Application owns this job. It also invalidates synchronous guards during PDF production. */
     fun startObserving(scope: CoroutineScope): Job = synchronized(monitor) {

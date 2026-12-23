@@ -13,6 +13,9 @@ enum class ProfessionProfile(
     val journey: ProfessionJourney?,
     val missionsRelevant: Boolean = false,
 ) {
+    PUBLIC_TECHNICIAN("technicien_public", ProfessionJourney.MANAGEMENT, true),
+    PRIVATE_TECHNICIAN("technicien_prive", ProfessionJourney.MANAGEMENT, true),
+    // Garder les anciennes déclarations lisibles sans les réécrire à l'ouverture.
     ONF("forestier_onf", ProfessionJourney.MANAGEMENT, true),
     CNPF("forestier_cnpf", ProfessionJourney.MANAGEMENT, true),
     DDT("forestier_ddt", ProfessionJourney.MANAGEMENT, true),

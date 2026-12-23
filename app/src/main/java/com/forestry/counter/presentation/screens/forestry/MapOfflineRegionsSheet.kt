@@ -15,7 +15,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CloudDownload
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Storage
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -23,7 +22,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -36,6 +34,10 @@ import com.forestry.counter.presentation.theme.GsShape
 import com.forestry.counter.presentation.theme.Radius
 import com.forestry.counter.presentation.theme.Space
 import com.forestry.counter.presentation.theme.Touch
+import com.quintessences.geosylva.cartography.ui.dialog.GeoContextDialog
+import com.quintessences.geosylva.cartography.ui.dialog.GeoDialogConfirmButton
+import com.quintessences.geosylva.cartography.ui.dialog.GeoDialogDismissButton
+import com.quintessences.geosylva.cartography.ui.dialog.GeoDialogKind
 import java.text.DateFormat
 import java.util.Date
 
@@ -124,7 +126,8 @@ internal fun MapOfflineRegionsSheet(
 
     if (estimate != null) {
         val (tileCount, sizeBytes) = estimate
-        AlertDialog(
+        GeoContextDialog(
+            kind = GeoDialogKind.INFO,
             onDismissRequest = onCancelEstimate,
             title = { Text(stringResource(R.string.offline_download_confirm_title)) },
             text = {
@@ -136,8 +139,8 @@ internal fun MapOfflineRegionsSheet(
                     )
                 )
             },
-            confirmButton = { TextButton(onClick = onConfirmDownload) { Text(stringResource(R.string.offline_download)) } },
-            dismissButton = { TextButton(onClick = onCancelEstimate) { Text(stringResource(R.string.cancel)) } },
+            confirmButton = { GeoDialogConfirmButton(onClick = onConfirmDownload) { Text(stringResource(R.string.offline_download)) } },
+            dismissButton = { GeoDialogDismissButton(onClick = onCancelEstimate) { Text(stringResource(R.string.cancel)) } },
         )
     }
 }

@@ -56,6 +56,7 @@ enum class IbpMode {
  *  recalculated with a newer protocol.
  *  schemaVersion=1 = legacy simplified 0/1/2 system.
  *  schemaVersion=2 = former GeoSylva 0/2/5 method.
+ *  La version 4 conserve aussi les observations brutes de la V2 et la surface prospectée.
  *  schemaVersion=3 = official IBP FR v3.2 (0/1/2/5), dated 2026-02-02.
  *  counts: raw field measurements (BMg/ha, TGB/ha, dmh trees/ha, open %, …)
  *  tremTypesPresents: liste des codes TreM détectés (ex: "TF1", "TF2", "TE1"…)
@@ -79,6 +80,7 @@ data class IbpAnswers(
     val schemaVersion: Int = SCHEMA_PREVIOUS_METHOD,
     val details: Map<String, List<String>> = emptyMap(),
     val counts: Map<String, Float> = emptyMap(),
+    val zone: IbpZone? = null,
 
     // Enrichissement TreM (v3 — DB v27)
     val tremTypesPresents: List<String> = emptyList(),
@@ -157,21 +159,31 @@ data class IbpAnswers(
         return a + b
     }
 
+    /** Ne jamais transformer des mesures illisibles en zéros ni recalculer une archive. */
+    fun lectureTerrain(): IbpAnswers {
+        if (schemaVersion == SCHEMA_LEGACY_SIMPLIFIED) return copy(zone=null).migrateToV2()
+        if (schemaVersion == SCHEMA_PREVIOUS_METHOD || schemaVersion == SCHEMA_FIRST_FR32) return copy(zone=null)
+        if (!isCurrentMethod || zone == null || !zone.structureValide()) return unreadableHistory()
+        return zone.reponses()
+    }
+
     val isCurrentMethod: Boolean get() = schemaVersion == CURRENT_SCHEMA_VERSION
     val methodLabel: String get() = when (schemaVersion) {
         SCHEMA_LEGACY_SIMPLIFIED -> "Historique GeoSylva v1"
         SCHEMA_PREVIOUS_METHOD -> "Historique IBP v2"
+        SCHEMA_FIRST_FR32 -> "IBP FR v3.2 · relevé antérieur"
         CURRENT_SCHEMA_VERSION -> IbpCriterionData.REFERENCE_VERSION
         else -> "Historique IBP non reconnu (schema v$schemaVersion)"
     }
 
-    val answeredCount: Int get() = listOf(e1, e2, gb, bms, bmc, dmh, vs, cf, co, hc).count { it >= 0 }
-    val isComplete: Boolean get() = answeredCount == 10
+    val answeredCount: Int get() = zone?.nombre ?: listOf(e1, e2, gb, bms, bmc, dmh, vs, cf, co, hc).count { it >= 0 }
+    val isComplete: Boolean get() = scoreTotal >= 0 && answeredCount == 10
 
     companion object {
         const val SCHEMA_LEGACY_SIMPLIFIED = 1
         const val SCHEMA_PREVIOUS_METHOD = 2
-        const val CURRENT_SCHEMA_VERSION = 3
+        const val SCHEMA_FIRST_FR32 = 3
+        const val CURRENT_SCHEMA_VERSION = 4
 
         /** Create answers with the official IBP FR v3.2 score set. */
         fun new() = IbpAnswers(schemaVersion = CURRENT_SCHEMA_VERSION)
@@ -183,10 +195,11 @@ data class IbpAnswers(
         val PREVIOUS_VALID_SCORES = setOf(0, 2, 5)
 
         fun validScoresForSchema(schemaVersion: Int): Set<Int> =
-            if (schemaVersion >= CURRENT_SCHEMA_VERSION) VALID_SCORES else PREVIOUS_VALID_SCORES
+            if (schemaVersion >= SCHEMA_FIRST_FR32) VALID_SCORES else PREVIOUS_VALID_SCORES
     }
 }
 
+@Serializable
 data class IbpEvaluation(
     val id: String,
     val placetteId: String,

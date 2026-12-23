@@ -29,8 +29,9 @@ import java.util.TimeZone
 
 /** Shared presentation of already authorized entries; no repository reads or balance changes. */
 internal fun FieldEntryForm.selectFieldEntryKind(kind: FieldEntryKind): FieldEntryForm =
-    FieldEntryForm(kind=kind,title=title,notes=notes,observed=observed,zone=zone,
-        latitude=latitude,longitude=longitude,photoIds=photoIds,unit=unit,convention=convention)
+    if (kind == this.kind) this else FieldEntryForm(kind=kind,title=title,notes=notes,observed=observed,zone=zone,
+        latitude=latitude,longitude=longitude,locationSource=locationSource,accuracyM=accuracyM,
+        photoIds=photoIds,unit=unit,convention=convention)
 
 /** Decorative type cue only; the enclosing existing entry card retains its action and identity. */
 private fun journalKindIcon(kind: FieldEntryKind): ImageVector = when (kind) {

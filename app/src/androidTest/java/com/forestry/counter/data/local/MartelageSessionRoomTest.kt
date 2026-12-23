@@ -54,6 +54,30 @@ class MartelageSessionRoomTest {
     }
     @After fun cleanup() { database.close(); context.deleteDatabase(DB_NAME) }
 
+    @Test fun hauteurs_refusent_tout_le_lot_si_une_tige_change_ou_si_la_campagne_est_en_pause() = runBlocking {
+        withTimeout(15_000L) {
+            val id = sessions.startForPlacette("TEST-parcel", "TEST-plot").sessionId
+            trees.insertTige(tree("TEST-A"))
+            trees.insertTige(tree("TEST-B"))
+            trees.insertTige(tree("TEST-C").copy(hauteurM = 18.34))
+            suspend fun lire(nom: String) = checkNotNull(database.tigeDao().getTigeById(nom)).toTige()
+            val lot = linkedMapOf(lire("TEST-A") to 21.5, lire("TEST-B") to 21.5)
+            assertTrue(trees.setTigeHeight("TEST-B", 23.45))
+            assertTrue(runCatching { trees.setSessionHeights(id, lot) }.isFailure)
+            assertNull(lire("TEST-A").hauteurM)
+            assertEquals(23.45, lire("TEST-B").hauteurM!!, 0.00001)
+            val actualise = linkedMapOf(lire("TEST-A") to 21.5, lire("TEST-B") to 22.0)
+            sessions.pauseMartelage(id)
+            assertTrue(runCatching { trees.setSessionHeights(id, actualise) }.isFailure)
+            assertNull(lire("TEST-A").hauteurM)
+            sessions.resumeMartelage(id)
+            trees.setSessionHeights(id, actualise)
+            assertEquals(21.5, lire("TEST-A").hauteurM!!, 0.00001)
+            assertEquals(22.0, lire("TEST-B").hauteurM!!, 0.00001)
+            assertEquals(18.34, lire("TEST-C").hauteurM!!, 0.00001)
+        }
+    }
+
     @Test fun concurrent_start_creates_one_active_campaign() = runBlocking {
         withTimeout(15_000L) {
             val results = coroutineScope {

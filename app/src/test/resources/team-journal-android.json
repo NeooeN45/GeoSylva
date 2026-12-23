@@ -1,0 +1,29 @@
+{
+  "entryId": "00000000-0000-0000-0000-000000000008",
+  "category": "INCIDENT",
+  "template": "WINDFALL",
+  "title": "Chablis · Parcelle 23",
+  "text": "Arbre couché",
+  "recordedAt": 1797856200000,
+  "observed": "21/12/2026 10:15",
+  "zone": "Europe/Paris",
+  "position": {
+    "latitude": 45.242387,
+    "longitude": 0.82162,
+    "source": "MANUAL",
+    "accuracy": null
+  },
+  "photos": [
+    {
+      "id": "00000000-0000-0000-0000-000000000009",
+      "mime": "image/png",
+      "size": 27,
+      "sha256": "038704b6c7ad4c0e4d1646b1479a23cc000a2136e694e7965d92684a125d07bf"
+    }
+  ],
+  "vehicle": "",
+  "restriction": "",
+  "activity": null,
+  "minutes": "",
+  "equipment": ""
+}

@@ -2,16 +2,17 @@ package com.forestry.counter.presentation.components
 
 import android.content.Context
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.core.os.ConfigurationCompat
 import com.forestry.counter.R
-import com.forestry.counter.presentation.theme.GsShape
+import com.quintessences.geosylva.cartography.ui.dialog.GeoContextDialog
+import com.quintessences.geosylva.cartography.ui.dialog.GeoDialogConfirmButton
+import com.quintessences.geosylva.cartography.ui.dialog.GeoDialogDismissButton
+import com.quintessences.geosylva.cartography.ui.dialog.GeoDialogKind
 
 /**
  * Suggestion de français au tout premier lancement — écran de connexion.
@@ -46,18 +47,18 @@ fun LanguageSuggestionDialog(
     onAccept: () -> Unit,
     onDecline: () -> Unit,
 ) {
-    AlertDialog(
+    GeoContextDialog(
+        kind = GeoDialogKind.INFO,
         onDismissRequest = onDecline,
-        shape = GsShape.lg,
         title = { Text(stringResource(R.string.language_suggestion_title)) },
         text = { Text(stringResource(R.string.language_suggestion_body)) },
         confirmButton = {
-            TextButton(onClick = onAccept) {
+            GeoDialogConfirmButton(onClick = onAccept) {
                 Text(stringResource(R.string.language_suggestion_accept))
             }
         },
         dismissButton = {
-            TextButton(onClick = onDecline) {
+            GeoDialogDismissButton(onClick = onDecline) {
                 Text(stringResource(R.string.language_suggestion_decline))
             }
         },

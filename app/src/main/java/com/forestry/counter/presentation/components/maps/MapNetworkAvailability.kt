@@ -59,14 +59,24 @@ internal fun rememberMapNetworkAvailable(): Boolean {
             }
             available = defaultNetworkAvailable(manager)
             if (registered != null || manager == null) return
+            val suivi = SuiviReseauCarte<Network>()
             val callback = object : ConnectivityManager.NetworkCallback() {
-                private fun refresh() {
-                    if (!disposed && registered === this && lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED))
-                        available = defaultNetworkAvailable(manager)
+                private fun actif() = !disposed && registered === this &&
+                    lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED)
+
+                // Android 8 et plus livre les capacités juste après onAvailable.
+                // Relire le gestionnaire dans ce rappel peut renvoyer le réseau précédent.
+                override fun onAvailable(network: Network) {
+                    if (actif()) suivi.annoncer(network)
                 }
-                override fun onAvailable(network: Network) = refresh()
-                override fun onLost(network: Network) = refresh()
-                override fun onCapabilitiesChanged(network: Network, capabilities: NetworkCapabilities) = refresh()
+                override fun onLost(network: Network) {
+                    if (actif() && suivi.perdre(network)) available = false
+                }
+                override fun onCapabilitiesChanged(network: Network, capabilities: NetworkCapabilities) {
+                    if (!actif()) return
+                    suivi.capacites(network,capabilities.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET))
+                        ?.let { available = it }
+                }
             }
             registered = callback
             try {
@@ -101,6 +111,19 @@ internal fun defaultNetworkAvailable(manager: ConnectivityManager?): Boolean = t
     } == true
 } catch (_: SecurityException) {
     false
+}
+
+/** Une notification tardive du précédent réseau ne doit pas annuler le relais. */
+internal class SuiviReseauCarte<N : Any> {
+    private var courant: N? = null
+
+    fun annoncer(reseau: N) { courant = reseau }
+    fun capacites(reseau: N, internet: Boolean): Boolean? = internet.takeIf { courant == reseau }
+    fun perdre(reseau: N): Boolean {
+        if (courant != null && courant != reseau) return false
+        courant = null
+        return true
+    }
 }
 
 /** Connectivity hint only: no claim about cached imagery, vectors, completeness or SDK readiness. */

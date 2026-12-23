@@ -110,6 +110,7 @@ import com.forestry.counter.data.local.dao.ProjectDao
         FloraFtsEntity::class,
         GpsContextCacheEntity::class,
         RipisylveEntity::class,
+        com.forestry.counter.data.local.entity.RipisylveVisitEntity::class,
         StationEntity::class,
         DataCorrelationEntity::class,
         DataInterpretationEntity::class,
@@ -153,7 +154,7 @@ import com.forestry.counter.data.local.dao.ProjectDao
 
         ProjectForestCrossRef::class
     ],
-    version = 49,
+    version = 51,
     exportSchema = true
 )
 @TypeConverters(EnumConverters::class)

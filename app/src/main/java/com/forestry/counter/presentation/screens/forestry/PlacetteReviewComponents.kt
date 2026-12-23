@@ -19,12 +19,10 @@ import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.SwapVert
 import androidx.compose.material.icons.outlined.Description
 import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -47,7 +45,6 @@ import com.forestry.counter.domain.model.SurveyPurpose
 import com.forestry.counter.domain.model.Tige
 import com.forestry.counter.domain.repository.SurveyContextRepository
 import com.forestry.counter.presentation.components.SurveyBadge
-import com.forestry.counter.presentation.components.SurveyDialogPanel
 import com.forestry.counter.presentation.components.SurveyTone
 import com.forestry.counter.presentation.components.colors
 import com.forestry.counter.presentation.components.labelResource
@@ -56,6 +53,12 @@ import com.forestry.counter.presentation.components.visualTone
 import java.text.DateFormat
 import java.util.Date
 import kotlinx.coroutines.CancellationException
+import com.quintessences.geosylva.cartography.ui.dialog.GeoContextDialog
+import com.quintessences.geosylva.cartography.ui.dialog.GeoDialogKind
+import com.quintessences.geosylva.cartography.ui.dialog.GeoDialogConfirmButton
+import com.quintessences.geosylva.cartography.ui.dialog.GeoDialogDismissButton
+import com.quintessences.geosylva.cartography.ui.dialog.GeoDialogNotice
+import androidx.compose.ui.platform.testTag
 
 @Composable
 internal fun PlacetteActionsMenu(
@@ -104,31 +107,26 @@ internal fun PlacetteDeleteDialog(
     onDismiss: () -> Unit,
     onConfirm: () -> Unit,
 ) {
-    SurveyDialogPanel(
-        title = stringResource(R.string.survey_plot_delete_title),
-        icon = Icons.Default.Delete,
-        tone = SurveyTone.DANGER,
-        onDismiss = onDismiss,
-        busy = busy,
-        actions = {
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                OutlinedButton(onClick = onDismiss, enabled = !busy, modifier = Modifier.weight(1f).heightIn(min = 48.dp)) {
-                    Text(stringResource(R.string.cancel))
-                }
-                Button(
-                    onClick = onConfirm,
-                    enabled = canDelete && !busy,
-                    modifier = Modifier.weight(1f).heightIn(min = 48.dp),
-                    colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error,
-                        contentColor = MaterialTheme.colorScheme.onError),
-                ) { Text(stringResource(R.string.delete)) }
+    GeoContextDialog(
+        kind = GeoDialogKind.SENSITIVE,
+        modifier = Modifier.testTag("survey_dialog_panel"),
+        title = { Text(stringResource(R.string.survey_plot_delete_title)) },
+        icon = { Icon(Icons.Default.Delete, contentDescription = null) },
+        onDismissRequest = { if (!busy) onDismiss() },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                GeoDialogNotice(sensitive = true) { Text(stringResource(R.string.survey_plot_delete_description, name)) }
+                if (hasActiveSurvey) Text(stringResource(R.string.survey_plot_delete_active),
+                    style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         },
-    ) {
-        Text(stringResource(R.string.survey_plot_delete_description, name), style = MaterialTheme.typography.bodyMedium)
-        if (hasActiveSurvey) Text(stringResource(R.string.survey_plot_delete_active),
-            style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-    }
+        dismissButton = {
+            GeoDialogDismissButton(onClick = onDismiss, enabled = !busy) { Text(stringResource(R.string.cancel)) }
+        },
+        confirmButton = {
+            GeoDialogConfirmButton(onClick = onConfirm, enabled = canDelete && !busy) { Text(stringResource(R.string.delete)) }
+        },
+    )
 }
 
 @Composable

@@ -28,5 +28,5 @@
     <string name="diag_scope_ripisylve">Riparian diagnostic</string>
     <string name="diag_scope_ripisylve_description">Describe the vegetation on the banks.</string>
     <string name="diag_scope_changed">The selected area is no longer available in this workspace. Check your selection.</string>
-    <string name="plot_geometric_edit_hint">The footprint and sampling plan are retained. You can edit the name of this plot.</string>
+    <string name="plot_geometric_edit_hint">The footprint and sampling plan are retained.</string>
 </resources>

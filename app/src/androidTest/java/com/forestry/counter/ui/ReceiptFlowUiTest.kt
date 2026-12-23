@@ -200,11 +200,7 @@ class ReceiptFlowUiTest {
         // Do not performTextInput for every letter: that would restore focus and hide the bug.
         val input=compose.onNodeWithTag("receipt_name")
         input.performScrollTo().performClick().assertIsFocused()
-        "TEST reception".forEach { letter ->
-            InstrumentationRegistry.getInstrumentation().sendStringSync(letter.toString())
-            compose.waitForIdle()
-            input.assertIsFocused()
-        }
+        compose.saisirSansReprendreLeFocus(compose.activity, input, "TEST reception")
         input.assertTextContains("TEST reception")
         assertEquals("TEST reception",vm.state.value.form?.title)
         assertNull(vm.state.value.error)

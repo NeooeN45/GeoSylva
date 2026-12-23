@@ -26,6 +26,9 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.forestry.counter.R
 import com.forestry.counter.domain.calculation.*
+import com.quintessences.geosylva.cartography.ui.dialog.GeoContextDialog
+import com.quintessences.geosylva.cartography.ui.dialog.GeoDialogConfirmButton
+import com.quintessences.geosylva.cartography.ui.dialog.GeoDialogKind
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
@@ -144,7 +147,10 @@ private fun NumberPicker(family: CubageFamily, field: CubageMeasure, test: Boole
             Icon(Icons.Default.ExpandMore, null, Modifier.size(19.dp), tint = cubageAccent(family))
         }
     }
-    if (open) AlertDialog(onDismissRequest = { open = false }, title = {
+    if (open) GeoContextDialog(
+        kind = GeoDialogKind.EDIT,
+        bodyOwnsScroll = true,
+        onDismissRequest = { open = false }, title = {
         Text(label, fontWeight = FontWeight.SemiBold, fontSize = 19.sp)
     }, text = {
         Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState())) {
@@ -160,7 +166,7 @@ private fun NumberPicker(family: CubageFamily, field: CubageMeasure, test: Boole
                 }
             }
         }
-    }, confirmButton = { TextButton({ open = false }) { Text("Annuler") } })
+    }, confirmButton = { GeoDialogConfirmButton({ open = false }) { Text("Annuler") } })
 }
 
 @Composable

@@ -12,6 +12,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Info
+import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
@@ -75,6 +76,7 @@ fun ObservationQualificationEntry(
     qualificationRepository: ObservationQualificationRepository,
     onSaved: () -> Unit,
     modifier: Modifier = Modifier,
+    compact: Boolean = false,
 ) {
     val accountId = identityRepository.session.collectAsStateWithLifecycle().value?.accountId
     val generation = identityRepository.sessionGeneration.collectAsStateWithLifecycle().value
@@ -83,7 +85,7 @@ fun ObservationQualificationEntry(
         ScopedObservationQualificationEntry(
             parcelleId, placetteId, essenceCode, essenceName, session, observations, available,
             identityRepository, businessReadAccess, tigeRepository, sessionRepository,
-            qualificationRepository, onSaved, modifier,
+            qualificationRepository, onSaved, modifier, compact,
         )
     }
 }
@@ -105,6 +107,7 @@ private fun ScopedObservationQualificationEntry(
     qualificationRepository: ObservationQualificationRepository,
     onSaved: () -> Unit,
     modifier: Modifier,
+    compact: Boolean,
 ) {
     val scope = rememberCoroutineScope()
     var showList by remember { mutableStateOf(false) }
@@ -174,7 +177,16 @@ private fun ScopedObservationQualificationEntry(
         }
     }
 
-    OutlinedButton(
+    if (compact) {
+        TextButton(
+            onClick = { openFailed = false; showList = true },
+            enabled = available && scopedObservations.isNotEmpty(),
+            modifier = modifier.heightIn(min = 48.dp).testTag("observation_qualification_open"),
+        ) {
+            Icon(Icons.Default.Edit, null, Modifier.size(16.dp))
+            Text(stringResource(R.string.field_qualify), Modifier.padding(start = 4.dp))
+        }
+    } else OutlinedButton(
         onClick = { openFailed = false; showList = true },
         enabled = available && scopedObservations.isNotEmpty(),
         modifier = modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("observation_qualification_open"),

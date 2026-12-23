@@ -34,8 +34,7 @@ import kotlinx.coroutines.CancellationException
 /**
  * Sous-graphe Onboarding.
  *
- * Routes : [Screen.PackOnboarding] (two optional pack pages),
- * [Screen.Onboarding] (permissions bridge, no presentation or consent page).
+ * Le choix facultatif des départements précède les permissions Android.
  */
 fun NavGraphBuilder.onboardingNavGraph(
     navController: NavController,

@@ -27,7 +27,7 @@ enum class MapOverlayPointSymbol { CIRCLE, PIN, PIN_CHECKED }
 enum class MapOverlayFillPattern { HATCH }
 
 /** Display decoration only; the host opts measurement vertices into circular badges. */
-enum class MapOverlayLabelBadge { PILL, CIRCLE, FILLED_CIRCLE }
+enum class MapOverlayLabelBadge { PILL, CIRCLE, FILLED_CIRCLE, GRID_CIRCLE, GRID_EDGE }
 
 /** Visual side of a point pill; centred badges and invisible anchors keep their existing placement. */
 enum class MapOverlayPointLabelSide { ABOVE, BELOW }
@@ -48,6 +48,8 @@ data class MapOverlayStyle(
     val fillPattern: MapOverlayFillPattern? = null,
     val labelBadge: MapOverlayLabelBadge = MapOverlayLabelBadge.PILL,
     val pointLabelSide: MapOverlayPointLabelSide = MapOverlayPointLabelSide.ABOVE,
+    /** Réserve la priorité des étiquettes et trace les lignes après celles du fond. */
+    val foreground: Boolean = false,
 ) {
     init {
         require(colorHex.matches(Regex("#[0-9a-fA-F]{6}")))

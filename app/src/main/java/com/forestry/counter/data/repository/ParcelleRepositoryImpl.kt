@@ -53,8 +53,12 @@ class ParcelleRepositoryImpl(
     override suspend fun updateParcelle(parcelle: Parcelle) {
         mutationJournal.mutate(parcelle.id, ParcelMutationJournal.UPSERT, parcelle.foretId) { actor ->
             val enriched = metadataService.enrichForUpdate(parcelle, baseVersion = parcelle.version).copy(auteur = actor ?: "anonymous")
-            check(parcelleDao.getParcelleById(parcelle.id) != null) { "PARCEL_NOT_AVAILABLE" }
-            parcelleDao.updateParcelle(enriched.toParcelleEntity())
+            val current = checkNotNull(parcelleDao.getParcelleById(parcelle.id)) { "PARCEL_NOT_AVAILABLE" }
+            check(current.version == parcelle.version) { "PARCEL_VERSION_CONFLICT" }
+            // Le formulaire ne porte ni l’UUID de synchronisation ni la provenance normalisée.
+            parcelleDao.updateParcelle(enriched.toParcelleEntity().copy(
+                uuid = current.uuid, provenance = current.provenance,
+            ))
         }
     }
 

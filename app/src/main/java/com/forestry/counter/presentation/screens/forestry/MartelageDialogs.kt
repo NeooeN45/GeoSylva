@@ -24,6 +24,10 @@ import com.forestry.counter.domain.calculation.tarifs.TarifCalculator
 import com.forestry.counter.domain.calculation.tarifs.TarifMethod
 import com.forestry.counter.domain.calculation.tarifs.TarifSelection
 import com.forestry.counter.domain.model.Tige
+import com.quintessences.geosylva.cartography.ui.dialog.GeoContextDialog
+import com.quintessences.geosylva.cartography.ui.dialog.GeoDialogConfirmButton
+import com.quintessences.geosylva.cartography.ui.dialog.GeoDialogDismissButton
+import com.quintessences.geosylva.cartography.ui.dialog.GeoDialogKind
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -43,15 +47,16 @@ internal fun TarifMethodDialog(
     val availableRange = TarifCalculator.availableTarifNumbers(selectedMethod)
     val needsNumero = availableRange != null
 
-    AlertDialog(
+    GeoContextDialog(
+        kind = GeoDialogKind.EDIT,
         onDismissRequest = onDismiss,
         confirmButton = {
-            TextButton(onClick = { onConfirm(selectedMethod, selectedNumero) }) {
+            GeoDialogConfirmButton(onClick = { onConfirm(selectedMethod, selectedNumero) }) {
                 Text(stringResource(R.string.validate))
             }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) {
+            GeoDialogDismissButton(onClick = onDismiss) {
                 Text(stringResource(R.string.cancel))
             }
         },
@@ -138,11 +143,12 @@ internal fun ExportQgisDialog(
     exportPdfLauncher: ActivityResultLauncher<String>? = null,
     viewScopeName: String? = null
 ) {
-    AlertDialog(
+    GeoContextDialog(
+        kind = GeoDialogKind.INFO,
         onDismissRequest = onDismiss,
         confirmButton = {},
         dismissButton = {
-            TextButton(onClick = onDismiss) {
+            GeoDialogDismissButton(onClick = onDismiss) {
                 Text(stringResource(R.string.cancel))
             }
         },

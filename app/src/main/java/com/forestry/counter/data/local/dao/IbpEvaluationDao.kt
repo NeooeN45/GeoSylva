@@ -19,6 +19,12 @@ interface IbpEvaluationDao {
     @Query("SELECT * FROM ibp_evaluations ORDER BY observationDate DESC")
     fun getAll(): Flow<List<IbpEvaluationEntity>>
 
+    @Query("SELECT * FROM ibp_evaluations WHERE id = :id")
+    suspend fun readNow(id: String): IbpEvaluationEntity?
+
+    @Query("DELETE FROM ibp_evaluations WHERE placetteId = :plot AND parcelleId = :parcel")
+    suspend fun deleteForPlot(plot: String, parcel: String)
+
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun upsert(entity: IbpEvaluationEntity)
 

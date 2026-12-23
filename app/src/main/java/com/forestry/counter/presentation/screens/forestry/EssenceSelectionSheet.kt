@@ -63,6 +63,9 @@ import androidx.core.view.WindowCompat
 import coil.compose.AsyncImage
 import com.forestry.counter.R
 import com.forestry.counter.domain.model.Essence
+import com.quintessences.geosylva.cartography.ui.dialog.GeoContextDialog
+import com.quintessences.geosylva.cartography.ui.dialog.GeoDialogConfirmButton
+import com.quintessences.geosylva.cartography.ui.dialog.GeoDialogKind
 import java.text.Normalizer
 import java.util.Locale
 
@@ -495,7 +498,9 @@ private fun EssenceAttribution(photo: EssencePhoto) {
 
 @Composable
 private fun EssencePhotoCredits(credits: List<Pair<String, EssencePhoto>>, onDismiss: () -> Unit) {
-    AlertDialog(
+    GeoContextDialog(
+        kind = GeoDialogKind.INFO,
+        bodyOwnsScroll = true,
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.essence_photo_credits)) },
         text = {
@@ -508,7 +513,7 @@ private fun EssencePhotoCredits(credits: List<Pair<String, EssencePhoto>>, onDis
                 }
             }
         },
-        confirmButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.close)) } },
+        confirmButton = { GeoDialogConfirmButton(onClick = onDismiss) { Text(stringResource(R.string.close)) } },
     )
 }
 

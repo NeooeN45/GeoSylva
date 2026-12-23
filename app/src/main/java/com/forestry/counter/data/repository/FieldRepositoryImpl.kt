@@ -28,11 +28,14 @@ class FieldRepositoryImpl(
         val actor = snapshot.accountId ?: "anonymous"
     }
     override suspend fun captureAccess(): FieldAccess = Access(owner, reads.capture(), db.woodDataGate.capture()).also { current(it) }
+    override fun journalAccount(access: FieldAccess): String? =
+        (access as? Access)?.takeIf { isCurrent(it) }?.snapshot?.accountId
     override fun isCurrent(access: FieldAccess) = (access as? Access)?.let {
         it.owner === owner && db.woodDataGate.isCurrent(it.epoch) && reads.isCurrent(it.snapshot)
     } == true
     override fun accessChanges(): Flow<Unit> = combine(identity.session, identity.sessionGeneration, db.woodDataGate.state,
         db.parcelSyncDao().observeBusinessReadOwners(), db.parcelSyncDao().observeBusinessReadParcelParents()) { _,_,_,_,_ -> Unit }
+        .combine(reads.ownershipEvents) { _, _ -> Unit }
     private fun current(a: FieldAccess): Access {
         if (!isCurrent(a)) fail(FieldError.ACCESS_CHANGED)
         return a as Access
@@ -72,6 +75,10 @@ class FieldRepositoryImpl(
         } else {
             if (old.ownerKey != a.key) fail(FieldError.UNAVAILABLE)
             if (old.payload != payload || old.archived != archived) {
+                if (old.payload != payload) {
+                    val plan = readDispatch(old.saved(), a)?.plan
+                    if (plan != null && form.parcels.none { it.localParcelId == plan.parcelId }) fail(FieldError.DEPENDENCIES)
+                }
                 if (old.revision != revision || revision == Int.MAX_VALUE) fail(FieldError.CONFLICT)
                 if (dao.updateSite(id, a.key, revision, payload, hash(payload), archived, clock()) != 1) fail(FieldError.CONFLICT)
             }
@@ -104,6 +111,76 @@ class FieldRepositoryImpl(
         target(FieldTarget(FieldTargetKind.WORKSITE,site),a,false)
         dao.links(site).map { row -> val ref=FieldTarget(FieldTargetKind.valueOf(row.targetKind),row.targetId)
             FieldTargetChoice(ref, target(ref,a,false)) }
+    }
+    /** Seuls les carnets frères accessibles dans la même forêt sont offerts au changement de lieu. */
+    override suspend fun observationArea(origin: FieldTarget, access: FieldAccess): ObservationArea = tx(access) { a ->
+        target(origin, a, false)
+        val plot = if (origin.kind == FieldTargetKind.PLOT) db.placetteDao().getPlacetteById(origin.id) else null
+        val forest = if (origin.kind == FieldTargetKind.FOREST) db.foretDao().getById(origin.id) else null
+        val parcels = when (origin.kind) {
+            FieldTargetKind.FOREST -> db.parcelleDao().getAllParcellesNow().filter {
+                (it.foretId ?: it.forestOwnerId) == origin.id && reads.canReadParcelle(it.parcelleId, a.snapshot)
+            }
+            FieldTargetKind.PLOT, FieldTargetKind.PARCEL ->
+                listOfNotNull(db.parcelleDao().getParcelleById(plot?.parcelleOwnerId ?: origin.id))
+            else -> return@tx ObservationArea()
+        }
+        val single = plot?.takeUnless { it.type == "ENTIRE_PARCEL" }
+        ObservationArea(forest?.shape ?: single?.footprintGeoJson, single?.centerWkt,
+            parcels.filter { it.srid == 4326 && it.deletedAt == null }.map { listOfNotNull(it.geometrieIgnWkt, it.shape).distinct() })
+    }
+
+    override suspend fun journalPlaces(origin: FieldTarget, access: FieldAccess): List<JournalPlace> = tx(access) { a ->
+        target(origin, a, false)
+        val parcelId = when (origin.kind) {
+            FieldTargetKind.PLOT -> db.placetteDao().getPlacetteById(origin.id)?.parcelleOwnerId
+            FieldTargetKind.PARCEL -> origin.id
+            FieldTargetKind.FOREST -> null
+            else -> return@tx emptyList()
+        }
+        val parent = parcelId?.let { db.parcelleDao().getParcelleById(it) }
+        val forestId = if (origin.kind == FieldTargetKind.FOREST) origin.id else
+            parent?.foretId ?: parent?.forestOwnerId
+        val forest = forestId?.takeIf { reads.canReadForest(it, a.snapshot) }?.let { db.foretDao().getById(it) }
+        val parcels = db.parcelleDao().getAllParcellesNow().filter { p ->
+            (if (forest == null) p.parcelleId == parcelId else (p.foretId ?: p.forestOwnerId) == forest.foretId) &&
+                reads.canReadParcelle(p.parcelleId, a.snapshot)
+        }
+        val ids = parcels.map { it.parcelleId }.toSet()
+        val plots = db.placetteDao().getAllPlacettesNow().filter { it.parcelleOwnerId in ids }.groupBy { it.parcelleOwnerId }
+        val result = mutableListOf<JournalPlace>()
+        suspend fun add(t: FieldTarget, label: String, parentName: String = "") {
+            val rows = dao.entries(a.key, t.kind.name, t.id).map { it.saved() }
+            result += JournalPlace(t, label, parentName, FieldBalance.active(rows).size)
+        }
+        if (forest != null) add(FieldTarget(FieldTargetKind.FOREST, forest.foretId), forest.nom)
+        val number = com.forestry.counter.domain.model.PlotNumbering
+        for (parcel in parcels.sortedWith(compareBy({ number.number(it.name) ?: Long.MAX_VALUE }, { it.name }))) {
+            add(FieldTarget(FieldTargetKind.PARCEL, parcel.parcelleId), parcel.name, forest?.nom.orEmpty())
+            val ordered = plots[parcel.parcelleId].orEmpty().sortedWith(compareBy(
+                { it.type != "ENTIRE_PARCEL" }, { number.number(it.name) ?: Long.MAX_VALUE }, { it.name }, { it.placetteId }))
+            for (plot in ordered) {
+                val label = journalPlotLabel(plot)
+                add(FieldTarget(FieldTargetKind.PLOT, plot.placetteId), label, parcel.name)
+            }
+        }
+        val duplicates = result.groupBy { it.target.kind to (it.parent to it.label) }.filterValues { it.size > 1 }
+        result.map { place ->
+            val same = duplicates[place.target.kind to (place.parent to place.label)] ?: return@map place
+            var length = 4
+            while (same.map { it.target.id.takeLast(length) }.distinct().size < same.size) length++
+            place.copy(label = place.label + " · Réf. " + place.target.id.takeLast(length))
+        }
+    }
+
+    private fun journalPlotLabel(row: PlacetteEntity): String {
+        val name = row.name.orEmpty().trim()
+        return when {
+            row.type == "ENTIRE_PARCEL" -> listOfNotNull("Toute la parcelle",
+                name.takeUnless { it.isBlank() || it in listOf("Placette", "Plot", "Toute la parcelle", "Entire parcel") }).joinToString(" · ")
+            name.isEmpty() -> "Placette sans nom"
+            else -> name
+        }
     }
     override suspend fun title(target: FieldTarget, access: FieldAccess): String = tx(access) { a -> target(target,a,false) }
     override suspend fun writable(target: FieldTarget, access: FieldAccess): Boolean = tx(access) { a ->
@@ -157,6 +234,85 @@ class FieldRepositoryImpl(
             dao.insertEntry(row); row.saved()
         }
     }
+    // Un lot par chantier. La révision de la fiche est indépendante de celle du dossier.
+    private val dispatchSlot = "timber-plan-v1"
+
+    private suspend fun dispatchSite(site: SavedWorksite, a: Access, write: Boolean) {
+        target(FieldTarget(FieldTargetKind.WORKSITE, site.id), a, write)
+        if (dao.site(site.id)?.saved() != site) fail(FieldError.CONFLICT)
+    }
+
+    private suspend fun readDispatch(site: SavedWorksite, a: Access): DispatchSheet? {
+        val row = dao.draft(a.key, FieldTargetKind.WORKSITE.name, site.id, dispatchSlot) ?: return null
+        val plan = try {
+            FieldCodec.json.decodeFromString<TimberDispatch>(row.content).checked()
+        } catch (_: IllegalArgumentException) { fail(FieldError.CORRUPT) }
+        if (plan.siteId != site.id || site.form.parcels.none { it.localParcelId == plan.parcelId })
+            fail(FieldError.UNAVAILABLE)
+        val receipts = currentReceipts(site.id, a)
+        return DispatchSheet(plan.currentOnly(receipts), row.revision, receipts)
+    }
+
+    override suspend fun dispatch(site: SavedWorksite, access: FieldAccess): DispatchSheet? =
+        tx(access) { a ->
+            dispatchSite(site, a, false)
+            readDispatch(site, a)
+        }
+
+    override suspend fun prepareDispatch(
+        site: SavedWorksite, plan: TimberDispatch, expected: Long?, access: FieldAccess,
+    ): DispatchSheet = tx(access, true) { a ->
+        plan.checked()
+        require(plan.assignments.isEmpty() && plan.origin != null && plan.siteId == site.id && plan.destination != null)
+        require(site.form.parcels.any { it.localParcelId == plan.parcelId })
+        if (site.revision == 0) {
+            require(!site.archived && expected == null && site.form.notes.isEmpty() && site.form.parcels.size == 1)
+            canonical(site.id)
+            checkDispatchLabel(site.form.name, 200)
+            site.form.validate()
+            checkParcels(site.form, a)
+            if (dao.site(site.id) != null) fail(FieldError.CONFLICT)
+            val payload = FieldCodec.json.encodeToString(site.form)
+            dao.insertSite(FieldWorksiteEntity(site.id, a.key, payload, hash(payload), 1, false, clock()))
+        } else dispatchSite(site, a, true)
+        val old = readDispatch(site, a)
+        if (old?.revision != expected) fail(FieldError.CONFLICT)
+        val next = if (old == null) plan else {
+            val before = old.plan
+            if (before.parcelId != plan.parcelId || before.lot != plan.lot || before.destination != plan.destination ||
+                before.origin?.sessionId != plan.origin.sessionId || before.origin.plotId != plan.origin.plotId ||
+                before.convention != plan.convention || before.version != plan.version) fail(FieldError.CONFLICT)
+            before.revise(plan.products).copy(origin = plan.origin)
+        }
+        storeDispatch(next, old?.revision, old?.receipts ?: currentReceipts(site.id, a), a)
+    }
+
+    override suspend fun classifyDispatch(
+        site: SavedWorksite, expected: Long, assignments: List<LineAssignment>, access: FieldAccess,
+    ): DispatchSheet = tx(access, true) { a ->
+        dispatchSite(site, a, true)
+        val old = readDispatch(site, a) ?: fail(FieldError.UNAVAILABLE)
+        if (old.revision != expected) fail(FieldError.CONFLICT)
+        val next = old.plan.copy(assignments = assignments.toList())
+        if (next != next.currentOnly(old.receipts)) fail(FieldError.CONFLICT)
+        storeDispatch(next, expected, old.receipts, a)
+    }
+
+    private suspend fun storeDispatch(
+        plan: TimberDispatch, previous: Long?, receipts: List<SavedReceipt>, a: Access,
+    ): DispatchSheet {
+        val content = FieldCodec.json.encodeToString(plan.checked())
+        require(content.toByteArray().size <= 100_000 && previous != Long.MAX_VALUE)
+        val revision = (previous ?: 0L) + 1
+        val sheet = DispatchSheet(plan, revision, receipts)
+        dao.putDraft(FieldDraftEntity(a.key, FieldTargetKind.WORKSITE.name, plan.siteId, dispatchSlot,
+            revision, content, clock()))
+        return sheet
+    }
+
+    private suspend fun currentReceipts(site: String, a: Access) =
+        db.receiptDao().receipts(site, a.key).map { receiptVersion(it.id, it.revision, a) }
+
     override suspend fun loadDraft(target: FieldTarget, slot: String, access: FieldAccess): FieldDraft? = tx(access) { a ->
         target(target,a,false); draftSlot(slot); dao.draft(a.key,target.kind.name,target.id,slot)?.saved()
     }
@@ -202,7 +358,7 @@ class FieldRepositoryImpl(
     }
     override suspend fun receipts(site: String, access: FieldAccess): List<SavedReceipt> = tx(access) { a ->
         target(FieldTarget(FieldTargetKind.WORKSITE,site),a,false)
-        db.receiptDao().receipts(site,a.key).map { receiptVersion(it.id,it.revision,a) }
+        currentReceipts(site, a)
     }
     override suspend fun receipt(id: String, access: FieldAccess): SavedReceipt = tx(access) { a ->
         val row=receiptRow(id,a,false); receiptVersion(id,row.revision,a)
@@ -468,7 +624,7 @@ class FieldRepositoryImpl(
         FieldTargetKind.PLOT -> {
             val row=db.placetteDao().getPlacetteById(t.id) ?: fail(FieldError.UNAVAILABLE)
             target(FieldTarget(FieldTargetKind.PARCEL,row.parcelleOwnerId),a,write)
-            row.name ?: row.placetteId
+            journalPlotLabel(row)
         }
     }
     private fun woodName(row: WoodObjectEntity)=WoodContractCodec.readHeader(row.headerJson.toByteArray(),row.headerSha256).name
@@ -483,7 +639,7 @@ class FieldRepositoryImpl(
     }
     private fun FieldDraftEntity.saved()=FieldDraft(revision,content,updatedAt)
     private fun FieldPhotoEntity.saved()=FieldPhoto(id,caption,mime,bytes,sha256)
-    private fun draftSlot(slot: String) { require(slot.matches(Regex("[a-z][a-z0-9_-]{0,40}"))) }
+    private fun draftSlot(slot: String) { require(slot != dispatchSlot && slot.matches(Regex("[a-z][a-z0-9_-]{0,40}"))) }
     private fun canonical(id: String) { require(UUID.fromString(id).toString() == id) }
     private fun hash(text: String)=hash(text.toByteArray(Charsets.UTF_8))
     private fun hash(bytes: ByteArray)=MessageDigest.getInstance("SHA-256").digest(bytes).joinToString("") { "%02x".format(it) }

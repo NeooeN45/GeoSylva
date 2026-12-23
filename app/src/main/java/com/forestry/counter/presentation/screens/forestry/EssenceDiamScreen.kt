@@ -19,6 +19,7 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -72,10 +73,22 @@ import androidx.activity.compose.BackHandler
 import androidx.core.content.ContextCompat
 import com.forestry.counter.R
 import com.forestry.counter.presentation.components.AppMiniDialog
-import com.forestry.counter.presentation.components.HeightClassInputField
+import com.forestry.counter.presentation.components.FieldHeightEntry
 import com.forestry.counter.presentation.components.SurveyHeightReminderDialog
 import com.forestry.counter.presentation.components.SurveyMissingHeightsDialog
 import com.forestry.counter.presentation.components.TreeHeightMeasureDialog
+import com.forestry.counter.domain.location.TreeHeightRules
+import androidx.compose.foundation.background
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.lazy.grid.rememberLazyGridState
+import androidx.compose.material.icons.automirrored.filled.Undo
+import androidx.compose.material.icons.filled.Layers
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.*
+import kotlin.math.roundToInt
 import com.forestry.counter.presentation.components.WoodQualityDialog
 import com.forestry.counter.presentation.components.TipCard
 import com.forestry.counter.domain.calculation.ForestryCalculator
@@ -124,6 +137,8 @@ fun EssenceDiamScreen(
     placetteId: String,
     essenceCode: String,
     tigeRepository: TigeRepository,
+    parcelName: String? = null,
+    plotName: String? = null,
     calculator: ForestryCalculator?,
     userPreferences: UserPreferencesManager,
     essenceRepository: EssenceRepository? = null,
@@ -156,7 +171,9 @@ fun EssenceDiamScreen(
         selectEssenceSession(sessions.orEmpty(), parcelleId, if (sessionRepository != null) placetteId else null)
     }
     val sessionUnavailable = sessionReadError || reconciliationError
-    val canWrite = sessionsReady && !sessionUnavailable && !reconcilingSession && selectedSession.writable
+    // Une demande d'autorisation peut suspendre l'activité sans changer de campagne.
+    val canKeepHeightDraft = sessionsReady && !sessionUnavailable && selectedSession.writable
+    val canWrite = canKeepHeightDraft && !reconcilingSession
     val currentCanWrite by rememberUpdatedState(canWrite)
     val currentSelection by rememberUpdatedState(selectedSession)
     var pendingWrites by remember { mutableIntStateOf(0) }
@@ -451,9 +468,9 @@ fun EssenceDiamScreen(
 
     var showMissingHeightsDialog by remember { mutableStateOf(false) }
     var showSnoozeHeightsDialog by remember { mutableStateOf(false) }
-    var showHeightMeasureDialog by remember { mutableStateOf(false) }
+    var showHeightMeasureDialog by rememberSaveable { mutableStateOf(false) }
     val skipWaistWarning by userPreferences.skipWaistWarning.collectAsStateWithLifecycle(initialValue = false)
-    val phoneHeightMPref by userPreferences.phoneHeightM.collectAsStateWithLifecycle(initialValue = 1.0f)
+    val phoneHeightMPref by userPreferences.phoneHeightM.collectAsStateWithLifecycle(initialValue = 1.5f)
     var snoozeHours by rememberSaveable { mutableStateOf(1) }
     var skipMissingHeightsPrompt by rememberSaveable { mutableStateOf(false) }
     val heightPromptSnoozeUntilMs by userPreferences.heightPromptSnoozeUntilMs.collectAsStateWithLifecycle(initialValue = 0L)
@@ -471,20 +488,77 @@ fun EssenceDiamScreen(
         safeNavigateBack()
     }
 
-    // Hauteur globales / par classe de diamètre pour cette essence
-    var showHeightDialog by remember { mutableStateOf(false) }
-    val heightByClassInput = remember { mutableStateMapOf<Int, String>() }
+
+    // Les brouillons et le retour du viseur appartiennent à une seule campagne et à son essence.
+    val account = identityRepository?.session?.collectAsStateWithLifecycle()?.value?.accountId
+    val generation = identityRepository?.sessionGeneration?.collectAsStateWithLifecycle()?.value
+    val heightScope = listOf(account, generation?.toString(), parcelleId, placetteId, essenceCode,
+        selectedSession.session?.sessionId).joinToString("|")
+    var draftScope by rememberSaveable { mutableStateOf<String?>(null) }
+    var showHeightDialog by rememberSaveable { mutableStateOf(false) }
+    val heightByClassInput = rememberSaveable(saver = androidx.compose.runtime.saveable.mapSaver(
+        save = { values: androidx.compose.runtime.snapshots.SnapshotStateMap<Int,String> ->
+            values.mapKeys { it.key.toString() }
+        },
+        restore = { saved -> mutableStateMapOf<Int,String>().apply {
+            saved.forEach { (k,v) -> put(k.toInt(),v as String) }
+        } }
+    )) { mutableStateMapOf<Int,String>() }
+    var editedHeights by rememberSaveable { mutableStateOf(intArrayOf()) }
+    var selectedHeightClass by rememberSaveable { mutableStateOf<Int?>(null) }
+    var cameraClass by rememberSaveable { mutableStateOf<Int?>(null) }
+    var latestAddition by remember(scopeKey, essenceCode, canWrite) { mutableStateOf<String?>(null) }
+    val grid = rememberLazyGridState()
+    fun clearHeightDraft() {
+        cameraClass = null
+        selectedHeightClass = null
+        heightByClassInput.clear()
+        draftScope = null
+        editedHeights = intArrayOf()
+    }
+    fun editHeight(diameter: Int, text: String) {
+        heightByClassInput[diameter] = text
+        if (diameter !in editedHeights) editedHeights = editedHeights + diameter
+    }
+    fun openHeights(measure: Boolean) {
+        val fixed = heightModes.filter { it.essence.equals(essenceCode,true) &&
+            it.mode.equals("FIXED",true) && (it.fixed ?: 0.0) > 0.0 }.associate { it.diamClass to it.fixed }
+        val manual = martelageHeights[normalizedEssenceCode].orEmpty()
+        clearHeightDraft()
+        draftScope = heightScope
+        populatedClasses.forEach { d ->
+            val trees = tigesByDiamClass[d].orEmpty()
+            val measured = trees.mapNotNull { it.hauteurM }
+            val height = if (selectedSession.managed) measured.takeIf { it.isNotEmpty() && it.size == trees.size }?.average()
+                else manual[d] ?: fixed[d]
+            heightByClassInput[d] = height?.let { String.format(Locale.getDefault(),"%.2f",it)
+                .trimEnd('0').trimEnd(',', '.') } ?: ""
+        }
+        selectedHeightClass = TreeHeightRules.singleDestination(populatedClasses, heightByClassInput)
+            ?: populatedClasses.firstOrNull { heightByClassInput[it].isNullOrBlank() }
+            ?: populatedClasses.firstOrNull()
+        showHeightDialog = selectedHeightClass != null
+        // Avec plusieurs classes, l'utilisateur choisit d'abord la destination.
+        showHeightMeasureDialog = measure && populatedClasses.size == 1
+    }
+
 
     LaunchedEffect(canWrite, selectedSession.session?.sessionId) {
         // A stale dialog or Undo must not survive a pause, closure or campaign switch.
         snackbar.currentSnackbarData?.dismiss()
         showQualityDialog = false
-        showHeightDialog = false
-        showHeightMeasureDialog = false
         showSpecialDialog = false
         showMissingHeightsDialog = false
         showSnoozeHeightsDialog = false
-        heightByClassInput.clear()
+    }
+
+    LaunchedEffect(sessionsReady, canKeepHeightDraft, heightScope) {
+        // Au retour d'une rotation, attendre la campagne avant de décider si le brouillon est encore valide.
+        if (sessionsReady && (!canKeepHeightDraft || draftScope != heightScope)) {
+            showHeightDialog = false
+            showHeightMeasureDialog = false
+            clearHeightDraft()
+        }
     }
 
     Scaffold(
@@ -493,7 +567,13 @@ fun EssenceDiamScreen(
             TopAppBar(
                 title = {
                     val title = if (essenceChoices.size > 1) stringResource(R.string.essence_counting_title) else essenceName
-                    Text(title, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Column {
+                        Text(title, maxLines = 1, overflow = TextOverflow.Ellipsis, style = MaterialTheme.typography.titleLarge,
+                            fontWeight = FontWeight.Bold)
+                        val location = listOfNotNull(parcelName,plotName).filter { it.isNotBlank() }.joinToString(" · ")
+                        if (location.isNotEmpty()) Text(listOf(location, selectedSession.session?.revisionNumber?.let { "R$it" }).filterNotNull().joinToString(" · "),style = MaterialTheme.typography.bodySmall,
+                            maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    }
                 },
                 navigationIcon = {
                     IconButton(onClick = safeNavigateBack) {
@@ -545,7 +625,10 @@ fun EssenceDiamScreen(
             )
         }
     ) { padding ->
-        Column(modifier = Modifier.fillMaxSize().padding(padding).padding(12.dp)) {
+        androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxSize().padding(padding)) {
+            val headerMax = (maxHeight - 225.dp).coerceAtLeast(92.dp)
+            Column(Modifier.fillMaxSize().padding(horizontal = 12.dp)) {
+            Column(Modifier.fillMaxWidth().heightIn(max = headerMax).verticalScroll(rememberScrollState())) {
             if (essenceChoices.size > 1) {
                 EssenceShortcuts(essenceChoices, essenceCode, enabled = pendingWrites == 0) { code ->
                     if (pendingWrites == 0 && !code.equals(essenceCode, ignoreCase = true)) onSwitchEssence(code)
@@ -564,15 +647,13 @@ fun EssenceDiamScreen(
                 )
                 else -> stringResource(R.string.essence_session_running, selectedSession.session?.revisionNumber ?: 1)
             }
-            Surface(color = MaterialTheme.colorScheme.surfaceVariant, shape = RoundedCornerShape(12.dp)) {
-                Text(campaignMessage, style = MaterialTheme.typography.bodySmall,
-                    modifier = Modifier.fillMaxWidth().padding(10.dp))
+            if (!canWrite || !selectedSession.managed) {
+                Surface(color = MaterialTheme.colorScheme.surfaceVariant, shape = RoundedCornerShape(12.dp)) {
+                    Text(campaignMessage,style = MaterialTheme.typography.bodySmall, modifier = Modifier.fillMaxWidth().padding(8.dp))
+                }
             }
-            Spacer(modifier = Modifier.height(8.dp))
-            Row(
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
+            Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+                horizontalArrangement = Arrangement.spacedBy(6.dp),verticalAlignment = Alignment.CenterVertically) {
                 SpecialTreeButton(label = stringResource(R.string.special_tree_dying), enabled = canWrite) {
                     playClickFeedback()
                     openSpecialDialog(SpecialTreeType.DEPERISSANT)
@@ -604,115 +685,60 @@ fun EssenceDiamScreen(
                 val s = savedSurface
                 if (s != null && s > 0.0) gTotal * 10_000.0 / s else null
             }
-            Row(
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Surface(
-                    color = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.7f),
-                    shape = androidx.compose.foundation.shape.RoundedCornerShape(16.dp)
-                ) {
-                    Text(
-                        stringResource(R.string.live_n_total, tigesEssence.size),
-                        style = MaterialTheme.typography.labelMedium,
-                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
-                    )
-                }
-                Surface(
-                    color = MaterialTheme.colorScheme.tertiaryContainer.copy(alpha = 0.7f),
-                    shape = androidx.compose.foundation.shape.RoundedCornerShape(16.dp)
-                ) {
-                    Text(
-                        if (gHa != null)
-                            stringResource(R.string.live_g_ha, String.format("%.2f", gHa))
-                        else
-                            stringResource(R.string.live_g_total, String.format("%.3f", gTotal)),
-                        style = MaterialTheme.typography.labelMedium,
-                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
-                    )
-                }
+
+            val heightSetCount = populatedClasses.count { d ->
+                martelageHeights[normalizedEssenceCode]?.get(d) != null ||
+                    tigesByDiamClass[d].orEmpty().all { it.hauteurM != null }
             }
-
-            Spacer(modifier = Modifier.height(8.dp))
-
-            // Bouton Hauteur amélioré avec badge de statut
-            val heightSetCount = remember(populatedClasses, martelageHeights) {
-                val manual = martelageHeights[normalizedEssenceCode].orEmpty()
-                populatedClasses.count { d ->
-                    val tiges = tigesByDiamClass[d].orEmpty()
-                    manual[d] != null || tiges.all { it.hauteurM != null }
-                }
-            }
-            val heightTotalPopulated = populatedClasses.size
-            val heightMissingCount = heightTotalPopulated - heightSetCount
-            val heightButtonColor = when {
-                !tarifRequiresHeight -> MaterialTheme.colorScheme.surfaceVariant
-                heightMissingCount == 0 && heightTotalPopulated > 0 -> MaterialTheme.colorScheme.primaryContainer
-                heightMissingCount > 0 -> MaterialTheme.colorScheme.errorContainer
-                else -> MaterialTheme.colorScheme.surfaceVariant
-            }
-
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                // Info tarif
-                if (activeTarifMethod != null) {
-                    Text(
-                        text = if (tarifRequiresHeight) stringResource(R.string.height_tarif_info_2e) else stringResource(R.string.height_tarif_info_1e),
-                        style = MaterialTheme.typography.labelSmall,
-                        color = if (tarifRequiresHeight) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                }
-                FilledTonalButton(
-                    onClick = {
-                        playClickFeedback()
-                        val fixed = heightModes
-                            .filter {
-                                it.essence.equals(essenceCode, true) &&
-                                    it.mode.uppercase(Locale.getDefault()) == "FIXED" &&
-                                    it.fixed != null &&
-                                    it.fixed > 0.0
-                            }
-                            .associate { it.diamClass to (it.fixed ?: 0.0) }
-                        val manual = martelageHeights[normalizedEssenceCode].orEmpty()
-
-                        heightByClassInput.clear()
-                        populatedClasses.forEach { d ->
-                            val measured = tigesByDiamClass[d].orEmpty().mapNotNull { it.hauteurM }.takeIf { it.isNotEmpty() }?.average()
-                            val v = if (selectedSession.managed) measured else manual[d] ?: fixed[d]
-                            heightByClassInput[d] = v?.let { String.format(Locale.getDefault(), "%.1f", it) } ?: ""
+            val needsHeight = tarifRequiresHeight && heightSetCount < populatedClasses.size
+            val colors = MaterialTheme.colorScheme
+            val amber = needsHeight && colors.surface.luminance() > 0.5f
+            Surface(shape = RoundedCornerShape(19.dp), color = colors.surface,
+                border = BorderStroke(1.dp,colors.outlineVariant),shadowElevation = 1.dp) {
+                Column(Modifier.fillMaxWidth().padding(horizontal = 12.dp)) {
+                    Row(Modifier.fillMaxWidth().padding(vertical = 9.dp),verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        Column(Modifier.weight(1f)) {
+                            Text(stringResource(R.string.field_total),style = MaterialTheme.typography.labelMedium)
+                            Text(if (tigesEssence.size==1) stringResource(R.string.field_tree)
+                                else stringResource(R.string.field_trees,tigesEssence.size),
+                                style = MaterialTheme.typography.titleMedium,fontWeight = FontWeight.Bold)
                         }
-                        showHeightDialog = true
-                    },
-                    enabled = calculator != null && canWrite,
-                    colors = ButtonDefaults.filledTonalButtonColors(containerColor = heightButtonColor)
-                ) {
-                    Icon(
-                        imageVector = Icons.Default.Height,
-                        contentDescription = stringResource(R.string.configure_heights),
-                        modifier = Modifier.size(18.dp)
-                    )
-                    Spacer(modifier = Modifier.width(4.dp))
-                    Text(stringResource(R.string.height))
-                    if (heightTotalPopulated > 0) {
-                        Spacer(modifier = Modifier.width(4.dp))
-                        Text(
-                            text = "$heightSetCount/$heightTotalPopulated",
-                            style = MaterialTheme.typography.labelSmall,
-                            color = if (heightMissingCount > 0) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis
-                        )
+                        Column(Modifier.weight(1f)) {
+                            Text(if (gHa != null) "G · m²/ha" else "G · m²", style = MaterialTheme.typography.labelMedium)
+                            Text(if (gHa != null) String.format("%.2f",gHa) else String.format("%.3f",gTotal),
+                                style = MaterialTheme.typography.titleMedium,fontWeight = FontWeight.Bold)
+                        }
+                        Surface(onClick = { playClickFeedback(); openHeights(false) },
+                            enabled = calculator != null && canWrite && populatedClasses.isNotEmpty(),
+                            modifier = Modifier.heightIn(min=48.dp).testTag("compteur_hauteurs"),
+                            shape = RoundedCornerShape(14.dp),
+                            color = if (amber) Color(0xFFFFEED5) else colors.primaryContainer,
+                            contentColor = if (amber) Color(0xFF804508) else colors.onPrimaryContainer) {
+                            Row(Modifier.padding(horizontal = 10.dp), verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                                Icon(Icons.Default.Height,null,Modifier.size(18.dp))
+                                Text(stringResource(R.string.field_heights),style = MaterialTheme.typography.labelLarge)
+                                Text("$heightSetCount/${populatedClasses.size}",style = MaterialTheme.typography.labelMedium)
+                            }
+                        }
                     }
-                }
-            }
+                    HorizontalDivider()
+                    Row(Modifier.fillMaxWidth().heightIn(min = 40.dp),
+                        verticalAlignment = Alignment.CenterVertically) {
+                        val tariff = activeTarifMethod?.label.orEmpty()
+                        val info = stringResource(when {
+                            needsHeight -> R.string.field_needed
+                            tarifRequiresHeight -> R.string.field_plate
+                            else -> R.string.field_optional
+                        })
+                        Text(listOf(info,tariff).filter { it.isNotBlank() }.joinToString(" · "), Modifier.weight(1f),
+                            style = MaterialTheme.typography.bodySmall, maxLines = 2, overflow = TextOverflow.Ellipsis)
 
             if (identityRepository != null && observationQualificationRepository != null &&
                 businessReadAccess != null && sessionRepository != null) {
-                Spacer(modifier = Modifier.height(8.dp))
                 ObservationQualificationEntry(
+                    compact = true,
                     parcelleId = parcelleId,
                     placetteId = placetteId,
                     essenceCode = essenceCode,
@@ -731,8 +757,10 @@ fun EssenceDiamScreen(
                     } },
                 )
             }
-
-            Spacer(modifier = Modifier.height(4.dp))
+                    }
+                }
+            }
+            Spacer(Modifier.height(8.dp))
 
             if (!countingTipDismissed) {
                 TipCard(
@@ -751,7 +779,7 @@ fun EssenceDiamScreen(
                 )
                 Spacer(Modifier.height(8.dp))
             }
-
+            }
             if (showSpecialList) {
                 LazyVerticalGrid(
                     columns = GridCells.Adaptive(minSize = 120.dp),
@@ -779,12 +807,50 @@ fun EssenceDiamScreen(
                     circumference = countByCircumference,
                     onSelect = { value -> scope.launch { userPreferences.setCountByCircumference(value) } },
                 )
+
+                val groups = remember(orderedClasses) { orderedClasses.chunked(6) }
+                val highlighted by remember(grid,groups) { derivedStateOf {
+                    if (!grid.canScrollForward && grid.canScrollBackward) groups.lastIndex
+                    else grid.firstVisibleItemIndex / 6
+                } }
+                val rail = rememberLazyListState()
+                LaunchedEffect(highlighted) {
+                    if (highlighted in groups.indices && rail.layoutInfo.visibleItemsInfo.none { it.index == highlighted })
+                        rail.scrollToItem(highlighted)
+                }
+                LazyRow(Modifier.fillMaxWidth().padding(vertical = 5.dp).selectableGroup(), state = rail,
+                    horizontalArrangement = Arrangement.spacedBy(5.dp)) {
+                    items(groups.size) { i ->
+                        val group = groups[i]
+                        fun ref(d: Int): Int = if (countByCircumference) (d * PI).roundToInt() else d
+                        val label = "${ref(group.first())}–${ref(group.last())}"
+                        val active = i == highlighted
+                        val description = stringResource(R.string.field_show_range,label)
+                        Surface(onClick = {
+                            scope.launch { grid.scrollToItem(i * 6) }
+                        }, modifier = Modifier.fillParentMaxWidth(0.237f).heightIn(min = 48.dp)
+                            .testTag("plage_${group.first()}").semantics {
+                                selected = active
+                                contentDescription = description
+                            }, shape = RoundedCornerShape(14.dp),
+                            color = if (active) MaterialTheme.colorScheme.primaryContainer else Color.Transparent) {
+                            Box(contentAlignment = Alignment.Center) {
+                                Text(label,style = MaterialTheme.typography.labelLarge,
+                                    color = if (active) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant)
+                                if (active) Box(Modifier.align(Alignment.BottomCenter).padding(bottom = 3.dp)
+                                    .size(22.dp,3.dp).background(MaterialTheme.colorScheme.primary,RoundedCornerShape(3.dp)))
+                            }
+                        }
+                    }
+                }
                 LazyVerticalGrid(
-                    columns = GridCells.Adaptive(minSize = 96.dp),
-                    verticalArrangement = Arrangement.spacedBy(12.dp),
-                    horizontalArrangement = Arrangement.spacedBy(12.dp),
-                    contentPadding = PaddingValues(4.dp)
+                    modifier = Modifier.weight(1f).fillMaxWidth().testTag("classes_diametre"),
+                    state = grid, columns = GridCells.Fixed(if (LocalDensity.current.fontScale > 1.4f) 2 else 3),
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    contentPadding = PaddingValues(bottom = 5.dp)
                 ) {
+
                     items(orderedClasses, key = { it }) { d ->
                         val count = counts[d] ?: 0
                         val measureLabel = if (countByCircumference) {
@@ -844,15 +910,7 @@ fun EssenceDiamScreen(
                                         if (existingGps == null) {
                                             captureGpsForTige(id)
                                         }
-                                        val res = snackbar.showSnackbar(
-                                            message = appContext.getString(R.string.tige_added),
-                                            actionLabel = appContext.getString(R.string.undo)
-                                        )
-                                        if (res == SnackbarResult.ActionPerformed) {
-                                            if (writeObservation { tigeRepository.deleteTige(id) }) {
-                                                snackbar.showSnackbar(appContext.getString(R.string.add_undone))
-                                            }
-                                        }
+                                latestAddition = id
                                     }
                                 }
                             },
@@ -863,6 +921,7 @@ fun EssenceDiamScreen(
                                     if (target == null) {
                                         snackbar.showSnackbar(appContext.getString(R.string.counting_empty_class, measureLabel))
                                     } else if (writeObservation { tigeRepository.deleteTige(target.id) }) {
+                                    if (target.id == latestAddition) latestAddition = null
                                         snackbar.showSnackbar(appContext.getString(R.string.tree_deleted))
                                     }
                                 }
@@ -870,57 +929,81 @@ fun EssenceDiamScreen(
                         )
                     }
                 }
+
+                Row(Modifier.fillMaxWidth().padding(top=3.dp),verticalAlignment = Alignment.CenterVertically) {
+                    Text(stringResource(if (canWrite) R.string.field_tip else R.string.essence_session_read_only),
+                        Modifier.weight(1f),style = MaterialTheme.typography.bodySmall)
+                    TextButton(onClick = {
+                        val id = latestAddition ?: return@TextButton
+                        latestAddition = null
+                        scope.launch {
+                            if (writeObservation { tigeRepository.deleteTige(id) })
+                                snackbar.showSnackbar(appContext.getString(R.string.add_undone))
+                        }
+                    }, enabled = canWrite && latestAddition != null && pendingWrites == 0) {
+                        Icon(Icons.AutoMirrored.Filled.Undo,null,Modifier.size(17.dp))
+                        Spacer(Modifier.width(5.dp))
+                        Text(stringResource(R.string.undo))
+                    }
+                    IconButton(onClick = { showSpecialList = true }) {
+                        Icon(Icons.Default.Layers, stringResource(R.string.show_special_trees))
+                    }
+                }
+
             }
+        }
         }
     }
 
-    var quickFillInput by remember { mutableStateOf("") }
-
-    // Dialogue mesure clinométrique via capteur
-    if (showHeightMeasureDialog && canWrite) {
-        TreeHeightMeasureDialog(
-            skipWaistWarning = skipWaistWarning,
-            phoneHeightM     = phoneHeightMPref,
-            onDismiss = { showHeightMeasureDialog = false },
-            onResult  = { measuredH ->
-                showHeightMeasureDialog = false
-                val formatted = String.format(Locale.getDefault(), "%.1f", measuredH)
-                // Pré-remplir toutes les classes vides avec la hauteur mesurée
-                populatedClasses.forEach { d ->
-                    if (heightByClassInput[d].isNullOrBlank()) {
-                        heightByClassInput[d] = formatted
+    val d = selectedHeightClass
+    if (showHeightDialog && draftScope == heightScope && d != null && d in populatedClasses && calculator != null && canKeepHeightDraft) {
+        if (showHeightMeasureDialog) {
+            TreeHeightMeasureDialog(
+                skipWaistWarning = skipWaistWarning, phoneHeightM = phoneHeightMPref,
+                target = "$essenceName · Ø $d cm",
+                onDismiss = { showHeightMeasureDialog = false },
+                onResult = { measured ->
+                    // La destination a été choisie avant de quitter la saisie.
+                    editHeight(d, String.format(Locale.getDefault(),"%.1f",measured))
+                    cameraClass = d
+                    showHeightMeasureDialog = false
+                },
+                onPhoneHeightConfirmed = { height -> scope.launch { userPreferences.setPhoneHeightM(height) } },
+                onSkipWarningForever = { scope.launch { userPreferences.setSkipWaistWarning(true) } }
+            )
+        } else {
+            val value = heightByClassInput[d].orEmpty()
+            val changes = editedHeights.filter { it in populatedClasses && !heightByClassInput[it].isNullOrBlank() }.toSet()
+            val trees = tigesByDiamClass[d].orEmpty()
+            val partial = trees.any { it.hauteurM == null }
+            val recorded = if (selectedSession.managed) trees.count { it.hauteurM != null }
+                else if (martelageHeights[normalizedEssenceCode]?.get(d) != null || !partial) trees.size else 0
+            FieldHeightEntry(
+                species = listOfNotNull(essenceName,plotName).joinToString(" · "), classes = populatedClasses,
+                diameter = d, count = trees.size, measuredCount = recorded, tariff = activeTarifMethod?.label.orEmpty(),
+                required = tarifRequiresHeight, value = value, measured = cameraClass == d, modified = changes,
+                canSave = canWrite && pendingWrites == 0 &&
+                    !hasInvalidHeightInput(changes.map { heightByClassInput[it].orEmpty() }),
+                onEdit = { text -> editHeight(d,text); cameraClass = null },
+                onChoose = { selectedHeightClass = it },
+                onMeasure = { showHeightMeasureDialog = true },
+                onFillBlanks = {
+                    if (parseHeightInputMean(value).first != null) {
+                        populatedClasses.filter { heightByClassInput[it].isNullOrBlank() &&
+                            tigesByDiamClass[it].orEmpty().none { tree -> tree.hauteurM != null }
+                        }.forEach { editHeight(it,value) }
                     }
-                }
-                quickFillInput = formatted
-                scope.launch { userPreferences.setPhoneHeightM(phoneHeightMPref) }
-            },
-            onSkipWarningForever = {
-                scope.launch { userPreferences.setSkipWaistWarning(true) }
-            }
-        )
-    }
+                },
+                onDismiss = { showHeightDialog = false },
+                onSave = {
 
-    // Dialogue de configuration des hauteurs (amélioré)
-    if (showHeightDialog && !showHeightMeasureDialog && calculator != null && canWrite) {
-        val invalidHeightInput = hasInvalidHeightInput(populatedClasses.map { heightByClassInput[it] ?: "" })
-        AppMiniDialog(
-            onDismissRequest = { showHeightDialog = false },
-            animationsEnabled = animationsEnabled,
-            icon = Icons.Default.Height,
-            title = stringResource(R.string.height_dialog_essence_title_format, essenceName),
-            description = stringResource(if (selectedSession.managed)
-                R.string.essence_session_height_by_class_hint else R.string.martelage_height_by_class_hint),
-            confirmText = stringResource(R.string.validate),
-            confirmEnabled = canWrite && !invalidHeightInput,
-            dismissText = stringResource(R.string.cancel),
-            onConfirm = {
                 scope.launch {
                     // Ne pas enregistrer les classes valides en ignorant une autre saisie invalide.
-                    if (hasInvalidHeightInput(populatedClasses.map { heightByClassInput[it] ?: "" })) {
+                    if (hasInvalidHeightInput(changes.map { heightByClassInput[it].orEmpty() })) {
                         snackbar.showSnackbar(appContext.getString(R.string.height_input_invalid))
                         return@launch
                     }
-                    val cleaned: Map<Int, Double> = populatedClasses.mapNotNull { d ->
+                    val cleaned: Map<Int, Double> = changes.mapNotNull { d ->
                         val (mean, _) = parseHeightInputMean(heightByClassInput[d] ?: "")
                         if (mean != null && mean > 0.0) d to mean else null
                     }.toMap()
@@ -932,34 +1015,26 @@ fun EssenceDiamScreen(
 
                     val saved = writeObservation { sessionId ->
                         if (sessionId != null) {
-                            // Campaign heights belong to observations, not to shared legacy/global preferences.
-                            for (tree in tigesEssence) {
-                                val height = cleaned[tree.diamCm.toInt()] ?: continue
-                                check(tree.sessionId == sessionId && tigeRepository.setTigeHeight(tree.id, height)) {
-                                    "MARTELAGE_HEIGHT_STATE_CHANGED"
-                                }
-                            }
+                            // Une moyenne présentée à l'ouverture ne doit jamais réécrire les autres classes.
+                            val incomplete = tigesByDiamClass.filterValues { trees ->
+                                trees.any { it.hauteurM == null }
+                            }.keys
+                            val changes = tigesEssence.mapNotNull { tree ->
+                                val diameter = tree.diamCm.toInt()
+                                val height = cleaned[diameter] ?: return@mapNotNull null
+                                if (diameter in incomplete && tree.hauteurM != null) return@mapNotNull null
+                                tree to height
+                            }.toMap()
+                            tigeRepository.setSessionHeights(sessionId, changes)
                         } else {
-                            val newMartelageHeights = martelageHeights.toMutableMap().apply {
-                                put(normalizedEssenceCode, cleaned)
-                            }
-                            userPreferences.setMartelageHeights(scopeKey, newMartelageHeights)
-
-                            // Preserve the separate legacy calculator/preferences flow.
-                            val parcelleScopeKey = "PARCELLE_${parcelleId}"
-                            if (parcelleScopeKey != scopeKey) {
-                                val parcelleHeights = userPreferences.martelageHeightsFlow(parcelleScopeKey).first()
-                                val updatedParcelleHeights = parcelleHeights.toMutableMap().apply {
-                                    put(normalizedEssenceCode, cleaned)
-                                }
-                                userPreferences.setMartelageHeights(parcelleScopeKey, updatedParcelleHeights)
-                            }
-                            orderedClasses.forEach { d ->
-                                val height = cleaned[d]
+                            userPreferences.mergeMartelageHeights(
+                                setOf(scopeKey, "PARCELLE_${parcelleId}"), normalizedEssenceCode, cleaned
+                            )
+                            cleaned.forEach { (d, height) ->
                                 calculator.setHeightMode(HeightModeEntry(
                                     essence = essenceCode,
                                     diamClass = d,
-                                    mode = if (height != null && height > 0.0) "FIXED" else "SAMPLES",
+                                    mode = "FIXED",
                                     fixed = height,
                                 ))
                             }
@@ -968,189 +1043,19 @@ fun EssenceDiamScreen(
 
                     if (saved) {
                         showHeightDialog = false
+                        clearHeightDraft()
                         snackbar.showSnackbar(appContext.getString(R.string.heights_saved))
                     }
                 }
             }
-        ) {
-            Column(
-                modifier = Modifier.fillMaxWidth().verticalScroll(rememberScrollState()),
-                verticalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                // Bannière info tarif
-                val tarifLabel = activeTarifMethod?.label ?: ""
-                Surface(
-                    color = if (tarifRequiresHeight) MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.5f)
-                        else MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.5f),
-                    shape = RoundedCornerShape(8.dp)
-                ) {
-                    Text(
-                        text = if (tarifRequiresHeight) stringResource(R.string.height_tarif_info_2e) + " ($tarifLabel)"
-                            else stringResource(R.string.height_tarif_info_1e) + " ($tarifLabel)",
-                        style = MaterialTheme.typography.labelMedium,
-                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp)
-                    )
-                }
-
-                // Bouton mesure clinométrique par capteur
-                FilledTonalButton(
-                    onClick = { showHeightMeasureDialog = true },
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    Icon(
-                        Icons.Default.Height,
-                        contentDescription = stringResource(R.string.cd_height),
-                        modifier = Modifier.size(16.dp)
-                    )
-                    Spacer(modifier = Modifier.width(6.dp))
-                    Text(stringResource(R.string.height_measure_open_button))
-                }
-
-                // Quick-fill : appliquer une même hauteur à toutes les classes vides
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    OutlinedTextField(
-                        value = quickFillInput,
-                        onValueChange = { quickFillInput = it },
-                        modifier = Modifier.weight(1f),
-                        label = { Text(stringResource(R.string.height_quick_fill_title)) },
-                        placeholder = { Text(stringResource(R.string.placeholder_height)) },
-                        suffix = { Text(stringResource(R.string.unit_m)) },
-                        keyboardOptions = KeyboardOptions(
-                            keyboardType = KeyboardType.Decimal,
-                            imeAction = ImeAction.Done
-                        ),
-                        singleLine = true
-                    )
-                    FilledTonalButton(
-                        onClick = {
-                            val v = quickFillInput.replace(',', '.').toDoubleOrNull()
-                            if (v != null && v > 0.0) {
-                                val formatted = String.format(Locale.getDefault(), "%.1f", v)
-                                populatedClasses.forEach { d ->
-                                    heightByClassInput[d] = formatted
-                                }
-                            }
-                        }
-                    ) {
-                        Text(stringResource(R.string.height_quick_fill_apply), style = MaterialTheme.typography.labelSmall)
-                    }
-                }
-
-                HorizontalDivider()
-
-                // Liste des classes avec des tiges uniquement
-                Column(
-                    verticalArrangement = Arrangement.spacedBy(6.dp),
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    populatedClasses.forEach { d -> key(d) {
-                        val count = counts[d] ?: 0
-                        val tiges = tigesByDiamClass[d].orEmpty()
-                        val measuredCount = tiges.count { it.hauteurM != null }
-                        val missingCount = tiges.count { it.hauteurM == null }
-                        val (meanVal, meanCount) = parseHeightInputMean(heightByClassInput[d] ?: "")
-                        val hasValue = meanVal != null && meanVal > 0.0
-                        val needsValue = missingCount > 0 && !hasValue
-
-                        val cardTargetColor = when {
-                            needsValue && tarifRequiresHeight -> MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.35f)
-                            hasValue -> MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.25f)
-                            else -> MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.35f)
-                        }
-                        val cardColor by animateColorAsState(
-                            targetValue = cardTargetColor,
-                            animationSpec = tween(
-                                durationMillis = if (animationsEnabled) 220 else 0,
-                                easing = FastOutSlowInEasing
-                            ),
-                            label = "heightClassCardColor"
-                        )
-                        val cardElevation by animateDpAsState(
-                            targetValue = if (needsValue && tarifRequiresHeight) 4.dp else 1.dp,
-                            animationSpec = tween(
-                                durationMillis = if (animationsEnabled) 220 else 0,
-                                easing = FastOutSlowInEasing
-                            ),
-                            label = "heightClassCardElevation"
-                        )
-
-                        ElevatedCard(
-                            modifier = Modifier.fillMaxWidth(),
-                            colors = CardDefaults.elevatedCardColors(containerColor = cardColor),
-                            elevation = CardDefaults.elevatedCardElevation(defaultElevation = cardElevation)
-                        ) {
-                            Column(
-                                modifier = Modifier.padding(12.dp),
-                                verticalArrangement = Arrangement.spacedBy(6.dp)
-                            ) {
-                                Row(
-                                    modifier = Modifier.fillMaxWidth(),
-                                    verticalAlignment = Alignment.CenterVertically,
-                                    horizontalArrangement = Arrangement.spacedBy(8.dp)
-                                ) {
-                                    Text(
-                                        text = stringResource(R.string.diameter_cm_value_format, d),
-                                        style = MaterialTheme.typography.titleSmall,
-                                        modifier = Modifier.weight(1f)
-                                    )
-                                    Text(
-                                        text = stringResource(R.string.height_n_stems_format, count),
-                                        style = MaterialTheme.typography.labelSmall,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                                    )
-                                    if (needsValue && tarifRequiresHeight) {
-                                        val badgeVisibleState = remember(needsValue) { MutableTransitionState(needsValue).apply { targetState = needsValue } }
-                                        AnimatedVisibility(
-                                            visibleState = badgeVisibleState,
-                                            enter = fadeIn(animationSpec = tween(durationMillis = if (animationsEnabled) 160 else 0, easing = FastOutSlowInEasing)) +
-                                                expandHorizontally(animationSpec = tween(durationMillis = if (animationsEnabled) 200 else 0, easing = FastOutSlowInEasing)),
-                                            exit = fadeOut(animationSpec = tween(durationMillis = if (animationsEnabled) 140 else 0, easing = FastOutSlowInEasing)) +
-                                                shrinkHorizontally(animationSpec = tween(durationMillis = if (animationsEnabled) 180 else 0, easing = FastOutSlowInEasing))
-                                        ) {
-                                            ToCompleteBadge()
-                                        }
-                                    }
-                                }
-                                HeightClassInputField(
-                                    value = heightByClassInput[d] ?: "",
-                                    onValueChange = { heightByClassInput[d] = it },
-                                    modifier = Modifier.fillMaxWidth(),
-                                    missingCount = missingCount,
-                                    recordedCount = measuredCount,
-                                    tarifRequiresHeight = tarifRequiresHeight,
-                                )
-                            }
-                        }
-                    } }
-                }
-            }
+            )
         }
     }
 
     if (showMissingHeightsDialog && canWrite) {
         fun configureHeights(measure: Boolean) {
             showMissingHeightsDialog = false
-            val fixed = heightModes
-                .filter {
-                    it.essence.equals(essenceCode, true) &&
-                        it.mode.uppercase(Locale.getDefault()) == "FIXED" &&
-                        it.fixed != null && it.fixed > 0.0
-                }
-                .associate { it.diamClass to (it.fixed ?: 0.0) }
-            val manual = martelageHeights[normalizedEssenceCode].orEmpty()
-            heightByClassInput.clear()
-            populatedClasses.forEach { diameter ->
-                val measured = tigesByDiamClass[diameter].orEmpty().mapNotNull { it.hauteurM }
-                    .takeIf { it.isNotEmpty() }?.average()
-                val value = if (selectedSession.managed) measured else manual[diameter] ?: fixed[diameter]
-                if (value != null && value > 0.0) heightByClassInput[diameter] = value.toString()
-            }
-            showHeightDialog = true
-            showHeightMeasureDialog = measure
+            openHeights(measure)
         }
         SurveyMissingHeightsDialog(
             essenceName = essenceName,
@@ -1337,25 +1242,7 @@ fun EssenceDiamScreen(
     }
 }
 
-@Composable
-private fun ToCompleteBadge(modifier: Modifier = Modifier) {
-    Surface(
-        modifier = modifier,
-        color = MaterialTheme.colorScheme.errorContainer,
-        contentColor = MaterialTheme.colorScheme.onErrorContainer,
-        shape = RoundedCornerShape(999.dp)
-    ) {
-        Text(
-            text = stringResource(R.string.badge_to_complete),
-            style = MaterialTheme.typography.labelSmall,
-            modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
-        )
-    }
-}
 
-/**
- * Statut hauteur pour une classe de diamètre.
- */
 private enum class HeightStatus { NONE, SET, MEASURED, MISSING }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -1388,16 +1275,20 @@ private fun EssenceShortcuts(
     ) {
         columnItems(essences, key = { it.code }) { essence ->
             val selected = essence.code.equals(selectedCode, ignoreCase = true)
-            FilterChip(
-                selected = selected,
-                enabled = enabled,
-                onClick = { onSelect(essence.code) },
-                label = { Text(essence.name, Modifier.widthIn(max = 180.dp), maxLines = 2,
-                    overflow = TextOverflow.Ellipsis, style = MaterialTheme.typography.labelLarge) },
-                leadingIcon = if (selected) {
-                    { Icon(Icons.Default.Check, contentDescription = null, modifier = Modifier.size(16.dp)) }
-                } else null,
-            )
+            val colors = MaterialTheme.colorScheme
+            Surface(onClick = { onSelect(essence.code) },enabled = enabled,shape = RoundedCornerShape(15.dp),
+                modifier = Modifier.heightIn(min=48.dp).semantics { this.selected = selected },
+                color = if (selected) colors.primary else colors.surface,
+                border = BorderStroke(1.dp,if (selected) colors.primary else colors.outlineVariant)) {
+                Row(Modifier.padding(start=6.dp,end=11.dp,top=6.dp,bottom=6.dp),
+                    horizontalArrangement = Arrangement.spacedBy(7.dp),verticalAlignment = Alignment.CenterVertically) {
+                    ForestIllustration(essence.code,Modifier.size(34.dp).clip(RoundedCornerShape(11.dp))) {
+                        Icon(Icons.Default.Eco,null,Modifier.size(24.dp))
+                    }
+                    Text(essence.name, Modifier.widthIn(max = 180.dp), maxLines = 2,
+                        overflow = TextOverflow.Ellipsis,style = MaterialTheme.typography.labelLarge)
+                }
+            }
         }
     }
 }
@@ -1405,17 +1296,23 @@ private fun EssenceShortcuts(
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun CountingMeasureSelector(circumference: Boolean, onSelect: (Boolean) -> Unit) {
-    SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
-        SegmentedButton(
-            selected = !circumference,
-            onClick = { if (circumference) onSelect(false) },
-            shape = SegmentedButtonDefaults.itemShape(0, 2),
-        ) { Text(stringResource(R.string.counting_diameter_mode)) }
-        SegmentedButton(
-            selected = circumference,
-            onClick = { if (!circumference) onSelect(true) },
-            shape = SegmentedButtonDefaults.itemShape(1, 2),
-        ) { Text(stringResource(R.string.counting_circumference_mode)) }
+    val colors = MaterialTheme.colorScheme
+    Row(Modifier.fillMaxWidth().background(colors.surfaceContainerHigh,RoundedCornerShape(17.dp))
+        .padding(3.dp).selectableGroup(),horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+        listOf(false,true).forEach { value ->
+            val active = circumference == value
+            Surface(onClick = { if (!active) onSelect(value) },
+                modifier = Modifier.weight(1f).heightIn(min = 48.dp).semantics { selected = active },
+                shape = RoundedCornerShape(14.dp),color = if (active) colors.surface else Color.Transparent) {
+                Row(Modifier.padding(horizontal = 4.dp),horizontalArrangement = Arrangement.Center,
+                    verticalAlignment = Alignment.CenterVertically) {
+                    if (active) Icon(Icons.Default.Check,null,Modifier.size(18.dp),tint = colors.primary)
+                    Text(stringResource(if (value) R.string.counting_circumference_mode else R.string.counting_diameter_mode),
+                        style = MaterialTheme.typography.labelLarge, color = if (active) colors.primary else colors.onSurfaceVariant,
+                        textAlign = TextAlign.Center)
+                }
+            }
+        }
     }
 }
 
@@ -1430,42 +1327,42 @@ private fun DiameterCard(
     onTap: () -> Unit,
     onLongPress: () -> Unit
 ) {
-    val borderColor = when (heightStatus) {
-        HeightStatus.SET, HeightStatus.MEASURED -> MaterialTheme.colorScheme.primary.copy(alpha = 0.5f)
-        HeightStatus.MISSING -> MaterialTheme.colorScheme.error.copy(alpha = 0.5f)
-        HeightStatus.NONE -> Color.Transparent
-    }
-    ElevatedCard(
-        modifier = Modifier
-            .then(
-                if (heightStatus != HeightStatus.NONE) Modifier.border(1.5.dp, borderColor, RoundedCornerShape(12.dp))
-                else Modifier
-            )
-            .combinedClickable(enabled = enabled, onClick = onTap, onLongClick = onLongPress),
-        colors = CardDefaults.elevatedCardColors()
+
+    val colors = MaterialTheme.colorScheme
+    val highlighted = count > 0
+    val shape = RoundedCornerShape(17.dp)
+    val missing = heightStatus == HeightStatus.MISSING
+    val statusText = if (missing) stringResource(R.string.height_status_missing) else null
+    val add = stringResource(R.string.height_field_add)
+    val remove = stringResource(R.string.field_remove)
+    Surface(
+        modifier = Modifier.fillMaxWidth().heightIn(min = if (diameterReference != null) 96.dp else 82.dp)
+            .clip(shape).combinedClickable(enabled = enabled, onClickLabel = add, onLongClickLabel = remove,
+                onClick = onTap, onLongClick = onLongPress)
+            .semantics(mergeDescendants = true) { if (statusText != null) stateDescription = statusText },
+        color = if (highlighted) colors.primaryContainer.copy(alpha = 0.68f) else colors.surface,
+        border = BorderStroke(1.dp,if (highlighted) colors.primary else colors.outlineVariant),
+        shape = shape
     ) {
-        Column(modifier = Modifier.padding(16.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-            Text(measureLabel, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
-            if (diameterReference != null) {
-                Text(diameterReference, style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant)
-            }
-            Text(count.toString(), style = MaterialTheme.typography.headlineSmall)
-            if (count > 0 && heightStatus != HeightStatus.NONE) {
-                val (label, color) = when (heightStatus) {
-                    HeightStatus.SET -> stringResource(R.string.height_status_set) to MaterialTheme.colorScheme.primary
-                    HeightStatus.MEASURED -> stringResource(R.string.height_status_measured) to MaterialTheme.colorScheme.tertiary
-                    HeightStatus.MISSING -> stringResource(R.string.height_status_missing) to MaterialTheme.colorScheme.error
-                    HeightStatus.NONE -> "" to Color.Transparent
+        Box(contentAlignment = Alignment.Center) {
+            Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.padding(vertical = 7.dp)) {
+                Text(measureLabel, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                if (diameterReference != null) Text(diameterReference,style = MaterialTheme.typography.labelSmall,
+                    color = colors.onSurfaceVariant)
+                Spacer(Modifier.height(4.dp))
+                Surface(color = if (highlighted) colors.primary else colors.surfaceContainerHigh,
+                    shape = RoundedCornerShape(16.dp)) {
+                    Text(count.toString(), Modifier.padding(horizontal = 12.dp, vertical = 2.dp),
+                        style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
                 }
-                Text(label, style = MaterialTheme.typography.labelSmall, color = color)
-            } else {
-                Text(stringResource(if (enabled) R.string.diameter_card_hint else R.string.essence_session_read_only),
-                    style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
+            if (missing) Box(Modifier.align(Alignment.TopEnd).padding(7.dp).size(8.dp)
+                .background(if (colors.surface.luminance() > .5f) Color(0xFFB96809)
+                    else colors.tertiary, RoundedCornerShape(4.dp)))
         }
     }
 }
+
 
 private enum class SpecialTreeType {
     DEPERISSANT,
@@ -1480,12 +1377,10 @@ private fun SpecialTreeButton(
     enabled: Boolean = true,
     onClick: () -> Unit
 ) {
-    FilledTonalButton(
-        onClick = onClick,
-        enabled = enabled,
-        contentPadding = PaddingValues(horizontal = 8.dp, vertical = 4.dp)
-    ) {
-        Text(label, style = MaterialTheme.typography.labelLarge)
+    OutlinedButton(onClick = onClick,enabled = enabled, modifier = Modifier.heightIn(min=48.dp),
+        contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp),
+        border = BorderStroke(1.dp,MaterialTheme.colorScheme.outlineVariant)) {
+        Text(label,style = MaterialTheme.typography.labelMedium)
     }
 }
 

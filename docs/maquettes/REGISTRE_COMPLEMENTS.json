@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "date": "2026-12-13",
+  "date": "2026-12-20",
   "objet": "Références validées après l’audit initial du 16 novembre. Les preuves et les empreintes sont dans MANIFESTE_IMAGES.json.",
   "references": [
     {
@@ -51,6 +51,524 @@
       "reference_de_travail": true,
       "image_originale_locale": "présente",
       "etat": "maquette validée"
+    },
+    {
+      "id": "technicien/qualite-vente-chantier-v01",
+      "metier": "technicien",
+      "reference_de_travail": true,
+      "image_originale_locale": "présente",
+      "etat": "maquette validée"
+    },
+    {
+      "id": "technicien/parcelles-v01",
+      "metier": "technicien",
+      "reference_de_travail": true,
+      "image_originale_locale": "présente",
+      "etat": "maquette validée"
+    },
+    {
+      "id": "technicien/placettes-v02",
+      "metier": "technicien",
+      "reference_de_travail": true,
+      "image_originale_locale": "présente",
+      "etat": "maquette validée"
+    },
+    {
+      "id": "technicien/parcelle-entiere-v02",
+      "metier": "technicien",
+      "reference_de_travail": true,
+      "image_originale_locale": "présente",
+      "etat": "maquette validée"
+    },
+    {
+      "id": "technicien/menus-contextuels-v01",
+      "metier": "technicien",
+      "reference_de_travail": true,
+      "image_originale_locale": "présente",
+      "etat": "maquette validée"
+    },
+    {
+      "id": "technicien/infos-parcelle-v01",
+      "metier": "technicien",
+      "reference_de_travail": true,
+      "image_originale_locale": "présente",
+      "etat": "maquette validée"
+    },
+    {
+      "id": "technicien/packs-departementaux-v01",
+      "metier": "technicien",
+      "reference_de_travail": true,
+      "image_originale_locale": "présente",
+      "etat": "maquette validée"
+    },
+    {
+      "id": "technicien/packs-departementaux-v01-sombre",
+      "metier": "technicien",
+      "reference_de_travail": false,
+      "image_originale_locale": "présente",
+      "etat": "annexe de la V1 des deux écrans, sans décision autonome"
+    },
+    {
+      "id": "technicien/packs-departementaux-v01-confirmations",
+      "metier": "technicien",
+      "reference_de_travail": false,
+      "image_originale_locale": "présente",
+      "etat": "annexe de la V1 des deux écrans, sans décision autonome"
+    },
+    {
+      "id": "technicien/cartes-lanmary-v01",
+      "metier": "technicien",
+      "reference_de_travail": true,
+      "image_originale_locale": "présente",
+      "etat": "maquette validée"
+    },
+    {
+      "id": "technicien/cartes-lanmary-v01-sombre",
+      "metier": "technicien",
+      "reference_de_travail": false,
+      "image_originale_locale": "présente",
+      "etat": "annexe de la V1 Cartes, sans décision autonome"
+    },
+    {
+      "id": "technicien/cartes-lanmary-v01-couches",
+      "metier": "technicien",
+      "reference_de_travail": false,
+      "image_originale_locale": "présente",
+      "etat": "annexe de la V1 Cartes, sans décision autonome"
+    },
+    {
+      "id": "technicien/cartes-lanmary-v01-opacite",
+      "metier": "technicien",
+      "reference_de_travail": false,
+      "image_originale_locale": "présente",
+      "etat": "annexe de la V1 Cartes, sans décision autonome"
+    },
+    {
+      "id": "technicien/accueil-peuplement-v01",
+      "metier": "technicien",
+      "reference_de_travail": true,
+      "image_originale_locale": "présente",
+      "etat": "maquette validée"
+    },
+    {
+      "id": "technicien/accueil-peuplement-v01-sombre",
+      "metier": "technicien",
+      "reference_de_travail": false,
+      "image_originale_locale": "présente",
+      "etat": "annexe de l’accueil Technicien V1, sans décision autonome"
+    },
+    {
+      "id": "technicien/accueil-peuplement-v01-fond-mixte",
+      "metier": "technicien",
+      "reference_de_travail": false,
+      "image_originale_locale": "présente",
+      "etat": "annexe de l’accueil Technicien V1, sans décision autonome"
+    },
+    {
+      "id": "technicien/reperes-placettes-v01",
+      "metier": "technicien",
+      "reference_de_travail": true,
+      "image_originale_locale": "présente",
+      "etat": "maquette validée"
+    },
+    {
+      "id": "technicien/reperes-placettes-v01-sombre",
+      "metier": "technicien",
+      "reference_de_travail": false,
+      "image_originale_locale": "présente",
+      "etat": "annexe des repères de placettes V1, sans décision autonome"
+    },
+    {
+      "id": "technicien/reperes-placettes-v01-carte",
+      "metier": "technicien",
+      "reference_de_travail": false,
+      "image_originale_locale": "présente",
+      "etat": "annexe des repères de placettes V1, sans décision autonome"
+    },
+    {
+      "id": "technicien/reperes-placettes-v01-carte-sombre",
+      "metier": "technicien",
+      "reference_de_travail": false,
+      "image_originale_locale": "présente",
+      "etat": "annexe des repères de placettes V1, sans décision autonome"
+    },
+    {
+      "id": "technicien/reperes-placettes-v01-apparence",
+      "metier": "technicien",
+      "reference_de_travail": false,
+      "image_originale_locale": "présente",
+      "etat": "annexe des repères de placettes V1, sans décision autonome"
+    },
+    {
+      "id": "technicien/reperes-placettes-v01-apparence-sombre",
+      "metier": "technicien",
+      "reference_de_travail": false,
+      "image_originale_locale": "présente",
+      "etat": "annexe des repères de placettes V1, sans décision autonome"
+    },
+    {
+      "id": "technicien/details-foret-v01",
+      "metier": "technicien",
+      "reference_de_travail": true,
+      "image_originale_locale": "présente",
+      "etat": "maquette validée"
+    },
+    {
+      "id": "technicien/details-foret-v01-sombre",
+      "metier": "technicien",
+      "reference_de_travail": false,
+      "image_originale_locale": "présente",
+      "etat": "annexe de Détails de la forêt V1, sans décision autonome"
+    },
+    {
+      "id": "technicien/details-foret-v01-onglets",
+      "metier": "technicien",
+      "reference_de_travail": false,
+      "image_originale_locale": "présente",
+      "etat": "annexe de Détails de la forêt V1, sans décision autonome"
+    },
+    {
+      "id": "technicien/details-foret-v01-onglets-sombre",
+      "metier": "technicien",
+      "reference_de_travail": false,
+      "image_originale_locale": "présente",
+      "etat": "annexe de Détails de la forêt V1, sans décision autonome"
+    },
+    {
+      "id": "technicien/details-foret-v01-modifier",
+      "metier": "technicien",
+      "reference_de_travail": false,
+      "image_originale_locale": "présente",
+      "etat": "annexe de Détails de la forêt V1, sans décision autonome"
+    },
+    {
+      "id": "technicien/details-foret-v01-modifier-sombre",
+      "metier": "technicien",
+      "reference_de_travail": false,
+      "image_originale_locale": "présente",
+      "etat": "annexe de Détails de la forêt V1, sans décision autonome"
+    },
+    {
+      "id": "technicien/details-foret-v01-gestion",
+      "metier": "technicien",
+      "reference_de_travail": false,
+      "image_originale_locale": "présente",
+      "etat": "annexe de Détails de la forêt V1, sans décision autonome"
+    },
+    {
+      "id": "technicien/details-foret-v01-gestion-sombre",
+      "metier": "technicien",
+      "reference_de_travail": false,
+      "image_originale_locale": "présente",
+      "etat": "annexe de Détails de la forêt V1, sans décision autonome"
+    },
+    {
+      "id": "technicien/details-foret-v01-documents",
+      "metier": "technicien",
+      "reference_de_travail": false,
+      "image_originale_locale": "présente",
+      "etat": "annexe de Détails de la forêt V1, sans décision autonome"
+    },
+    {
+      "id": "technicien/details-foret-v01-documents-sombre",
+      "metier": "technicien",
+      "reference_de_travail": false,
+      "image_originale_locale": "présente",
+      "etat": "annexe de Détails de la forêt V1, sans décision autonome"
+    },
+    {
+      "id": "technicien/releve-ibp-v02",
+      "metier": "technicien",
+      "reference_de_travail": true,
+      "image_originale_locale": "présente",
+      "etat": "maquette validée"
+    },
+    {
+      "id": "technicien/releve-ibp-v02-sombre",
+      "metier": "technicien",
+      "reference_de_travail": false,
+      "image_originale_locale": "présente",
+      "etat": "annexe de Relevé IBP V2, sans décision autonome"
+    },
+    {
+      "id": "technicien/releve-ibp-v02-essences",
+      "metier": "technicien",
+      "reference_de_travail": false,
+      "image_originale_locale": "présente",
+      "etat": "annexe de Relevé IBP V2, sans décision autonome"
+    },
+    {
+      "id": "technicien/releve-ibp-v02-essences-sombre",
+      "metier": "technicien",
+      "reference_de_travail": false,
+      "image_originale_locale": "présente",
+      "etat": "annexe de Relevé IBP V2, sans décision autonome"
+    },
+    {
+      "id": "technicien/releve-ibp-v02-saisie",
+      "metier": "technicien",
+      "reference_de_travail": false,
+      "image_originale_locale": "présente",
+      "etat": "annexe de Relevé IBP V2, sans décision autonome"
+    },
+    {
+      "id": "technicien/releve-ibp-v02-saisie-sombre",
+      "metier": "technicien",
+      "reference_de_travail": false,
+      "image_originale_locale": "présente",
+      "etat": "annexe de Relevé IBP V2, sans décision autonome"
+    },
+    {
+      "id": "technicien/releve-ibp-v02-options",
+      "metier": "technicien",
+      "reference_de_travail": false,
+      "image_originale_locale": "présente",
+      "etat": "annexe de Relevé IBP V2, sans décision autonome"
+    },
+    {
+      "id": "technicien/releve-ibp-v02-options-sombre",
+      "metier": "technicien",
+      "reference_de_travail": false,
+      "image_originale_locale": "présente",
+      "etat": "annexe de Relevé IBP V2, sans décision autonome"
+    },
+    {
+      "id": "technicien/releve-ibp-v02-contexte",
+      "metier": "technicien",
+      "reference_de_travail": false,
+      "image_originale_locale": "présente",
+      "etat": "annexe de Relevé IBP V2, sans décision autonome"
+    },
+    {
+      "id": "technicien/releve-ibp-v02-contexte-sombre",
+      "metier": "technicien",
+      "reference_de_travail": false,
+      "image_originale_locale": "présente",
+      "etat": "annexe de Relevé IBP V2, sans décision autonome"
+    },
+    {
+      "id": "technicien/diagnostic-stationnel-v02",
+      "metier": "technicien",
+      "reference_de_travail": true,
+      "image_originale_locale": "présente",
+      "etat": "maquette validée"
+    },
+    {
+      "id": "technicien/diagnostic-stationnel-v02-sombre",
+      "metier": "technicien",
+      "reference_de_travail": false,
+      "image_originale_locale": "présente",
+      "etat": "annexe de Diagnostic stationnel V2, sans décision autonome"
+    },
+    {
+      "id": "technicien/diagnostic-stationnel-v02-carte",
+      "metier": "technicien",
+      "reference_de_travail": false,
+      "image_originale_locale": "présente",
+      "etat": "annexe de Diagnostic stationnel V2, sans décision autonome"
+    },
+    {
+      "id": "technicien/diagnostic-stationnel-v02-carte-sombre",
+      "metier": "technicien",
+      "reference_de_travail": false,
+      "image_originale_locale": "présente",
+      "etat": "annexe de Diagnostic stationnel V2, sans décision autonome"
+    },
+    {
+      "id": "technicien/diagnostic-stationnel-v02-terrain",
+      "metier": "technicien",
+      "reference_de_travail": false,
+      "image_originale_locale": "présente",
+      "etat": "annexe de Diagnostic stationnel V2, sans décision autonome"
+    },
+    {
+      "id": "technicien/diagnostic-stationnel-v02-terrain-sombre",
+      "metier": "technicien",
+      "reference_de_travail": false,
+      "image_originale_locale": "présente",
+      "etat": "annexe de Diagnostic stationnel V2, sans décision autonome"
+    },
+    {
+      "id": "technicien/diagnostic-stationnel-v02-sol",
+      "metier": "technicien",
+      "reference_de_travail": false,
+      "image_originale_locale": "présente",
+      "etat": "annexe de Diagnostic stationnel V2, sans décision autonome"
+    },
+    {
+      "id": "technicien/diagnostic-stationnel-v02-sol-sombre",
+      "metier": "technicien",
+      "reference_de_travail": false,
+      "image_originale_locale": "présente",
+      "etat": "annexe de Diagnostic stationnel V2, sans décision autonome"
+    },
+    {
+      "id": "technicien/diagnostic-stationnel-v02-humus",
+      "metier": "technicien",
+      "reference_de_travail": false,
+      "image_originale_locale": "présente",
+      "etat": "annexe de Diagnostic stationnel V2, sans décision autonome"
+    },
+    {
+      "id": "technicien/diagnostic-stationnel-v02-humus-sombre",
+      "metier": "technicien",
+      "reference_de_travail": false,
+      "image_originale_locale": "présente",
+      "etat": "annexe de Diagnostic stationnel V2, sans décision autonome"
+    },
+    {
+      "id": "technicien/diagnostic-stationnel-v02-criteres",
+      "metier": "technicien",
+      "reference_de_travail": false,
+      "image_originale_locale": "présente",
+      "etat": "annexe de Diagnostic stationnel V2, sans décision autonome"
+    },
+    {
+      "id": "technicien/diagnostic-stationnel-v02-criteres-sombre",
+      "metier": "technicien",
+      "reference_de_travail": false,
+      "image_originale_locale": "présente",
+      "etat": "annexe de Diagnostic stationnel V2, sans décision autonome"
+    },
+    {
+      "id": "technicien/diagnostic-stationnel-v02-controles",
+      "metier": "technicien",
+      "reference_de_travail": false,
+      "image_originale_locale": "présente",
+      "etat": "annexe de Diagnostic stationnel V2, sans décision autonome"
+    },
+    {
+      "id": "technicien/diagnostic-stationnel-v02-controles-sombre",
+      "metier": "technicien",
+      "reference_de_travail": false,
+      "image_originale_locale": "présente",
+      "etat": "annexe de Diagnostic stationnel V2, sans décision autonome"
+    },
+    {
+      "id": "technicien/diagnostic-stationnel-v02-bilan",
+      "metier": "technicien",
+      "reference_de_travail": false,
+      "image_originale_locale": "présente",
+      "etat": "annexe de Diagnostic stationnel V2, sans décision autonome"
+    },
+    {
+      "id": "technicien/diagnostic-stationnel-v02-bilan-sombre",
+      "metier": "technicien",
+      "reference_de_travail": false,
+      "image_originale_locale": "présente",
+      "etat": "annexe de Diagnostic stationnel V2, sans décision autonome"
+    },
+    {
+      "id": "technicien/ripisylve-v01",
+      "metier": "technicien",
+      "reference_de_travail": true,
+      "image_originale_locale": "présente",
+      "etat": "maquette validée"
+    },
+    {
+      "id": "technicien/ripisylve-v01-sombre",
+      "metier": "technicien",
+      "reference_de_travail": false,
+      "image_originale_locale": "présente",
+      "etat": "annexe de Diagnostic de ripisylve V1, sans décision autonome"
+    },
+    {
+      "id": "technicien/ripisylve-v01-rive",
+      "metier": "technicien",
+      "reference_de_travail": false,
+      "image_originale_locale": "présente",
+      "etat": "annexe de Diagnostic de ripisylve V1, sans décision autonome"
+    },
+    {
+      "id": "technicien/ripisylve-v01-rive-sombre",
+      "metier": "technicien",
+      "reference_de_travail": false,
+      "image_originale_locale": "présente",
+      "etat": "annexe de Diagnostic de ripisylve V1, sans décision autonome"
+    },
+    {
+      "id": "technicien/ripisylve-v01-continuite",
+      "metier": "technicien",
+      "reference_de_travail": false,
+      "image_originale_locale": "présente",
+      "etat": "annexe de Diagnostic de ripisylve V1, sans décision autonome"
+    },
+    {
+      "id": "technicien/ripisylve-v01-continuite-sombre",
+      "metier": "technicien",
+      "reference_de_travail": false,
+      "image_originale_locale": "présente",
+      "etat": "annexe de Diagnostic de ripisylve V1, sans décision autonome"
+    },
+    {
+      "id": "technicien/ripisylve-v01-strates",
+      "metier": "technicien",
+      "reference_de_travail": false,
+      "image_originale_locale": "présente",
+      "etat": "annexe de Diagnostic de ripisylve V1, sans décision autonome"
+    },
+    {
+      "id": "technicien/ripisylve-v01-strates-sombre",
+      "metier": "technicien",
+      "reference_de_travail": false,
+      "image_originale_locale": "présente",
+      "etat": "annexe de Diagnostic de ripisylve V1, sans décision autonome"
+    },
+    {
+      "id": "technicien/ripisylve-v01-diametres",
+      "metier": "technicien",
+      "reference_de_travail": false,
+      "image_originale_locale": "présente",
+      "etat": "annexe de Diagnostic de ripisylve V1, sans décision autonome"
+    },
+    {
+      "id": "technicien/ripisylve-v01-diametres-sombre",
+      "metier": "technicien",
+      "reference_de_travail": false,
+      "image_originale_locale": "présente",
+      "etat": "annexe de Diagnostic de ripisylve V1, sans décision autonome"
+    },
+    {
+      "id": "technicien/ripisylve-v01-berges",
+      "metier": "technicien",
+      "reference_de_travail": false,
+      "image_originale_locale": "présente",
+      "etat": "annexe de Diagnostic de ripisylve V1, sans décision autonome"
+    },
+    {
+      "id": "technicien/ripisylve-v01-berges-sombre",
+      "metier": "technicien",
+      "reference_de_travail": false,
+      "image_originale_locale": "présente",
+      "etat": "annexe de Diagnostic de ripisylve V1, sans décision autonome"
+    },
+    {
+      "id": "technicien/ripisylve-v01-controles",
+      "metier": "technicien",
+      "reference_de_travail": false,
+      "image_originale_locale": "présente",
+      "etat": "annexe de Diagnostic de ripisylve V1, sans décision autonome"
+    },
+    {
+      "id": "technicien/ripisylve-v01-controles-sombre",
+      "metier": "technicien",
+      "reference_de_travail": false,
+      "image_originale_locale": "présente",
+      "etat": "annexe de Diagnostic de ripisylve V1, sans décision autonome"
+    },
+    {
+      "id": "technicien/ripisylve-v01-bilan",
+      "metier": "technicien",
+      "reference_de_travail": false,
+      "image_originale_locale": "présente",
+      "etat": "annexe de Diagnostic de ripisylve V1, sans décision autonome"
+    },
+    {
+      "id": "technicien/ripisylve-v01-bilan-sombre",
+      "metier": "technicien",
+      "reference_de_travail": false,
+      "image_originale_locale": "présente",
+      "etat": "annexe de Diagnostic de ripisylve V1, sans décision autonome"
     }
   ]
 }

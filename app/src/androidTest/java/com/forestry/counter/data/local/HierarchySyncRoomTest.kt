@@ -275,6 +275,32 @@ class HierarchySyncRoomTest {
         }
     }
 
+    @Test fun correction_de_parcelle_preserve_identite_et_refuse_version_perimee() = runBlocking {
+        withTimeout(TIMEOUT) {
+            val initial = insertFixture().parcel.copy(
+                uuid = "12345678-4321-4178-9876-123456789abc",
+                provenance = ProvenanceEmbed("ONF", 123L, "Licence ouverte", 1.0, "official"),
+                surfaceHa = 16.989215942382813,
+            )
+            database.parcelleDao().updateParcelle(initial)
+            val actor = "fixture-account"
+            val parcels = ParcelleRepositoryImpl(database.parcelleDao(), MetadataService { actor }, journal { actor },
+                database.tigeDao(), database.placetteDao())
+            parcels.updateParcelle(initial.toParcelle().copy(slopePct = 9.2))
+            val saved = requireNotNull(database.parcelleDao().getParcelleById(PARCEL))
+            assertEquals(initial.uuid, saved.uuid)
+            assertEquals(initial.provenance, saved.provenance)
+            assertEquals(initial.surfaceHa, saved.surfaceHa)
+            assertEquals(initial.version + 1, saved.version)
+            assertEquals(9.2, saved.slopePct ?: 0.0, 0.0)
+            val error = runCatching { parcels.updateParcelle(initial.toParcelle().copy(slopePct = 12.0)) }.exceptionOrNull()
+            assertEquals("PARCEL_VERSION_CONFLICT", error?.message)
+            assertEquals(saved, database.parcelleDao().getParcelleById(PARCEL))
+            assertEquals(1, database.parcelSyncOperationDao().getAllForParcel(null, PARCEL).size)
+            Unit
+        }
+    }
+
     @Test fun same_actor_preserves_source_and_children_without_implicitly_activating_leaf_transport() = runBlocking {
         withTimeout(TIMEOUT) {
             val fixture = insertFixture()

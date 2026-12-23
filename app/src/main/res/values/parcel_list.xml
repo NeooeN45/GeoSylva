@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="parcel_list_new">Ajouter une parcelle</string>
+    <string name="parcel_list_number">Parcelle %1$s</string>
+    <string name="parcel_list_tools_map">Carte</string>
+    <string name="parcel_list_tools_journal">Journal</string>
+    <string name="parcel_list_tools_details">Détails</string>
+    <string name="parcel_list_tools_synthesis">Synthèse</string>
+    <string name="parcel_list_tools_label">Synthèse de martelage</string>
+    <string name="parcel_list_shape">Contour de la parcelle</string>
+    <string name="parcel_list_no_shape">Contour indisponible</string>
+    <string name="parcel_list_area">%1$s ha</string>
+    <string name="parcel_list_plot_list">Voir les placettes</string>
+    <string name="parcel_list_menu">Options de %1$s</string>
+    <string name="parcel_list_edit">Modifier la parcelle</string>
+    <string name="parcel_list_sort">Trier les parcelles</string>
+    <string name="parcel_list_sort_label">Tri · %1$s</string>
+    <string name="parcel_list_latest">Dernière modification</string>
+    <string name="parcel_list_more">Données du contour</string>
+    <string name="parcel_list_invalid">Vérifiez les valeurs numériques.</string>
+    <string name="parcel_list_unavailable">La parcelle a changé. Rouvrez sa fiche avant de réessayer.</string>
+    <string name="parcel_list_failed">Modification impossible. Réessayez.</string>
+    <string name="parcel_list_delete_blocked">Terminez le relevé en cours avant de supprimer la parcelle.</string>
+    <plurals name="parcel_list_plot_count">
+        <item quantity="one">Voir la placette</item>
+        <item quantity="other">Voir les %1$d placettes</item>
+    </plurals>
+    <plurals name="parcel_list_count">
+        <item quantity="one">%1$d parcelle</item>
+        <item quantity="other">%1$d parcelles</item>
+    </plurals>
+</resources>

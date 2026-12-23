@@ -14,9 +14,11 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.displayCutout
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.foundation.layout.systemBars
+import androidx.compose.foundation.layout.union
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
@@ -66,6 +68,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
+import com.quintessences.geosylva.cartography.ui.dialog.GeoDialogViewport
 import com.forestry.counter.R
 import com.forestry.counter.domain.model.HeightNature
 import com.forestry.counter.domain.model.MeasurementOrigin
@@ -271,6 +274,7 @@ private fun QualificationDialogPanel(
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val host = LocalView.current.rootView.findViewById<ViewGroup>(android.R.id.content)
+    val hostBars = WindowInsets.systemBars.union(WindowInsets.displayCutout)
     val overlayColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.20f).toArgb()
     Dialog(onDismissRequest = { if (!busy) onDismiss() },
         properties = DialogProperties(usePlatformDefaultWidth = false, dismissOnBackPress = !busy,
@@ -287,8 +291,8 @@ private fun QualificationDialogPanel(
                 }
             })
             Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.12f)))
-            // safeDrawing et IME consomment leurs insets ; le clavier ne déplace pas les actions hors écran.
-            Box(Modifier.fillMaxSize().safeDrawingPadding().imePadding(), contentAlignment = Alignment.Center) {
+            // Conserver les commandes de qualification au-dessus de la barre système et du clavier.
+            GeoDialogViewport(hostBars) {
                 Surface(modifier = Modifier.padding(16.dp).widthIn(max = 420.dp).fillMaxWidth()
                     .testTag("qualification_dialog_panel"), shape = RoundedCornerShape(28.dp),
                     color = MaterialTheme.colorScheme.surface.copy(alpha = 0.96f), tonalElevation = 6.dp, shadowElevation = 12.dp) {

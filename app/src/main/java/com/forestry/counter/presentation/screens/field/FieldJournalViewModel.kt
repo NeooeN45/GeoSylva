@@ -41,6 +41,12 @@ class FieldJournalViewModel(private val repository: FieldRepository, val target:
         viewModelScope.launch { repository.accessChanges().collect { if (access != null && !repository.isCurrent(permit())) revoke() } }
     }
     private fun permit()=checkNotNull(access)
+    internal fun journalAccount(): String? = access?.let { repository.journalAccount(it) }
+    internal suspend fun prepareShare(channel: TeamJournalChannel, scope: TeamJournalScope, entryId: String): PendingJournalShare {
+        check(ready() && scope.target == target && scope.principal == journalAccount())
+        val client = TeamJournalClient(repository, channel)
+        return PendingJournalShare(client, client.preview(permit(), scope, entryId))
+    }
     private fun revoke() { debounce?.cancel(); draft=null; revision=null; mutable.value=FieldJournalState(busy=false,accessLost=true,error=FieldError.ACCESS_CHANGED) }
     private fun ready()=!mutable.value.busy && !mutable.value.accessLost
     fun start(entry: FieldEntry?=null) {
@@ -138,6 +144,37 @@ class FieldJournalViewModel(private val repository: FieldRepository, val target:
             it.id == expectedDraftId && !it.submitted && !mutable.value.accessLost && mutable.value.writable
         }
     }
+    internal suspend fun observationArea(): ObservationArea {
+        val token = permit()
+        if (!repository.isCurrent(token)) throw FieldException(FieldError.ACCESS_CHANGED)
+        return repository.observationArea(target, token).also {
+            if (!repository.isCurrent(token)) throw FieldException(FieldError.ACCESS_CHANGED)
+        }
+    }
+
+    /** Un retour tardif ne peut affecter ni une nouvelle note ni un autre compte. */
+    internal fun locateDraft(id: String, point: ObservationPoint?): Boolean {
+        if (!ready() || id != currentPhotoDraftId()) return false
+        change { withObservationPoint(point) }
+        return true
+    }
+
+    suspend fun places(): List<JournalPlace> {
+        val token = permit()
+        if (!repository.isCurrent(token)) throw FieldException(FieldError.ACCESS_CHANGED)
+        return repository.journalPlaces(target, token).also {
+            if (!repository.isCurrent(token)) throw FieldException(FieldError.ACCESS_CHANGED)
+        }
+    }
+
+    fun openPlace(place: JournalPlace, navigate: (FieldTarget) -> Unit) {
+        if (!ready() || draft != null || !target.isForestJournal || !place.target.isForestJournal) return
+        action {
+            if (places().none { it.target == place.target }) throw FieldException(FieldError.UNAVAILABLE)
+            navigate(place.target)
+        }
+    }
+
     suspend fun photo(id: String): ByteArray=repository.photo(id,target,permit()).second
     fun photoError() { mutable.value=mutable.value.copy(error=FieldError.INVALID) }
     private fun action(block: suspend ()->Unit) {

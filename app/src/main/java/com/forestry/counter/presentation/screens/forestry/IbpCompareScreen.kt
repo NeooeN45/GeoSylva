@@ -46,7 +46,7 @@ fun IbpCompareScreen(
     onNavigateBack: () -> Unit
 ) {
     val allEvals by ibpRepository.getByParcelle(parcelleId).collectAsStateWithLifecycle(initialValue = emptyList())
-    val evals = remember(allEvals) { allEvals.sortedBy { it.observationDate } }
+    val evals = remember(allEvals) { allEvals.filter { it.isComplete && it.answers.isCurrentMethod }.sortedBy { it.observationDate } }
     val dateFormat = remember { SimpleDateFormat("dd/MM/yy", Locale.getDefault()) }
 
     Scaffold(

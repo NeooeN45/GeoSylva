@@ -43,7 +43,7 @@ class Migration47To48Test {
             // L'ouverture Room migre48→49 et valide le schéma courant complet,
             // dont les deux tables de48, sans prétendre à un export48 retrouvé.
             try {
-                assertEquals(49, room.openHelper.writableDatabase.version)
+                assertEquals(51, room.openHelper.writableDatabase.version)
                 room.openHelper.writableDatabase.query("SELECT payload, sha256 FROM field_entries WHERE id='TEST-old'").use {
                     assertTrue(it.moveToFirst())
                     assertEquals("TEST unchanged old bytes", it.getString(0))

@@ -21,6 +21,19 @@ import kotlinx.serialization.json.Json
 @Serializable enum class FieldActivity { PRODUCTION, TRAVEL, WAITING, MAINTENANCE, SURVEY }
 @Serializable enum class FieldRemainder { PARTIAL, BOTTOM, EMPTY, UNKNOWN }
 
+@Serializable
+enum class FieldJournalTemplate(val kind: FieldEntryKind) {
+    WINDFALL(FieldEntryKind.INCIDENT),
+    DECLINE(FieldEntryKind.INCIDENT),
+    REGENERATION(FieldEntryKind.NOTE),
+    GAME(FieldEntryKind.INCIDENT),
+    ACCESS(FieldEntryKind.ACCESS),
+    BEFORE(FieldEntryKind.BEFORE),
+    AFTER(FieldEntryKind.AFTER),
+    HABITAT(FieldEntryKind.NOTE),
+    SURVEY(FieldEntryKind.ACTIVITY),
+}
+
 /** Editable draft: blanks are preserved and do not participate in any balance. */
 @Serializable data class FieldEntryForm(
     val kind: FieldEntryKind = FieldEntryKind.NOTE,
@@ -34,8 +47,16 @@ import kotlinx.serialization.json.Json
     val counterparty: String = "", val destination: String = "", val documentReference: String = "",
     val passageReference: String = "", val remainder: FieldRemainder? = null,
     val photoIds: List<String> = emptyList(), val correctionOf: String? = null, val correctionReason: String = "",
+    // Conserver à l'octet près le format des formulaires historiques sans catégorie.
+    @OptIn(kotlinx.serialization.ExperimentalSerializationApi::class)
+    @kotlinx.serialization.EncodeDefault(kotlinx.serialization.EncodeDefault.Mode.NEVER)
+    val journalTemplate: FieldJournalTemplate? = null,
 ) {
     fun validate(target: FieldTarget): FieldEntryForm {
+        journalTemplate?.let {
+            require(target.kind in setOf(FieldTargetKind.FOREST, FieldTargetKind.PARCEL, FieldTargetKind.PLOT))
+            require(kind == it.kind && (it != FieldJournalTemplate.SURVEY || activity == FieldActivity.SURVEY))
+        }
         require(title.isNotBlank() && title.length <= 200 && notes.length <= 5000)
         require(listOf(vehicle,restriction,equipment,product,defects,convention,counterparty,destination,documentReference,passageReference,correctionReason).all { it.length <= 500 })
         require(photoIds.size <= 6 && photoIds.distinct().size == photoIds.size)

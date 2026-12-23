@@ -1,93 +1,42 @@
 package com.forestry.counter.presentation.screens.onboarding
 
 import androidx.annotation.StringRes
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Agriculture
-import androidx.compose.material.icons.filled.Engineering
-import androidx.compose.material.icons.filled.Forest
-import androidx.compose.material.icons.filled.HomeWork
-import androidx.compose.material.icons.filled.MoreHoriz
-import androidx.compose.material.icons.filled.School
-import androidx.compose.material.icons.filled.Science
-import androidx.compose.material.icons.filled.Storefront
-import androidx.compose.material.icons.filled.WorkspacePremium
-import androidx.compose.ui.graphics.vector.ImageVector
 import com.forestry.counter.R
+import com.forestry.counter.domain.journey.ProfessionJourneyResolver
+import com.forestry.counter.domain.journey.ProfessionProfile
 
 internal data class ProfessionOption(
-    val code: String,
+    val profile: ProfessionProfile,
     @StringRes val labelRes: Int,
-    val icon: ImageVector,
 ) {
-    companion object {
-        const val OTHER_CODE = "autre"
+    val code = requireNotNull(profile.code)
 
-        // Historical preferences retain this ambiguous declaration unchanged.
-        // Never infer ONF or CNPF membership from an old combined selection.
-        const val LEGACY_PUBLIC_FORESTER_CODE = "forestier_onf_cnpf"
-    }
+    // Une simple confirmation conserve la déclaration historique, notamment pour la source ONF.
+    // Un nouveau choix de secteur ne donne jamais une affiliation à un organisme.
+    fun codeForSave(previous: String?): String =
+        if (previous != null && ProfessionJourneyResolver.resolve(previous).asSelection() == this) previous else code
 }
 
-/** Declared profession only: no role, organisation membership or permissions. */
+/** L'ordre des lignes suit la maquette. Dix choix, indépendants des anciens codes conservés. */
 internal val PROFESSION_OPTIONS = listOf(
-    ProfessionOption(
-        "forestier_onf",
-        R.string.profession_onf,
-        Icons.Filled.Forest,
-    ),
-    ProfessionOption(
-        "forestier_cnpf",
-        R.string.profession_cnpf,
-        Icons.Filled.Forest,
-    ),
-    ProfessionOption(
-        "forestier_ddt",
-        R.string.profession_ddt,
-        Icons.Filled.Engineering,
-    ),
-    ProfessionOption(
-        "expert_forestier",
-        R.string.profession_expert_forestier,
-        Icons.Filled.WorkspacePremium,
-    ),
-    ProfessionOption(
-        "exploitant_forestier",
-        R.string.profession_exploitant,
-        Icons.Filled.Agriculture,
-    ),
-    ProfessionOption(
-        "conducteur_travaux_forestiers",
-        R.string.profession_conducteur_travaux,
-        Icons.Filled.Engineering,
-    ),
-    ProfessionOption(
-        "commerce_bois",
-        R.string.profession_commerce_bois,
-        Icons.Filled.Storefront,
-    ),
-    ProfessionOption(
-        "technicien_forestier",
-        R.string.profession_technicien,
-        Icons.Filled.Engineering,
-    ),
-    ProfessionOption(
-        "proprietaire_forestier",
-        R.string.profession_proprietaire,
-        Icons.Filled.HomeWork,
-    ),
-    ProfessionOption(
-        "etudiant",
-        R.string.profession_etudiant,
-        Icons.Filled.School,
-    ),
-    ProfessionOption(
-        "chercheur_enseignant",
-        R.string.profession_chercheur,
-        Icons.Filled.Science,
-    ),
-    ProfessionOption(
-        ProfessionOption.OTHER_CODE,
-        R.string.profession_autre,
-        Icons.Filled.MoreHoriz,
-    ),
+    ProfessionOption(ProfessionProfile.PUBLIC_TECHNICIAN, R.string.profession_technician_public),
+    ProfessionOption(ProfessionProfile.PRIVATE_TECHNICIAN, R.string.profession_technician_private),
+    ProfessionOption(ProfessionProfile.EXPERT, R.string.profession_expert_forestier),
+    ProfessionOption(ProfessionProfile.LOGGING_CONTRACTOR, R.string.profession_exploitant),
+    ProfessionOption(ProfessionProfile.WORKSITE_SUPERVISOR, R.string.profession_conducteur_travaux),
+    ProfessionOption(ProfessionProfile.TIMBER_TRADE, R.string.profession_commerce_bois),
+    ProfessionOption(ProfessionProfile.OWNER, R.string.profession_proprietaire),
+    ProfessionOption(ProfessionProfile.STUDENT, R.string.profession_etudiant),
+    ProfessionOption(ProfessionProfile.RESEARCHER_TEACHER, R.string.profession_chercheur),
+    ProfessionOption(ProfessionProfile.OTHER, R.string.profession_autre),
 )
+
+/** Présélection visuelle uniquement. Un ancien choix ambigu reste sans secteur. */
+internal fun ProfessionProfile.asSelection(): ProfessionOption? {
+    val target = when (this) {
+        ProfessionProfile.ONF, ProfessionProfile.DDT -> ProfessionProfile.PUBLIC_TECHNICIAN
+        ProfessionProfile.CNPF -> ProfessionProfile.PRIVATE_TECHNICIAN
+        else -> this
+    }
+    return PROFESSION_OPTIONS.firstOrNull { it.profile == target }
+}

@@ -23,6 +23,10 @@ import com.forestry.counter.domain.calculation.quality.ClassificationResult
 import com.forestry.counter.domain.calculation.quality.ProductClassifier
 import com.forestry.counter.domain.calculation.quality.QualityAssessment
 import com.forestry.counter.domain.calculation.quality.WoodQualityGrade
+import com.quintessences.geosylva.cartography.ui.dialog.GeoContextDialog
+import com.quintessences.geosylva.cartography.ui.dialog.GeoDialogConfirmButton
+import com.quintessences.geosylva.cartography.ui.dialog.GeoDialogDismissButton
+import com.quintessences.geosylva.cartography.ui.dialog.GeoDialogKind
 
 /**
  * Dialogue d'évaluation rapide de la qualité du bois.
@@ -89,7 +93,8 @@ fun WoodQualityDialog(
         label = "gradeColor"
     )
 
-    AlertDialog(
+    GeoContextDialog(
+        kind = GeoDialogKind.EDIT,
         onDismissRequest = onDismiss,
         icon = { Icon(Icons.Default.Star, contentDescription = null, tint = animatedGradeColor) },
         title = {
@@ -193,7 +198,7 @@ fun WoodQualityDialog(
             }
         },
         confirmButton = {
-            TextButton(onClick = {
+            GeoDialogConfirmButton(onClick = {
                 val detailJson = """{"r":$rectitude,"b":$branchage,"s":$etatSanitaire,"d":$defautsFut}"""
                 onConfirm(assessment.grade, classification, detailJson)
             }) {
@@ -201,7 +206,7 @@ fun WoodQualityDialog(
             }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) {
+            GeoDialogDismissButton(onClick = onDismiss) {
                 Text(stringResource(R.string.cancel))
             }
         }

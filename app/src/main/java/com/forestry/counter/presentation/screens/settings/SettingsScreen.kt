@@ -25,6 +25,12 @@ import com.forestry.counter.data.preferences.FontSize
 import com.forestry.counter.data.preferences.GpsCaptureMode
 import com.forestry.counter.data.preferences.ThemeMode
 import com.forestry.counter.data.preferences.UserPreferencesManager
+import com.forestry.counter.presentation.components.PlotMarkerPreference
+import com.quintessences.geosylva.cartography.ui.dialog.GeoContextDialog
+import com.quintessences.geosylva.cartography.ui.dialog.GeoDialogConfirmButton
+import com.quintessences.geosylva.cartography.ui.dialog.GeoDialogDismissButton
+import com.quintessences.geosylva.cartography.ui.dialog.GeoDialogKind
+import com.quintessences.geosylva.cartography.ui.dialog.GeoDialogNotice
 import kotlinx.coroutines.launch
 import com.forestry.counter.R
 import com.forestry.counter.presentation.theme.AccentGreen
@@ -245,7 +251,9 @@ fun SettingsScreen(
     }
 
     if (showTarifDialog) {
-        AlertDialog(
+        GeoContextDialog(
+            kind = GeoDialogKind.EDIT,
+            bodyOwnsScroll = true,
             onDismissRequest = { showTarifDialog = false },
             title = { Text(stringResource(R.string.tarif_select_dialog_title)) },
             text = {
@@ -318,7 +326,7 @@ fun SettingsScreen(
                 }
             },
             confirmButton = {
-                TextButton(onClick = { showTarifDialog = false }) {
+                GeoDialogConfirmButton(onClick = { showTarifDialog = false }) {
                     Text(stringResource(R.string.close))
                 }
             }
@@ -328,7 +336,8 @@ fun SettingsScreen(
     if (showTarifNumeroDialog) {
         val range = TarifCalculator.availableTarifNumbers(currentTarifMethod)
         if (range != null) {
-            AlertDialog(
+            GeoContextDialog(
+                kind = GeoDialogKind.EDIT,
                 onDismissRequest = { showTarifNumeroDialog = false },
                 title = { Text(stringResource(R.string.tarif_numero_dialog_title)) },
                 text = {
@@ -348,7 +357,7 @@ fun SettingsScreen(
                     }
                 },
                 confirmButton = {
-                    TextButton(onClick = {
+                    GeoDialogConfirmButton(onClick = {
                         val num = tarifNumeroInput.toIntOrNull()
                         if (num != null && num in range) {
                             currentTarifNumero = num
@@ -370,7 +379,7 @@ fun SettingsScreen(
                     }
                 },
                 dismissButton = {
-                    TextButton(onClick = { showTarifNumeroDialog = false }) {
+                    GeoDialogDismissButton(onClick = { showTarifNumeroDialog = false }) {
                         Text(stringResource(R.string.cancel))
                     }
                 }
@@ -701,6 +710,8 @@ fun SettingsScreen(
                     )
                 }
 
+                PlotMarkerPreference(preferencesManager)
+
                 // Couleur d'accent — boutons et icônes. Palette large (39 teintes
                 // sur tout le cercle chromatique, plus une entrée personnalisée)
                 // : la précédente ne proposait que des verts et neutres, jugée
@@ -952,10 +963,11 @@ fun SettingsScreen(
                 }
 
                 if (showClearDialog) {
-                    AlertDialog(
+                    GeoContextDialog(
+                        kind = GeoDialogKind.SENSITIVE,
                         onDismissRequest = { showClearDialog = false },
                         confirmButton = {
-                            Button(
+                            GeoDialogConfirmButton(
                                 onClick = {
                                     scope.launch {
                                         kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
@@ -965,18 +977,17 @@ fun SettingsScreen(
                                         showClearDialog = false
                                         snackbarHostState.showSnackbar(context.getString(R.string.offline_cache_cleared))
                                     }
-                                },
-                                colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error)
+                                }
                             ) { Text(stringResource(R.string.delete)) }
                         },
                         dismissButton = {
-                            FilledTonalButton(onClick = { showClearDialog = false }) {
+                            GeoDialogDismissButton(onClick = { showClearDialog = false }) {
                                 Text(stringResource(R.string.cancel))
                             }
                         },
                         icon = { Icon(Icons.Default.DeleteSweep, contentDescription = null) },
                         title = { Text(stringResource(R.string.offline_cache_clear)) },
-                        text = { Text(stringResource(R.string.offline_cache_clear_confirm)) }
+                        text = { GeoDialogNotice(sensitive = true) { Text(stringResource(R.string.offline_cache_clear_confirm)) } }
                     )
                 }
 
@@ -1596,6 +1607,7 @@ fun SettingsScreen(
                         title = stringResource(R.string.settings_latest_crash_log_title),
                         confirmText = stringResource(R.string.close),
                         dismissText = stringResource(R.string.clear_logs),
+                        dismissColor = MaterialTheme.colorScheme.error,
                         onConfirm = { showCrashLog = false },
                         onDismiss = {
                             CrashLogger.clearLogs(context)
@@ -1674,17 +1686,13 @@ fun SettingsScreen(
                 )
 
                 if (showDeleteAllDialog) {
-                    AlertDialog(
+                    GeoContextDialog(
+                        kind = GeoDialogKind.SENSITIVE,
                         onDismissRequest = { showDeleteAllDialog = false },
                         title = { Text(stringResource(R.string.delete_all_data)) },
-                        text = {
-                            Text(
-                                text = stringResource(R.string.delete_all_data_warning),
-                                color = MaterialTheme.colorScheme.error,
-                            )
-                        },
+                        text = { GeoDialogNotice(sensitive = true) { Text(stringResource(R.string.delete_all_data_warning)) } },
                         confirmButton = {
-                            TextButton(
+                            GeoDialogConfirmButton(
                                 onClick = {
                                     showDeleteAllDialog = false
                                     deleteAllUserDataUseCase?.let { useCase ->
@@ -1699,12 +1707,11 @@ fun SettingsScreen(
                             ) {
                                 Text(
                                     text = stringResource(R.string.delete_all_data_confirm),
-                                    color = MaterialTheme.colorScheme.error,
                                 )
                             }
                         },
                         dismissButton = {
-                            TextButton(onClick = { showDeleteAllDialog = false }) {
+                            GeoDialogDismissButton(onClick = { showDeleteAllDialog = false }) {
                                 Text(stringResource(R.string.delete_all_data_cancel))
                             }
                         },
@@ -1956,7 +1963,8 @@ private fun ColorPickerRow(
         } catch (e: Exception) {
             null
         }
-        AlertDialog(
+        GeoContextDialog(
+            kind = GeoDialogKind.EDIT,
             onDismissRequest = { showCustomDialog = false },
             title = { Text(stringResource(R.string.custom_color)) },
             text = {
@@ -1979,7 +1987,7 @@ private fun ColorPickerRow(
                 }
             },
             confirmButton = {
-                TextButton(
+                GeoDialogConfirmButton(
                     enabled = previewColor != null,
                     onClick = {
                         onPick("#$hexInput")
@@ -1988,7 +1996,7 @@ private fun ColorPickerRow(
                 ) { Text(stringResource(R.string.save)) }
             },
             dismissButton = {
-                TextButton(onClick = { showCustomDialog = false }) { Text(stringResource(R.string.cancel)) }
+                GeoDialogDismissButton(onClick = { showCustomDialog = false }) { Text(stringResource(R.string.cancel)) }
             },
         )
     }

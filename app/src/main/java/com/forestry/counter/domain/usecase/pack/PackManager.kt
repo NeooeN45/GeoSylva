@@ -5,6 +5,8 @@ import com.forestry.counter.BuildConfig
 import com.forestry.counter.ForestryCounterApplication
 import com.forestry.counter.data.packs.*
 import com.forestry.counter.domain.model.pack.*
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.ensureActive
@@ -60,6 +62,7 @@ class PackManager(private val context: Context, onStoredSessionUpdated: () -> Un
     private val prefs =
         context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
     private val store = PackInstallationStore(File(context.filesDir, "packs"))
+    private val options = DepartmentPackOptions(context)
     private val refreshMonitor = Any()
     private val contract = AdministrativePackContract(BuildConfig.GSIE_PACK_PUBLIC_KEY_DER_BASE64)
     private val repository = GsiePackRepository(context, contract, onStoredSessionUpdated)
@@ -71,8 +74,15 @@ class PackManager(private val context: Context, onStoredSessionUpdated: () -> Un
 
     // ─── État observable ──────────────────────────────────────────────────────
 
-    private val _packState = MutableStateFlow(loadPackState())
+    // Un gros fichier signé se vérifie hors du fil de rendu, y compris au redémarrage.
+    private val deferredRead = context is ForestryCounterApplication && store.hasRegistry() &&
+        android.os.Looper.myLooper() == android.os.Looper.getMainLooper()
+    private val _packState = MutableStateFlow(if (deferredRead) PackState(emptyList()) else loadPackState())
     val packState: StateFlow<PackState> = _packState.asStateFlow()
+
+    init {
+        if (deferredRead) CoroutineScope(Dispatchers.IO).launch { refreshState() }
+    }
 
     data class PackState(
         val allPacks: List<GeoPackDescriptor>,
@@ -157,6 +167,7 @@ class PackManager(private val context: Context, onStoredSessionUpdated: () -> Un
         }
         // Une suppression du catalogue serveur ne supprime pas une version locale.
         result += activePacks.filter { active -> result.none { it.id == active.id } }
+            .map { it.copy(downloadUrl = null) }
         retainedPacks.forEach { retained ->
             if (result.none { it.id == retained.id }) {
                 // Retrouvable hors ligne, sans présenter une ancienne URL comme catalogue courant.
@@ -196,6 +207,20 @@ class PackManager(private val context: Context, onStoredSessionUpdated: () -> Un
         }
     }
 
+    internal suspend fun installUpdate(next: GeoPackDescriptor, previous: GeoPackDescriptor) {
+        operationLock(next.id).withLock {
+            if (previous !in _packState.value.activePacks || next !in _packState.value.automaticUpdates()) return@withLock
+            installLocked(next.id, {}, PackArtifactIdentity(next.id, next.version, requireNotNull(next.checksum)))
+        }
+    }
+
+    internal suspend fun removeInactive(id: String, version: String) = withContext(Dispatchers.IO) {
+        operationLock(id).withLock {
+            store.removeInactive(id, version)
+            refreshState()
+        }
+    }
+
     private suspend fun installLocked(packId: String, onProgress: (Float) -> Unit, expectedIdentity: PackArtifactIdentity? = null) {
         val pack = _packState.value.allPacks.find { it.id == packId }
             ?: throw IllegalArgumentException("Aucun pack publié ou local ne correspond à $packId")
@@ -203,6 +228,13 @@ class PackManager(private val context: Context, onStoredSessionUpdated: () -> Un
             "La version publiée a changé ; vérifiez de nouveau le téléchargement"
         }
         if (pack.status == PackStatus.EMBEDDED) return
+        if (pack.departmentFile()) {
+            val active = _packState.value.activePacks.firstOrNull { it.id == packId }
+            if (active != null) {
+                if (active.version == pack.version && active.checksum.equals(pack.checksum, ignoreCase = true)) return
+                require(pack.succeeds(active)) { "Cette édition ne peut pas remplacer la carte active" }
+            }
+        }
         val url = pack.downloadUrl?.takeIf { it.isNotBlank() }
             ?: throw IllegalStateException("Aucune URL de téléchargement pour ${pack.id}")
         val expectedSha = pack.checksum?.trim()?.lowercase()?.takeIf { it.matches(Regex("[0-9a-f]{64}")) }
@@ -234,9 +266,11 @@ class PackManager(private val context: Context, onStoredSessionUpdated: () -> Un
         val partial = File(target.parentFile, "${target.name}.part")
         try {
             target.parentFile?.mkdirs()
-            repository.download(pack, partial) { progress ->
-                updateDownloadProgress(packId, progress)
-                onProgress(progress)
+            options.transfer {
+                repository.download(pack, partial) { progress ->
+                    updateDownloadProgress(packId, progress)
+                    onProgress(progress)
+                }
             }
             withContext(Dispatchers.IO) {
                 val installContext = coroutineContext
@@ -265,6 +299,7 @@ class PackManager(private val context: Context, onStoredSessionUpdated: () -> Un
                 _packState.update { current ->
                     current.copy(
                         downloadProgress = current.downloadProgress - packId,
+                        availableStorageBytes = context.filesDir.usableSpace,
                         diskUsageBytes = diskUsage ?: current.diskUsageBytes
                     )
                 }
@@ -277,8 +312,13 @@ class PackManager(private val context: Context, onStoredSessionUpdated: () -> Un
      * Le socle national ne peut pas être désinstallé.
      * Les fichiers restent conservés : des résultats peuvent citer ces versions.
      */
-    suspend fun uninstallPack(packId: String) {
+    suspend fun uninstallPack(packId: String, expectedVersion: String? = null) {
         operationLock(packId).withLock {
+            if (expectedVersion != null) {
+                require(_packState.value.activePacks.any { it.id == packId && it.version == expectedVersion }) {
+                    "La version active a changé. Vérifiez la carte à désactiver."
+                }
+            }
             val pack = _packState.value.allPacks.find { it.id == packId } ?: return@withLock
             if (pack.level == PackLevel.SOCLE_NATIONAL) return@withLock
             withContext(Dispatchers.IO) {
@@ -404,6 +444,7 @@ class PackManager(private val context: Context, onStoredSessionUpdated: () -> Un
                 try { catalogCache.write(signed) }
                 catch (error: IOException) { throw PackCatalogException(PackCatalogIssue.STORAGE, "Écriture du catalogue local impossible", error) }
                 catalog = verified
+                options.checked()
                 catalogFromCache = false
                 catalogLoadError = null
                 refreshState()

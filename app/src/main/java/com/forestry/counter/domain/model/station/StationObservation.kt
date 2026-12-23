@@ -58,12 +58,15 @@ data class StationObservation(
     override val deletedAt: Long? = null,
     override val auteur: String? = null,
     override val source: String? = null,
-    override val version: Int = 1
+    override val version: Int = 1,
+    val survey: StationSurvey? = null,
+    val surveyUnreadable: Boolean = false
 ) : Metadatable<StationObservation> {
     override fun withMetadata(auteur: String, source: String, version: Int): StationObservation =
         copy(auteur = auteur, source = source, version = version)
 }
 
+@kotlinx.serialization.Serializable
 data class DiagnosticPhoto(
     val uri: String,
     val legend: String = "",
@@ -98,7 +101,7 @@ enum class TextureSol(val labelFr: String) {
 }
 
 enum class Pierrosite(val labelFr: String) {
-    NULLE("Nulle"), FAIBLE("Faible (< 10 %)"), MOYENNE("Moyenne (10–30 %)"),
+    INCONNUE("Non relevée"), NULLE("Nulle"), FAIBLE("Faible (< 10 %)"), MOYENNE("Moyenne (10–30 %)"),
     FORTE("Forte (30–60 %)"), TRES_FORTE("Très forte (> 60 %)")
 }
 
@@ -109,6 +112,7 @@ enum class TypeHumus(val labelFr: String) {
 }
 
 enum class TestHCl(val labelFr: String) {
+    NON_REALISE("Non réalisé"), POSITIF("Positif"), INCERTAIN("Incertain"),
     TRES_FORT("Très fort (effervescence vive)"),
     FORT("Fort (effervescence notable)"),
     FAIBLE("Faible (bulles discrètes)"),
@@ -116,6 +120,6 @@ enum class TestHCl(val labelFr: String) {
 }
 
 enum class Drainage(val labelFr: String) {
-    EXCESSIF("Excessif"), BON("Bon"), NORMAL("Normal"),
+    INCONNU("Non relevé"), EXCESSIF("Excessif"), BON("Bon"), NORMAL("Normal"),
     IMPARFAIT("Imparfait"), MAUVAIS("Mauvais"), TRES_MAUVAIS("Très mauvais / Engorgé")
 }

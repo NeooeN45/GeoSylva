@@ -5,6 +5,7 @@ import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.Query
 import com.forestry.counter.data.local.entity.RipisylveEntity
+import com.forestry.counter.data.local.entity.RipisylveVisitEntity
 import kotlinx.coroutines.flow.Flow
 
 @Dao
@@ -31,10 +32,33 @@ interface RipisylveDao {
     @Query("UPDATE ripisylve_observation SET deletedAt = :timestamp WHERE deletedAt IS NULL")
     suspend fun deleteAll(timestamp: Long)
 
-    /**
-     * Suppression physique de toutes les observations ripisylve (droit à l'effacement RGPD).
-     * À n'utiliser que depuis [DeleteAllUserDataUseCase].
-     */
+    @Query("""SELECT v.* FROM ripisylve_visites v JOIN parcelles p ON v.parcelleId = p.parcelleId
+        WHERE v.parcelleId = :parcel AND v.deletedAt IS NULL AND p.deletedAt IS NULL
+        ORDER BY v.updatedAt DESC, v.id""")
+    fun visits(parcel: String): Flow<List<RipisylveVisitEntity>>
+
+    @Query("SELECT * FROM ripisylve_visites WHERE id = :id LIMIT 1")
+    suspend fun readVisit(id: String): RipisylveVisitEntity?
+
+    @Insert(onConflict = OnConflictStrategy.ABORT)
+    suspend fun insertVisit(row: RipisylveVisitEntity)
+
+    @androidx.room.Update
+    suspend fun updateVisit(row: RipisylveVisitEntity): Int
+
+    @Query("UPDATE ripisylve_visites SET deletedAt = :timestamp, version = version + 1 WHERE id = :id AND deletedAt IS NULL")
+    suspend fun archiveVisit(id: String, timestamp: Long): Int
+
+    @Query("DELETE FROM ripisylve_visites")
+    suspend fun hardDeleteVisits()
+
     @Query("DELETE FROM ripisylve_observation")
-    suspend fun hardDeleteAll()
+    suspend fun hardDeleteLegacy()
+
+    /** Suppression physique des deux générations pour l'effacement des données locales. */
+    @androidx.room.Transaction
+    suspend fun hardDeleteAll() {
+        hardDeleteVisits()
+        hardDeleteLegacy()
+    }
 }

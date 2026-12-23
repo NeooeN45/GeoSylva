@@ -320,7 +320,7 @@ class ForestryCounterApplication : Application(), com.forestry.counter.data.sync
             database.tigeDao(), database.inventaireSessionDao(), database.observationQualificationDao(),
             metadataService, businessReadAccess, mutationGuardFactory)
         parameterRepository = ParameterRepositoryImpl(database.parameterDao())
-        ibpRepository = IbpRepositoryImpl(database.ibpEvaluationDao())
+        ibpRepository = IbpRepositoryImpl(database.ibpEvaluationDao(), database.placetteDao(), metadataService, businessReadAccess, mutationGuardFactory)
         foretRepository = ForetRepositoryImpl(database.foretDao(), metadataService,
             database.parcelSyncDao(), database.parcelSyncOperationDao(), mutationGuardFactory,
             readAccess = businessReadAccess)
@@ -333,7 +333,7 @@ class ForestryCounterApplication : Application(), com.forestry.counter.data.sync
         observationFloreRepository = ObservationFloreRepositoryImpl(database.observationFloreDao(), metadataService)
         valeurFonciereRepository = ValeurFonciereRepositoryImpl(database.valeurFonciereDao())
         ripisylveRepository = RipisylveRepositoryImpl(database.ripisylveDao(), metadataService)
-        stationRepository = StationRepositoryImpl(database.stationDao(), metadataService)
+        stationRepository = StationRepositoryImpl(database.stationDao(), metadataService, database.placetteDao(), businessReadAccess, mutationGuardFactory)
         localisationResolverService = LocalisationResolverService(parcelleRepository, stationEnvironnementaleRepository)
         projectRepository = com.forestry.counter.data.repository.ProjectRepositoryImpl(database.projectDao())
 

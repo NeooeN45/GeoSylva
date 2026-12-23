@@ -60,7 +60,6 @@ import com.forestry.counter.domain.repository.IdentityRepository
 import com.forestry.counter.domain.repository.SurveyContextRepository
 import com.forestry.counter.presentation.components.SurveyContextDialog
 import com.forestry.counter.presentation.components.SurveyBadge
-import com.forestry.counter.presentation.components.SurveyDialogPanel
 import com.forestry.counter.presentation.components.SurveyStartDialog
 import com.forestry.counter.presentation.components.SurveyTone
 import com.forestry.counter.presentation.components.colors
@@ -76,6 +75,11 @@ import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
+import com.quintessences.geosylva.cartography.ui.dialog.GeoContextDialog
+import com.quintessences.geosylva.cartography.ui.dialog.GeoDialogKind
+import com.quintessences.geosylva.cartography.ui.dialog.GeoDialogConfirmButton
+import com.quintessences.geosylva.cartography.ui.dialog.GeoDialogDismissButton
+import androidx.compose.ui.platform.testTag
 
 /** Commandes du relevé de la placette. La synthèse s’ouvre sur la version mise en pause. */
 @Composable
@@ -473,21 +477,30 @@ private fun ScopedMartelageSessionControls(
     }
     val correctionId = correctionSessionId
     if (correctionId != null) {
-        SurveyDialogPanel(
-            title = stringResource(R.string.martelage_session_correction_title),
-            icon = Icons.Outlined.Edit,
-            onDismiss = { if (!busy) correctionSessionId = null },
-            busy = busy,
-            actions = {
-                Button(modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
-                    enabled = actionsEnabled && latestClosed?.sessionId == correctionId, onClick = { perform {
+        GeoContextDialog(
+            kind = GeoDialogKind.EDIT,
+            modifier = Modifier.testTag("survey_dialog_panel"),
+            title = { Text(stringResource(R.string.martelage_session_correction_title)) },
+            icon = { Icon(Icons.Outlined.Edit, contentDescription = null) },
+            onDismissRequest = { if (!busy) correctionSessionId = null },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    Text(stringResource(R.string.martelage_session_correction_description))
+                }
+            },
+            dismissButton = {
+                GeoDialogDismissButton(onClick = { correctionSessionId = null }, enabled = !busy) { Text(stringResource(R.string.cancel)) }
+            },
+            confirmButton = {
+                GeoDialogConfirmButton(
+                    enabled = !busy && actionsEnabled && latestClosed?.sessionId == correctionId,
+                    onClick = { perform {
                         sessionRepository.createCorrection(correctionId)
                         correctionSessionId = null
-                    } }) { Text(stringResource(R.string.martelage_session_correction_create)) }
-                TextButton(modifier = Modifier.fillMaxWidth(), onClick = { correctionSessionId = null },
-                    enabled = !busy) { Text(stringResource(R.string.cancel)) }
+                    } },
+                ) { Text(stringResource(R.string.martelage_session_correction_create)) }
             },
-        ) { Text(stringResource(R.string.martelage_session_correction_description)) }
+        )
     }
 }
 
@@ -524,34 +537,37 @@ private fun SurveyFinishDialog(
     onDismiss: () -> Unit,
     onReview: () -> Unit,
 ) {
-    SurveyDialogPanel(
-        title = stringResource(R.string.martelage_session_finish_title),
-        icon = Icons.Default.Check,
-        busy = busy,
-        onDismiss = onDismiss,
-        actions = {
-            Button(onClick = onReview, enabled = checked && canReview,
-                modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
-                Text(stringResource(R.string.martelage_session_finish_review))
-            }
-            TextButton(onClick = onDismiss, enabled = !busy, modifier = Modifier.fillMaxWidth()) {
-                Text(stringResource(R.string.cancel))
+    GeoContextDialog(
+        kind = GeoDialogKind.EDIT,
+        modifier = Modifier.testTag("survey_dialog_panel"),
+        title = { Text(stringResource(R.string.martelage_session_finish_title)) },
+        icon = { Icon(Icons.Default.Check, contentDescription = null) },
+        onDismissRequest = { if (!busy) onDismiss() },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Text(stringResource(R.string.martelage_session_finish_description), style = MaterialTheme.typography.bodyMedium)
+                Surface(shape = RoundedCornerShape(12.dp), color = MaterialTheme.colorScheme.surfaceContainerLow) {
+                    Row(
+                        Modifier.fillMaxWidth().heightIn(min = 48.dp)
+                            .toggleable(checked, enabled = !busy, role = Role.Checkbox, onValueChange = onCheckedChange)
+                            .padding(10.dp),
+                        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        Checkbox(checked = checked, onCheckedChange = null, enabled = !busy)
+                        Text(stringResource(R.string.martelage_session_finish_check), style = MaterialTheme.typography.bodyMedium)
+                    }
+                }
             }
         },
-    ) {
-        Text(stringResource(R.string.martelage_session_finish_description), style = MaterialTheme.typography.bodyMedium)
-        Surface(shape = RoundedCornerShape(12.dp), color = MaterialTheme.colorScheme.surfaceContainerLow) {
-            Row(
-                Modifier.fillMaxWidth().heightIn(min = 48.dp)
-                    .toggleable(checked, enabled = !busy, role = Role.Checkbox, onValueChange = onCheckedChange)
-                    .padding(10.dp),
-                verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                Checkbox(checked = checked, onCheckedChange = null, enabled = !busy)
-                Text(stringResource(R.string.martelage_session_finish_check), style = MaterialTheme.typography.bodyMedium)
+        dismissButton = {
+            GeoDialogDismissButton(onClick = onDismiss, enabled = !busy) { Text(stringResource(R.string.cancel)) }
+        },
+        confirmButton = {
+            GeoDialogConfirmButton(onClick = onReview, enabled = !busy && checked && canReview) {
+                Text(stringResource(R.string.martelage_session_finish_review))
             }
-        }
-    }
+        },
+    )
 }
 
 fun formatMartelageDuration(durationMs: Long): String {

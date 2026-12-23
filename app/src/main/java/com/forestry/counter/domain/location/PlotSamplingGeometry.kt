@@ -136,7 +136,7 @@ object PlotSamplingGeometry {
             if (footprints.size == MAX_PLOTS) throw SamplingGridLimitException()
             footprints += footprint(center, shape, footprintAreaM2, rotationDeg, boundary)
             // Pointy hexagon Voronoi cell: nearest neighbours along the local x axis.
-            cells += polygon(center, SampleFootprintShape.HEXAGON, cellAreaHa * 10_000.0, rotationDeg + 30.0)
+            cells += buildPolygon(center, SampleFootprintShape.HEXAGON, cellAreaHa * 10_000.0, rotationDeg + 30.0)
         }
         return SamplingGridPreview(footprints, cells, spacing, rowSpacing)
     }
@@ -161,6 +161,11 @@ object PlotSamplingGeometry {
     fun polygon(center: ParcelCoordinate, shape: SampleFootprintShape, areaM2: Double, rotationDeg: Double = 0.0): ParcelGeometry {
         requireArea(areaM2)
         require(rotationDeg.isFinite())
+        return buildPolygon(center, shape, areaM2, rotationDeg)
+    }
+
+    // Maille et placette ont deux plages de surface distinctes, validées par leurs appelants.
+    private fun buildPolygon(center: ParcelCoordinate, shape: SampleFootprintShape, areaM2: Double, rotationDeg: Double): ParcelGeometry {
         val frame = Frame(center)
         val radius = when (shape) {
             SampleFootprintShape.CIRCLE -> sqrt(areaM2 / PI)
@@ -228,6 +233,15 @@ object PlotSamplingGeometry {
             val values = position.jsonArray
             ParcelCoordinate(values[0].jsonPrimitive.double, values[1].jsonPrimitive.double)
         } } }
+    }
+
+    /** Distance horizontale estimée jusqu'au segment le plus proche, y compris les trous. */
+    fun distanceToBoundaryM(parcel: ParcelGeometry, center: ParcelCoordinate): Double {
+        val frame = Frame(center)
+        return rings(parcel).minOf { ring ->
+            ring.zipWithNext { a, b -> distanceToSegment(frame.toMetres(a), frame.toMetres(b)) }.minOrNull()
+                ?: Double.POSITIVE_INFINITY
+        }
     }
 
     private fun distanceToSegment(a: Metres, b: Metres): Double {

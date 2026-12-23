@@ -33,7 +33,6 @@ import androidx.compose.material.icons.filled.Inventory2
 import androidx.compose.material.icons.filled.LocationOn
 import androidx.compose.material.icons.filled.Save
 import androidx.compose.material.icons.filled.SwapHoriz
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -85,6 +84,11 @@ import com.forestry.counter.domain.repository.WoodDepotRepository
 import com.forestry.counter.presentation.theme.GsShape
 import com.forestry.counter.presentation.theme.Space
 import com.forestry.counter.presentation.theme.Touch
+import com.quintessences.geosylva.cartography.ui.dialog.GeoContextDialog
+import com.quintessences.geosylva.cartography.ui.dialog.GeoDialogConfirmButton
+import com.quintessences.geosylva.cartography.ui.dialog.GeoDialogDismissButton
+import com.quintessences.geosylva.cartography.ui.dialog.GeoDialogKind
+import com.quintessences.geosylva.cartography.ui.dialog.GeoDialogNotice
 import java.text.DateFormat
 import java.util.Date
 import java.util.Locale
@@ -271,38 +275,41 @@ internal fun WoodDepotsContent(
         }
     }
 
-    if (discardRequested && state.form != null) AlertDialog(
+    if (discardRequested && state.form != null) GeoContextDialog(
+        kind = GeoDialogKind.SENSITIVE,
         onDismissRequest = { discardRequested = false },
         title = { Text(stringResource(R.string.wood_depots_discard_title)) },
-        text = { Text(stringResource(R.string.wood_depots_discard_body)) },
-        confirmButton = { TextButton(onClick = { discardRequested = false; viewModel.closeForm() }) {
+        text = { GeoDialogNotice(sensitive = true) { Text(stringResource(R.string.wood_depots_discard_body)) } },
+        confirmButton = { GeoDialogConfirmButton(onClick = { discardRequested = false; viewModel.closeForm() }) {
             Text(stringResource(R.string.wood_depots_discard))
         } },
-        dismissButton = { TextButton(onClick = { discardRequested = false }) {
+        dismissButton = { GeoDialogDismissButton(onClick = { discardRequested = false }) {
             Text(stringResource(R.string.wood_depots_keep_editing))
         } },
     )
-    if (reloadRequested && state.error == WoodDepotsError.CONFLICT) AlertDialog(
+    if (reloadRequested && state.error == WoodDepotsError.CONFLICT) GeoContextDialog(
+        kind = GeoDialogKind.SENSITIVE,
         onDismissRequest = { reloadRequested = false },
         title = { Text(stringResource(R.string.wood_depots_reload_title)) },
-        text = { Text(stringResource(R.string.wood_depots_reload_body)) },
-        confirmButton = { TextButton(onClick = { reloadRequested = false; viewModel.reloadAfterConflict() }) {
+        text = { GeoDialogNotice(sensitive = true) { Text(stringResource(R.string.wood_depots_reload_body)) } },
+        confirmButton = { GeoDialogConfirmButton(onClick = { reloadRequested = false; viewModel.reloadAfterConflict() }) {
             Text(stringResource(R.string.wood_depots_reload))
         } },
-        dismissButton = { TextButton(onClick = { reloadRequested = false }) {
+        dismissButton = { GeoDialogDismissButton(onClick = { reloadRequested = false }) {
             Text(stringResource(R.string.wood_depots_keep_editing))
         } },
     )
-    state.archiveCandidate?.let { record -> AlertDialog(
+    state.archiveCandidate?.let { record -> GeoContextDialog(
+        kind = GeoDialogKind.SENSITIVE,
         onDismissRequest = viewModel::dismissArchive,
         icon = { Icon(Icons.Default.Archive, null) },
         title = { Text(stringResource(R.string.wood_depots_archive_title)) },
-        text = { Text(stringResource(R.string.wood_depots_archive_body, record.draft.name)) },
-        confirmButton = { TextButton(onClick = viewModel::confirmArchive, enabled = !state.busy,
+        text = { GeoDialogNotice(sensitive = true) { Text(stringResource(R.string.wood_depots_archive_body, record.draft.name)) } },
+        confirmButton = { GeoDialogConfirmButton(onClick = viewModel::confirmArchive, enabled = !state.busy,
             modifier = Modifier.testTag("wood_depot_confirm_archive")) {
             Text(stringResource(R.string.wood_depots_archive))
         } },
-        dismissButton = { TextButton(onClick = viewModel::dismissArchive, enabled = !state.busy) {
+        dismissButton = { GeoDialogDismissButton(onClick = viewModel::dismissArchive, enabled = !state.busy) {
             Text(stringResource(R.string.wood_depots_cancel))
         } },
     ) }

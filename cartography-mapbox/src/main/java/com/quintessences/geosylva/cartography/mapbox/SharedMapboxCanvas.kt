@@ -108,7 +108,11 @@ fun SharedMapboxCanvas(
     onCameraCommandEvent: (MapCameraCommandEvent) -> Unit = {},
     /** Apparence des icônes lorsque l’écran fournit son propre fond sous la barre de statut. */
     statusBarDarkIcons: Boolean? = null,
+    /** Repères Compose projetés par le moteur natif. Leurs clés restent dans l'application. */
+    anchors: Map<String, MapCoordinate> = emptyMap(),
+    onAnchorsProjected: (Map<String, Offset>) -> Unit = {},
 ) {
+    val anchorCallback by rememberUpdatedState(onAnchorsProjected)
     val statusCallback by rememberUpdatedState(onStatusChanged)
     val diagnosticCallback by rememberUpdatedState(onDiagnostic)
     val cameraCallback by rememberUpdatedState(onCameraChanged)
@@ -204,6 +208,8 @@ fun SharedMapboxCanvas(
                 onReticleCoordinateChanged = { if (activeRendererKey === rendererKey) reticleCallback(it) },
                 onCameraUserGesture = { if (activeRendererKey === rendererKey) cameraGestureCallback() },
                 onCameraCommandEvent = { if (activeRendererKey === rendererKey) cameraCommandEventCallback(it) },
+                anchors = anchors,
+                onAnchorsProjected = { if (activeRendererKey === rendererKey) anchorCallback(it) },
                 onDiagnostic = ::publishDiagnostic)
         }
         MapCanvasStatusBarChrome(style, Modifier.align(Alignment.TopCenter), statusBarDarkIcons)
@@ -238,6 +244,8 @@ private fun ConfiguredMapboxCanvas(
     onReticleCoordinateChanged: (MapCoordinate?) -> Unit,
     onCameraUserGesture: () -> Unit,
     onCameraCommandEvent: (MapCameraCommandEvent) -> Unit,
+    anchors: Map<String, MapCoordinate>,
+    onAnchorsProjected: (Map<String, Offset>) -> Unit,
 ) {
     val cameraCallback by rememberUpdatedState(onCameraChanged)
     val consumedCallback by rememberUpdatedState(onCommandConsumed)
@@ -258,6 +266,8 @@ private fun ConfiguredMapboxCanvas(
     val overlayCallback by rememberUpdatedState(onOverlayStatusChanged)
     val coordinateTapCallback by rememberUpdatedState(onCoordinateTap)
     val currentReticlePosition by rememberUpdatedState(reticlePositionPx)
+    val currentAnchors by rememberUpdatedState(anchors)
+    val projectedCallback by rememberUpdatedState(onAnchorsProjected)
     val reticleCallback by rememberUpdatedState(onReticleCoordinateChanged)
     val cameraGestureCallback by rememberUpdatedState(onCameraUserGesture)
     val cameraCommandEventCallback by rememberUpdatedState(onCameraCommandEvent)
@@ -436,7 +446,24 @@ private fun ConfiguredMapboxCanvas(
     // Native Loaded/Idle dates and System.currentTimeMillis use the same epoch.
     // A queued event predating a real terrain mutation cannot complete that new cycle.
 
+    fun projectAnchors() {
+        val map = sdkMap
+        val view = sdkMapView
+        if (!readyPublished || map == null || view == null || currentAnchors.isEmpty()) {
+            projectedCallback(emptyMap())
+            return
+        }
+        val visible = linkedMapOf<String, Offset>()
+        currentAnchors.forEach { (key, p) ->
+            val px = runCatching { map.pixelForCoordinate(Point.fromLngLat(p.longitude, p.latitude)) }.getOrNull()
+            if (px != null && px.x in 0.0..view.width.toDouble() && px.y in 0.0..view.height.toDouble())
+                visible[key] = Offset(px.x.toFloat(), px.y.toFloat())
+        }
+        projectedCallback(visible)
+    }
+
     fun publishReticle() {
+        if (currentAnchors.isNotEmpty()) projectAnchors()
         val map = sdkMap
         val view = sdkMapView
         val pixel = reticlePixelInsideView(currentReticlePosition, view?.width ?: 0, view?.height ?: 0)
@@ -919,6 +946,7 @@ private fun ConfiguredMapboxCanvas(
         }
     }
     LaunchedEffect(sdkMap, reticlePositionPx) { publishReticle() }
+    LaunchedEffect(sdkMap, anchors) { if (anchors.isNotEmpty()) projectAnchors() }
     LaunchedEffect(sdkMap, sdkMapView, visibleInsets, density, layoutDirection, readyPublished) { publishViewport() }
     LaunchedEffect(sdkMap, cameraCommand?.id) { applyPointCommand() }
     LaunchedEffect(sdkMap, visibleInsets, density, relief) {

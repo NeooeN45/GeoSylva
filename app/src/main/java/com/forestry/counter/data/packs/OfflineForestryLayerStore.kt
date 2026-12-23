@@ -110,8 +110,26 @@ class OfflineForestryLayerStore(
                 if (manifest.format == FORMAT_V2) database.rawQuery("SELECT source_feature_id FROM quarantined_features WHERE layer=? ORDER BY source_feature_id LIMIT 51", arrayOf(layer)).use { cursor ->
                     while (cursor.moveToNext()) {
                         if (unavailable.size >= 50) { truncated = true; break }
-                        unavailable += cursor.getString(0)
+                        val ignored = cursor.getString(0)
+                        if ((layer to ignored) !in features) unavailable += ignored
                     }
+                }
+                if (manifest.format == CompactPack.FORMAT) {
+                    val filter = if (condition == null) null else arguments.single().removeSurrounding("%")
+                        .replace("\\%", "%").replace("\\_", "_").replace("\\\\", "\\")
+                    val portion = CompactPack.features(database, manifest, layerManifest, bounds, filter, limit) {
+                        currentContext.ensureActive()
+                    }
+                    unavailable += portion.unavailableSourceIds.filterNot { (layer to it) in features }
+                    truncated = truncated || portion.truncated
+                    for (record in portion.features) {
+                        // Le même IDU peut être publié par Etalab et par l’IGN. Le département prime.
+                        val key = layer to record.sourceFeatureId
+                        if (record.sourceFeatureId in unavailable) continue
+                        if (key !in features && features.size >= limit) { truncated = true; break }
+                        features.putIfAbsent(key, record)
+                    }
+                    return@use
                 }
                 val predicates = mutableListOf("f.layer=?")
                 val args = mutableListOf(layer)
@@ -137,7 +155,9 @@ class OfflineForestryLayerStore(
                         require(record.sourceId == layerManifest.sourceId)
                         ParcelGeometry.fromGeoJson(record.geometryGeoJson)
                         require(sha(record.geometryGeoJson.toByteArray(Charsets.UTF_8)) == record.geometrySha256)
-                        val key = record.sourceId to record.sourceFeatureId
+                        // Le même IDU peut être publié par Etalab et par l’IGN. Le département prime.
+                        val key = layer to record.sourceFeatureId
+                        if (record.sourceFeatureId in unavailable) continue
                         if (key !in features && features.size >= limit) { truncated = true; break }
                         features.putIfAbsent(key, record)
                     }
@@ -145,6 +165,142 @@ class OfflineForestryLayerStore(
             }
         }
         OfflineForestryResult(features.values.toList(), available, covered, truncated, fullyCovered, unavailable)
+    }
+
+    /** Une lecture incomplète ne doit jamais désigner un gagnant par défaut. */
+    internal suspend fun homeForestCoverage(
+        dossiers: List<HomeForestDossier>,
+        expected: List<GeoPackDescriptor>,
+    ): HomeForestCoverage = withContext(Dispatchers.IO) {
+        val empty = HomeForestCoverage()
+        if (!contract.isConfigured || expected.isEmpty() || dossiers.isEmpty()) return@withContext empty
+        val current = coroutineContext
+        val active = installationStore.activePacks()
+        if (!active.containsAll(expected)) return@withContext empty
+        var points = 0L
+        val shapes = dossiers.flatMap { dossier ->
+            current.ensureActive()
+            dossier.projected().also { parts ->
+                points += parts.sumOf { it.numPoints.toLong() }
+                require(points <= 100_000)
+            }
+        }
+        if (shapes.isEmpty()) return@withContext empty
+        val areas = HomeForestAreas(shapes) { current.ensureActive() }
+        for (pack in expected) {
+            current.ensureActive()
+            require(pack.contentKind == CONTENT_KIND)
+            val manifest = contract.verify(requireNotNull(pack.signedManifest))
+            require(manifest.format == CompactPack.FORMAT && manifest.layers.any { it.layer == "vegetation" })
+            val file = installationStore.fileFor(pack.id, pack.version)
+            require(file.canonicalPath.startsWith(packDirectory.canonicalPath + File.separator))
+            validateOnce(file, pack, contract) { current.ensureActive() }
+            openReadOnly(file).use(areas::scan)
+        }
+        val result = areas.result()
+        if (installationStore.activePacks().containsAll(expected)) result else empty
+    }
+
+    /** Un seul contrôle d’activation et de signature pour la carte, le relief et les toponymes. */
+    private suspend fun <T> lireAtlasActif(
+        expected: GeoPackDescriptor, lire: (SQLiteDatabase, AdministrativeManifest, () -> Unit) -> T,
+    ): T? = withContext(Dispatchers.IO) {
+        if (!contract.isConfigured) return@withContext null
+        val active = installationStore.activePacks().singleOrNull {
+            it.id == expected.id && it.contentKind == CONTENT_KIND && it.version == expected.version &&
+                it.checksum == expected.checksum && it.territoryId == expected.territoryId
+        } ?: return@withContext null
+        val manifest = contract.verify(requireNotNull(active.signedManifest))
+        if (manifest.format != CompactPack.FORMAT) return@withContext null
+        val file = installationStore.fileFor(active.id, active.version)
+        require(file.canonicalPath.startsWith(packDirectory.canonicalPath + File.separator))
+        val current = coroutineContext
+        validateOnce(file, active, contract) { current.ensureActive() }
+        val result = openReadOnly(file).use { db -> lire(db, manifest) { current.ensureActive() } }
+        current.ensureActive()
+        if (active in installationStore.activePacks()) result else null
+    }
+
+    internal suspend fun readAtlas(
+        expected: GeoPackDescriptor, bounds: ParcelBounds, keys: Set<String>, allowOnf: Boolean,
+    ): Map<String, AtlasLayer> {
+        val layers = keys.filterTo(mutableSetOf()) { canReadAtlasLayer(it, allowOnf) }
+        if (layers.isEmpty()) return emptyMap()
+        return lireAtlasActif(expected) { db, manifest, check ->
+            AtlasPackReader(db, manifest, bounds, check).read(layers)
+        }.orEmpty()
+    }
+
+    internal suspend fun lireFond(
+        pack: GeoPackDescriptor, zone: ParcelBounds, cles: Set<String>, onf: Boolean,
+    ): ExtraitDuPack? = lireAtlasActif(pack) { db, manifeste, verifier ->
+        require(zone.east - zone.west in 0.0..0.105 && zone.north - zone.south in 0.0..0.105)
+        val territoire = db.rawQuery("SELECT value FROM pack_metadata WHERE key='territory_geometry'", null).use {
+            check(it.moveToFirst())
+            json.parseToJsonElement(it.getString(0)).jsonObject
+        }
+        val centre = zone.center
+        val complet = territoryCoversBounds(territoire, zone)
+        if (!complet && !territoryCoversBounds(territoire,
+                ParcelBounds(centre.longitude, centre.latitude, centre.longitude, centre.latitude)))
+            return@lireAtlasActif ExtraitDuPack(emptyMap(), CouvertureDuPack.HORS_ZONE)
+        verifier()
+        val autorisees = cles.filterTo(mutableSetOf()) { canReadAtlasLayer(it, onf) }
+        val couches = AtlasPackReader(db, manifeste, zone, verifier).read(autorisees).toMutableMap()
+        if (COURBES_TERRAIN in cles && manifeste.layers.any { it.layer == "relief" }) {
+            val source = manifeste.layers.first { it.layer == "relief" }
+            couches[COURBES_TERRAIN] = try {
+                courbesTerrain(zone, PackGrid(db, "relief", 2), verifier)
+                    .copy(credit = source.attribution + " · " + source.sourceEdition + " · " + source.licence)
+            } catch (annulation: kotlinx.coroutines.CancellationException) { throw annulation }
+            catch (_: Exception) { AtlasLayer(failed = true) }
+        }
+        ExtraitDuPack(couches, if (complet) CouvertureDuPack.COMPLETE else CouvertureDuPack.PARTIELLE)
+    }
+
+    internal suspend fun listerLieux(pack: GeoPackDescriptor): IndexDesLieux? =
+        lireAtlasActif(pack) { db, manifeste, verifier ->
+            require(manifeste.layers.any { it.layer == "lieux" })
+            indexDesLieux(db, pack.id, pack.version, pack.checksum, verifier)
+        }
+
+    internal suspend fun chercherLieux(
+        pack: GeoPackDescriptor, index: IndexDesLieux, texte: String,
+    ): List<LieuDuPack>? = lireAtlasActif(pack) { db, manifeste, verifier ->
+        require(manifeste.layers.any { it.layer == "lieux" })
+        require(pack.id == index.packId && pack.version == index.version && pack.checksum == index.empreinte)
+        positionsDesLieux(db, index.chercher(texte), verifier)
+    }
+
+    internal suspend fun contextFor(footprint: com.forestry.counter.domain.location.ParcelFootprint,
+                                    department: String?): ParcelContext? =
+        readFootprint(footprint,department) { db,manifest,check ->
+            ParcelContextReader(db,manifest,footprint,check).read()
+        }
+
+    internal suspend fun <T> readFootprint(
+        footprint: com.forestry.counter.domain.location.ParcelFootprint, department: String?,
+        read: (SQLiteDatabase,AdministrativeManifest,() -> Unit) -> T
+    ): T? = withContext(Dispatchers.IO) {
+        if (!contract.isConfigured || department == null) return@withContext null
+        val descriptor = installationStore.activePacks().singleOrNull {
+            it.contentKind == CONTENT_KIND && it.territoryId == "department:$department"
+        } ?: return@withContext null
+        val m = contract.verify(requireNotNull(descriptor.signedManifest))
+        if (m.format != CompactPack.FORMAT || !footprint.lambert) return@withContext null
+        val file = installationStore.fileFor(descriptor.id, descriptor.version)
+        require(file.canonicalPath.startsWith(packDirectory.canonicalPath + File.separator))
+        val current = coroutineContext
+        validateOnce(file, descriptor, contract) { current.ensureActive() }
+        val result = openReadOnly(file).use { db ->
+            val shape = db.rawQuery("SELECT value FROM pack_metadata WHERE key='territory_geometry'", null).use {
+                check(it.moveToFirst())
+                json.parseToJsonElement(it.getString(0)).jsonObject
+            }
+            if (!territoryCoversBounds(shape, footprint.bounds)) return@use null
+            read(db,m) { current.ensureActive() }
+        }
+        result.takeIf { descriptor in installationStore.activePacks() }
     }
 
     companion object {
@@ -213,7 +369,7 @@ class OfflineForestryLayerStore(
             return ParcelBounds(points.minOf { it[0] }, points.minOf { it[1] }, points.maxOf { it[0] }, points.maxOf { it[1] })
         }
 
-        private fun territoryCoversBounds(geometry: JsonObject, bounds: ParcelBounds): Boolean {
+        internal fun territoryCoversBounds(geometry: JsonObject, bounds: ParcelBounds): Boolean {
             val coordinates = geometry.getValue("coordinates").jsonArray
             val polygons = if (geometry.getValue("type").jsonPrimitive.content == "Polygon") listOf(coordinates) else coordinates.map { it.jsonArray }
             fun inside(ring: JsonArray, x: Double, y: Double): Boolean {
@@ -249,9 +405,10 @@ class OfflineForestryLayerStore(
             checkCancellation()
             openReadOnly(file).use { database ->
                 fun scalar(sql: String): String = database.rawQuery(sql, null).use { cursor -> check(cursor.moveToFirst()); cursor.getString(0) }
-                require(scalar("PRAGMA application_id") == APPLICATION_ID.toString() && scalar("PRAGMA user_version") == if (manifest.format == FORMAT_V2) "2" else "1") { "Format forestier SQLite non supporté" }
+                require(scalar("PRAGMA application_id") == APPLICATION_ID.toString() && scalar("PRAGMA user_version") == manifest.minReaderVersion.toString()) { "Format forestier SQLite non supporté" }
                 require(scalar("PRAGMA quick_check(1)") == "ok") { "Base forestière corrompue" }
-                validatePortableSchema(database, manifest.format == FORMAT_V2)
+                if (manifest.format == CompactPack.FORMAT) CompactPack.checkSchema(database)
+                else validatePortableSchema(database, manifest.format == FORMAT_V2)
                 val metadata = mutableMapOf<String, String>()
                 database.rawQuery("SELECT key,value FROM pack_metadata", null).use { cursor ->
                     while (cursor.moveToNext()) require(metadata.put(cursor.getString(0), cursor.getString(1)) == null)
@@ -259,7 +416,7 @@ class OfflineForestryLayerStore(
                 require(metadata.keys == setOf("manifest", "territory_geometry", "territory_label", "territory_name", "territory_departments"))
                 val expectedMetadata = json.encodeToJsonElement(AdministrativeManifest.serializer(), manifest).jsonObject.toMutableMap().apply {
                     remove("sha256"); remove("archive_bytes"); remove("created_at")
-                    if (manifest.format != FORMAT_V2) {
+                    if (manifest.format == FORMAT) {
                         remove("quarantined_count")
                         this["layers"] = JsonArray(manifest.layers.map { layer ->
                             JsonObject(json.encodeToJsonElement(ForestryLayerManifest.serializer(), layer).jsonObject.toMutableMap().apply { remove("quarantined_count") })
@@ -278,6 +435,11 @@ class OfflineForestryLayerStore(
                 require(anchor.size == 2 && anchor.all { !it.jsonPrimitive.isString && it.jsonPrimitive.double.isFinite() })
                 val point = com.forestry.counter.domain.location.ParcelCoordinate(anchor[0].jsonPrimitive.double, anchor[1].jsonPrimitive.double)
                 require(territoryCoversBounds(territoryGeometry, ParcelBounds(point.longitude, point.latitude, point.longitude, point.latitude))) { "Territorial label outside covered geometry" }
+                if (manifest.format == CompactPack.FORMAT) {
+                    checkCancellation()
+                    CompactPack.checkIndex(database, manifest)
+                    return@use
+                }
                 val counts = mutableMapOf<String, Int>()
                 database.rawQuery("SELECT layer,count(*) FROM features GROUP BY layer", null).use { cursor ->
                     while (cursor.moveToNext()) counts[cursor.getString(0)] = cursor.getInt(1)

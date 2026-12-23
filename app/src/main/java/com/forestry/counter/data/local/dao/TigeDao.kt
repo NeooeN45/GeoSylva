@@ -5,6 +5,8 @@ import com.forestry.counter.data.local.entity.TigeEntity
 import com.forestry.counter.data.local.entity.InventaireSessionEntity
 import kotlinx.coroutines.flow.Flow
 
+data class SessionStemCount(val sessionId: String, val total: Int)
+
 @Dao
 interface TigeDao {
 
@@ -59,6 +61,14 @@ interface TigeDao {
 
     @Query("SELECT * FROM tiges WHERE parcelleOwnerId = :parcelleId AND deletedAt IS NULL ORDER BY timestamp ASC")
     fun getTigesByParcelle(parcelleId: String): Flow<List<TigeEntity>>
+
+    /** La fiche forêt n'a besoin que des effectifs agrégés, sans mesures ni positions. */
+    @Query("""
+        SELECT sessionId, COUNT(*) AS total FROM tiges
+        WHERE parcelleOwnerId = :parcelleId AND sessionId IS NOT NULL AND deletedAt IS NULL
+        GROUP BY sessionId
+    """)
+    fun observeSessionStemCounts(parcelleId: String): Flow<List<SessionStemCount>>
 
     @Query("SELECT * FROM tiges WHERE placetteOwnerId = :placetteId AND deletedAt IS NULL ORDER BY timestamp ASC")
     fun getTigesByPlacette(placetteId: String): Flow<List<TigeEntity>>

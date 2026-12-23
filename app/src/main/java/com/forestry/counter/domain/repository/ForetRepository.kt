@@ -10,3 +10,9 @@ interface ForetRepository {
     suspend fun update(foret: Foret)
     suspend fun deleteById(id: String)
 }
+
+/** Contrôle la version et la session initiales jusque dans la transaction locale. */
+interface CheckedForestWrites {
+    suspend fun updateChecked(foret: Foret, stillCurrent: () -> Boolean)
+    suspend fun deleteChecked(id: String, expectedVersion: Int, stillCurrent: () -> Boolean)
+}

@@ -37,9 +37,7 @@ import androidx.compose.material.icons.filled.Forest
 import androidx.compose.material.icons.filled.Restore
 import androidx.compose.material.icons.filled.Save
 import androidx.compose.material.icons.filled.Search
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.AssistChip
-import androidx.compose.material3.Button
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ElevatedCard
@@ -81,6 +79,11 @@ import com.forestry.counter.domain.calculation.PriceEntry
 import com.forestry.counter.domain.model.ParameterItem
 import com.forestry.counter.domain.parameters.ParameterKeys
 import com.forestry.counter.domain.repository.ParameterRepository
+import com.quintessences.geosylva.cartography.ui.dialog.GeoContextDialog
+import com.quintessences.geosylva.cartography.ui.dialog.GeoDialogConfirmButton
+import com.quintessences.geosylva.cartography.ui.dialog.GeoDialogDismissButton
+import com.quintessences.geosylva.cartography.ui.dialog.GeoDialogKind
+import com.quintessences.geosylva.cartography.ui.dialog.GeoDialogNotice
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.serialization.decodeFromString
@@ -209,10 +212,11 @@ fun PriceTablesEditorScreen(
     }
 
     if (showResetDialog) {
-        AlertDialog(
+        GeoContextDialog(
+            kind = GeoDialogKind.SENSITIVE,
             onDismissRequest = { showResetDialog = false },
             confirmButton = {
-                Button(
+                GeoDialogConfirmButton(
                     onClick = {
                         scope.launch {
                             val defaultJson = ParameterDefaults.prixMarcheJson
@@ -227,17 +231,18 @@ fun PriceTablesEditorScreen(
                 }
             },
             dismissButton = {
-                FilledTonalButton(onClick = { showResetDialog = false }) {
+                GeoDialogDismissButton(onClick = { showResetDialog = false }) {
                     Text(stringResource(R.string.cancel))
                 }
             },
             title = { Text(stringResource(R.string.reset_price_tables_title)) },
-            text = { Text(stringResource(R.string.reset_price_tables_desc)) }
+            text = { GeoDialogNotice(sensitive = true) { Text(stringResource(R.string.reset_price_tables_desc)) } }
         )
     }
 
     if (showPresetDialog) {
-        AlertDialog(
+        GeoContextDialog(
+            kind = GeoDialogKind.EDIT,
             onDismissRequest = { showPresetDialog = false },
             confirmButton = {},
             title = { Text(stringResource(R.string.price_preset_dialog_title)) },

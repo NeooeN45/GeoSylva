@@ -61,7 +61,8 @@ fun SuperCorrelateurScreen(
             val tiges = tigeRepository.getTigesByParcelle(parcelleId).firstOrNull() ?: emptyList()
             val stations = stationRepository.getByParcelle(parcelleId).firstOrNull() ?: emptyList()
             val ripisylves = ripisylveRepository.getByParcelle(parcelleId).firstOrNull() ?: emptyList()
-            val station = stations.lastOrNull()
+            // Une fiche descriptive V2 sans type qualifié ne doit pas recevoir un score historique.
+            val station = stations.firstOrNull { !it.isDraft && it.survey == null && !it.surveyUnreadable }
             val ripisylve = ripisylves.lastOrNull()
             val computed = SuperCorrelateurEngine.correlate(
                 tiges        = tiges,

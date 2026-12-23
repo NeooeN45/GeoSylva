@@ -1,5 +1,56 @@
 # État d’intégration des maquettes et des deux parcours prioritaires
 
+**18 décembre 2026.** Le [fond automatique de l’accueil Technicien](../maquettes/technicien/README.md#accueil-technicien)
+est intégré. Le classement porte sur les emprises lisibles de tous les dossiers,
+y compris ceux qui ne figurent pas dans les cinq entrées récentes. La forêt
+prime sur ses parcelles. Si elle n’a pas de contour exploitable, ses parcelles
+géoréférencées servent de référence. L’union des surfaces par catégorie en
+Lambert-93 élimine les doublons. Les landes, les zones sans couvert et les
+formations non identifiées sont exclues.
+
+Le pack installé et signé fournit la couche de végétation. L’application
+retrouve le fond brumeux en cas d’égalité, de lecture incomplète ou d’absence
+de surface classée. L’image personnelle et la désactivation du fond priment.
+Le bouton « Forêt par défaut » rétablit le choix automatique pour les techniciens.
+
+Les 63 tests unitaires ciblés et les 7 tests Android passent sur le banc local.
+Sur l’émulateur Android 16 en mode avion, le pack de Dordogne 24.1 produit
+36,52 % de forêt mixte sur les dossiers de démonstration de Lanmary et de Bessède.
+Les 17 libellés de la V1 conservent leurs positions en clair et en sombre.
+Le test de sélection isolé retrouve les feuillus pour Bessède, les résineux
+pour Biron et l’image commune en l’absence de contour. Le rendu sur téléphone
+physique reste à vérifier.
+
+**18 décembre 2026.** La [V1 du mode Cartes](../maquettes/technicien/README.md#mode-cartes)
+est intégrée dans le parcours Technicien. Depuis l’accueil, ouvrir Carte, puis Cartes.
+À Lanmary, la sélection de la parcelle 23 affiche 16,99 ha. Avec le profil ONF,
+les couches initiales sont les parcelles et les chemins. Activer le cadastre dans
+Couches, puis toucher le nombre de couches actives pour régler chaque opacité.
+L’œil masque les couches et les rétablit sans modifier la sélection.
+
+Les 49 tests unitaires ciblés passent. Sur émulateur Android 16, les essais du
+pack Dordogne 24.1 couvrent la lecture des 14 couches dans l’emprise de Lanmary
+et la comparaison du rendu à 16 %, 56 % et 97 % en clair et en sombre.
+Le pack ne contient aucun tronçon de cours d’eau dans cette emprise. Le fond
+satellite Mapbox a été consulté en ligne. Le Fondateur a validé le mode Cartes.
+
+La correction des numéros tient compte de la place réelle du zoom et du recentrage.
+Le centre de la pastille reste dans le contour de la parcelle. À Lanmary, les numéros
+28 et 32 disposent chacun de 20 pixels de marge sur l’émulateur en clair et en sombre.
+Les six tests de placement s’ajoutent aux 49 essais précédents. L’affichage sur téléphone
+physique reste à vérifier.
+
+**17 décembre 2026.** Le [choix du métier V2](../maquettes/demarrage/README.md#choix-du-métier)
+est intégré au démarrage et aux paramètres. Les captures sur émulateur Android 16
+montrent les cinq rangées de deux cartes sur 1080 × 2400 en clair et en sombre.
+Les 8 essais de sélection et les 5 essais de navigation passent ensemble.
+À 160 %, la colonne unique utilise la largeur de la carte pour éviter les
+coupures de mots. Sur 360 × 680 dp, la grille défile au-dessus du bouton.
+Un premier refus de sauvegarde a nécessité un nouvel appui sur la version
+intermédiaire. Il ne s’est pas reproduit sur l’APK corrigé lors du passage
+ONF → privé → public → conducteur. Le contrôle sur téléphone et l’acceptation
+du rendu restent à faire.
+
 **10 décembre 2026.** [Diagnostics V2](../maquettes/technicien/README.md#diagnostics)
 est intégrée dans le parcours Explorer. Les captures sur l’émulateur Android 16
 montrent l’écran et les menus de choix de forêt, parcelle et placette en clair
@@ -17,7 +68,7 @@ est retenu comme référence. La proposition du même jour est archivée comme
 
 **19 novembre 2026.** Le [choix du métier](../maquettes/demarrage/README.md)
 est validé en maquette pour le thème clair. L’acceptation porte sur la
-proposition image. L’intégration Android et sa recette restent à faire.
+proposition image.
 
 L’[écran Bienvenue de la 3.0.0](../maquettes/demarrage/README.md#bienvenue)
 est retenu comme référence. Le travail sur son fond vidéo est reporté.

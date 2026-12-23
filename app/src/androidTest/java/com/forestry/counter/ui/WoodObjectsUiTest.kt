@@ -103,6 +103,46 @@ class WoodObjectsUiTest {
         Espresso.closeSoftKeyboard()
         compose.waitForIdle()
     }
+    // Les mesures restent sur la fiche. La date, la méthode et les précisions
+    // se saisissent dans des fenêtres distinctes, hors de la liste de la fiche.
+    private fun fillPanel(opener: String, edit: () -> Unit) {
+        settleKeyboard()
+        field(opener).assertIsDisplayed().performClick()
+        compose.onNodeWithTag("wood_panel_close").assertIsDisplayed()
+        edit()
+        settleKeyboard()
+        compose.onNodeWithTag("wood_panel_close").assertIsDisplayed().performClick()
+        compose.onNodeWithTag("wood_panel_close").assertDoesNotExist()
+    }
+
+    private fun panelField(tag: String) = compose.onNodeWithTag(tag).performScrollTo().assertIsDisplayed()
+
+    private fun selectLogMethodAndBark() {
+        // La fenêtre du menu précédent peut encore absorber le clic suivant
+        // pendant sa fermeture. Garder un seul clic par commande et par option.
+        settleKeyboard()
+        fun select(tag: String, option: Int) {
+            val label = ctx.getString(option)
+            field(tag).assertIsDisplayed().performClick()
+            compose.waitUntil(5_000) {
+                compose.onAllNodesWithText(label).fetchSemanticsNodes().isNotEmpty()
+            }
+            compose.onNodeWithText(label).assertIsDisplayed().performClick()
+            compose.waitUntil(5_000) {
+                compose.onAllNodesWithText(label).fetchSemanticsNodes().size == 1 &&
+                    compose.onAllNodes(hasTestTag(tag) and hasText(label)).fetchSemanticsNodes().size == 1
+            }
+            compose.onNodeWithTag(tag).assertTextContains(label)
+        }
+        try {
+            select("wood_method", R.string.wo_huber)
+            select("wood_bark", R.string.wo_over)
+        } catch (failure: Throwable) {
+            diagnostic("log-menu")
+            throw failure
+        }
+    }
+
     private fun clickSave() {
         settleKeyboard()
         compose.onNodeWithTag("wood_object_save").assertIsDisplayed().performClick()
@@ -116,14 +156,20 @@ class WoodObjectsUiTest {
     @Test fun manual_pile_is_saved_then_reread_after_database_and_screen_reopen() {
         content(); create()
         openMeasurement()
-        field("wood_observed_date").performTextInput("18/10/2026 10:30")
+        fillPanel("wood_date_panel") {
+            panelField("wood_observed_date").performTextInput("18/10/2026 10:30")
+        }
         field("wood_length").performTextInput("12,50")
         field("wood_depth").performTextInput("2")
         field("wood_height").performTextInput("1,20")
         screenshot("pile-formulaire-mesures-fr.png")
-        field("wood_shape").performClick()
-        field("wood_protocol").performTextInput("TEST · Enveloppe et moyenne de trois hauteurs")
-        field("wood_quality").performTextInput("TEST · Bois énergie déclaré")
+        fillPanel("wood_method_panel") {
+            panelField("wood_shape").performClick()
+            panelField("wood_protocol").performTextInput("TEST · Enveloppe et moyenne de trois hauteurs")
+        }
+        fillPanel("wood_details_panel") {
+            panelField("wood_quality").performTextInput("TEST · Bois énergie déclaré")
+        }
         saveObservation()
         val original = vm.state.value.detail!!
         assertEquals("12,50", (original.observations.single().payload.measurement as RawWoodMeasurement.Pile).length?.rawText)
@@ -163,11 +209,7 @@ class WoodObjectsUiTest {
         compose.waitUntil(10_000) { vm.state.value.detail != null && !vm.state.value.busy }
         openMeasurement()
         field("wood_length").performTextInput("5")
-        field("wood_method").performClick()
-        if (compose.onAllNodesWithText(ctx.getString(R.string.wo_huber)).fetchSemanticsNodes().isEmpty()) diagnostic("log-menu")
-        compose.onNodeWithText(ctx.getString(R.string.wo_huber)).performClick()
-        field("wood_bark").performClick()
-        compose.onNodeWithText(ctx.getString(R.string.wo_over)).performClick()
+        selectLogMethodAndBark()
         field("wood_middle").performTextInput("40")
         saveObservation()
         val saved = vm.state.value.detail!!.observations.single()
@@ -182,7 +224,12 @@ class WoodObjectsUiTest {
         openMeasurement()
         field("wood_length").performTextInput("8,50")
         compose.onNodeWithTag("wood_object_save").assertIsDisplayed()
-        field("wood_notes").performTextInput("TEST · Complément à relever à la prochaine visite")
+        fillPanel("wood_details_panel") {
+            panelField("wood_notes").performTextInput("TEST · Complément à relever à la prochaine visite")
+            panelField("wood_notes").assertTextContains("TEST · Complément à relever à la prochaine visite")
+            compose.onNodeWithTag("wood_panel_close").assertIsDisplayed()
+            screenshot("pile-precisions-grande-police-fr.png")
+        }
         compose.onNodeWithTag("wood_object_save").assertIsDisplayed()
         screenshot("pile-formulaire-grande-police-fr.png")
         saveObservation()
@@ -209,10 +256,7 @@ class WoodObjectsUiTest {
         compose.waitUntil(10_000) { !vm.state.value.busy && vm.state.value.detail != null }
         openMeasurement()
         field("wood_length").performTextInput("5")
-        field("wood_method").performClick()
-        compose.onNodeWithText(ctx.getString(R.string.wo_huber)).performClick()
-        field("wood_bark").performClick()
-        compose.onNodeWithText(ctx.getString(R.string.wo_over)).performClick()
+        selectLogMethodAndBark()
         field("wood_middle").performTextInput("40")
         settleKeyboard()
         compose.onNodeWithText(ctx.getString(R.string.wood_next)).assertIsDisplayed().performClick()

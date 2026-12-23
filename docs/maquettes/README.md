@@ -13,10 +13,20 @@ génération ou une image uniquement visible dans une conversation ne suffit pas
   retenu et l’historique des propositions.
 - [Accueil Technicien](demarrage/README.md#accueil-technicien) donne la
   référence de la 3.0.0 retenue le 23 novembre et la proposition écartée.
+  Le [fond par peuplement](technicien/README.md#accueil-technicien) validé le 18 décembre
+  conserve cette disposition.
 - [Explorer Technicien](demarrage/README.md#explorer-technicien) présente
   l’écran 3.0.0 et le compromis V2 validé le 9 décembre.
 - [Forêts Technicien](technicien/README.md#forêts) présente la maquette
   validée et le choix du fond suivant le département dominant.
+- [Liste des parcelles](technicien/README.md#liste-des-parcelles) présente la V1
+  avec les outils de la forêt et la vignette de chaque parcelle.
+- [Infos parcelle](technicien/README.md#infos-parcelle) conserve la V1 à trois onglets.
+- [Détails de la forêt](technicien/README.md#détails-de-la-forêt) conserve les cinq onglets et les menus de la V1.
+- [Relevé IBP](technicien/README.md#relevé-ibp) conserve les dix planches de la V2 en clair et en sombre.
+- [Cartes hors ligne](technicien/README.md#cartes-hors-ligne) présente le choix des départements et la gestion des mises à jour.
+- [Mode Cartes](technicien/README.md#mode-cartes) regroupe la carte de Lanmary, les couches du pack et les réglages de la légende.
+- [Repères de placettes](technicien/README.md#repères-de-placettes) présente le choix de la teinte sur la carte et dans Apparence.
 - [Ajouter une forêt](technicien/README.md#ajouter-une-forêt) présente la V2
   validée, la carte plein écran et le menu d’outils.
 - [Choisir une parcelle](technicien/README.md#choisir-une-parcelle) conserve la
@@ -66,6 +76,22 @@ Android, en comparant les captures aux originaux.
 ## Ajouts après l’audit de novembre
 
 L’[annexe des validations](REGISTRE_COMPLEMENTS.json) accueille les nouvelles références sans réécrire l’état historique. Le 13 décembre 2026, les sept planches Technicien validées, dont le [catalogue et la synthèse](technicien/README.md#catalogue-et-synthèse-de-cubage), s’ajoutent aux 114 références de travail. Le contrôle automatique vérifie les deux listes ensemble. Les règles sur les doublons, les fichiers absents et les empreintes s’appliquent aux deux listes.
+
+Le 14 décembre, la [planche Qualité et vente et Suivi du chantier](technicien/qualite-vente-chantier-v01.png) porte l’ensemble à 122 références. Une seule image est comptée pour les deux métiers.
+
+Le 17 décembre, la [V1 de Parcelles](technicien/parcelles-v01.png) porte l’ensemble
+à 123 références de travail.
+Les deux présentations validées le même jour pour les [placettes](technicien/placettes-v02.png)
+et le [relevé sur toute la parcelle](technicien/parcelle-entiere-v02.png)
+portent le total à 125.
+La [planche des fenêtres communes](technicien/menus-contextuels-v01.png), validée le 17 décembre 2026 pour tous les métiers, porte le total à 126 références.
+
+Le 18 décembre, Infos parcelle, les packs départementaux, le mode Cartes et le
+[fond de l’accueil Technicien](technicien/accueil-peuplement-v01.png)
+portent le total à 130 références de travail.
+
+Le 19 décembre, la [V1 des repères de placettes](technicien/reperes-placettes-v01.png)
+porte le total à 131 références. Ses cinq vues complémentaires documentent la même décision.
 
 ## Contrôle automatique
 

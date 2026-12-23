@@ -1,5 +1,15 @@
 package com.forestry.counter.presentation.components
 
+import android.os.Looper
+import android.os.SystemClock
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.lifecycle.compose.LifecycleResumeEffect
+import com.forestry.counter.domain.location.TreeHeightRules
+import kotlinx.coroutines.channels.awaitClose
+import kotlinx.coroutines.flow.callbackFlow
+import kotlinx.coroutines.flow.firstOrNull
+import kotlinx.coroutines.withTimeoutOrNull
 import android.Manifest
 import android.annotation.SuppressLint
 import android.content.pm.PackageManager
@@ -23,8 +33,10 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import com.forestry.counter.R
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.launch
+import com.quintessences.geosylva.cartography.ui.dialog.GeoContextDialog
+import com.quintessences.geosylva.cartography.ui.dialog.GeoDialogConfirmButton
+import com.quintessences.geosylva.cartography.ui.dialog.GeoDialogDismissButton
+import com.quintessences.geosylva.cartography.ui.dialog.GeoDialogKind
 
 /**
  * Mini-dialogue 2 étapes pour mesurer la distance avec le GPS :
@@ -38,82 +50,43 @@ fun GpsDistanceMeasureDialog(
     onDismiss: () -> Unit
 ) {
     val context = LocalContext.current
-    val scope   = rememberCoroutineScope()
+    val manager = remember(context) { context.getSystemService(LocationManager::class.java) }
+    fun precise() = ContextCompat.checkSelfPermission(context, Manifest.permission.ACCESS_FINE_LOCATION) ==
+        PackageManager.PERMISSION_GRANTED
 
-    val hasPermission = remember {
-        ContextCompat.checkSelfPermission(context, Manifest.permission.ACCESS_FINE_LOCATION) ==
-            PackageManager.PERMISSION_GRANTED
-    }
-
+    var hasPermission by remember { mutableStateOf(precise()) }
     var pos1 by remember { mutableStateOf<Location?>(null) }
     var pos2 by remember { mutableStateOf<Location?>(null) }
-    var loading by remember { mutableStateOf(false) }
-    var accuracy by remember { mutableStateOf<Float?>(null) }
-
-    val step = when {
-        pos1 == null -> 1
-        pos2 == null -> 2
-        else -> 3
+    var failure by remember { mutableStateOf<Int?>(null) }
+    var request by remember { mutableStateOf<Long?>(null) }
+    val permission = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) {
+        hasPermission = precise()
     }
-
-    val distanceM: Double? = remember(pos1, pos2) {
-        val p1 = pos1; val p2 = pos2
-        if (p1 != null && p2 != null) {
-            val results = FloatArray(1)
-            Location.distanceBetween(p1.latitude, p1.longitude, p2.latitude, p2.longitude, results)
-            results[0].toDouble()
-        } else null
+    LifecycleResumeEffect(Unit) {
+        hasPermission = precise()
+        onPauseOrDispose { request = null }
     }
-
-    fun requestLocation(onLocation: (Location) -> Unit) {
-        loading = true
-        accuracy = null
-        
-        // Vérifier les permissions avant d'accéder à la localisation
-        if (ContextCompat.checkSelfPermission(context, Manifest.permission.ACCESS_FINE_LOCATION) != PackageManager.PERMISSION_GRANTED &&
-            ContextCompat.checkSelfPermission(context, Manifest.permission.ACCESS_COARSE_LOCATION) != PackageManager.PERMISSION_GRANTED) {
-            loading = false
-            return
-        }
-        
-        val lm = context.getSystemService(android.content.Context.LOCATION_SERVICE) as LocationManager
-        val provider = when {
-            lm.isProviderEnabled(LocationManager.GPS_PROVIDER) -> LocationManager.GPS_PROVIDER
-            lm.isProviderEnabled(LocationManager.NETWORK_PROVIDER) -> LocationManager.NETWORK_PROVIDER
-            else -> null
-        }
-        if (provider == null) { loading = false; return }
-
-        val listener = object : LocationListener {
-            override fun onLocationChanged(loc: Location) {
-                accuracy = loc.accuracy
-                if (loc.accuracy <= 15f) {
-                    loading = false
-                    onLocation(loc)
-                    lm.removeUpdates(this)
-                }
-            }
-            @Deprecated("Deprecated in API 29")
-            override fun onStatusChanged(p: String?, s: Int, e: Bundle?) {}
-        }
-        lm.requestLocationUpdates(provider, 0L, 0f, listener)
-
-        scope.launch {
-            delay(15_000L) // timeout 15 s
-            if (loading) {
-                loading = false
-                // Fallback : prendre la dernière position connue
-                val last = lm.getLastKnownLocation(provider)
-                if (last != null) {
-                    accuracy = last.accuracy
-                    onLocation(last)
-                }
-                lm.removeUpdates(listener)
-            }
+    val loading = request != null
+    val step = if (pos1 == null) 1 else if (pos2 == null) 2 else 3
+    val distanceM = pos1?.let { first -> pos2?.let { first.distanceTo(it).toDouble() } }
+    LaunchedEffect(request) {
+        val start = request ?: return@LaunchedEffect
+        val point = if (manager != null && precise()) freshPosition(manager, start) else null
+        if (request != start) return@LaunchedEffect
+        request = null
+        hasPermission = precise()
+        val base = pos1
+        when {
+            point == null || !hasPermission -> failure = R.string.height_gps_unavailable
+            base == null -> pos1 = point
+            !TreeHeightRules.distinctFixes(base.distanceTo(point).toDouble(), base.accuracy, point.accuracy) ->
+                failure = R.string.height_gps_overlap
+            else -> pos2 = point
         }
     }
 
-    AlertDialog(
+    GeoContextDialog(
+        kind = GeoDialogKind.EDIT,
         onDismissRequest = onDismiss,
         icon = { Icon(Icons.Default.GpsFixed, contentDescription = null, tint = MaterialTheme.colorScheme.primary) },
         title = { Text(stringResource(R.string.gps_distance_title)) },
@@ -129,141 +102,127 @@ fun GpsDistanceMeasureDialog(
                         color = MaterialTheme.colorScheme.error,
                         textAlign = TextAlign.Center
                     )
-                    return@Column
-                }
-
-                // Indicateur étapes
-                Row(
-                    horizontalArrangement = Arrangement.spacedBy(4.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    StepDot(done = pos1 != null, active = step == 1, number = 1)
-                    Divider(modifier = Modifier.width(20.dp).height(1.dp))
-                    StepDot(done = pos2 != null, active = step == 2, number = 2)
-                    Divider(modifier = Modifier.width(20.dp).height(1.dp))
-                    StepDot(done = distanceM != null, active = step == 3, number = 3)
-                }
-
-                // Description de l'étape courante
-                val description = when (step) {
-                    1 -> stringResource(R.string.gps_distance_step1)
-                    2 -> stringResource(R.string.gps_distance_step2)
-                    else -> null
-                }
-                description?.let {
-                    Surface(
-                        color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.5f),
-                        shape = RoundedCornerShape(8.dp)
+                    GeoDialogDismissButton(onClick = {
+                        permission.launch(arrayOf(Manifest.permission.ACCESS_COARSE_LOCATION, Manifest.permission.ACCESS_FINE_LOCATION))
+                    }) { Text(stringResource(R.string.height_gps_permission)) }
+                } else {
+                    // Indicateur étapes
+                    Row(
+                        horizontalArrangement = Arrangement.spacedBy(4.dp),
+                        verticalAlignment = Alignment.CenterVertically
                     ) {
+                        StepDot(done = pos1 != null, active = step == 1, number = 1)
+                        HorizontalDivider(modifier = Modifier.width(20.dp).height(1.dp))
+                        StepDot(done = pos2 != null, active = step == 2, number = 2)
+                        HorizontalDivider(modifier = Modifier.width(20.dp).height(1.dp))
+                        StepDot(done = distanceM != null, active = step == 3, number = 3)
+                    }
+
+                    // Description de l'étape courante
+                    val description = when (step) {
+                        1 -> stringResource(R.string.gps_distance_step1)
+                        2 -> stringResource(R.string.gps_distance_step2)
+                        else -> null
+                    }
+                    description?.let {
+                        Surface(
+                            color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.5f),
+                            shape = RoundedCornerShape(8.dp)
+                        ) {
+                            Row(
+                                modifier = Modifier.padding(10.dp),
+                                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Icon(
+                                    if (step == 1) Icons.Default.Forest else Icons.Default.MyLocation,
+                                    contentDescription = null,
+                                    modifier = Modifier.size(20.dp),
+                                    tint = MaterialTheme.colorScheme.primary
+                                )
+                                Text(it, style = MaterialTheme.typography.bodySmall)
+                            }
+                        }
+                    }
+
+                    // Résultat distance
+                    distanceM?.let { d ->
+                        Surface(
+                            color = MaterialTheme.colorScheme.secondaryContainer,
+                            shape = RoundedCornerShape(12.dp)
+                        ) {
+                            Column(
+                                modifier = Modifier.padding(horizontal = 20.dp, vertical = 12.dp),
+                                horizontalAlignment = Alignment.CenterHorizontally
+                            ) {
+                                Text(
+                                    stringResource(R.string.gps_distance_result_label),
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                                Text(
+                                    String.format("%.1f m", d),
+                                    style = MaterialTheme.typography.displaySmall,
+                                    fontWeight = FontWeight.Bold,
+                                    color = MaterialTheme.colorScheme.primary
+                                )
+                            }
+                        }
+                    }
+
+                    failure?.let { Text(stringResource(it), color = MaterialTheme.colorScheme.error) }
+                    pos1?.let { Text(stringResource(R.string.height_gps_first, it.accuracy)) }
+                    pos2?.let { Text(stringResource(R.string.height_gps_second, it.accuracy)) }
+
+                    // Indicateur de chargement GPS
+                    if (loading) {
                         Row(
-                            modifier = Modifier.padding(10.dp),
-                            horizontalArrangement = Arrangement.spacedBy(8.dp),
-                            verticalAlignment = Alignment.CenterVertically
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            CircularProgressIndicator(modifier = Modifier.size(16.dp), strokeWidth = 2.dp)
+                            Text(
+                                stringResource(R.string.gps_distance_waiting),
+                                style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                    }
+
+                    // Bouton enregistrer position
+                    if (step in 1..2 && !loading) {
+                        FilledTonalButton(
+                            onClick = {
+                                failure = null
+                                request = SystemClock.elapsedRealtimeNanos()
+                            },
+                            modifier = Modifier.fillMaxWidth()
                         ) {
                             Icon(
                                 if (step == 1) Icons.Default.Forest else Icons.Default.MyLocation,
                                 contentDescription = null,
-                                modifier = Modifier.size(20.dp),
-                                tint = MaterialTheme.colorScheme.primary
+                                modifier = Modifier.size(16.dp)
                             )
-                            Text(it, style = MaterialTheme.typography.bodySmall)
-                        }
-                    }
-                }
-
-                // Résultat distance
-                distanceM?.let { d ->
-                    Surface(
-                        color = MaterialTheme.colorScheme.secondaryContainer,
-                        shape = RoundedCornerShape(12.dp)
-                    ) {
-                        Column(
-                            modifier = Modifier.padding(horizontal = 20.dp, vertical = 12.dp),
-                            horizontalAlignment = Alignment.CenterHorizontally
-                        ) {
+                            Spacer(Modifier.width(6.dp))
                             Text(
-                                stringResource(R.string.gps_distance_result_label),
-                                style = MaterialTheme.typography.labelSmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
-                            )
-                            Text(
-                                String.format("%.1f m", d),
-                                style = MaterialTheme.typography.displaySmall,
-                                fontWeight = FontWeight.Bold,
-                                color = MaterialTheme.colorScheme.primary
+                                if (step == 1) stringResource(R.string.gps_distance_record1)
+                                else stringResource(R.string.gps_distance_record2)
                             )
                         }
                     }
-                }
 
-                // Précision GPS
-                accuracy?.let { acc ->
-                    Text(
-                        stringResource(R.string.gps_distance_accuracy, acc.toInt()),
-                        style = MaterialTheme.typography.labelSmall,
-                        color = if (acc <= 10f) Color(0xFF2E7D32) else MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                }
-
-                // Indicateur de chargement GPS
-                if (loading) {
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(8.dp)
-                    ) {
-                        CircularProgressIndicator(modifier = Modifier.size(16.dp), strokeWidth = 2.dp)
-                        Text(
-                            stringResource(R.string.gps_distance_waiting),
-                            style = MaterialTheme.typography.labelSmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                    }
-                }
-
-                // Bouton enregistrer position
-                if (step in 1..2 && !loading) {
-                    FilledTonalButton(
-                        onClick = {
-                            if (step == 1) requestLocation { pos1 = it }
-                            else requestLocation { pos2 = it }
-                        },
-                        modifier = Modifier.fillMaxWidth()
-                    ) {
-                        Icon(
-                            if (step == 1) Icons.Default.Forest else Icons.Default.MyLocation,
-                            contentDescription = null,
-                            modifier = Modifier.size(16.dp)
-                        )
-                        Spacer(Modifier.width(6.dp))
-                        Text(
-                            if (step == 1) stringResource(R.string.gps_distance_record1)
-                            else stringResource(R.string.gps_distance_record2)
-                        )
-                    }
-                }
-
-                // Recap positions
-                if (pos1 != null) {
-                    val p1 = pos1 ?: return@Column
-                    Text(
-                        "📍 " + stringResource(R.string.gps_distance_pos1_recorded,
-                            String.format("%.5f", p1.latitude),
-                            String.format("%.5f", p1.longitude)),
-                        style = MaterialTheme.typography.labelSmall,
-                        color = Color(0xFF2E7D32)
-                    )
                 }
             }
         },
         confirmButton = {
-            if (distanceM != null) {
-                Button(onClick = { onResult(distanceM) }) {
+            if (distanceM != null && hasPermission) {
+                GeoDialogConfirmButton(onClick = { onResult(distanceM) }) {
                     Text(stringResource(R.string.gps_distance_use))
                 }
             }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) }
+            GeoDialogDismissButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) }
         }
     )
 }
@@ -286,3 +245,37 @@ private fun StepDot(done: Boolean, active: Boolean, number: Int) {
         }
     }
 }
+
+/** Chaque pression attend son propre point GNSS. Une annulation ou un délai dépassé libère l'écoute. */
+@SuppressLint("MissingPermission")
+private suspend fun freshPosition(manager: LocationManager, start: Long): Location? =
+    withTimeoutOrNull(TreeHeightRules.GPS_TIMEOUT_MS) {
+        callbackFlow<Location> {
+            val provider = LocationManager.GPS_PROVIDER
+            val listener = object : LocationListener {
+                override fun onLocationChanged(loc: Location) {
+                    if (loc.hasAccuracy() && TreeHeightRules.acceptableFix(
+                            start, SystemClock.elapsedRealtimeNanos(), loc.elapsedRealtimeNanos, loc.accuracy
+                        )) trySend(Location(loc))
+                }
+                override fun onProviderDisabled(provider: String) { close() }
+                override fun onProviderEnabled(provider: String) = Unit
+                @Deprecated("Anciennes versions Android")
+                override fun onStatusChanged(provider: String?, status: Int, extras: Bundle?) = Unit
+            }
+            try {
+                if (manager.isProviderEnabled(provider)) {
+                    manager.requestLocationUpdates(provider, 0L, 0f, listener, Looper.getMainLooper())
+                } else close()
+            } catch (_: SecurityException) {
+                close()
+            } catch (_: IllegalArgumentException) {
+                close()
+            }
+            awaitClose {
+                try { manager.removeUpdates(listener) } catch (_: SecurityException) {
+                    // L'autorisation a été retirée pendant la mesure.
+                }
+            }
+        }.firstOrNull()
+    }

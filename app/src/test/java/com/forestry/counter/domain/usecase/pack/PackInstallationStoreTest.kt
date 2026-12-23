@@ -23,6 +23,21 @@ import java.util.concurrent.TimeUnit
 class PackInstallationStoreTest {
     @get:Rule val temporary = TemporaryFolder()
 
+    @Test fun suppression_confirmee_uniquement_sur_la_version_inactive() {
+        val directory = temporary.newFolder("archives")
+        val store = PackInstallationStore(directory)
+        val first = pack("A", "first")
+        val second = pack("B", "second")
+        store.activate(first, downloaded(directory, "first"))
+        store.activate(second, downloaded(directory, "second"))
+        assertTrue(runCatching { store.removeInactive(second.id, "B") }.isFailure)
+        store.removeInactive(first.id, "A")
+        assertFalse(store.fileFor(first.id, "A").exists())
+        assertEquals("B", PackInstallationStore(directory).activePacks().single().version)
+        assertEquals(listOf("B"), store.retainedPacks().map { it.version })
+        assertEquals("second", store.fileFor(second.id, "B").readText())
+    }
+
     @Test
     fun should_reactivate_legacy_checksum_with_uppercase_hexadecimal_without_network() {
         val directory = temporary.newFolder("packs")

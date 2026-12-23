@@ -15,6 +15,19 @@ import kotlinx.coroutines.flow.map
 
 private val Context.dataStore: DataStore<Preferences> by preferencesDataStore(name = "user_preferences")
 
+/** Codes stables, indépendants de la langue, du thème et des classes sanitaires. */
+enum class PlotMarkerColor(val code: String, val hex: String) {
+    SAGE("sage", "#456A55"),
+    LAKE("lake", "#1E6086"),
+    OCHRE("ochre", "#875E17"),
+    CLAY("clay", "#9A4939"),
+    PLUM("plum", "#704F79");
+
+    companion object {
+        fun fromCode(code: String?): PlotMarkerColor = entries.firstOrNull { it.code == code } ?: SAGE
+    }
+}
+
 class UserPreferencesManager(private val context: Context) {
 
     private val dataStore = context.dataStore
@@ -24,6 +37,7 @@ class UserPreferencesManager(private val context: Context) {
         // Theme preferences
         val THEME_MODE = stringPreferencesKey("theme_mode")
         val ACCENT_COLOR = stringPreferencesKey("accent_color")
+        private val PLOT_MARKER_COLOR = stringPreferencesKey("plot_marker_color")
         val CONTAINER_ACCENT_COLOR = stringPreferencesKey("container_accent_color")
         val CARD_ACCENT_COLOR = stringPreferencesKey("card_accent_color")
         val BACKGROUND_TYPE = stringPreferencesKey("background_type")
@@ -120,6 +134,14 @@ class UserPreferencesManager(private val context: Context) {
         dataStore.edit { prefs ->
             prefs[THEME_MODE] = mode.name
         }
+    }
+
+    val plotMarkerColor: Flow<PlotMarkerColor> = dataStore.data.map { prefs ->
+        PlotMarkerColor.fromCode(prefs[PLOT_MARKER_COLOR])
+    }
+
+    suspend fun setPlotMarkerColor(color: PlotMarkerColor) {
+        dataStore.edit { prefs -> prefs[PLOT_MARKER_COLOR] = color.code }
     }
 
     val accentColor: Flow<String> = dataStore.data.map { prefs ->
@@ -510,6 +532,19 @@ class UserPreferencesManager(private val context: Context) {
             runCatching { json.decodeFromString<MartelageHeightsSnapshot>(raw).data }
                 .getOrElse { emptyMap() }
         }
+
+    /** Les autres essences et les classes non modifiées conservent leurs valeurs exactes. */
+    suspend fun mergeMartelageHeights(scopes: Set<String>, essence: String, changes: Map<Int, Double>) {
+        require(changes.isNotEmpty() && changes.values.all { it in 0.5..80.0 })
+        dataStore.edit { prefs ->
+            for (scope in scopes) {
+                val key = martelageHeightsKey(scope)
+                val previous = prefs[key]?.let { json.decodeFromString<MartelageHeightsSnapshot>(it).data }.orEmpty()
+                val updated = previous + (essence to (previous[essence].orEmpty() + changes))
+                prefs[key] = json.encodeToString(MartelageHeightsSnapshot(updated))
+            }
+        }
+    }
 
     suspend fun setMartelageHeights(scopeKey: String, heights: Map<String, Map<Int, Double>>) {
         dataStore.edit { prefs ->

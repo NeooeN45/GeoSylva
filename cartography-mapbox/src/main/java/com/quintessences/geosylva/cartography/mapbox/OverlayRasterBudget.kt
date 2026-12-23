@@ -23,6 +23,10 @@ internal fun hatchTilePixels(density: Float): Int? = when {
 }
 
 internal fun imagePriority(scene: MapOverlayScene): List<MapOverlayFeature> {
-    val selected = scene.features.firstOrNull { it.key == scene.selectedKey } ?: return scene.features
-    return listOf(selected) + scene.features.filterNot { it.key == selected.key }
+    if (scene.selectedKey == null && scene.features.none { it.style.foreground }) return scene.features
+    return buildList(scene.features.size) {
+        scene.features.firstOrNull { it.key == scene.selectedKey }?.let(::add)
+        scene.features.filterTo(this) { it.style.foreground && it.key != scene.selectedKey }
+        scene.features.filterTo(this) { !it.style.foreground && it.key != scene.selectedKey }
+    }
 }

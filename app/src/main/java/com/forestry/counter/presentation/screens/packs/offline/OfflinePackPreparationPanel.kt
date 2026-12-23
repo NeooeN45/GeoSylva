@@ -21,6 +21,9 @@ import com.forestry.counter.R
 import com.forestry.counter.data.packs.offline.*
 import com.forestry.counter.domain.usecase.maps.MapDataScope
 import com.quintessences.geosylva.cartography.mapbox.offline.OfflineMapDefinition
+import com.quintessences.geosylva.cartography.ui.dialog.GeoContextDialog
+import com.quintessences.geosylva.cartography.ui.dialog.GeoDialogConfirmButton
+import com.quintessences.geosylva.cartography.ui.dialog.GeoDialogKind
 import com.quintessences.geosylva.cartography.ui.offline.OfflinePackPreparation
 import com.quintessences.geosylva.cartography.ui.R as MapUiR
 
@@ -116,8 +119,10 @@ fun OfflineViewPackPreparation(controller: OfflineMapPackController, dataScope: 
             TextButton(onDismiss, Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("offline_preparation_close")) { Text(stringResource(R.string.offline_close)) }
         }
     }
-    info?.let { dataset -> AlertDialog(onDismissRequest = { info = null },
+    info?.let { dataset -> GeoContextDialog(
+        kind = GeoDialogKind.INFO,
+        onDismissRequest = { info = null },
         title = { Text(dataset.source) }, text = { Text(stringResource(R.string.offline_source_dataset,
             dataset.source, dataset.version, dataset.sourceDate ?: stringResource(R.string.offline_unknown))) },
-        confirmButton = { TextButton({ info = null }, Modifier.heightIn(min = 48.dp)) { Text(stringResource(R.string.offline_close)) } }) }
+        confirmButton = { GeoDialogConfirmButton({ info = null }, Modifier.heightIn(min = 48.dp)) { Text(stringResource(R.string.offline_close)) } }) }
 }

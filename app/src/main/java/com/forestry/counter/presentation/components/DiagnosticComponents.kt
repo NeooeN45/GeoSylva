@@ -15,6 +15,9 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.forestry.counter.R
 import com.forestry.counter.domain.model.station.DiagnosticPhoto
+import com.quintessences.geosylva.cartography.ui.dialog.GeoContextDialog
+import com.quintessences.geosylva.cartography.ui.dialog.GeoDialogConfirmButton
+import com.quintessences.geosylva.cartography.ui.dialog.GeoDialogKind
 
 @Composable
 fun DiagnosticPhotoCaptureSection(
@@ -53,7 +56,8 @@ fun ExpertTutorialDialog(
     icon: ImageVector = Icons.Default.Info,
     onDismiss: () -> Unit
 ) {
-    AlertDialog(
+    GeoContextDialog(
+        kind = GeoDialogKind.INFO,
         onDismissRequest = onDismiss,
         icon = { Icon(icon, contentDescription = null) },
         title = { Text(title, fontWeight = FontWeight.Bold) },
@@ -66,7 +70,7 @@ fun ExpertTutorialDialog(
             }
         },
         confirmButton = {
-            TextButton(onClick = onDismiss) { Text(stringResource(R.string.diag_compris)) }
+            GeoDialogConfirmButton(onClick = onDismiss) { Text(stringResource(R.string.diag_compris)) }
         }
     )
 }

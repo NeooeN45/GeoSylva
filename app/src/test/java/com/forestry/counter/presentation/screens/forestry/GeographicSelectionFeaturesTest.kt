@@ -1,5 +1,7 @@
 package com.forestry.counter.presentation.screens.forestry
 
+import androidx.compose.ui.geometry.Offset
+import com.forestry.counter.data.preferences.PlotMarkerColor
 import com.forestry.counter.domain.location.ParcelCoordinate
 import com.forestry.counter.domain.location.ParcelGeometry
 import com.forestry.counter.domain.location.SamplingFootprint
@@ -17,6 +19,63 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class GeographicSelectionFeaturesTest {
+    @Test fun le_toucher_de_la_grille_suit_les_centres_visibles_et_le_plus_proche() {
+        val points = mapOf("5" to Offset(418f, 1051f), "9" to Offset(476f, 949f))
+        val click = Offset(416f, 1051f)
+        assertEquals("5", gridHit(points, click, 63f))
+        assertEquals("9", gridHit(points, Offset(456f, 985f), 63f))
+        assertEquals(null, gridHit(points, Offset(12f, 12f), 63f))
+        assertEquals(null, gridHit(points - "5", click, 63f))
+        assertEquals(null, gridHit(emptyMap(), click, 63f))
+    }
+
+    @Test fun les_numeros_de_la_grille_suivent_les_identifiants_et_les_bordures() {
+        val points = listOf(ParcelCoordinate(1.0, 1.0), ParcelCoordinate(1.2, 1.0))
+        val features = geographicSelectionFeatures(collection(), null, points, null, emptyList(), emptyList(), plotPointIds = listOf("b", "a"))
+        val markers = PlotMarkers(mapOf("b" to "3", "a" to "10"), PlotMarkerColor.SAGE, setOf("b"))
+        val grid = features.withPlotMarkers(markers, null)
+        assertEquals(listOf("3", "10"), grid.map { it.label })
+        assertEquals(listOf("GRID_EDGE", "GRID_CIRCLE"), grid.map { it.style.labelBadge.name })
+        assertEquals("#FBD489", grid.first().style.colorHex)
+        assertEquals("#4B2900", grid.first().style.labelColorHex)
+        assertEquals("#FFFFFF", grid.last().style.labelColorHex)
+        assertEquals(features.map { it.geometry }, grid.map { it.geometry })
+        assertTrue(grid.all { it.selectable })
+        assertTrue(features.withPlotMarkers(markers.copy(compact = true), null).all { it.style.labelSize < 15 })
+        assertTrue(features.withPlotMarkers(markers.copy(gridBoundaryIds = null), null)
+            .all { it.style.labelBadge.name == "FILLED_CIRCLE" })
+    }
+
+    @Test fun `la palette conserve les codes de la V1 et revient à la sauge si la préférence est inconnue`() {
+        assertEquals(PlotMarkerColor.SAGE, PlotMarkerColor.fromCode(null))
+        assertEquals(PlotMarkerColor.SAGE, PlotMarkerColor.fromCode("#FF0000"))
+        assertEquals(listOf("#456A55", "#1E6086", "#875E17", "#9A4939", "#704F79"),
+            PlotMarkerColor.entries.map { it.hex })
+        PlotMarkerColor.entries.forEach { assertEquals(it, PlotMarkerColor.fromCode(it.code)) }
+    }
+
+    @Test fun `la prévisualisation ne recolore ni les limites ni les empreintes en alerte`() {
+        val parent = ParcelGeometry.fromWkt("POLYGON ((0 0,10 0,10 10,0 10,0 0))")
+        val points = listOf(ParcelCoordinate(1.0, 1.0), ParcelCoordinate(9.0, 4.0))
+        val footprint = ParcelGeometry.fromWkt("POLYGON ((8 2,12 2,12 6,8 6,8 2))")
+        val outside = (PlotBoundaryDifference.outside(parent, footprint) as PlotOutsidePreview.Available).geometry
+        val base = geographicSelectionFeatures(collection(), null, points, parent,
+            listOf(SamplingFootprint(points[1], footprint, true)), listOf(parent), listOf("b", "a"), "a", outside)
+        val numbers = mapOf("a" to "101", "b" to "100")
+        val previews = PlotMarkerColor.entries.map { color ->
+            val result = base.withPlotMarkers(PlotMarkers(numbers, color), "a")
+            assertEquals(base.map { it.key }, result.map { it.key })
+            assertEquals(base.map { it.geometry }, result.map { it.geometry })
+            val markers = result.filter { it.key.featureId in numbers && it.selectable }
+            assertEquals(listOf("100", "101"), markers.map { it.label })
+            assertTrue(markers.all { it.style.colorHex == color.hex && it.style.labelColorHex == "#FFFFFF" })
+            assertTrue(markers.last().style.labelSize > markers.first().style.labelSize)
+            assertEquals(base.filterNot { it.selectable }, result.filterNot { it.selectable })
+            result
+        }
+        assertEquals(5, previews.distinct().size)
+    }
+
     @Test fun `une classe est rattachée à l’identifiant du point même après un tri`() {
         val points = listOf(ParcelCoordinate(0.82, 45.24), ParcelCoordinate(0.83, 45.25))
         val result = geographicSelectionFeatures(collection(), null, points, null, emptyList(), emptyList(),
@@ -29,6 +88,7 @@ class GeographicSelectionFeaturesTest {
         assertEquals("#FFFFFF", active.style.labelColorHex)
         assertEquals("A08", other.label)
         assertEquals("#AD5505", other.style.colorHex)
+        assertTrue(result === result.withPlotMarkers(null, "premier"))
         assertTrue(active.style.labelSize > other.style.labelSize)
         assertTrue(active.selectable && other.selectable)
     }

@@ -137,6 +137,26 @@ class TigeRepositoryImpl(
         mutateLatest(parcelleId, placetteId, essenceCode, diamCm) { it.copy(hauteurM = heightM) }
     override suspend fun setTigeHeight(tigeId: String, heightM: Double?): Boolean =
         mutateById(tigeId) { it.copy(hauteurM = heightM) }
+    override suspend fun setSessionHeights(sessionId: String, changes: Map<Tige, Double>) {
+        require(changes.isNotEmpty())
+        val actor = capturedActor()
+        // Toute la sélection est contrôlée et écrite dans la même transaction Room.
+        withAuthorizedMutation {
+            val rows = changes.map { (expected, height) ->
+                require(height in 0.5..80.0)
+                val row = tigeDao.getTigeById(expected.id)
+                check(row != null && row.sessionId == sessionId && expected.sessionId == sessionId &&
+                    row.version == expected.version && row.hauteurM == expected.hauteurM &&
+                    row.diamCm == expected.diamCm && row.essenceCode == expected.essenceCode &&
+                    row.parcelleOwnerId == expected.parcelleId && row.placetteOwnerId == expected.placetteId &&
+                    editable(row, actor)) { "MARTELAGE_HEIGHT_STATE_CHANGED" }
+                row to height
+            }
+            check(rows.distinctBy { it.first.tigeId }.size == rows.size)
+            for ((row, height) in rows) saveChange(row, row.copy(hauteurM = height), actor)
+        }
+    }
+
     override suspend fun setTigeGps(tigeId: String, wkt: String, precisionM: Double?, altitudeM: Double?): Boolean =
         mutateById(tigeId) { it.copy(gpsWkt = wkt, precisionM = precisionM, altitudeM = altitudeM) }
     override suspend fun updateLatestCategory(parcelleId: String, placetteId: String?, essenceCode: String, diamCm: Double, category: String?): Boolean =

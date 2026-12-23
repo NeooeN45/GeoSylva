@@ -42,6 +42,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.material3.LocalTextStyle
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.unit.isSpecified
 import androidx.compose.ui.unit.dp
 import androidx.core.view.WindowCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -56,14 +60,16 @@ import com.forestry.counter.presentation.coachmark.shouldStartCoachMarkTour
 import com.forestry.counter.presentation.screens.settings.SettingsHomeScreen
 import com.forestry.counter.R
 import com.forestry.counter.domain.journey.ProfessionJourney
+import com.forestry.counter.presentation.screens.home.homeBackground
 import com.forestry.counter.presentation.screens.home.OperationsHomeScreen
 import com.forestry.counter.presentation.screens.home.JourneyChoiceScreen
 import com.forestry.counter.presentation.screens.home.JourneyUnavailableScreen
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewmodel.compose.viewModel
-import com.forestry.counter.presentation.screens.explorer.ExplorerCategory
 import com.forestry.counter.presentation.screens.explorer.ExplorerScreen
+import com.forestry.counter.presentation.screens.forestry.CarteMode
+import com.forestry.counter.presentation.screens.forestry.RotationFonds
 import com.forestry.counter.presentation.screens.home.HomeScreen
 import com.forestry.counter.presentation.screens.home.HomeViewModel
 import com.forestry.counter.presentation.theme.Motion
@@ -181,7 +187,7 @@ fun MainScaffold(
         Scaffold(
             bottomBar = {
                 AnimatedVisibility(
-                    visible = isTopLevel && !hideBottomBar,
+                    visible = isTopLevel && !(currentRoute == BottomNavDestination.CARTE.route && hideBottomBar),
                     enter = slideInVertically(animationSpec = tween(220)) { it } + fadeIn(tween(220)),
                     exit = slideOutVertically(animationSpec = tween(180)) { it } + fadeOut(tween(180)),
                 ) {
@@ -202,10 +208,18 @@ fun MainScaffold(
                                     )
                                 },
                                 label = {
+                                    val label = stringResource(destination.labelRes)
+                                    val style = LocalTextStyle.current
+                                    var scale by remember(label, style.fontSize, LocalDensity.current,
+                                        LocalConfiguration.current.orientation, destinations.size) { mutableStateOf(1f) }
                                     Text(
-                                        stringResource(destination.labelRes),
+                                        label,
+                                        fontSize = if (style.fontSize.isSpecified) style.fontSize * scale else style.fontSize,
                                         maxLines = 1,
                                         overflow = TextOverflow.Ellipsis,
+                                        onTextLayout = {
+                                            if (it.lineCount > 0 && it.isLineEllipsized(0) && scale > 0.65f) scale -= 0.05f
+                                        },
                                     )
                                 },
                             )
@@ -220,13 +234,14 @@ fun MainScaffold(
         if (!isTopLevel && !isPreEntry && currentRoute != Screen.PackManager.route &&
             currentRoute != Screen.ParcelSyncSelection.route &&
             currentRoute != Screen.CreateParcelle.route && currentRoute != Screen.CreateForest.route &&
-            currentRoute != Screen.CreatePlacette.route &&
+            currentRoute != Screen.CreatePlacette.route && currentRoute != Screen.EssenceDiam.route &&
             // These routes contain full-width save/validate actions. Their own
             // back navigation remains available; the floating menu must not
             // cover a field action or bypass an unsaved-draft confirmation.
             currentRoute !in setOf(
                 // La saisie avec photo et la fiche cartographique utilisent le bas de l’écran.
-                Screen.Deperis.route,
+                Screen.RipisylveDiagnostic.route, Screen.RipisylveDiagnosticStandalone.route,
+                Screen.Deperis.route, Screen.StationDiagnostic.route, Screen.ForestDetail.route, Screen.IbpEvaluation.route, Screen.IbpStandalone.route,
                 Screen.Worksites.route, Screen.WorksiteMap.route, Screen.WorksiteReceipts.route,
                 Screen.WorksiteExport.route, Screen.FieldJournal.route,
                 Screen.WoodDepots.route, Screen.WoodObjects.route,
@@ -326,15 +341,14 @@ internal fun CollapsedMiniNav(
  *
  * Accueil affiche [HomeScreen] (tableau de bord).
  * Explorer liste les catégories de données.
- * Carte affiche la carte globale (scope "all", toutes forêts confondues).
+ * Carte ouvre le choix du mode pour chaque nouvelle entrée dans l’onglet.
  * Missions reste inaccessible tant que son module et les preuves Entreprise ne sont pas raccordés.
  */
 @Composable
 fun TopLevelTabContent(
     route: String,
     app: ForestryCounterApplication,
-    carteMode: com.forestry.counter.presentation.screens.forestry.CarteMode?,
-    onCarteModeChange: (com.forestry.counter.presentation.screens.forestry.CarteMode?) -> Unit,
+    onCartePleinEcran: (Boolean) -> Unit,
     onNavigateToExplorer: () -> Unit,
     onNavigateToMap: () -> Unit,
     onNavigateToForet: (String) -> Unit,
@@ -345,7 +359,7 @@ fun TopLevelTabContent(
     onNavigateToSettings: () -> Unit,
     onNavigateToSettingsCategory: (String) -> Unit,
     onCreateForest: () -> Unit,
-    onCategoryClick: (ExplorerCategory) -> Unit,
+    onOpenExplorerRoute: (String) -> Unit,
     modifier: Modifier = Modifier,
     onNavigateToWorksites: (() -> Unit)? = null,
 ) {
@@ -374,7 +388,7 @@ fun TopLevelTabContent(
                         @Suppress("UNCHECKED_CAST")
                         override fun <T : ViewModel> create(modelClass: Class<T>): T {
                             require(modelClass.isAssignableFrom(HomeViewModel::class.java))
-                            return HomeViewModel(app.foretRepository, app.parcelleRepository) as T
+                            return HomeViewModel(app.foretRepository, app.parcelleRepository, app::homeBackground) as T
                         }
                     }
                 }
@@ -384,79 +398,46 @@ fun TopLevelTabContent(
             null -> JourneyChoiceScreen({ onNavigateToSettingsCategory("metier") }, modifier)
         }
         BottomNavDestination.EXPLORER.route -> ExplorerScreen(
+            app = app,
             onNavigateToForets = onNavigateToForets,
             onNavigateToProjects = onNavigateToProjects,
             onNavigateToWoodDepots = onNavigateToWoodDepots,
             onNavigateToWorksites = onNavigateToWorksites,
-            onCategoryClick = onCategoryClick,
+            onOpenRoute = onOpenExplorerRoute,
             professionCode = professionCode,
             onChooseProfession = { onNavigateToSettingsCategory("metier") },
             modifier = modifier,
         )
         BottomNavDestination.MISSIONS.route -> JourneyUnavailableScreen(onNavigateToExplorer, modifier)
         BottomNavDestination.CARTE.route -> {
-            // Taper l'onglet Carte n'affiche jamais directement une carte :
-            // on choisit d'abord un mode (Maps/Recherche/Libre), chacun une
-            // page distincte. `navigateToTab` ne restaure pas l'état d'un
-            // onglet quitté (pas de saveState/restoreState) : ce sélecteur
-            // réapparaît donc à chaque fois qu'on revient sur l'onglet,
-            // comme voulu — pas besoin de le forcer explicitement ici.
-            // `carteMode` est remonté jusqu'à `ForestryNavigation` (pour
-            // piloter le masquage plein écran de la bottom nav) ; on le
-            // réinitialise ici au démontage de la branche, quand on quitte
-            // l'onglet Carte, pour conserver ce même comportement.
-            androidx.compose.runtime.DisposableEffect(Unit) {
-                onDispose { onCarteModeChange(null) }
+            // Le ViewModel appartient à cette entrée de navigation. Recréer l’activité
+            // ne doit pas produire le même effet qu’un retour au sélecteur.
+            val carte = viewModel<RotationFonds>()
+            val ouverte = carte.mode != null
+            DisposableEffect(ouverte) {
+                onCartePleinEcran(ouverte)
+                onDispose { onCartePleinEcran(false) }
             }
-            when (carteMode) {
+            when (carte.mode) {
                 null -> com.forestry.counter.presentation.screens.forestry.CarteModeSelectorScreen(
-                    onSelectMode = onCarteModeChange,
+                    onSelectMode = carte::changerMode,
                     modifier = modifier,
                 )
-                com.forestry.counter.presentation.screens.forestry.CarteMode.RECHERCHE -> {
-                    // The shared Mapbox host retains the selected business scope.
-                    var rechercheScope by androidx.compose.runtime.remember {
-                        androidx.compose.runtime.mutableStateOf<String?>(null)
-                    }
-                    when (rechercheScope) {
-                        null -> com.forestry.counter.presentation.screens.forestry.RechercheScopeSelectorScreen(
-                            groupRepository = app.groupRepository,
-                            foretRepository = app.foretRepository,
-                            parcelleRepository = app.parcelleRepository,
-                            placetteRepository = app.placetteRepository,
-                            businessReadAccess = app.businessReadAccess,
-                            scopeAuthority = app.cartographicScopeAuthority,
-                            onSelectScope = { rechercheScope = it },
-                            onBack = { onCarteModeChange(null) },
-                            modifier = modifier,
-                        )
-                        else -> com.forestry.counter.presentation.screens.forestry.MapRechercheScreen(
-                            parcelleId = rechercheScope!!,
-                            tigeRepository = app.tigeRepository,
-                            essenceRepository = app.essenceRepository,
-                            parcelleRepository = app.parcelleRepository,
-                            preferencesManager = app.userPreferences,
-                            measurementRepository = app.cartographicMeasurementRepository,
-                            layerRepository = app.cartographicLayerRepository,
-                            traceController = app.mapTraceController,
-                            offlineController = app.offlineMapPackController,
-                            offlineTileManager = app.offlineTileManager,
-                            onNavigateBack = { rechercheScope = null },
-                            modifier = modifier,
-                        )
+                CarteMode.RECHERCHE -> {
+                    com.forestry.counter.presentation.screens.forestry.RechercheScopeSelectorScreen(app) {
+                        carte.changerMode(null)
                     }
                 }
-                com.forestry.counter.presentation.screens.forestry.CarteMode.MAPS -> {
-                    com.forestry.counter.presentation.screens.forestry.CarteModeStubScreen(
-                        title = stringResource(com.forestry.counter.R.string.carte_mode_maps_title),
-                        description = stringResource(com.forestry.counter.R.string.carte_mode_maps_stub_desc),
-                        icon = Icons.Default.Map,
-                        onBack = { onCarteModeChange(null) },
-                        modifier = modifier,
+                CarteMode.MAPS -> {
+                    // La carte passe sous les barres système. Ses commandes gèrent leurs propres marges.
+                    com.forestry.counter.presentation.screens.forestry.cartes.CartesScreen(
+                        app = app,
+                        onBack = { carte.changerMode(null) },
+                        modifier = Modifier,
                     )
                 }
-                com.forestry.counter.presentation.screens.forestry.CarteMode.LIBRE -> {
-                    // Carte libre uses the same Mapbox host and shared stores.
+                CarteMode.LIBRE -> {
+                    // Carte libre conserve le même rendu Mapbox et les mêmes données.
                     com.forestry.counter.presentation.screens.forestry.MapRechercheScreen(
                         parcelleId = "none",
                         tigeRepository = app.tigeRepository,
@@ -466,8 +447,9 @@ fun TopLevelTabContent(
                         traceController = app.mapTraceController,
                         offlineController = app.offlineMapPackController,
                         offlineTileManager = app.offlineTileManager,
-                        onNavigateBack = { onCarteModeChange(null) },
-                        modifier = modifier,
+                        onNavigateBack = { carte.changerMode(null) },
+                        // Le bandeau, les commandes et les crédits gèrent déjà les marges système.
+                        modifier = Modifier,
                     )
                 }
             }

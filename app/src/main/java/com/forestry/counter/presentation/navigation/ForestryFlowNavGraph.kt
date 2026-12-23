@@ -35,6 +35,10 @@ fun NavGraphBuilder.forestryFlowNavGraph(
             com.forestry.counter.presentation.screens.field.WorksitesScreen(app.fieldRepository,
                 onJournal = { navController.navigate(Screen.FieldJournal.createRoute(it)) },
                 onReceipts = { navController.navigate(Screen.WorksiteReceipts.createRoute(it)) },
+                onNewReceipt = { id ->
+                    navController.navigate(Screen.WorksiteReceipts.createRoute(id))
+                    navController.currentBackStackEntry?.savedStateHandle?.set("newReceiptFor", id)
+                },
                 onExport = { navController.navigate(Screen.WorksiteExport.createRoute(it)) },
                 onManageWood = { navController.navigate(Screen.WoodDepots.route) },
                 onMap = { navController.navigate(Screen.WorksiteMap.createRoute(it)) },
@@ -57,6 +61,7 @@ fun NavGraphBuilder.forestryFlowNavGraph(
         val site = entry.arguments?.getString("siteId")?.let { raw -> runCatching { java.util.UUID.fromString(raw).toString().takeIf { it == raw } }.getOrNull() }
         if (site != null && JourneyNavigation.access(profession.value).allows(com.forestry.counter.domain.journey.JourneyFeature.WORKSITES)) {
             com.forestry.counter.presentation.screens.field.ReceiptsScreen(app.fieldRepository, site,
+                consumeNewReceipt = { entry.savedStateHandle.remove<String>("newReceiptFor") == site },
                 onJournal = { navController.navigate(Screen.FieldJournal.createRoute(it)) },
                 onOpenWood = { navController.navigate(Screen.WoodDepots.route) },
                 onBack = { navController.popBackStack() })
@@ -83,6 +88,11 @@ fun NavGraphBuilder.forestryFlowNavGraph(
         if (target != null && JourneyNavigation.access(profession.value).allows(feature)) {
             com.forestry.counter.presentation.screens.field.FieldJournalScreen(app.fieldRepository, target,
                 onOpenWood = { depot, wood -> navController.navigate(Screen.WoodObjects.createRoute(depot,wood)) },
+                onPlace = { destination ->
+                    navController.navigate(Screen.FieldJournal.createRoute(destination)) {
+                        popUpTo(entry.destination.id) { inclusive = true }
+                    }
+                },
                 onBack = { navController.popBackStack() })
         } else com.forestry.counter.presentation.screens.home.JourneyUnavailableScreen({ navController.popBackStack() })
     }
@@ -139,6 +149,8 @@ fun NavGraphBuilder.forestryFlowNavGraph(
         ForestListScreen(
             foretRepository = app.foretRepository,
             businessReadAccess = app.businessReadAccess,
+            backgroundEnabled = app.userPreferences.backgroundImageEnabled
+                .collectAsStateWithLifecycle(initialValue = false).value,
             onNavigateBack = { navController.popBackStack() },
             onNavigateToForest = { id -> navController.navigate(Screen.ForestManagement.createRoute(id)) },
             onCreateForest = { navController.navigate(Screen.CreateForest.route) },
@@ -232,6 +244,7 @@ fun NavGraphBuilder.forestryFlowNavGraph(
     ) { backStackEntry ->
         val parcelleId = backStackEntry.arguments?.getString("parcelleId") ?: return@composable
         PlacettesScreen(
+            forestRepository = app.foretRepository,
             onOpenFieldJournal = { navController.navigate(Screen.FieldJournal.createRoute(com.forestry.counter.domain.field.FieldTarget(com.forestry.counter.domain.field.FieldTargetKind.PARCEL,parcelleId))) },
             parcelleId = parcelleId,
             placetteRepository = app.placetteRepository,
@@ -350,8 +363,14 @@ fun NavGraphBuilder.forestryFlowNavGraph(
         val parcelleId = backStackEntry.arguments?.getString("parcelleId") ?: return@composable
         val placetteId = backStackEntry.arguments?.getString("placetteId") ?: return@composable
         val essenceCode = backStackEntry.arguments?.getString("essenceCode") ?: return@composable
+        val parcel = androidx.compose.runtime.remember(parcelleId) { app.parcelleRepository.getParcelleById(parcelleId) }
+            .collectAsStateWithLifecycle(initialValue = null).value
+        val plot = androidx.compose.runtime.remember(placetteId) { app.placetteRepository.getPlacetteById(placetteId) }
+            .collectAsStateWithLifecycle(initialValue = null).value
         EssenceDiamScreen(
             parcelleId = parcelleId,
+            parcelName = parcel?.name,
+            plotName = plot?.takeIf { it.parcelleId == parcelleId }?.name,
             placetteId = placetteId,
             essenceCode = essenceCode,
             tigeRepository = app.tigeRepository,
@@ -394,6 +413,7 @@ fun NavGraphBuilder.forestryFlowNavGraph(
         MartelageScreen(
             scope = scope,
             forestRepository = app.foretRepository,
+            fieldRepository = app.fieldRepository,
             forestId = forestId,
             parcelleId = parcelleId,
             placetteId = placetteId,

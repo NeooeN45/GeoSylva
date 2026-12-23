@@ -4,7 +4,20 @@ import com.forestry.counter.domain.field.*
 import kotlinx.coroutines.flow.Flow
 
 interface FieldAccess
+data class JournalPlace(val target: FieldTarget, val label: String, val parent: String, val count: Int)
+/** Géométries WGS84 du seul dossier ouvert. Le centre sert uniquement au cadrage. */
+data class ObservationArea(
+    val primary: String? = null, val centerWkt: String? = null,
+    val parcels: List<List<String>> = emptyList(),
+)
 interface FieldRepository {
+    suspend fun observationArea(origin: FieldTarget, access: FieldAccess): ObservationArea = ObservationArea()
+    suspend fun journalPlaces(origin: FieldTarget, access: FieldAccess): List<JournalPlace> = emptyList()
+    suspend fun dispatch(site: SavedWorksite, access: FieldAccess): DispatchSheet? = null
+    suspend fun prepareDispatch(site: SavedWorksite, plan: TimberDispatch, expected: Long?, access: FieldAccess): DispatchSheet =
+        throw FieldException(FieldError.UNAVAILABLE)
+    suspend fun classifyDispatch(site: SavedWorksite, expected: Long, assignments: List<LineAssignment>, access: FieldAccess): DispatchSheet =
+        throw FieldException(FieldError.UNAVAILABLE)
     suspend fun receipts(site: String, access: FieldAccess): List<SavedReceipt> = throw FieldException(FieldError.UNAVAILABLE)
     suspend fun receipt(id: String, access: FieldAccess): SavedReceipt = throw FieldException(FieldError.UNAVAILABLE)
     suspend fun receiptHistory(id: String, access: FieldAccess): List<SavedReceipt> = throw FieldException(FieldError.UNAVAILABLE)
@@ -15,6 +28,7 @@ interface FieldRepository {
     suspend fun exportSnapshot(site: String, access: FieldAccess): WorksiteExportSnapshot = throw FieldException(FieldError.UNAVAILABLE)
     suspend fun captureAccess(): FieldAccess
     fun isCurrent(access: FieldAccess): Boolean
+    fun journalAccount(access: FieldAccess): String? = null
     fun accessChanges(): Flow<Unit>
     suspend fun sites(access: FieldAccess): List<SavedWorksite>
     suspend fun saveSite(id: String, form: WorksiteForm, revision: Int, archived: Boolean, access: FieldAccess): SavedWorksite

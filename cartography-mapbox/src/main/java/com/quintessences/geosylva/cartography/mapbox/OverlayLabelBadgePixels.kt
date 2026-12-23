@@ -9,6 +9,11 @@ internal fun overlayLabelBadgePixels(textWidth: Float, textHeight: Float, densit
     badge: MapOverlayLabelBadge): OverlayLabelBadgePixels {
     require(textWidth.isFinite() && textWidth >= 0 && textHeight.isFinite() && textHeight >= 0)
     require(density.isFinite() && density > 0)
+    // Les repères de la grille partagent le même gabarit pour un ou deux chiffres.
+    if (badge == MapOverlayLabelBadge.GRID_CIRCLE || badge == MapOverlayLabelBadge.GRID_EDGE) {
+        val side = ceil(maxOf(textWidth + 9f * density, textHeight + 7f * density, 23f * density)).toInt()
+        return OverlayLabelBadgePixels(side, side, 2f * density)
+    }
     val width = textWidth + 14f*density
     val height = textHeight + if (badge != MapOverlayLabelBadge.PILL) 10f*density else 6f*density
     if (badge != MapOverlayLabelBadge.PILL) {

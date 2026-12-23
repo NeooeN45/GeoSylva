@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="explorer_forest_hint">Forest records</string>
+    <string name="explorer_parcels_hint">Management units</string>
+    <string name="explorer_plots_hint">Survey points</string>
+    <string name="explorer_diagnostics_hint">IBP, site and riparian forest</string>
+    <string name="explorer_tools_title">Forestry tools</string>
+    <string name="explorer_trees">Tree surveys</string>
+    <string name="explorer_trees_hint">Species and diameters</string>
+    <string name="explorer_summary">Marking summary</string>
+    <string name="explorer_summary_hint">Volumes and basal area</string>
+    <string name="explorer_calculator_hint">Custom formulas</string>
+    <string name="explorer_quick">Quick calculation</string>
+    <string name="explorer_group">Calculate with a group</string>
+    <string name="explorer_group_hint">Group counters and formulas</string>
+    <string name="explorer_choose_plot">Choose a plot</string>
+    <string name="explorer_choose_survey">Choose a survey</string>
+    <string name="explorer_no_marking">No marking survey identified on this parcel.</string>
+    <string name="explorer_parcel_summary">View parcel summary</string>
+    <string name="explorer_open_plots">Open plots</string>
+    <string name="explorer_open_parcels">Open parcels</string>
+    <string name="explorer_not_available">This selection is no longer available.</string>
+    <string name="explorer_read_failed">Unable to load the list.</string>
+    <string name="explorer_formula_failed">Could not save this formula. Try again.</string>
+</resources>

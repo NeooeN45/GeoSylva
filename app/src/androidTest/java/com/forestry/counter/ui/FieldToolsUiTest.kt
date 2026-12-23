@@ -167,11 +167,7 @@ class FieldToolsUiTest {
         // a disposed LazyColumn editor must fail this regression after the first key.
         val input=compose.onNodeWithTag(tag)
         input.performClick().assertIsFocused()
-        text.forEach { letter ->
-            InstrumentationRegistry.getInstrumentation().sendStringSync(letter.toString())
-            compose.waitForIdle()
-            input.assertIsFocused()
-        }
+        compose.saisirSansReprendreLeFocus(compose.activity, input, text)
         input.assertTextContains(text)
     }
     private fun screenshot(name:String) {

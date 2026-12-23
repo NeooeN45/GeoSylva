@@ -26,7 +26,6 @@ import androidx.compose.material.icons.filled.ExpandLess
 import androidx.compose.material.icons.filled.ExpandMore
 import androidx.compose.material.icons.filled.Forest
 import androidx.compose.material3.Card
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
@@ -73,6 +72,9 @@ import com.forestry.counter.domain.calculation.RecordedDendrometryStatus
 import com.forestry.counter.domain.calculation.SynthesisReport
 import com.forestry.counter.presentation.components.SurveyTone
 import com.forestry.counter.presentation.components.colors
+import com.quintessences.geosylva.cartography.ui.dialog.GeoContextDialog
+import com.quintessences.geosylva.cartography.ui.dialog.GeoDialogConfirmButton
+import com.quintessences.geosylva.cartography.ui.dialog.GeoDialogKind
 import java.text.NumberFormat
 import java.util.Locale
 
@@ -331,7 +333,9 @@ fun HeightProtocolHelpDialog(
     onDismiss: () -> Unit,
 ) {
     val contentDensity = LocalDensity.current
-    AlertDialog(
+    GeoContextDialog(
+        kind = GeoDialogKind.INFO,
+        bodyOwnsScroll = true,
         onDismissRequest = onDismiss,
         title = {
             CompositionLocalProvider(LocalDensity provides contentDensity) {
@@ -352,7 +356,7 @@ fun HeightProtocolHelpDialog(
         },
         confirmButton = {
             CompositionLocalProvider(LocalDensity provides contentDensity) {
-                TextButton(onClick = onDismiss, modifier = Modifier.heightIn(min = 48.dp)) {
+                GeoDialogConfirmButton(onClick = onDismiss, modifier = Modifier.heightIn(min = 48.dp)) {
                     Text(stringResource(R.string.analysis_protocol_help_close), modifier = Modifier.fillMaxWidth(),
                         textAlign = TextAlign.Center)
                 }

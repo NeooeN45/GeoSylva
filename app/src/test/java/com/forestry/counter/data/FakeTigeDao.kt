@@ -39,6 +39,10 @@ class FakeTigeDao : TigeDao {
     override suspend fun getAllTigesNow(): List<TigeEntity> = data.filter { it.deletedAt == null }
     override fun getTigesByParcelle(parcelleId: String): Flow<List<TigeEntity>> =
         flowOf(data.filter { it.parcelleOwnerId == parcelleId && it.deletedAt == null })
+    override fun observeSessionStemCounts(parcelleId: String) = flowOf(
+        data.filter { it.parcelleOwnerId == parcelleId && it.deletedAt == null }.mapNotNull { it.sessionId }
+            .groupingBy { it }.eachCount().map { com.forestry.counter.data.local.dao.SessionStemCount(it.key, it.value) }
+    )
     override fun getTigesByPlacette(placetteId: String): Flow<List<TigeEntity>> =
         flowOf(data.filter { it.placetteOwnerId == placetteId && it.deletedAt == null })
     override fun getTigeByIdFlow(id: String): Flow<TigeEntity?> =

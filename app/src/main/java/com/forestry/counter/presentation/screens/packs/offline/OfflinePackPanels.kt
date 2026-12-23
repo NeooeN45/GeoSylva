@@ -17,6 +17,10 @@ import com.forestry.counter.data.local.entity.OfflineMapPackEntity
 import com.forestry.counter.data.packs.offline.*
 import com.forestry.counter.domain.usecase.maps.MapDataScope
 import com.quintessences.geosylva.cartography.mapbox.offline.*
+import com.quintessences.geosylva.cartography.ui.dialog.GeoContextDialog
+import com.quintessences.geosylva.cartography.ui.dialog.GeoDialogConfirmButton
+import com.quintessences.geosylva.cartography.ui.dialog.GeoDialogDismissButton
+import com.quintessences.geosylva.cartography.ui.dialog.GeoDialogKind
 import com.quintessences.geosylva.cartography.ui.offline.OfflinePackPreparation
 import java.text.DateFormat
 import java.util.Date
@@ -47,7 +51,9 @@ fun OfflinePackDialogs(controller: OfflineMapPackController) {
     val context = LocalContext.current
     state.plan?.let { plan -> OfflinePackEstimateSheet(plan, state.wifiOnly, state.planning,
         onWifiOnly = controller::wifiOnly, onConfirm = controller::confirm, onModify = controller::dismissPlan) }
-    state.versionChoice?.let { choice -> AlertDialog(onDismissRequest = controller::dismissVersionChoice,
+    state.versionChoice?.let { choice -> GeoContextDialog(
+        kind = GeoDialogKind.INFO,
+        onDismissRequest = controller::dismissVersionChoice,
         title = { Text(stringResource(R.string.offline_version_change_title)) },
         text = { Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
             val target = state.packs.firstOrNull { it.id == choice.targetId }
@@ -55,8 +61,8 @@ fun OfflinePackDialogs(controller: OfflineMapPackController) {
             Text(stringResource(R.string.offline_version_change_effects))
             Text(stringResource(R.string.offline_source_version_unknown), style = MaterialTheme.typography.bodySmall)
         } },
-        confirmButton = { Button(controller::confirmVersionChoice, enabled = !state.planning) { Text(stringResource(R.string.offline_use_definition)) } },
-        dismissButton = { TextButton(controller::dismissVersionChoice) { Text(stringResource(R.string.offline_cancel)) } }) }
+        confirmButton = { GeoDialogConfirmButton(controller::confirmVersionChoice, enabled = !state.planning) { Text(stringResource(R.string.offline_use_definition)) } },
+        dismissButton = { GeoDialogDismissButton(controller::dismissVersionChoice) { Text(stringResource(R.string.offline_cancel)) } }) }
     state.removal.takeIf { it.isNotEmpty() }?.let { removals -> OfflinePackRemovalSheet(removals, state.packs,
         onConfirm = controller::removeConfirmed, onDismiss = controller::dismissRemoval) }
 

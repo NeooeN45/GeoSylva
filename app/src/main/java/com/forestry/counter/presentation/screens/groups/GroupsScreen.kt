@@ -46,6 +46,9 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.runtime.rememberCoroutineScope
+import com.quintessences.geosylva.cartography.ui.dialog.GeoContextDialog
+import com.quintessences.geosylva.cartography.ui.dialog.GeoDialogConfirmButton
+import com.quintessences.geosylva.cartography.ui.dialog.GeoDialogKind
 import kotlinx.coroutines.launch
 import kotlin.math.roundToInt
 import android.os.Build
@@ -301,7 +304,8 @@ fun GroupsScreen(
 
             if (showMartelageScopeDialog && onNavigateToMartelage != null) {
                 val groups = (uiState as? GroupsUiState.Success)?.groups.orEmpty()
-                AlertDialog(
+                GeoContextDialog(
+                    kind = GeoDialogKind.INFO,
                     onDismissRequest = { showMartelageScopeDialog = false },
                     icon = { Icon(Icons.Default.Description, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(32.dp)) },
                     title = { Text(stringResource(R.string.martelage_choose_project_title), style = MaterialTheme.typography.titleMedium) },
@@ -352,7 +356,7 @@ fun GroupsScreen(
                         }
                     },
                     confirmButton = {
-                        TextButton(onClick = { showMartelageScopeDialog = false }) {
+                        GeoDialogConfirmButton(onClick = { showMartelageScopeDialog = false }) {
                             Text(stringResource(R.string.cancel))
                         }
                     }
@@ -361,7 +365,8 @@ fun GroupsScreen(
 
             if (showMapScopeDialog && onNavigateToMap != null) {
                 val groups = (uiState as? GroupsUiState.Success)?.groups.orEmpty()
-                AlertDialog(
+                GeoContextDialog(
+                    kind = GeoDialogKind.INFO,
                     onDismissRequest = { showMapScopeDialog = false },
                     icon = { Icon(Icons.Default.Map, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(32.dp)) },
                     title = { Text(stringResource(R.string.map_choose_scope_title), style = MaterialTheme.typography.titleMedium) },
@@ -437,7 +442,7 @@ fun GroupsScreen(
                         }
                     },
                     confirmButton = {
-                        TextButton(onClick = { showMapScopeDialog = false }) {
+                        GeoDialogConfirmButton(onClick = { showMapScopeDialog = false }) {
                             Text(stringResource(R.string.cancel))
                         }
                     }

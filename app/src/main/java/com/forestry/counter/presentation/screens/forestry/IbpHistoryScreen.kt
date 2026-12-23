@@ -33,6 +33,11 @@ import com.forestry.counter.domain.model.IbpLevel
 import com.forestry.counter.domain.repository.IbpRepository
 import com.forestry.counter.domain.repository.PlacetteRepository
 import com.forestry.counter.domain.usecase.export.IbpCsvExporter
+import com.quintessences.geosylva.cartography.ui.dialog.GeoContextDialog
+import com.quintessences.geosylva.cartography.ui.dialog.GeoDialogConfirmButton
+import com.quintessences.geosylva.cartography.ui.dialog.GeoDialogDismissButton
+import com.quintessences.geosylva.cartography.ui.dialog.GeoDialogKind
+import com.quintessences.geosylva.cartography.ui.dialog.GeoDialogNotice
 import kotlinx.coroutines.launch
 import java.text.SimpleDateFormat
 import java.util.*
@@ -56,7 +61,7 @@ fun IbpHistoryScreen(
         else ibpRepository.getByParcelle(parcelleId)
     }
     val evaluations by evaluationsFlow.collectAsStateWithLifecycle(initialValue = emptyList())
-    val sorted = remember(evaluations) { evaluations.sortedByDescending { it.observationDate } }
+    val sorted = remember(evaluations) { evaluations.sortedWith(compareByDescending<IbpEvaluation> { it.observationDate }.thenByDescending { it.updatedAt }) }
 
     val placettesFlow = remember(placetteRepository, parcelleId) {
         placetteRepository?.getPlacettesByParcelle(parcelleId) ?: kotlinx.coroutines.flow.flowOf(emptyList())
@@ -147,29 +152,33 @@ fun IbpHistoryScreen(
     }
 
     showDeleteDialog?.let { eval ->
-        AlertDialog(
+        GeoContextDialog(
+            kind = GeoDialogKind.SENSITIVE,
             onDismissRequest = { showDeleteDialog = null },
-            icon = { Icon(Icons.Default.Delete, contentDescription = null, tint = MaterialTheme.colorScheme.error) },
+            icon = { Icon(Icons.Default.Delete, contentDescription = null) },
             title = { Text(stringResource(R.string.ibp_delete)) },
-            text = { Text(stringResource(R.string.ibp_delete_confirm)) },
+            text = { GeoDialogNotice(sensitive = true) { Text(stringResource(R.string.ibp_delete_confirm)) } },
             confirmButton = {
-                TextButton(
+                GeoDialogConfirmButton(
                     onClick = {
-                        val toDelete = eval.id
+                        val toDelete = eval
                         showDeleteDialog = null
-                        scope.launch { ibpRepository.delete(toDelete) }
-                    },
-                    colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error)
+                        scope.launch {
+                            try { ibpRepository.deleteChecked(toDelete) { true } }
+                            catch (e: kotlinx.coroutines.CancellationException) { throw e }
+                            catch (_: Exception) { snackbar.showSnackbar("La suppression du relevé a échoué.") }
+                        }
+                    }
                 ) { Text(stringResource(R.string.delete)) }
             },
-            dismissButton = { TextButton(onClick = { showDeleteDialog = null }) { Text(stringResource(R.string.cancel)) } }
+            dismissButton = { GeoDialogDismissButton(onClick = { showDeleteDialog = null }) { Text(stringResource(R.string.cancel)) } }
         )
     }
 }
 
 @Composable
 private fun IbpEvolutionCard(evaluations: List<IbpEvaluation>) {
-    val complete = evaluations.filter { it.isComplete }
+    val complete = evaluations.filter { it.isComplete && it.answers.isCurrentMethod }
     if (complete.size < 2) return
     val latest = complete.first()
     val previous = complete.drop(1).first()
@@ -244,12 +253,12 @@ private fun IbpHistoryItem(
                 Spacer(Modifier.width(8.dp))
                 if (eval.isComplete) {
                     Column(horizontalAlignment = Alignment.End) {
-                        Text("${eval.scoreTotal}/20", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.ExtraBold, color = levelColor)
-                        IbpLevelBadge(level = level, color = levelColor)
+                        Text("${eval.scoreTotal}/50", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.ExtraBold, color = levelColor)
+                        Text("${eval.scoreA}/35 · ${eval.scoreB}/15",style = MaterialTheme.typography.labelSmall)
                     }
                 } else {
                     val pct = (eval.answers.answeredCount * 10)
-                    Text("$pct%", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text(if (eval.answers.zone?.pretPourGroupe == true) "À regrouper" else if (pct == 100) "À vérifier" else "$pct%", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
                 IconButton(onClick = { expanded = !expanded }, modifier = Modifier.size(48.dp)) {
                     Icon(if (expanded) Icons.Default.ExpandLess else Icons.Default.ExpandMore, contentDescription = if (expanded) stringResource(R.string.cd_collapse) else stringResource(R.string.cd_expand))

@@ -65,6 +65,29 @@ class ParcelGeometry private constructor(private val polygons: List<List<List<Pa
     /** Outer boundaries are included; holes and their boundaries are always excluded. */
     fun contains(point: ParcelCoordinate): Boolean = polygons.any { polygonContains(it, point) }
 
+    internal data class OutlinePoint(val x: Double, val y: Double)
+
+    /**
+     * Vignette uniquement. Projection locale au centre de l'emprise, nord en haut.
+     * Tous les anneaux partagent la même échelle, y compris les trous et les îlots.
+     * Le rendu utilise la règle pair-impair, sans supposer de sens de parcours.
+     */
+    internal fun normalizedOutline(): List<List<OutlinePoint>> {
+        val center = bounds.center
+        val xScale = kotlin.math.cos(Math.toRadians(center.latitude))
+        val span = max((bounds.east - bounds.west) * xScale, bounds.north - bounds.south)
+        return polygons.flatMap { polygon ->
+            polygon.map { ring ->
+                ring.map { p ->
+                    OutlinePoint(
+                        (0.5 + (p.longitude - center.longitude) * xScale / span).coerceIn(0.0, 1.0),
+                        (0.5 - (p.latitude - center.latitude) / span).coerceIn(0.0, 1.0),
+                    )
+                }
+            }
+        }
+    }
+
     fun toGeoJson(): String {
         fun ring(ring: List<ParcelCoordinate>) = JsonArray(ring.map {
             JsonArray(listOf(JsonPrimitive(it.longitude), JsonPrimitive(it.latitude)))

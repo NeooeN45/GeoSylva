@@ -8,6 +8,16 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class PointLabelPlacementTest {
+    @Test fun gabarit_commun_des_numeros_de_grille() {
+        val inset = overlayLabelBadgePixels(17f, 18f, 1f, MapOverlayLabelBadge.GRID_CIRCLE)
+        val border = overlayLabelBadgePixels(17f, 18f, 1f, MapOverlayLabelBadge.GRID_EDGE)
+        assertEquals(inset, border)
+        assertEquals(26, inset.width)
+        assertEquals(inset.width, inset.height)
+        assertEquals(2f, inset.outlineWidth, 0f)
+        assertEquals(PointLabelPlacement("center",0.0), pointLabelPlacement(
+            MapOverlayStyle(labelBadge=MapOverlayLabelBadge.GRID_EDGE), false, false))
+    }
     @Test fun `point pills sit above the real circle stroke and selected radius without moving coordinates`() {
         val style=MapOverlayStyle(pointRadius=6.0)
         assertEquals(PointLabelPlacement("bottom",-11.0),pointLabelPlacement(style,false,false))

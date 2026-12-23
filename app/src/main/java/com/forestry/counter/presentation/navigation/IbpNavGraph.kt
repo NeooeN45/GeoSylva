@@ -56,13 +56,14 @@ fun NavGraphBuilder.ibpNavGraph(
         popEnterTransition = transitions.popEnter,
         popExitTransition = transitions.popExit,
     ) {
-        IbpEvaluationScreen(
-            parcelleId = "GLOBAL",
-            placetteId = "GLOBAL",
+        IbpProjectsScreen(
             ibpRepository = app.ibpRepository,
-            evaluationId = null,
+            parcelleRepository = app.parcelleRepository,
+            placetteRepository = app.placetteRepository,
             onNavigateBack = { navController.popBackStack() },
-            onNavigateToReference = { navController.navigate(Screen.IbpReference.route) }
+            onOpenEvaluation = { pid, plot, id -> navController.navigate(Screen.IbpEvaluation.createRoute(pid,plot,id)) },
+            onNavigateToDiagnostic = { navController.navigate(Screen.IbpDiagnostic.createRoute(it)) },
+            onNavigateToCompare = { navController.navigate(Screen.IbpCompare.createRoute(it)) }
         )
     }
 
@@ -107,14 +108,10 @@ fun NavGraphBuilder.ibpNavGraph(
         val placetteId = backStackEntry.arguments?.getString("placetteId") ?: return@composable
         val evalId = backStackEntry.arguments?.getString("evalId")
         IbpEvaluationScreen(
-            parcelleId = parcelleId,
-            placetteId = placetteId,
-            ibpRepository = app.ibpRepository,
-            placetteRepository = app.placetteRepository,
-            userPreferences = app.userPreferences,
-            evaluationId = evalId,
+            app = app, parcelleId = parcelleId, placetteId = placetteId, evaluationId = evalId,
             onNavigateBack = { navController.popBackStack() },
-            onNavigateToReference = { navController.navigate(Screen.IbpReference.route) }
+            historique = { navController.navigate(Screen.IbpHistory.createRoute(parcelleId,placetteId)) },
+            nouveau = { navController.navigate(Screen.IbpEvaluation.createRoute(parcelleId,placetteId)) }
         )
     }
 

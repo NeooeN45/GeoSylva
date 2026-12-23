@@ -13,13 +13,11 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
@@ -34,6 +32,9 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.quintessences.geosylva.cartography.mapbox.*
 import com.quintessences.geosylva.cartography.ui.*
+import com.quintessences.geosylva.cartography.ui.dialog.GeoContextDialog
+import com.quintessences.geosylva.cartography.ui.dialog.GeoDialogConfirmButton
+import com.quintessences.geosylva.cartography.ui.dialog.GeoDialogKind
 import java.util.UUID
 import kotlin.math.abs
 
@@ -142,10 +143,11 @@ private fun PreviewWorkspace(onClose: () -> Unit) {
             }
         }
     }
-    message?.let { resource -> AlertDialog(
+    message?.let { resource -> GeoContextDialog(
+        kind = GeoDialogKind.INFO,
         onDismissRequest = { message = null },
         title = { Text(stringResource(R.string.preview_information)) },
         text = { Text(stringResource(resource)) },
-        confirmButton = { TextButton(onClick = { message = null }) { Text(stringResource(R.string.preview_close)) } },
+        confirmButton = { GeoDialogConfirmButton(onClick = { message = null }) { Text(stringResource(R.string.preview_close)) } },
     ) }
 }

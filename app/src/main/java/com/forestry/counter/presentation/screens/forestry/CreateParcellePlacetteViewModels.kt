@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.forestry.counter.domain.model.Parcelle
 import com.forestry.counter.domain.model.Placette
+import com.forestry.counter.domain.model.PlotNumberConflict
 import com.forestry.counter.domain.location.ParcelCoordinate
 import com.forestry.counter.domain.location.ParcelGeometry
 import com.forestry.counter.domain.repository.ParcelleRepository
@@ -124,6 +125,7 @@ class CreatePlacetteViewModel(
     private val parcelleId: String,
     private val parcelleRepository: ParcelleRepository,
     private val geometryDispatcher: CoroutineDispatcher = Dispatchers.Default,
+    private val forestRepository: com.forestry.counter.domain.repository.ForetRepository? = null,
 ) : ViewModel() {
     private val _formState = MutableStateFlow(CreatePlacetteFormState())
     val formState: StateFlow<CreatePlacetteFormState> = _formState.asStateFlow()
@@ -136,15 +138,22 @@ class CreatePlacetteViewModel(
         viewModelScope.launch {
             try {
                 parcelleRepository.getParcelleById(parcelleId).collect { parent ->
+                    val next = if (parent != null && parent.deletedAt == null) {
+                        placetteRepository.nextPlotNumber(parcelleId)
+                    } else 1L
                     val geometry = parent?.takeIf { it.deletedAt == null && it.srid == 4326 }
                         ?.let { runCatching { ParcelGeometry.fromWkt(it.geometrieIgnWkt ?: it.shape.orEmpty()) }.getOrNull() }
                     val form = _formState.value
                     val boundaryChanged = form.geometry?.toGeoJson() != geometry?.toGeoJson()
                     if (boundaryChanged) generation++
                     _formState.value = form.copy(
-                        isLoading = false, parent = parent?.takeIf { it.deletedAt == null }, geometry = geometry,
+                        firstNumber = next, isLoading = false, parent = parent?.takeIf { it.deletedAt == null }, geometry = geometry,
                         points = if (boundaryChanged && (form.scope == PlotScope.AUTOMATIC_GRID || geometry == null)) emptyList() else form.points,
                         gridCells = if (boundaryChanged) emptyList() else form.gridCells,
+                        gridSites = if (boundaryChanged) emptyList() else form.gridSites,
+                        excludedBoundaryCount = if (boundaryChanged) 0 else form.excludedBoundaryCount,
+                        excludeBoundary = form.excludeBoundary && !boundaryChanged,
+                        error = if (boundaryChanged) null else form.error,
                         pointIds = if (boundaryChanged && (form.scope == PlotScope.AUTOMATIC_GRID || geometry == null)) emptyList() else form.pointIds,
                         selectedPointId = form.selectedPointId.takeUnless { boundaryChanged && (form.scope == PlotScope.AUTOMATIC_GRID || geometry == null) },
                         boundaryReviewConfirmed = form.boundaryReviewConfirmed && !boundaryChanged,
@@ -160,6 +169,9 @@ class CreatePlacetteViewModel(
         }
     }
 
+    internal suspend fun gridForestName(id: String): String? =
+        forestRepository?.getById(id)?.takeIf { it.deletedAt == null }?.nom
+
     fun updateName(name: String) = edit { it.copy(name = name, error = null) }
 
     fun updateScope(scope: PlotScope) {
@@ -168,8 +180,10 @@ class CreatePlacetteViewModel(
             generation++
             form.copy(scope = scope, points = emptyList(), pointIds = emptyList(), selectedPointId = null,
                 boundaryReviewConfirmed = false, gridCells = emptyList(), gridPreviewReady = false,
-                isGenerating = false, error = null,
-                sizeMeasure = if (scope == PlotScope.AUTOMATIC_GRID) FootprintSizeMeasure.AREA else form.sizeMeasure)
+                isGenerating = false, error = null, gridSites = emptyList(),
+                excludeBoundary = false, excludedBoundaryCount = 0, neighborDistanceM = null,
+                sizeMeasure = if (scope == PlotScope.AUTOMATIC_GRID && form.radiusInput.isBlank())
+                    FootprintSizeMeasure.AREA else form.sizeMeasure)
         }
     }
 
@@ -220,22 +234,14 @@ class CreatePlacetteViewModel(
         val footprintArea = form.footprintAreaM2 ?: return
         val rotation = form.rotationDeg ?: return
         val ticket = ++generation
-        _formState.value = form.copy(isGenerating = true, error = null, gridPreviewReady = false, points = emptyList(), pointIds = emptyList(), selectedPointId = null, boundaryReviewConfirmed = false, gridCells = emptyList())
+        _formState.value = form.copy(isGenerating = true, error = null, gridPreviewReady = false, points = emptyList(), pointIds = emptyList(), selectedPointId = null, boundaryReviewConfirmed = false, gridCells = emptyList(), gridSites = emptyList(), excludedBoundaryCount = 0)
         viewModelScope.launch {
             try {
                 val preview = withContext(geometryDispatcher) {
                     PlotSamplingGeometry.grid(parcel, cellArea, form.footprintShape, footprintArea, rotation)
                 }
                 if (ticket != generation || _isSaved.value) return@launch
-                _formState.value = _formState.value.copy(
-                    points = preview.footprints.filter { !form.excludeBoundary || !it.crossesBoundary }.map { it.center },
-                    pointIds = preview.footprints.filter { !form.excludeBoundary || !it.crossesBoundary }.map { UUID.randomUUID().toString() },
-                    gridCells = preview.cells.filterIndexed { index, _ -> !form.excludeBoundary || !preview.footprints[index].crossesBoundary },
-                    excludedBoundaryCount = if (form.excludeBoundary) preview.footprints.count { it.crossesBoundary } else 0,
-                    gridPreviewReady = true, isGenerating = false,
-                    neighborDistanceM = preview.neighborDistanceM,
-                    error = if (preview.footprints.none { !form.excludeBoundary || !it.crossesBoundary }) PlotCreationError.EMPTY_GRID else null,
-                )
+                _formState.value = _formState.value.installPreview(preview)
             } catch (cancelled: CancellationException) {
                 throw cancelled
             } catch (_: SamplingGridLimitException) {
@@ -244,6 +250,48 @@ class CreatePlacetteViewModel(
                 if (ticket == generation) _formState.value = _formState.value.copy(isGenerating = false, error = PlotCreationError.GRID_UNSUPPORTED)
             }
         }
+    }
+
+    /** Une réponse de calcul antérieure au changement de contour reste sans effet. */
+    internal fun applyGridPreview(base: CreatePlacetteFormState, next: CreatePlacetteFormState) {
+        edit { current ->
+            if (current !== base || current.isGenerating || current.scope != PlotScope.AUTOMATIC_GRID ||
+                next.scope != current.scope || next.geometry !== current.geometry || next.parent != current.parent ||
+                !next.gridPreviewReady || !next.canGenerate || next.gridSites.isEmpty()) current
+            else next
+        }
+    }
+
+    internal fun reviewGrid(base: CreatePlacetteFormState, exclude: Boolean) = edit { current ->
+        if (current !== base || !current.gridPreviewReady || current.scope != PlotScope.AUTOMATIC_GRID) current
+        else current.projectGrid(exclude = exclude, reviewed = true).takeIf { it.points.isNotEmpty() } ?: current
+    }
+
+    internal fun toggleGridSite(id: String) = edit { current ->
+        if (!current.gridPreviewReady || current.scope != PlotScope.AUTOMATIC_GRID ||
+            current.gridSites.none { it.id == id }) current
+        else {
+            // Le libellé de retrait reprend le numéro touché, y compris après un premier retrait.
+            val index = current.pointIds.indexOf(id)
+            val previousNumber = if (index >= 0) current.pointNumber(index) else null
+            current.projectGrid(current.gridSites.map {
+                if (it.id != id) it else it.copy(removedNumber = previousNumber)
+            })
+        }
+    }
+
+    internal fun restoreGridSites() = edit { current ->
+        if (!current.gridPreviewReady || current.scope != PlotScope.AUTOMATIC_GRID ||
+            current.gridSites.none { it.removed }) current
+        else current.projectGrid(current.gridSites.map { it.copy(removedNumber = null) })
+    }
+
+    /** Le lot effectivement relu doit encore être celui affiché à la confirmation. */
+    internal fun saveGrid(expected: CreatePlacetteFormState, prefix: String) {
+        if (expected !== _formState.value || expected.scope != PlotScope.AUTOMATIC_GRID ||
+            expected.isSaving || expected.requiresBoundaryReview || !expected.isValid || _isSaved.value) return
+        updateName(prefix)
+        save()
     }
 
     fun addPoint(point: ParcelCoordinate) {
@@ -265,6 +313,10 @@ class CreatePlacetteViewModel(
     fun removePoint(index: Int) {
         val form = _formState.value
         if (form.isSaving || form.isGenerating || _isSaved.value || index !in form.points.indices) return
+        if (form.scope == PlotScope.AUTOMATIC_GRID) {
+            toggleGridSite(form.pointIds[index])
+            return
+        }
         _formState.value = form.copy(points = form.points.filterIndexed { i, _ -> i != index },
             pointIds = form.pointIds.filterIndexed { i, _ -> i != index },
             selectedPointId = form.selectedPointId?.takeUnless { it == form.pointIds.getOrNull(index) },
@@ -284,7 +336,7 @@ class CreatePlacetteViewModel(
                 pointIds = if (form.scope == PlotScope.AUTOMATIC_GRID) emptyList() else form.pointIds,
                 selectedPointId = if (form.scope == PlotScope.AUTOMATIC_GRID) null else form.selectedPointId,
                 boundaryReviewConfirmed = false,
-                gridCells = emptyList(), gridPreviewReady = false, isGenerating = false, excludedBoundaryCount = 0,
+                gridCells = emptyList(), gridSites = emptyList(), gridPreviewReady = false, isGenerating = false, excludedBoundaryCount = 0,
             )
         }
     }
@@ -316,7 +368,7 @@ class CreatePlacetteViewModel(
                         ).toJson()
                         Placette(
                             id = form.pointIds[index], parcelleId = parcelleId,
-                            name = "$prefix ${index + 1}",
+                            name = "$prefix ${form.pointNumber(index)}",
                             type = if (form.footprintShape == SampleFootprintShape.CIRCLE) "CIRC" else "HEX",
                             rayonM = if (form.footprintShape == SampleFootprintShape.CIRCLE) sqrt(area / PI) else null,
                             surfaceM2 = area,
@@ -327,6 +379,10 @@ class CreatePlacetteViewModel(
                 }
                 placetteRepository.insertPlacettesForParcelle(plots)
                 _isSaved.value = true
+            } catch (conflict: PlotNumberConflict) {
+                _formState.value = _formState.value.copy(
+                    firstNumber = conflict.nextNumber, error = PlotCreationError.NUMBER_CHANGED,
+                )
             } catch (cancelled: CancellationException) {
                 throw cancelled
             } catch (_: Exception) {
@@ -340,7 +396,7 @@ class CreatePlacetteViewModel(
 
 enum class PlotScope { ENTIRE_PARCEL, MAP_POINTS, AUTOMATIC_GRID }
 enum class FootprintSizeMeasure { RADIUS, AREA }
-enum class PlotCreationError { PARENT_UNAVAILABLE, POINT_OUTSIDE, POINT_LIMIT, SAVE_FAILED, GRID_UNSUPPORTED, EMPTY_GRID }
+enum class PlotCreationError { PARENT_UNAVAILABLE, POINT_OUTSIDE, POINT_LIMIT, SAVE_FAILED, NUMBER_CHANGED, GRID_UNSUPPORTED, EMPTY_GRID }
 
 data class CreatePlacetteFormState(
     val name: String = "",
@@ -359,6 +415,7 @@ data class CreatePlacetteFormState(
     val boundaryReviewConfirmed: Boolean = false,
     val gridCells: List<ParcelGeometry> = emptyList(),
     val gridPreviewReady: Boolean = false,
+    val gridSites: List<GridSite> = emptyList(),
     val neighborDistanceM: Double? = null,
     val parent: Parcelle? = null,
     val geometry: ParcelGeometry? = null,
@@ -366,15 +423,29 @@ data class CreatePlacetteFormState(
     val isSaving: Boolean = false,
     val isGenerating: Boolean = false,
     val error: PlotCreationError? = null,
+    val firstNumber: Long = 1L,
 ) {
+    fun pointNumber(index: Int): Long = Math.addExact(firstNumber, index.toLong())
     val rayonM: Double? get() = decimal(radiusInput)?.takeIf { it > 0.0 && (PI * it * it).isFinite() }
     val cellAreaHa: Double? get() = decimal(cellAreaInput)?.takeIf { it in 0.01..10_000.0 }
     val rotationDeg: Double? get() = decimal(rotationInput)?.takeIf { it >= 0.0 && it < 360.0 }
     val footprintAreaM2: Double? get() =
         (if (footprintShape == SampleFootprintShape.CIRCLE && sizeMeasure == FootprintSizeMeasure.RADIUS)
-            rayonM?.let { PI * it * it } else decimal(areaInput))?.takeIf { it in 1.0..1_000_000.0 }
+            rayonM?.let { radius ->
+                val area = PI * radius * radius
+                // Conversion inverse aux deux bornes : tolérer seulement les écarts de calcul flottant.
+                when {
+                    area in (1.0 - 2 * Math.ulp(1.0))..1.0 -> 1.0
+                    area in 1_000_000.0..(1_000_000.0 + 2 * Math.ulp(1_000_000.0)) -> 1_000_000.0
+                    else -> area
+                }
+            } else decimal(areaInput))?.takeIf { it in 1.0..1_000_000.0 }
     val wholeAreaM2: Double? get() = parent?.surfaceHa?.times(10_000.0)?.takeIf { it.isFinite() && it > 0.0 }
     val footprints: List<SamplingFootprint> by lazy {
+        if (scope == PlotScope.AUTOMATIC_GRID && gridPreviewReady && gridSites.isNotEmpty()) {
+            val byId = gridSites.associateBy { it.id }
+            return@lazy pointIds.mapNotNull { byId[it]?.footprint }
+        }
         val parcel = geometry
         val area = footprintAreaM2
         val rotation = rotationDeg

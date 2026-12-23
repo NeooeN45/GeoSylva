@@ -46,6 +46,11 @@ import com.forestry.counter.domain.model.pack.PackStatus
 import com.forestry.counter.domain.usecase.pack.PackManager
 import com.forestry.counter.domain.usecase.pack.RegionalPackSelection
 import com.forestry.counter.presentation.viewmodel.PackManagerViewModel
+import com.quintessences.geosylva.cartography.ui.dialog.GeoContextDialog
+import com.quintessences.geosylva.cartography.ui.dialog.GeoDialogConfirmButton
+import com.quintessences.geosylva.cartography.ui.dialog.GeoDialogDismissButton
+import com.quintessences.geosylva.cartography.ui.dialog.GeoDialogKind
+import com.quintessences.geosylva.cartography.ui.dialog.GeoDialogNotice
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.encodeToString
@@ -247,7 +252,9 @@ internal fun PackManagementDialogs(
 ) {
     val actions by packViewModel.actionState.collectAsStateWithLifecycle()
     actions.plan?.let { plan ->
-        AlertDialog(
+        GeoContextDialog(
+            kind = GeoDialogKind.INFO,
+            bodyOwnsScroll = true,
             onDismissRequest = { if (!actions.downloadingSelection) packViewModel.dismissPlan() },
             title = { Text(stringResource(R.string.pack_plan_title)) },
             text = {
@@ -272,12 +279,12 @@ internal fun PackManagementDialogs(
                 }
             },
             confirmButton = {
-                TextButton(onClick = packViewModel::confirmDownload,
+                GeoDialogConfirmButton(onClick = packViewModel::confirmDownload,
                     enabled = plan.fits && plan.packs.isNotEmpty() && !actions.downloadingSelection) {
                     Text(stringResource(R.string.pack_confirm_download))
                 }
             },
-            dismissButton = { TextButton(onClick = packViewModel::dismissPlan, enabled = !actions.downloadingSelection) { Text(stringResource(R.string.action_cancel)) } }
+            dismissButton = { GeoDialogDismissButton(onClick = packViewModel::dismissPlan, enabled = !actions.downloadingSelection) { Text(stringResource(R.string.action_cancel)) } }
         )
     }
     actions.preview?.let { content ->
@@ -318,17 +325,18 @@ internal fun PackManagementDialogs(
         }
     }
     packToDeactivate?.let { pack ->
-        AlertDialog(
+        GeoContextDialog(
+            kind = GeoDialogKind.SENSITIVE,
             onDismissRequest = { onDismissDeactivate() },
             title = { Text(stringResource(R.string.pack_deactivate_title, pack.name)) },
-            text = { Text(stringResource(R.string.pack_deactivate_description)) },
+            text = { GeoDialogNotice(sensitive = true) { Text(stringResource(R.string.pack_deactivate_description)) } },
             confirmButton = {
-                TextButton(onClick = {
+                GeoDialogConfirmButton(onClick = {
                     packViewModel.deactivatePack(pack.id)
                     onDismissDeactivate()
                 }) { Text(stringResource(R.string.pack_deactivate)) }
             },
-            dismissButton = { TextButton(onClick = { onDismissDeactivate() }) { Text(stringResource(R.string.pack_keep_active)) } }
+            dismissButton = { GeoDialogDismissButton(onClick = { onDismissDeactivate() }) { Text(stringResource(R.string.pack_keep_active)) } }
         )
     }
 }

@@ -3,9 +3,7 @@ package com.forestry.counter.presentation.screens.forestry
 import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.widget.Toast
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.graphics.Color
@@ -20,6 +18,10 @@ import com.forestry.counter.R
 import com.forestry.counter.domain.calculation.cartography.*
 import com.forestry.counter.domain.repository.CartographicStoreError
 import com.forestry.counter.domain.repository.SavedCartographicMeasurement
+import com.quintessences.geosylva.cartography.ui.dialog.GeoContextDialog
+import com.quintessences.geosylva.cartography.ui.dialog.GeoDialogConfirmButton
+import com.quintessences.geosylva.cartography.ui.dialog.GeoDialogDismissButton
+import com.quintessences.geosylva.cartography.ui.dialog.GeoDialogKind
 import com.quintessences.geosylva.cartography.ui.measurement.MeasureHelp
 import com.quintessences.geosylva.cartography.ui.measurement.MeasureAreaUnit
 import com.quintessences.geosylva.cartography.ui.measurement.MeasureDistanceUnit
@@ -45,6 +47,7 @@ internal fun MapManualMeasureUi(
     onLocateOnMap: () -> Unit,
     onPanelHeightChanged: (Dp) -> Unit,
     onCompassTopChanged: (Dp) -> Unit,
+    editeur: (@Composable (MeasureWorkspaceState, MeasureWorkspaceActions) -> Unit)? = null,
 ) {
     // Keep private draft data in its bound controller while authority is checked,
     // but never pass it to the presentation before the new capture succeeds.
@@ -101,22 +104,26 @@ internal fun MapManualMeasureUi(
     }
     val storedMeasurementContext = state.auxiliary in setOf(ManualMeasureAuxiliary.SAVED, ManualMeasureAuxiliary.DETAIL) ||
         (state.selected != null && state.auxiliary in setOf(ManualMeasureAuxiliary.HELP, ManualMeasureAuxiliary.SHARE))
-    MeasureWorkspace(
-        state = MeasureWorkspaceState(
-            contextLabel = if (state.sourceId != null && !storedMeasurementContext)
-                "$contextLabel · ${stringResource(R.string.manual_host_working_copy)}" else contextLabel,
-            mode = if (state.mode == CartographicMeasureKind.DISTANCE) DisplayMode.DISTANCE else DisplayMode.AREA,
-            valueText = formatted?.number, unitText = formatted?.unit.orEmpty(), pointCount = if (state.ready) state.points.size else 0,
-            validationMessage = validation, canSave = state.ready && formatted != null && !state.saving,
-            canUndo = state.ready && state.points.isNotEmpty() && !state.saveLocked,
-            geometryEditable = state.ready && !state.saveLocked,
-            panel = state.panel, distanceUnit = state.distanceUnit, areaUnit = state.areaUnit,
-            saveName = state.saveName, saving = state.saving, saveNameEditable = state.ready && !state.saveLocked,
-            saveError = storeErrorText(state.error), locationEnabled = locationEnabled,
-            availableMenuActions = if (state.ready) menu else setOf(MeasureMenuAction.SAVED_MEASURES),
-            panelVisible = !auxiliaryVisible,
-        ), actions = actions, onPanelHeightChanged = onPanelHeightChanged, onCompassTopChanged = onCompassTopChanged,
+    val presentation = MeasureWorkspaceState(
+        contextLabel = if (state.sourceId != null && !storedMeasurementContext)
+            "$contextLabel · ${stringResource(R.string.manual_host_working_copy)}" else contextLabel,
+        mode = if (state.mode == CartographicMeasureKind.DISTANCE) DisplayMode.DISTANCE else DisplayMode.AREA,
+        valueText = formatted?.number, unitText = formatted?.unit.orEmpty(), pointCount = if (state.ready) state.points.size else 0,
+        validationMessage = validation, canSave = state.ready && formatted != null && !state.saving,
+        canUndo = state.ready && state.points.isNotEmpty() && !state.saveLocked,
+        geometryEditable = state.ready && !state.saveLocked,
+        panel = state.panel, distanceUnit = state.distanceUnit, areaUnit = state.areaUnit,
+        saveName = state.saveName, saving = state.saving, saveNameEditable = state.ready && !state.saveLocked,
+        saveError = storeErrorText(state.error), locationEnabled = locationEnabled,
+        availableMenuActions = if (state.ready) menu else setOf(MeasureMenuAction.SAVED_MEASURES),
+        panelVisible = !auxiliaryVisible,
     )
+    if (editeur != null && presentation.panel == MeasurePanel.EDITOR && presentation.panelVisible) {
+        editeur(presentation, actions)
+    } else {
+        MeasureWorkspace(state = presentation, actions = actions,
+            onPanelHeightChanged = onPanelHeightChanged, onCompassTopChanged = onCompassTopChanged)
+    }
     LaunchedEffect(state.savedNotice) {
         if (state.savedNotice) {
             Toast.makeText(context, context.getString(R.string.manual_host_saved), Toast.LENGTH_SHORT).show()
@@ -212,12 +219,13 @@ internal fun MapManualMeasureUi(
         onNewMeasure = model::requestNewMeasure,
         onPanelHeightChanged = onPanelHeightChanged,
     )
-    if (state.copyConfirmation) AlertDialog(
+    if (state.copyConfirmation) GeoContextDialog(
+        kind = GeoDialogKind.INFO,
         onDismissRequest = model::cancelCopy,
         title = { Text(stringResource(R.string.manual_host_copy_title)) },
         text = { Text(stringResource(R.string.manual_host_copy_body)) },
-        confirmButton = { TextButton(onClick = model::copySelected) { Text(stringResource(R.string.manual_host_copy_confirm)) } },
-        dismissButton = { TextButton(onClick = model::cancelCopy) { Text(stringResource(R.string.cancel)) } },
+        confirmButton = { GeoDialogConfirmButton(onClick = model::copySelected) { Text(stringResource(R.string.manual_host_copy_confirm)) } },
+        dismissButton = { GeoDialogDismissButton(onClick = model::cancelCopy) { Text(stringResource(R.string.cancel)) } },
     )
 }
 

@@ -33,6 +33,7 @@ class PackManagerActivationTest {
         assertEquals("0.9.0", catalogue.version)
         assertEquals("0.9.0", catalogue.installedVersion)
         assertEquals(PackStatus.INSTALLED, catalogue.status)
+        assertTrue(catalogue.downloadUrl == null)
         assertEquals("0.9.0", manager.packState.value.installed.single { it.id == catalogue.id }.version)
         assertTrue(manager.isFeatureEnabled("previous_rule", catalogue.id))
 
@@ -182,9 +183,12 @@ class PackManagerActivationTest {
     private fun context(files: File, legacy: Map<String, String> = emptyMap()): Context {
         val preferences = mockk<SharedPreferences>()
         every { preferences.getString(any(), any()) } answers { legacy[firstArg()] ?: secondArg() }
-        return mockk<Context> {
-            every { filesDir } returns files
-            every { getSharedPreferences("geosylva_packs", Context.MODE_PRIVATE) } returns preferences
-        }
+        val context = mockk<Context>()
+        val selection = mockk<SharedPreferences>()
+        every { context.applicationContext } returns context
+        every { context.filesDir } returns files
+        every { context.getSharedPreferences("geosylva_packs", Context.MODE_PRIVATE) } returns preferences
+        every { context.getSharedPreferences("pack_territory_selection", Context.MODE_PRIVATE) } returns selection
+        return context
     }
 }

@@ -36,15 +36,25 @@ import com.forestry.counter.domain.model.pack.PackLevel
 import com.forestry.counter.domain.usecase.pack.PackManager
 import com.forestry.counter.domain.usecase.pack.RegionalPackSelection
 import com.forestry.counter.presentation.viewmodel.PackManagerViewModel
+import com.quintessences.geosylva.cartography.ui.dialog.GeoContextDialog
+import com.quintessences.geosylva.cartography.ui.dialog.GeoDialogConfirmButton
+import com.quintessences.geosylva.cartography.ui.dialog.GeoDialogDismissButton
+import com.quintessences.geosylva.cartography.ui.dialog.GeoDialogKind
+import com.quintessences.geosylva.cartography.ui.dialog.GeoDialogNotice
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 
-/** Two optional first-entry pages, sharing the same real pack manager and settings selection. */
-@OptIn(ExperimentalMaterial3Api::class)
+/** Le choix des cartes reste facultatif et précède la demande de permissions. */
 @Composable
 fun PackOnboardingScreen(onContinue: () -> Unit) {
+    DepartmentPacksScreen(firstLaunch = true, onBack = onContinue)
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+internal fun RegionalPackOnboardingScreen(onContinue: () -> Unit) {
     val context = LocalContext.current.applicationContext
     val factory = remember(context) {
         viewModelFactory { initializer { PackManagerViewModel(PackManager.getInstance(context)) } }
@@ -194,16 +204,17 @@ fun PackOnboardingScreen(onContinue: () -> Unit) {
         }
     }
     PackManagementDialogs(manager, packToDeactivate) { packToDeactivate = null }
-    if (confirmLeave) AlertDialog(
+    if (confirmLeave) GeoContextDialog(
+        kind = GeoDialogKind.SENSITIVE,
         onDismissRequest = { confirmLeave = false },
         title = { Text(stringResource(R.string.pack_onboarding_leave_title)) },
-        text = { Text(stringResource(R.string.pack_onboarding_leave_body)) },
-        confirmButton = { TextButton(onClick = {
+        text = { GeoDialogNotice(sensitive = true) { Text(stringResource(R.string.pack_onboarding_leave_body)) } },
+        confirmButton = { GeoDialogConfirmButton(onClick = {
             manager.interruptSelection()
             confirmLeave = false
             onContinue()
         }) { Text(stringResource(R.string.pack_onboarding_stop_continue)) } },
-        dismissButton = { TextButton(onClick = { confirmLeave = false }) { Text(stringResource(R.string.action_cancel)) } }
+        dismissButton = { GeoDialogDismissButton(onClick = { confirmLeave = false }) { Text(stringResource(R.string.action_cancel)) } }
     )
 }
 

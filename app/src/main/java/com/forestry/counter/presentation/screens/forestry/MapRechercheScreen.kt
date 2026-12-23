@@ -34,7 +34,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Slider
@@ -56,6 +55,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -70,6 +70,9 @@ import com.forestry.counter.domain.repository.CartographicLayerRepository
 import com.forestry.counter.presentation.screens.forestry.layers.*
 import com.forestry.counter.presentation.screens.forestry.trace.*
 import com.forestry.counter.presentation.screens.packs.offline.*
+import com.quintessences.geosylva.cartography.ui.dialog.GeoContextDialog
+import com.quintessences.geosylva.cartography.ui.dialog.GeoDialogConfirmButton
+import com.quintessences.geosylva.cartography.ui.dialog.GeoDialogKind
 import com.quintessences.geosylva.cartography.ui.trees.*
 import com.quintessences.geosylva.cartography.ui.source.MapSourceLayerUi
 import com.quintessences.geosylva.cartography.ui.trace.TraceScreen
@@ -91,7 +94,6 @@ import com.forestry.counter.domain.repository.EssenceRepository
 import com.forestry.counter.domain.repository.ParcelleRepository
 import com.forestry.counter.domain.repository.TigeRepository
 import com.forestry.counter.presentation.theme.Elevation
-import com.forestry.counter.presentation.theme.GsShape
 import com.forestry.counter.presentation.theme.Space
 import com.forestry.counter.presentation.theme.Touch
 import androidx.compose.ui.graphics.toArgb
@@ -108,6 +110,11 @@ import androidx.compose.ui.platform.LocalDensity
 import com.forestry.counter.BuildConfig
 import com.forestry.counter.presentation.components.maps.MapboxRenderStatusOverlay
 import com.forestry.counter.presentation.components.maps.rememberMapPhoneLocation
+import com.forestry.counter.ForestryCounterApplication
+import androidx.compose.foundation.layout.ime
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.statusBars
+import androidx.compose.ui.platform.LocalFocusManager
 import com.forestry.counter.presentation.components.maps.rememberMapNetworkAvailable
 import com.forestry.counter.presentation.components.maps.MapOfflineConnectivityBadge
 import com.forestry.counter.presentation.components.maps.MapCatalogThumbnail
@@ -143,9 +150,16 @@ fun MapRechercheScreen(
     // On a bare map, physical Back has the same destination as the visible arrow.
     BackHandler(onBack = onNavigateBack)
     val context = LocalContext.current
+    val search = LocalSearchSession.current
     val scope = rememberCoroutineScope()
 
     val mapScope = remember(parcelleId) { MapDataScope.fromLegacyKey(parcelleId) }
+    val isFreeMap = mapScope == MapDataScope.Free
+    val sessionFonds = if (isFreeMap || search != null) {
+        val app = context.applicationContext as ForestryCounterApplication
+        val generation by app.identityRepository.sessionGeneration.collectAsStateWithLifecycle()
+        search?.fonds ?: fondsLibres(generation)
+    } else null
     val manualModel = viewModel<MapManualMeasureViewModel>(
         key = "manual-map-measure-$parcelleId",
         factory = remember(measurementRepository, mapScope) { viewModelFactory {
@@ -172,7 +186,10 @@ fun MapRechercheScreen(
     }
     // collectAsState can retain the previous flow's last value until the next emission.
     // A new context never displays that previous context's trees, even for one frame.
-    val mapContent = collectedContent.takeIf { it.scope == mapScope } ?: MapTreeContent.Loading(mapScope)
+    val mapContent = remember(collectedContent, mapScope, search?.parcels) {
+        val content = collectedContent.takeIf { it.scope == mapScope } ?: MapTreeContent.Loading(mapScope)
+        if (search != null && content is MapTreeContent.Ready) content.inSearch(search.parcels) else content
+    }
     val tiges = (mapContent as? MapTreeContent.Ready)?.trees.orEmpty()
     val essencesFlow = remember(essenceRepository) { essenceRepository?.getAllEssences() ?: flowOf(emptyList<Essence>()) }
     val essences by essencesFlow.collectAsStateWithLifecycle(initialValue = emptyList())
@@ -200,7 +217,7 @@ fun MapRechercheScreen(
         ))
     }
     LaunchedEffect(Unit) {
-        if (!hasLocationPermission) requestForegroundLocationPermissions()
+        if (sessionFonds == null && !hasLocationPermission) requestForegroundLocationPermissions()
     }
 
     @Suppress("NAME_SHADOWING")
@@ -245,19 +262,19 @@ fun MapRechercheScreen(
     var layerPanelHeight by remember { mutableStateOf(0.dp) }
     var offlinePanelHeight by remember { mutableStateOf(0.dp) }
     var tracePadding by remember { mutableStateOf(PaddingValues(12.dp)) }
-    var viewPack by remember(mapScope) { mutableStateOf<OfflineViewPackDraft?>(null) }
+    var viewPack by remember(mapScope, sessionFonds) { mutableStateOf<OfflineViewPackDraft?>(null) }
     val treePanelActive = treeUi.state.panel != null && !manual.active && !traceActive && !layerState.visible && viewPack == null
 
     val networkAvailable = rememberMapNetworkAvailable()
     val density = LocalDensity.current.density
-    var camera by rememberSaveable(mapScope.toString(), stateSaver = MapCameraPositionSaver) {
-        mutableStateOf(MapCameraPosition(2.5, 46.6, 5.0, pitch = if (mapScope == MapDataScope.Free) 45.0 else 0.0))
+    var camera by rememberSaveable(mapScope.toString(), sessionFonds, stateSaver = MapCameraPositionSaver) {
+        mutableStateOf(search?.firstCamera() ?: MapCameraPosition(2.5, 46.6, 5.0))
     }
-    var cameraCommand by remember(mapScope) { mutableStateOf<MapCameraCommand?>(null) }
-    var frameCommand by remember(mapScope) { mutableStateOf<MapCameraFitCommand?>(null) }
-    var viewport by remember(mapScope) { mutableStateOf<MapViewport?>(null) }
-    var overlayFailed by remember(mapScope) { mutableStateOf(false) }
-    var renderStatus by remember(mapScope) { mutableStateOf<MapRenderStatus>(MapRenderStatus.Loading("satellite")) }
+    var cameraCommand by remember(mapScope, sessionFonds) { mutableStateOf<MapCameraCommand?>(null) }
+    var frameCommand by remember(mapScope, sessionFonds) { mutableStateOf<MapCameraFitCommand?>(null) }
+    var viewport by remember(mapScope, sessionFonds) { mutableStateOf<MapViewport?>(null) }
+    var overlayFailed by remember(mapScope, sessionFonds) { mutableStateOf(false) }
+    var renderStatus by remember(mapScope, sessionFonds) { mutableStateOf<MapRenderStatus>(MapRenderStatus.Loading("satellite")) }
     var retryGeneration by remember { mutableStateOf(0) }
     val standardPhonePosition = rememberMapPhoneLocation(hasLocationPermission && !sourceActive && !treeUi.state.guidance.active)
     val guidancePhonePosition = treeUi.guidanceMap?.takeIf { it.userPositionIsCurrent }?.let { fix ->
@@ -270,15 +287,15 @@ fun MapRechercheScreen(
     val gpsAccuracyM = phonePosition?.takeIf { it.hasAccuracy() && it.accuracy.isFinite() && it.accuracy > 0 }?.accuracy
     val initialLayerIdx = remember(mapLastLayerKey) { MAP_LAYERS.indexOfFirst { it.key == mapLastLayerKey }.takeIf { it >= 0 } ?: 0 }
     var layerLoadState by remember(mapScope) { mutableStateOf(MapLayerLoadState(initialLayerIdx)) }
-    val currentLayerIdx = layerLoadState.displayedIndex
-    var workspacePanel by remember(mapScope) { mutableStateOf<MapPanel?>(null) }
-    var showTools by remember(mapScope) { mutableStateOf(false) }
+    var workspacePanel by remember(mapScope, sessionFonds) { mutableStateOf<MapPanel?>(null) }
+    var showTools by remember(mapScope, sessionFonds) { mutableStateOf(false) }
     var toolsPanelHeight by remember { mutableStateOf(0.dp) }
-    var showPlaceSearch by remember(mapScope) { mutableStateOf(false) }
-    var selectedPlaceLabel by remember(mapScope) { mutableStateOf<String?>(null) }
+    var showPlaceSearch by remember(mapScope, sessionFonds) { mutableStateOf(false) }
+    var selectedPlaceLabel by remember(mapScope, sessionFonds) { mutableStateOf<String?>(null) }
+    var suivreLieu by rememberSaveable(mapScope.toString(), sessionFonds) { mutableStateOf(false) }
     var workspaceHelp by remember { mutableStateOf<MapHelp?>(null) }
     var workspaceMessage by remember { mutableStateOf<Int?>(null) }
-    var requestedRelief by remember(mapScope) { mutableStateOf(MapRelief(enabled = true)) }
+    var requestedRelief by remember(mapScope, sessionFonds) { mutableStateOf(MapRelief(enabled = true)) }
     var appliedRelief by remember(mapScope) { mutableStateOf(MapRelief()) }
     var dismissedGpsBanner by remember { mutableStateOf(false) }
 
@@ -287,8 +304,8 @@ fun MapRechercheScreen(
     val showMeasureSaveDialog = measureActive && manual.panel == MeasurePanel.SAVE
     val viewingSaved = manual.auxiliary in setOf(ManualMeasureAuxiliary.DETAIL, ManualMeasureAuxiliary.HELP, ManualMeasureAuxiliary.SHARE)
     val selectedMeasure = manual.selected?.takeIf { viewingSaved && manual.ready }
-    val measurePoints = if (!manual.ready) emptyList() else (selectedMeasure?.points ?: manual.points)
-        .map { MeasurePoint(it.latitude, it.longitude) }
+    val traceAffiche = if (!manual.ready) emptyList() else (selectedMeasure?.points ?: manual.points)
+    val measurePoints = remember(traceAffiche) { traceAffiche.map { MeasurePoint(it.latitude, it.longitude) } }
     val measureMode = if ((selectedMeasure?.kind ?: manual.mode) == CartographicMeasureKind.DISTANCE) MeasureMode.DISTANCE else MeasureMode.AREA
     val measureColor = Color(manual.colorArgb)
     var measurePanelHeight by remember { mutableStateOf(300.dp) }
@@ -335,8 +352,32 @@ fun MapRechercheScreen(
             selectedStyle = layerStyle(index)
         } else applyLayerDecision(layerLoadState.request(index))
     }
-    val localVectorMode = false
-    val renderedStyle = selectedStyle
+    // Un seul rendu natif par écran, également pendant le choix du fond ou une mesure.
+    val nuit = MaterialTheme.colorScheme.background.luminance() < .4f
+    val carte = sessionFonds?.let { utiliserFonds(context.applicationContext as ForestryCounterApplication,it,networkAvailable,viewport) }
+    val sourceFonds = carte?.fond
+    val localVectorMode = carte != null && !carte.contrasteFort
+    val searchNative = carte != null && !carte.session.historique
+    // Le choix des tuiles de l’appareil n’emprunte jamais le mécanisme historique
+    // de retour à la dernière source distante, y compris au rappel d’un signet.
+    val fondLocal = carte?.session?.historique == true
+    val renderedStyle = carte?.styleAffiche(nuit,offlineTileManager,retryGeneration,hasOfflineTilesState) {
+        workspaceMessage = R.string.workspace_basemap_failed
+    } ?: selectedStyle
+    val reliefAffiche = requestedRelief.copy(enabled = renderedStyle.demSourceUrl != null &&
+        (!searchNative || camera.pitch > 0.0))
+    LaunchedEffect(fondLocal,renderedStyle,retryGeneration) {
+        if (!fondLocal || carte == null || renderedStyle.id != MapSourcePolicy.LOCAL_LAYER_KEY) return@LaunchedEffect
+        delay(25_000)
+        if ((renderStatus as? MapRenderStatus.Ready)?.styleId == renderedStyle.id) return@LaunchedEffect
+        carte.session.echecLocal()
+        workspaceMessage = R.string.workspace_basemap_failed
+    }
+    val donneesPack = if (carte != null) couchesDuFond(carte,nuit,camera.zoom) else DessinFonds()
+    val parcelFeatures = if (search == null) emptyList() else searchFeatures(search,localVectorMode)
+    var hauteurFonds by remember { mutableStateOf(0.dp) }
+    LaunchedEffect(renderedStyle) { overlayFailed = false }
+    var searchPadding by remember { mutableStateOf(PaddingValues(12.dp)) }
     LaunchedEffect(networkAvailable) {
         if (!networkAvailable && layerLoadState.isLoading) {
             val index = layerLoadState.displayedIndex
@@ -363,24 +404,28 @@ fun MapRechercheScreen(
     val traceSnapshot = traceState.snapshot.takeIf { traceState.authorised && traceState.scope == mapScope }
     val traceFeatures = remember(traceSnapshot?.portions, traceSnapshot?.phase, traceState.selectedPortionId) { buildTraceMapFeatures(traceSnapshot, traceState.selectedPortionId) }
     val guidanceFeatures = remember(treeUi.guidanceMap) { buildTreeGuidanceFeatures(treeUi.guidanceMap) }
-    val scene = remember(projection, phonePosition, importedFeatures, traceFeatures, guidanceFeatures, layerState.renders, treeOpacity, measureOpacity, traceVisible, traceOpacity) {
+    val scene = remember(donneesPack, projection, parcelFeatures, phonePosition, importedFeatures, traceFeatures, guidanceFeatures, layerState.renders, treeOpacity, measureOpacity, traceVisible, traceOpacity) {
         val locationFeature = phonePosition?.let {
             runCatching { MapOverlayFeature(MapFeatureKey("device-position", "current"), Point.fromLngLat(it.longitude, it.latitude),
                 MapOverlayStyle(colorHex = "#176BDF", pointRadius = 7.0), selectable = false) }.getOrNull()
         }
         val local = projection.scene.features.map { feature ->
-            val opacity = if (feature.key.layerId.startsWith("terrain-measure")) measureOpacity else treeOpacity
-            feature.copy(style = feature.style.copy(opacity = opacity.toDouble()))
+            val mesure = feature.key.layerId.startsWith("terrain-measure")
+            val opacity = if (mesure) measureOpacity else treeOpacity
+            feature.copy(style = feature.style.copy(opacity = opacity.toDouble(),
+                foreground = feature.style.foreground || (mesure && carte != null)))
         }
         val traces = if (!traceVisible) emptyList() else traceFeatures.map { it.copy(style = it.style.copy(opacity = traceOpacity.toDouble())) }
-        val features = local + importedFeatures + traces + guidanceFeatures + listOfNotNull(locationFeature)
+        val features = donneesPack.formes + parcelFeatures + local + importedFeatures + traces + guidanceFeatures + listOfNotNull(locationFeature)
         val selected = selectedLayerMapKey(layerState.renders, importedFeatures) ?: projection.scene.selectedKey
+            ?: prioriteCarte(features)
         MapOverlayScene(projection.scene.scopeId, sceneRevision.incrementAndGet(), features, selected)
     }
     val currentProjection by rememberUpdatedState(projection)
-    var framedContext by rememberSaveable(mapScope.toString()) { mutableStateOf(false) }
-    var initialFrameRequested by remember(mapScope) { mutableStateOf(false) }
-    LaunchedEffect(mapContent, displayedGeoTiges, phonePosition) {
+    var framedContext by rememberSaveable(mapScope.toString(),sessionFonds) { mutableStateOf(false) }
+    var initialFrameRequested by remember(mapScope, sessionFonds) { mutableStateOf(false) }
+    LaunchedEffect(sessionFonds,mapContent, displayedGeoTiges, phonePosition) {
+        if (search?.bounds != null || carte?.donnees?.repere != null) return@LaunchedEffect
         if (!framedContext && !initialFrameRequested && mapContent is MapTreeContent.Ready && !measureActive && displayedGeoTiges.isNotEmpty()) {
             frameCommand = MapCameraFitCommand(UUID.randomUUID().toString(),
                 displayedGeoTiges.map { MapCoordinate(it.second, it.third) },
@@ -398,7 +443,6 @@ fun MapRechercheScreen(
         if (layerLoadState.loadingRequest?.id == request.id) applyLayerDecision(layerLoadState.fail(request.id))
     }
 
-    val isFreeMap = mapScope == MapDataScope.Free
     val contextTitle = when (mapScope) {
         MapDataScope.Free -> selectedPlaceLabel ?: stringResource(R.string.workspace_explore)
         MapDataScope.AllForests -> stringResource(R.string.recherche_scope_all)
@@ -441,6 +485,13 @@ fun MapRechercheScreen(
     val reliefControlsEnabled = workspaceControlsEnabled(renderStatus, renderedStyle.id,
         localVectorMode, renderedStyle.demSourceUrl != null, overlayFailed)
     var compassTop by remember { mutableStateOf(156.dp) }
+    val commandesLibres = workspacePanel == null && !traceActive && !layerState.visible && !treePanelActive &&
+        viewPack == null && workspaceHelp == null
+    val searchChrome = search != null && commandesLibres && !measureActive
+    val panneauCommun = carte?.session?.panneau != null
+    val mesureV1 = carte != null && measureActive && (panneauCommun || (manual.panel == MeasurePanel.EDITOR &&
+        manual.auxiliary in setOf(ManualMeasureAuxiliary.NONE,ManualMeasureAuxiliary.COLOR,ManualMeasureAuxiliary.CLEAR)))
+    val cadreLibre = commandesLibres && carte != null && (isFreeMap && !measureActive || mesureV1)
     val workspaceState = MapWorkspaceState(
         contextTitle = contextTitle, contextSubtitle = contextSubtitle,
         presentation = if (isFreeMap) MapPresentation.FREE else MapPresentation.TERRAIN,
@@ -453,12 +504,15 @@ fun MapRechercheScreen(
         controlsUnavailableReason = stringResource(if (localVectorMode || renderedStyle.demSourceUrl == null)
             R.string.workspace_relief_unavailable else R.string.workspace_wait_for_map),
         taskBarVisible = !measureActive && !traceActive && !layerState.visible && !treePanelActive && viewPack == null,
-        chromeVisible = !measureActive && !traceActive && !layerState.visible && viewPack == null,
+        chromeVisible = !measureActive && !traceActive && !layerState.visible && viewPack == null &&
+            (carte == null || workspacePanel != null || treePanelActive && search == null),
         selectedTask = if (treePanelActive) MapTask.SURVEYS else null,
         locationEnabled = !hasLocationPermission || phonePosition != null,
         contextActionLabel = if (isFreeMap) stringResource(R.string.workspace_explore) else null,
     )
     fun openMeasurements(saved: Boolean = false) {
+        sessionFonds?.afficher(null)
+        search?.manualView = true
         workspacePanel = null
         viewPack = null
         treeUi.dispatch(TreeWorkspaceAction.Close)
@@ -467,6 +521,8 @@ fun MapRechercheScreen(
         traceController.hide()
         measurementVisible = true
         manualModel.open(saved)
+        if (carte != null && !saved && manual.distancePoints.isEmpty() && manual.areaPoints.isEmpty() &&
+            manual.colorArgb == 0xFF176BDF.toInt()) manualModel.color(0xFFFFC45B.toInt())
     }
     val workspaceActions = object : MapWorkspaceActions {
         override fun onBack() = onNavigateBack()
@@ -477,7 +533,10 @@ fun MapRechercheScreen(
         }
         override fun onLocate() {
             if (!hasLocationPermission) requestForegroundLocationPermissions()
-            else phonePosition?.let { requestCamera(camera.copy(longitude = it.longitude, latitude = it.latitude, zoom = 18.0)) }
+            else phonePosition?.let {
+                search?.manualView = true
+                requestCamera(camera.copy(longitude = it.longitude, latitude = it.latitude, zoom = 18.0,nativePose=null))
+            }
         }
         override fun onTask(task: MapTask) {
             workspacePanel = null
@@ -491,7 +550,16 @@ fun MapRechercheScreen(
             val choice = baseChoices.firstOrNull { it.id == id } ?: return
             if (choice.availability == MapChoiceAvailability.AVAILABLE) {
                 val index = MAP_LAYERS.indexOfFirst { it.key == id }
-                if (index >= 0) switchLayer(index)
+                if (index >= 0) {
+                    when {
+                        carte == null -> switchLayer(index)
+                        id == "ORTHO_IGN" -> carte.session.choisir(FondCarte.ORTHO)
+                        id == MapSourcePolicy.LOCAL_LAYER_KEY -> {
+                            carte.session.historique = true
+                            carte.session.incident = false
+                        }
+                    }
+                }
             } else workspaceMessage = if (choice.availability == MapChoiceAvailability.CONFIGURATION_REQUIRED)
                 R.string.workspace_configuration_required else R.string.workspace_local_data_required
         }
@@ -532,11 +600,24 @@ fun MapRechercheScreen(
     }
     BackHandler(enabled = viewPack != null) { viewPack = null }
     BackHandler(enabled = treePanelActive) { treeUi.dispatch(TreeWorkspaceAction.Close) }
-    MapWorkspace(state = workspaceState, actions = workspaceActions, modifier = modifier,
+    MapWorkspace(state = workspaceState, actions = workspaceActions, modifier = if (carte == null) modifier else modifier.imePadding(),
         onCompassTopChanged = { compassTop = it },
         thumbnail = { preview, thumbnailModifier -> MapCatalogThumbnail(preview, thumbnailModifier) }) {
         BoxWithConstraints(Modifier.fillMaxSize()) {
-            val panelOrnamentsBottom = if (workspaceHelp != null) sourcePanelHeight + 8.dp else if (traceActive) tracePadding.calculateBottomPadding() else if (layerState.visible) layerPanelHeight + 8.dp
+            val clavier = WindowInsets.ime.getBottom(LocalDensity.current) > 0
+            val focus = LocalFocusManager.current
+            val lateral = panneauCommun && panneauLateral(maxWidth,maxHeight,clavier)
+            val panneauDroit = if (lateral) minOf(maxWidth*.48f,390.dp) else 0.dp
+            val navigation = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
+            val haut = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
+            val panelOrnamentsBottom = if (cadreLibre) {
+                when {
+                    lateral -> WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()+9.dp
+                    mesureV1 && !panneauCommun -> measurePanelHeight+8.dp
+                    else -> hauteurFonds+8.dp
+                }
+            } else if (searchChrome) searchPadding.calculateBottomPadding() else if (workspaceHelp != null) sourcePanelHeight + 8.dp
+                else if (traceActive) tracePadding.calculateBottomPadding() else if (layerState.visible) layerPanelHeight + 8.dp
                 else if (treePanelActive) treePanelHeight + 8.dp else if (viewPack != null) offlinePanelHeight + 8.dp
                 else if (measureActive) measurePanelHeight + 8.dp else (
                 if (workspacePanel != null) mapWorkspacePanelHeight(maxHeight, LocalDensity.current.fontScale) else 112.dp
@@ -544,20 +625,27 @@ fun MapRechercheScreen(
             // Outils owns a ModalBottomSheet window; use its measured full height,
             // not a screen percentage or a smaller content-only Column.
             val ornamentsBottom = if (showTools) maxOf(panelOrnamentsBottom, toolsPanelHeight + 8.dp) else panelOrnamentsBottom
-            key(mapScope, retryGeneration) {
+            val marges = if (searchChrome && !showTools) searchPadding else
+                PaddingValues(start = 12.dp, top = if (traceActive) tracePadding.calculateTopPadding() else if (cadreLibre) 92.dp else compassTop,
+                    end = if (lateral) panneauDroit+8.dp else 12.dp, bottom = ornamentsBottom)
+            val dessin = if (carte == null) scene else protegerNumeros(carte,donneesPack,scene,viewport,marges,sceneRevision)
+            key(mapScope, sessionFonds, retryGeneration) {
                 SharedMapboxCanvas(
                     accessToken = BuildConfig.MAPBOX_PUBLIC_ACCESS_TOKEN,
                     style = renderedStyle, initialCamera = camera, cameraCommand = cameraCommand,
-                    frameCommand = frameCommand, overlays = scene,
-                    scaleBarVisible = !showTools && workspaceHelp == null && !traceActive && !layerState.visible && !treePanelActive && viewPack == null && workspacePanel == null && (!measureActive ||
+                    frameCommand = frameCommand, overlays = dessin,
+                    scaleBarVisible = !showTools && workspaceHelp == null && !traceActive && !layerState.visible && !treePanelActive && viewPack == null && workspacePanel == null && (!measureActive || mesureV1 ||
                         manual.panel == MeasurePanel.COLLAPSED && manual.auxiliary == ManualMeasureAuxiliary.NONE),
-                    relief = requestedRelief.copy(enabled = renderedStyle.demSourceUrl != null),
-                    contentPadding = PaddingValues(start = 12.dp, top = if (traceActive) tracePadding.calculateTopPadding() else compassTop, end = 12.dp, bottom = ornamentsBottom),
-                    modifier = Modifier.fillMaxSize().pointerInput(mapScope) {
+                    relief = reliefAffiche,
+                    statusBarDarkIcons = if (searchChrome || cadreLibre) false else null,
+                    contentPadding = marges,
+                    modifier = Modifier.fillMaxSize().empriseCarte(carte).pointerInput(mapScope) {
                         awaitPointerEventScope {
                             while (true) {
                                 val event = awaitPointerEvent(PointerEventPass.Final)
                                 if (event.changes.any { it.pressed && it.position != it.previousPosition }) {
+                                    search?.manualView = true
+                                    suivreLieu = false
                                     framedContext = true
                                     frameCommand = null
                                     cameraCommand = null
@@ -568,7 +656,7 @@ fun MapRechercheScreen(
                     onOverlayStatusChanged = { overlayFailed = it is MapOverlayStatus.Failed },
                     onCameraChanged = { camera = it },
                     onReliefChanged = { appliedRelief = it },
-                    onViewportChanged = { viewport = it },
+                    onViewportChanged = { viewport = it; search?.atlas?.viewport = it },
                     onCommandConsumed = {
                         if (cameraCommand?.id == it) { cameraCommand = null; framedContext = true }
                     },
@@ -576,7 +664,10 @@ fun MapRechercheScreen(
                         if (frameCommand?.id == it) { frameCommand = null; framedContext = true }
                     },
                     onCoordinateTap = { coordinate ->
-                        if (measureActive) {
+                        if (sessionFonds?.panneau != null) {
+                            sessionFonds.afficher(null)
+                            true
+                        } else if (measureActive) {
                             manualModel.addPoint(coordinate.latitude, coordinate.longitude)
                             true
                         } else false
@@ -601,7 +692,12 @@ fun MapRechercheScreen(
                     },
                     onStatusChanged = { status ->
                         renderStatus = status
-                        layerLoadState.loadingRequest?.let { request ->
+                        if (carte != null && sourceFonds != null) carte.statut(sourceFonds,status,overlayFailed)
+                        if (fondLocal && status.panneDeFond(overlayFailed)) {
+                            carte?.session?.echecLocal()
+                            workspaceMessage = R.string.workspace_basemap_failed
+                        }
+                        if (carte == null) layerLoadState.loadingRequest?.let { request ->
                             if (status is MapRenderStatus.Ready && status.styleId == renderedStyle.id) {
                                 val loadedStyleId = status.styleId
                                 applyLayerDecision(layerLoadState.succeed(request.id))
@@ -611,10 +707,24 @@ fun MapRechercheScreen(
                     },
                 )
             }
-            MapboxRenderStatusOverlay(if (overlayFailed) MapRenderStatus.Failed(MapFailureReason.SOURCE) else renderStatus, ::retryLayer,
-                Modifier.align(Alignment.Center).padding(Space.md))
+            if (search != null && searchChrome && carte != null) {
+                val actions = SearchWork(
+                    if (mapContent is MapTreeContent.Ready) treeUi.projection.counts else null,
+                    tiges, treesVisible, workspaceActions::onTask, workspaceActions::onLocate,
+                    { workspaceActions.onPanelChanged(MapPanel.LAYERS) }
+                )
+                RechercheChrome(search,carte,onNavigateBack,renderStatus,overlayFailed,{searchPadding=it},
+                    { step ->
+                        frameCommand = null
+                        requestCamera(camera.copy(zoom=(camera.zoom+step).coerceIn(1.0,21.0),nativePose=null))
+                    },
+                    { cameraCommand=null;frameCommand=it },
+                    { if (searchNative) retryGeneration++ else retryLayer() },actions)
+            } else if (!panneauCommun) MapboxRenderStatusOverlay(
+                if (overlayFailed) MapRenderStatus.Failed(MapFailureReason.SOURCE) else renderStatus,
+                { if (searchNative) retryGeneration++ else retryLayer() },Modifier.align(Alignment.Center).padding(Space.md))
 
-            if (!networkAvailable) MapOfflineConnectivityBadge(
+            if (!networkAvailable && !searchChrome && !cadreLibre) MapOfflineConnectivityBadge(
                 Modifier.align(Alignment.TopCenter).statusBarsPadding().padding(top = 132.dp, start = 16.dp, end = 16.dp))
 
             if (mapContent is MapTreeContent.Loading) {
@@ -632,14 +742,86 @@ fun MapRechercheScreen(
                     }
                 }
             }
-            if (measureActive) MapManualMeasureUi(
+            if (measureActive && !panneauCommun) MapManualMeasureUi(
                 unverifiedState = manual, model = manualModel, contextLabel = contextTitle,
                 locationEnabled = !hasLocationPermission || phonePosition != null,
-                onOpenLayers = { manualModel.leave(); workspacePanel = MapPanel.LAYERS },
+                onOpenLayers = {
+                    if (carte != null) {
+                        focus.clearFocus()
+                        carte.session.afficher(PanneauFonds.FONDS)
+                    } else { manualModel.leave(); workspacePanel = MapPanel.LAYERS }
+                },
                 onLocateOnMap = { workspaceActions.onLocate() },
                 onPanelHeightChanged = { measurePanelHeight = it },
                 onCompassTopChanged = { compassTop = it },
+                editeur = if (!mesureV1) null else { vue, actions ->
+                    MesureDeCarte(vue,actions) { measurePanelHeight = it }
+                },
             )
+            if (cadreLibre && carte != null) {
+                val cible = carte.donnees.repere
+                val piedDuLieu = if (lateral) navigation else hauteurFonds
+                val margesDuLieu = margesRepere(maxWidth,maxHeight,haut,piedDuLieu,panneauDroit,density)
+                fun viser(lon: Double, lat: Double) {
+                    frameCommand = null
+                    framedContext = true
+                    suivreLieu = true
+                    requestCamera(MapCameraPosition(lon,lat,15.0,padding = margesDuLieu))
+                }
+                val point = carte.donnees.repere?.point
+                val parcelle = search?.bounds
+                val placette = search?.selected?.plot
+                val limites = remember(placette,tiges,parcelle,traceAffiche) {
+                    plotFocus(placette,tiges) ?: parcelle ?: limitesDuTrace(traceAffiche)
+                }
+                val sansCible = point == null && limites == null && phonePosition == null && !carte.session.libre
+                CadreDeCarte(carte,search,
+                    zoom = { pas ->
+                        frameCommand = null
+                        requestCamera(camera.copy(zoom = (camera.zoom + pas).coerceIn(1.0,21.0),nativePose = null))
+                    },
+                    recentrer = if (sansCible) null else { {
+                        when {
+                            point != null -> viser(point.longitude(),point.latitude())
+                            limites != null -> {
+                                cameraCommand = null
+                                val bas = if (panneauCommun) hauteurFonds else measurePanelHeight
+                                frameCommand = cadrageFonds(limites,maxWidth,maxHeight,haut+80.dp,
+                                    bas,panneauDroit,navigation,density)
+                            }
+                            phonePosition != null -> workspaceActions.onLocate()
+                            carte.session.libre -> carte.session.afficher(PanneauFonds.LIEUX)
+                            else -> Unit
+                        }
+                    } },
+                    reserver = { hauteurFonds = it },
+                    outils = if (measureActive) null else { {
+                        carte.session.afficher(null)
+                        workspaceActions.onPanelChanged(MapPanel.LAYERS)
+                    } },
+                    lieu = selectedPlaceLabel,
+                    selectionner = { lieu ->
+                        carte.donnees.repere = lieu
+                        carte.session.afficher(null)
+                        selectedPlaceLabel = null
+                        viser(lieu.point.longitude(),lieu.point.latitude())
+                    },
+                    adresse = { carte.session.afficher(null); showPlaceSearch = true },
+                    localiser = workspaceActions::onLocate,tache = workspaceActions::onTask,
+                    quitter = onNavigateBack,mesure = mesureV1,hauteurMesure = measurePanelHeight,
+                )
+                // Les panneaux ne doivent masquer ni le repère ni sa légende. Un geste rend la main au terrain.
+                LaunchedEffect(cible,suivreLieu,margesDuLieu,mesureV1,clavier) {
+                    if (cible == null || !suivreLieu || mesureV1 || clavier) return@LaunchedEffect
+                    delay(100)
+                    if (!suivreLieu || carte.donnees.repere != cible) return@LaunchedEffect
+                    val position = cameraCommand?.position ?: camera
+                    if (position.padding != margesDuLieu) {
+                        requestCamera(position.copy(longitude = cible.point.longitude(),latitude = cible.point.latitude(),
+                            zoom = position.zoom.coerceAtLeast(1.0),padding = margesDuLieu,nativePose = null))
+                    }
+                }
+            }
 
             if (treePanelActive) TreeWorkspacePanel(treeUi.state, treeUi.dispatch,
                 Modifier.align(Alignment.BottomCenter).fillMaxWidth().padding(horizontal = 12.dp),
@@ -685,7 +867,7 @@ fun MapRechercheScreen(
                 val z = kotlin.math.floor(view.camera.zoom).toInt().coerceIn(0, 22)
                 viewPack = OfflineViewPackDraft(name = contextTitle, geometryJson = com.mapbox.geojson.Polygon.fromLngLats(listOf(ring)).toJson(),
                     minZoom = z, maxZoom = (z + 3).coerceAtMost(22), pixelRatio = density, styleUri = styleUri,
-                    reliefSource = renderedStyle.demSourceUrl, initiallyRelief = requestedRelief.enabled)
+                    reliefSource = renderedStyle.demSourceUrl, initiallyRelief = reliefAffiche.enabled)
             }
         },
         onEssences = { workspacePanel = null; treesVisible = true; treeUi.openSpecies() },
@@ -701,6 +883,10 @@ fun MapRechercheScreen(
     if (showPlaceSearch) MapWorkspacePlaceSearch(
         onDismiss = { showPlaceSearch = false },
         onSelect = { place ->
+            carte?.donnees?.repere = null
+            suivreLieu = false
+            framedContext = true
+            frameCommand = null
             selectedPlaceLabel = place.label
             showPlaceSearch = false
             requestCamera(camera.copy(longitude = place.point.longitude, latitude = place.point.latitude, zoom = 15.0))
@@ -734,11 +920,12 @@ fun MapRechercheScreen(
             } },
             onDismiss = { workspaceHelp = null; sourceLayerId = null })
     }
-    workspaceMessage?.let { message -> AlertDialog(
+    workspaceMessage?.let { message -> GeoContextDialog(
+        kind = GeoDialogKind.INFO,
         onDismissRequest = { workspaceMessage = null },
         title = { Text(stringResource(R.string.workspace_information)) },
         text = { Text(stringResource(message)) },
-        confirmButton = { TextButton(onClick = { workspaceMessage = null }) { Text(stringResource(R.string.ok)) } },
+        confirmButton = { GeoDialogConfirmButton(onClick = { workspaceMessage = null }) { Text(stringResource(R.string.ok)) } },
     ) }
 
     if (viewPack != null) OfflinePackDialogs(offlineController)

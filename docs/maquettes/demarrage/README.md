@@ -2,8 +2,10 @@
 
 ## Choix du métier
 
-La proposition **02 est retenue pour le thème clair** le 19 novembre 2026. Elle
-servira de référence lors du développement Android après la revue des maquettes.
+La proposition **02 est retenue pour le thème clair** le 19 novembre 2026.
+L’intégration Android du 17 décembre 2026 reprend son ordre, ses libellés et
+ses pictogrammes redessinés en vectoriel. Le thème sombre décline les mêmes
+dessins en tons de vert. Le texte agrandi peut faire passer la grille à une colonne.
 
 | Proposition | État | Original |
 | --- | --- | --- |
@@ -17,10 +19,15 @@ pictogrammes et les libellés distinguent les deux profils. Les touches de
 couleur sont réservées au thème clair. La carte Conducteur sélectionnée illustre
 un état après un choix.
 
-Lors de l’intégration, couvrir la réouverture des préférences enregistrées dans
-les versions précédentes, y compris le choix générique. La politique d’accès
-aux données reste sous l’autorité des contrôles existants. Le thème sombre se
-vérifiera séparément sur l’application.
+Une simple confirmation conserve l’ancien code ONF, DDT ou CNPF. Un nouveau
+choix de secteur enregistre `technicien_public` ou `technicien_prive`. Le profil
+générique et l’ancien choix commun ONF/CNPF gardent le parcours de gestion
+sans secteur présélectionné. La personne peut préciser son choix dans les
+paramètres. Aucune carte ne confère de droit d’accès à un organisme.
+
+Les contrôles de navigation sont dans `ProfessionJourneyResolverTest` et
+`ParcelMapCreationViewModelTest`. Les contrôles de l’écran, dont le champ
+« Autre » et la reprise après erreur, sont dans `ProfessionSelectionUiTest`.
 
 La [décision et les empreintes](../MANIFESTE_IMAGES.json) rattachent chaque
 variante à son original ImageGen. Les captures de la version qui sera distribuée

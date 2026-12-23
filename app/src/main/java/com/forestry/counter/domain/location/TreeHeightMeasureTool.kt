@@ -12,20 +12,20 @@ import kotlin.math.*
 
 enum class SensorCapability {
     NONE,    // Pas d'accéléromètre → saisie manuelle uniquement
-    BASIC,   // Accéléromètre seul (précision ±2°)
-    MEDIUM,  // Accéléromètre + gyroscope (±1°)
-    HIGH     // Vecteur de rotation (fusion capteurs : ±0.5°)
+    BASIC,   // Accéléromètre
+    MEDIUM,  // Accéléromètre avec gyroscope présent, sans fusion dans ce mode
+    HIGH     // Vecteur de rotation fourni par Android
 }
 
 data class AngleMeasurement(
     val pitchDeg: Float,
     val avgPitchDeg: Float,      // Moyenne lissée des dernières lectures stables
-    val stabilityScore: Float   // 0.0 (instable) → 1.0 (stable)
+    val stabilityScore: Float,
+    val elapsedNanos: Long
 )
 
 data class TreeHeightResult(
     val heightM: Double,
-    val precisionM: Double,
     val capability: SensorCapability
 )
 
@@ -43,75 +43,34 @@ object TreeHeightMeasureTool {
         }
     }
 
-    /**
-     * Flow de mesures d'angle en temps réel.
-     * pitchDeg > 0 : téléphone incliné vers le haut (cime)
-     * pitchDeg < 0 : téléphone incliné vers le bas (base)
-     */
-    fun pitchFlow(context: Context, capability: SensorCapability): Flow<AngleMeasurement> =
+    /** Axe optique de la caméra arrière, positif vers le haut. Un mouvement invalide la fenêtre. */
+    fun pitchFlow(context: Context, capability: SensorCapability): Flow<AngleMeasurement?> =
         callbackFlow {
             val sm = context.getSystemService(Context.SENSOR_SERVICE) as SensorManager
-            val buffer = ArrayDeque<Float>(10)
-
-            fun computeStability(): Float {
-                if (buffer.size < 4) return 0f
-                val range = buffer.max() - buffer.min()
-                return (1f - (range / 8f).coerceIn(0f, 1f))
+            val type = when (capability) {
+                SensorCapability.HIGH -> Sensor.TYPE_ROTATION_VECTOR
+                SensorCapability.BASIC, SensorCapability.MEDIUM -> Sensor.TYPE_ACCELEROMETER
+                SensorCapability.NONE -> { close(); return@callbackFlow }
             }
+            val sensor = sm.getDefaultSensor(type) ?: run { close(); return@callbackFlow }
+            val matrix = FloatArray(9)
+            val samples = AngleWindow()
+            val listener = object : SensorEventListener {
+                override fun onAccuracyChanged(s: Sensor?, accuracy: Int) = Unit
 
-            fun computeAvg(): Float {
-                if (buffer.isEmpty()) return 0f
-                return buffer.average().toFloat()
-            }
-
-            when (capability) {
-                SensorCapability.HIGH -> {
-                    val sensor = sm.getDefaultSensor(Sensor.TYPE_ROTATION_VECTOR)
-                        ?: run { close(); return@callbackFlow }
-                    val rotMatrix = FloatArray(9)
-                    val listener = object : SensorEventListener {
-                        override fun onAccuracyChanged(s: Sensor?, accuracy: Int) {}
-                        override fun onSensorChanged(event: SensorEvent) {
-                            SensorManager.getRotationMatrixFromVector(rotMatrix, event.values)
-                            // Clinometer elevation angle: how much the camera looks
-                            // above (+) or below (−) horizontal.
-                            // Camera direction in device frame = (0,0,−1); in world frame
-                            // its Z-component = −R[8].  World-Z points up (opposite gravity).
-                            val elevRad = asin((-rotMatrix[8]).toDouble().coerceIn(-1.0, 1.0))
-                            val pitchDeg = Math.toDegrees(elevRad).toFloat()
-                            buffer.addLast(pitchDeg)
-                            if (buffer.size > 8) buffer.removeFirst()
-                            trySend(AngleMeasurement(pitchDeg, computeAvg(), computeStability()))
-                        }
+                override fun onSensorChanged(event: SensorEvent) {
+                    val v = event.values
+                    val pitch = if (type == Sensor.TYPE_ROTATION_VECTOR) {
+                        SensorManager.getRotationMatrixFromVector(matrix, v)
+                        Math.toDegrees(asin((-matrix[8]).toDouble().coerceIn(-1.0, 1.0))).toFloat()
+                    } else {
+                        TreeHeightRules.accelerometerAngle(v[0].toDouble(), v[1].toDouble(), v[2].toDouble())
                     }
-                    sm.registerListener(listener, sensor, SensorManager.SENSOR_DELAY_GAME)
-                    awaitClose { sm.unregisterListener(listener) }
+                    trySend(samples.add(event.timestamp, pitch))
                 }
-
-                SensorCapability.MEDIUM, SensorCapability.BASIC -> {
-                    val sensor = sm.getDefaultSensor(Sensor.TYPE_ACCELEROMETER)
-                        ?: run { close(); return@callbackFlow }
-                    val listener = object : SensorEventListener {
-                        override fun onAccuracyChanged(s: Sensor?, accuracy: Int) {}
-                        override fun onSensorChanged(event: SensorEvent) {
-                            val ay = event.values[1].toDouble()
-                            val az = event.values[2].toDouble()
-                            // Clinometer angle in portrait mode:
-                            // atan2(-az, ay) = 0° when upright (horizontal aim),
-                            // positive when looking up, negative when looking down.
-                            val pitchRad = atan2(-az, ay)
-                            val pitchDeg = Math.toDegrees(pitchRad).toFloat()
-                            buffer.addLast(pitchDeg)
-                            if (buffer.size > 8) buffer.removeFirst()
-                            trySend(AngleMeasurement(pitchDeg, computeAvg(), computeStability()))
-                        }
-                    }
-                    sm.registerListener(listener, sensor, SensorManager.SENSOR_DELAY_GAME)
-                    awaitClose { sm.unregisterListener(listener) }
-                }
-
-                SensorCapability.NONE -> close()
             }
+            if (!sm.registerListener(listener, sensor, SensorManager.SENSOR_DELAY_GAME)) close()
+            awaitClose { sm.unregisterListener(listener) }
         }
 
     /**
@@ -140,41 +99,17 @@ object TreeHeightMeasureTool {
     }
 
     /**
-     * Calcule la hauteur d'un arbre par la méthode des tangentes.
-     *
-     * @param distanceM      Distance horizontale au pied de l'arbre (m)
-     * @param angleTopDeg    Angle d'élévation vers la cime (degrés, positif = vers le haut)
-     * @param angleBaseDeg   Angle vers la base (degrés, négatif = vers le bas, 0 = terrain plat)
-     * @param phoneHeightM   Hauteur du téléphone par rapport au sol (m)
-     * @param capability     Qualité du capteur (pour l'estimation de précision)
-     *
-     * Formule : H = hauteur_téléphone + D×tan(α_cime) − D×tan(α_base)
-     * (en terrain plat ou légèrement incliné)
+     * Méthode des tangentes pour un arbre dont la cime est à la verticale du pied.
+     * Une base absente signifie une visée unique sur terrain plat. Zéro est un angle mesuré.
+     * Référence American Forests, Tree-Measuring Guidelines, p. 33–34.
      */
     fun calculateHeight(
         distanceM: Double,
         angleTopDeg: Double,
-        angleBaseDeg: Double = 0.0,
+        angleBaseDeg: Double? = null,
         phoneHeightM: Double = 1.5,
         capability: SensorCapability = SensorCapability.BASIC
-    ): TreeHeightResult {
-        val topRad  = Math.toRadians(angleTopDeg)
-        val baseRad = Math.toRadians(angleBaseDeg)
-
-        val heightAbovePhone = distanceM * tan(topRad)
-        val heightBelowPhone = if (angleBaseDeg < -0.5) distanceM * abs(tan(baseRad)) else 0.0
-        val total = (phoneHeightM + heightAbovePhone + heightBelowPhone).coerceAtLeast(0.5)
-
-        // Estimation d'erreur propagée depuis l'erreur angulaire typique
-        val angleErrorDeg = when (capability) {
-            SensorCapability.HIGH   -> 0.5
-            SensorCapability.MEDIUM -> 1.0
-            SensorCapability.BASIC  -> 2.0
-            SensorCapability.NONE   -> 3.0
-        }
-        val angleErrorRad = Math.toRadians(angleErrorDeg)
-        val precisionM = distanceM * abs(tan(topRad + angleErrorRad) - tan(topRad)) + 0.1
-
-        return TreeHeightResult(total, precisionM, capability)
-    }
+    ): TreeHeightResult? =
+        TreeHeightRules.height(distanceM, angleTopDeg, angleBaseDeg, phoneHeightM)
+            ?.let { TreeHeightResult(it, capability) }
 }

@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="parcel_list_new">Add a parcel</string>
+    <string name="parcel_list_number">Parcel %1$s</string>
+    <string name="parcel_list_tools_map">Map</string>
+    <string name="parcel_list_tools_journal">Journal</string>
+    <string name="parcel_list_tools_details">Details</string>
+    <string name="parcel_list_tools_synthesis">Summary</string>
+    <string name="parcel_list_tools_label">Tree marking summary</string>
+    <string name="parcel_list_shape">Parcel boundary</string>
+    <string name="parcel_list_no_shape">Boundary unavailable</string>
+    <string name="parcel_list_area">%1$s ha</string>
+    <string name="parcel_list_plot_list">View plots</string>
+    <string name="parcel_list_menu">Options for %1$s</string>
+    <string name="parcel_list_edit">Edit parcel</string>
+    <string name="parcel_list_sort">Sort parcels</string>
+    <string name="parcel_list_sort_label">Sort · %1$s</string>
+    <string name="parcel_list_latest">Last modified</string>
+    <string name="parcel_list_more">Boundary data</string>
+    <string name="parcel_list_invalid">Check the numeric values.</string>
+    <string name="parcel_list_unavailable">This parcel has changed. Reopen it and try again.</string>
+    <string name="parcel_list_failed">Unable to make this change. Try again.</string>
+    <string name="parcel_list_delete_blocked">Finish the active survey before deleting this parcel.</string>
+    <plurals name="parcel_list_plot_count">
+        <item quantity="one">View plot</item>
+        <item quantity="other">View %1$d plots</item>
+    </plurals>
+    <plurals name="parcel_list_count">
+        <item quantity="one">%1$d parcel</item>
+        <item quantity="other">%1$d parcels</item>
+    </plurals>
+</resources>

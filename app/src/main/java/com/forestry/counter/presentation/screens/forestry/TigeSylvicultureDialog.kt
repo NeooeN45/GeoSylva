@@ -11,12 +11,10 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Divider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -29,6 +27,10 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.forestry.counter.R
+import com.quintessences.geosylva.cartography.ui.dialog.GeoContextDialog
+import com.quintessences.geosylva.cartography.ui.dialog.GeoDialogConfirmButton
+import com.quintessences.geosylva.cartography.ui.dialog.GeoDialogDismissButton
+import com.quintessences.geosylva.cartography.ui.dialog.GeoDialogKind
 
 data class TigeSylvicultureData(
     val classeKraft: Int?,
@@ -61,7 +63,9 @@ fun TigeSylvicultureDialog(
     var selectedOrigine by remember { mutableStateOf(initial.origine) }
     var isHabitat by remember { mutableStateOf(initial.isTigeHabitat) }
 
-    AlertDialog(
+    GeoContextDialog(
+        kind = GeoDialogKind.EDIT,
+        bodyOwnsScroll = true,
         onDismissRequest = onDismiss,
         title = {
             Column {
@@ -130,7 +134,7 @@ fun TigeSylvicultureDialog(
             }
         },
         confirmButton = {
-            TextButton(onClick = {
+            GeoDialogConfirmButton(onClick = {
                 onConfirm(tigeId, TigeSylvicultureData(
                     classeKraft = selectedKraft,
                     etatSanitaire = selectedSanitaire,
@@ -141,7 +145,7 @@ fun TigeSylvicultureDialog(
             }) { Text(stringResource(R.string.tigesyl_validate)) }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) { Text(stringResource(R.string.tigesyl_cancel)) }
+            GeoDialogDismissButton(onClick = onDismiss) { Text(stringResource(R.string.tigesyl_cancel)) }
         }
     )
 }

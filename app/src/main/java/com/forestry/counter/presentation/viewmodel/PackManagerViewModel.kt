@@ -253,6 +253,14 @@ class PackManagerViewModel(private val manager: PackManager) : ViewModel() {
     fun installPack(packId: String) = launchAction(packId) { manager.installPack(packId) }
 
     fun deactivatePack(packId: String) = launchAction(packId) { manager.uninstallPack(packId) }
+    fun deactivateEdition(packId: String, version: String) = launchAction(packId) { manager.uninstallPack(packId, version) }
+
+    fun removeInactive(packId: String, version: String) =
+        launchAction(packId) { manager.removeInactive(packId, version) }
+
+    fun acknowledgeErrors() {
+        _actionState.update { it.copy(errors = emptyMap(), planError = null) }
+    }
 
     fun reactivatePack(packId: String, version: String) =
         launchAction(packId) { manager.reactivatePack(packId, version) }

@@ -18,6 +18,9 @@ interface StationDao {
     @Query("SELECT * FROM station_diagnostics WHERE deletedAt IS NULL ORDER BY observationDate DESC")
     fun getAll(): Flow<List<StationEntity>>
 
+    @Query("SELECT * FROM station_diagnostics WHERE id=:id")
+    suspend fun readNow(id: String): StationEntity?
+
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insert(entity: StationEntity)
 

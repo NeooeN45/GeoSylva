@@ -52,7 +52,8 @@ import java.util.Locale
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalFoundationApi::class)
 @Composable
 fun CalculatorScreen(
-    groupId: String,
+    groupId: String?,
+    validateGroup: suspend () -> Boolean,
     counterRepository: CounterRepository,
     formulaRepository: FormulaRepository,
     formulaParser: FormulaParser,
@@ -71,9 +72,9 @@ fun CalculatorScreen(
     val animDurationShort by preferencesManager.animDurationShort.collectAsStateWithLifecycle(initialValue = 140)
 
     // Data
-    var counters by remember { mutableStateOf<List<Counter>>(emptyList()) }
+    var counters by remember(groupId) { mutableStateOf<List<Counter>>(emptyList()) }
     LaunchedEffect(groupId) {
-        counterRepository.getCountersByGroup(groupId).collectLatest { list -> counters = list }
+        if (groupId != null) counterRepository.getCountersByGroup(groupId).collectLatest { list -> counters = list }
     }
 
     // Calculator state
@@ -133,7 +134,7 @@ fun CalculatorScreen(
                     }
                 },
                 actions = {
-                    IconButton(onClick = { showInsertSheet = true }) {
+                    if (groupId != null) IconButton(onClick = { showInsertSheet = true }) {
                         Icon(Icons.Filled.Functions, contentDescription = stringResource(R.string.insert_counter))
                     }
                     Box {
@@ -144,7 +145,7 @@ fun CalculatorScreen(
                             expanded = showUploadMenu,
                             onDismissRequest = { showUploadMenu = false }
                         ) {
-                            DropdownMenuItem(
+                            if (groupId != null) DropdownMenuItem(
                                 text = { Text(stringResource(R.string.save_as_formula)) },
                                 onClick = {
                                     showUploadMenu = false
@@ -179,7 +180,7 @@ fun CalculatorScreen(
                     expression = it
                     evaluateNow()
                 },
-                label = { Text(stringResource(R.string.calculator_expression_bind_hint)) },
+                label = { Text(stringResource(if (groupId == null) R.string.expression else R.string.calculator_expression_bind_hint)) },
                 modifier = Modifier.fillMaxWidth()
             )
 
@@ -250,10 +251,12 @@ fun CalculatorScreen(
         }
     }
 
-    if (showSaveFormula) {
-        val canSave = formulaName.isNotBlank() && expression.isNotBlank()
+    if (showSaveFormula && groupId != null) {
+        var saving by remember { mutableStateOf(false) }
+        var failed by remember { mutableStateOf(false) }
+        val canSave = !saving && formulaName.isNotBlank() && expression.isNotBlank()
         AppMiniDialog(
-            onDismissRequest = { showSaveFormula = false },
+            onDismissRequest = { if (!saving) showSaveFormula = false },
             animationsEnabled = animationsEnabled,
             icon = Icons.Default.Save,
             title = stringResource(R.string.save_as_formula),
@@ -261,25 +264,37 @@ fun CalculatorScreen(
             dismissText = stringResource(R.string.cancel),
             confirmEnabled = canSave,
             onConfirm = {
-                scope.launch {
-                    if (!canSave) return@launch
-                    formulaRepository.insertFormula(
-                        Formula(
-                            id = java.util.UUID.randomUUID().toString(),
-                            groupId = groupId,
-                            name = formulaName.trim(),
-                            expression = expression.trim(),
-                            description = null
-                        )
-                    )
-                    showSaveFormula = false
-                    formulaName = ""
-                    snackbar.showSnackbar(context.getString(R.string.formula_saved))
+                if (canSave && !saving) {
+                    saving = true
+                    val formula = Formula(id = java.util.UUID.randomUUID().toString(), groupId = groupId,
+                        name = formulaName.trim(), expression = expression.trim(), description = null)
+                    scope.launch {
+                        try {
+                            if (!validateGroup()) {
+                                // La route observe la disparition du groupe et gère seule le retour.
+                                failed = true
+                                return@launch
+                            }
+                            formulaRepository.insertFormula(formula)
+                            showSaveFormula = false
+                            formulaName = ""
+                            snackbar.showSnackbar(context.getString(R.string.formula_saved))
+                        } catch (cancelled: kotlinx.coroutines.CancellationException) {
+                            throw cancelled
+                        } catch (_: Exception) {
+                            failed = true
+                        } finally {
+                            saving = false
+                        }
+                    }
                 }
             }
         ) {
             OutlinedTextField(
                 value = formulaName,
+                enabled = !saving,
+                isError = failed,
+                supportingText = if (failed) ({ Text(stringResource(R.string.explorer_formula_failed)) }) else null,
                 onValueChange = { formulaName = it },
                 label = { Text(stringResource(R.string.name)) },
                 modifier = Modifier.fillMaxWidth(),

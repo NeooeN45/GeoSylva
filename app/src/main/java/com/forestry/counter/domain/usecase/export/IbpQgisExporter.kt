@@ -42,7 +42,7 @@ object IbpQgisExporter {
         val withGps = evals.filter { it.latitude != null && it.longitude != null }
         withGps.forEachIndexed { idx, ev ->
             val score = ev.scoreTotal
-            val level = IbpLevel.fromScore(score)
+            val level = if (ev.isComplete) IbpLevel.fromScore(score).name else ""
             sb.append("""
 {"type":"Feature","geometry":{"type":"Point","coordinates":[${ev.longitude},${ev.latitude}]},
 "properties":{
@@ -50,11 +50,11 @@ object IbpQgisExporter {
   "date":"${sdf.format(Date(ev.observationDate))}",
   "placette_id":"${ev.placetteId}",
   "parcelle_id":"${ev.parcelleId}",
-  "evaluateur":"${ev.evaluatorName.replace("\"", "\\\"")}",
-  "score_total":$score,
-  "score_A":${ev.scoreA},
-  "score_B":${ev.scoreB},
-  "niveau":"${level.name}",
+  "evaluateur":${kotlinx.serialization.json.JsonPrimitive(ev.evaluatorName)},
+  "score_total":${score.takeIf { it >= 0 }},
+  "score_A":${ev.scoreA.takeIf { it >= 0 }},
+  "score_B":${ev.scoreB.takeIf { it >= 0 }},
+  "niveau":"$level",
   "mode":"${ev.ibpMode.name}",
   "method_version":"${ev.answers.methodLabel}",
   "schema_version":${ev.answers.schemaVersion},
@@ -84,7 +84,7 @@ ${criteriaProperties(ev)}
         }
         val rows = evals.map { ev ->
             val score = ev.scoreTotal
-            val level = IbpLevel.fromScore(score)
+            val level = if (ev.isComplete) IbpLevel.fromScore(score).name else ""
             buildString {
                 append("${ev.id},")
                 append("${sdf.format(Date(ev.observationDate))},")
@@ -93,10 +93,10 @@ ${criteriaProperties(ev)}
                 append("\"${ev.evaluatorName.replace("\"", "\"\"")}\",")
                 append("${ev.latitude ?: ""},")
                 append("${ev.longitude ?: ""},")
-                append("$score,")
-                append("${ev.scoreA},")
-                append("${ev.scoreB},")
-                append("${level.name},")
+                append(if (score >= 0) "$score," else ",")
+                append(if (ev.scoreA >= 0) "${ev.scoreA}," else ",")
+                append(if (ev.scoreB >= 0) "${ev.scoreB}," else ",")
+                append("$level,")
                 append("${ev.ibpMode.name},")
                 append("\"${ev.answers.methodLabel}\",")
                 append("${ev.answers.schemaVersion},")

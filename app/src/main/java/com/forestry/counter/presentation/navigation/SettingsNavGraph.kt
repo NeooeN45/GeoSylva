@@ -2,6 +2,12 @@ package com.forestry.counter.presentation.navigation
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.key
+import androidx.compose.runtime.remember
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.map
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -18,7 +24,7 @@ import com.forestry.counter.presentation.screens.forestry.TarifDocumentationScre
 import com.forestry.counter.presentation.screens.formulas.FormulasScreen
 import com.forestry.counter.presentation.screens.group.GroupScreen
 import com.forestry.counter.presentation.screens.groups.GroupsScreen
-import com.forestry.counter.presentation.screens.packs.PackManagerScreen
+import com.forestry.counter.presentation.screens.packs.DepartmentPacksScreen
 import com.forestry.counter.presentation.screens.packs.offline.OfflinePackManagerScreen
 import com.forestry.counter.presentation.screens.settings.PriceTablesEditorScreen
 import com.forestry.counter.presentation.screens.settings.SettingsHomeScreen
@@ -103,6 +109,18 @@ fun NavGraphBuilder.settingsNavGraph(
         )
     }
 
+    composable(Screen.QuickCalculator.route) {
+        CalculatorScreen(
+            groupId = null,
+            validateGroup = { false },
+            counterRepository = app.counterRepository,
+            formulaRepository = app.formulaRepository,
+            formulaParser = app.formulaParser,
+            preferencesManager = app.userPreferences,
+            onNavigateBack = { navController.popBackStack() },
+        )
+    }
+
     composable(
         route = Screen.Calculator.route,
         arguments = listOf(navArgument("groupId") { type = NavType.StringType }),
@@ -112,14 +130,28 @@ fun NavGraphBuilder.settingsNavGraph(
         popExitTransition = transitions.popExit,
     ) { backStackEntry ->
         val groupId = backStackEntry.arguments?.getString("groupId") ?: return@composable
-        CalculatorScreen(
-            groupId = groupId,
-            counterRepository = app.counterRepository,
-            formulaRepository = app.formulaRepository,
-            formulaParser = app.formulaParser,
-            preferencesManager = app.userPreferences,
-            onNavigateBack = { navController.popBackStack() }
-        )
+        val generation by app.identityRepository.sessionGeneration.collectAsStateWithLifecycle()
+        key(groupId, generation) {
+            val membership = remember(app) { app.groupRepository.getGroupById(groupId).map { it?.id == groupId } }
+            val available by membership.collectAsStateWithLifecycle(initialValue = null)
+            when (available) {
+                null -> Unit
+                false -> LaunchedEffect(Unit) { navController.popBackStack() }
+                true -> CalculatorScreen(
+                    groupId = groupId,
+                    validateGroup = {
+                        val snapshot = app.businessReadAccess.capture()
+                        membership.first() && app.businessReadAccess.canReadForest(groupId, snapshot) &&
+                            app.businessReadAccess.revalidate(snapshot)
+                    },
+                    counterRepository = app.counterRepository,
+                    formulaRepository = app.formulaRepository,
+                    formulaParser = app.formulaParser,
+                    preferencesManager = app.userPreferences,
+                    onNavigateBack = { navController.popBackStack() },
+                )
+            }
+        }
     }
 
     composable(
@@ -336,19 +368,23 @@ fun NavGraphBuilder.settingsNavGraph(
         popEnterTransition = transitions.popEnter,
         popExitTransition = transitions.popExit,
     ) {
-        var showAdministrativeFiles by rememberSaveable { mutableStateOf(false) }
+        var showMapbox by rememberSaveable { mutableStateOf(false) }
         val packScreens = rememberSaveableStateHolder()
-        BackHandler(enabled = showAdministrativeFiles) { showAdministrativeFiles = false }
-        if (showAdministrativeFiles) {
-            packScreens.SaveableStateProvider("administrative-files") {
-                PackManagerScreen(onNavigateBack = { showAdministrativeFiles = false })
+        BackHandler(enabled = showMapbox) { showMapbox = false }
+        if (!showMapbox) {
+            packScreens.SaveableStateProvider("departments") {
+                DepartmentPacksScreen(
+                    firstLaunch = false,
+                    onBack = { navController.popBackStack() },
+                    onMaps = { showMapbox = true },
+                )
             }
         } else {
             packScreens.SaveableStateProvider("offline-mapbox") {
                 OfflinePackManagerScreen(
                     controller = app.offlineMapPackController,
-                    onBack = { navController.popBackStack() },
-                    onLegacyFiles = { showAdministrativeFiles = true },
+                    onBack = { showMapbox = false },
+                    onLegacyFiles = { showMapbox = false },
                 )
             }
         }

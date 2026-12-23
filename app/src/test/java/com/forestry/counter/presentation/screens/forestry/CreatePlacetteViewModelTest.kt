@@ -43,7 +43,51 @@ class CreatePlacetteViewModelTest {
         coEvery { plots.insertPlacettesForParcelle(any()) } coAnswers {
             batches.add(firstArg<List<Placette>>())
         }
+        coEvery { plots.nextPlotNumber("fixture-parcel") } returns 1L
         viewModel = CreatePlacetteViewModel(plots, "fixture-parcel", parcels, dispatcher)
+    }
+
+    @Test fun les_numeros_de_la_carte_sont_ceux_du_lot_enregistre() {
+        // Le chargement initial est déjà en file d’attente sur le dispatcher du test.
+        // Préparer le dépôt avant de faire avancer cette file avec runTest.
+        coEvery { plots.nextPlotNumber("fixture-parcel") } returns 10L
+        runTest(dispatcher) {
+            runCurrent()
+            assertEquals(10L, viewModel.formState.value.firstNumber)
+            viewModel.updateScope(PlotScope.MAP_POINTS)
+            viewModel.updateRayonM("12")
+            viewModel.addPoint(ParcelCoordinate(2.2, 46.2))
+            viewModel.addPoint(ParcelCoordinate(2.4, 46.4))
+            viewModel.addPoint(ParcelCoordinate(2.8, 46.8))
+            viewModel.removePoint(1)
+            val form = viewModel.formState.value
+            assertEquals(listOf(10L, 11L), form.points.indices.map(form::pointNumber))
+            viewModel.save()
+            runCurrent()
+            assertEquals(listOf("Placette 10", "Placette 11"), batches.single().map { it.name })
+            assertEquals(form.pointIds, batches.single().map { it.id })
+        }
+    }
+
+    @Test fun concurrence_conserve_les_points_et_redemande_confirmation() = runTest(dispatcher) {
+        runCurrent()
+        viewModel.updateScope(PlotScope.MAP_POINTS)
+        viewModel.updateRayonM("10")
+        viewModel.addPoint(ParcelCoordinate(2.2, 46.2))
+        val before = viewModel.formState.value.pointIds
+        coEvery { plots.insertPlacettesForParcelle(any()) } throws
+            com.forestry.counter.domain.model.PlotNumberConflict(12L)
+        viewModel.save()
+        runCurrent()
+        val state = viewModel.formState.value
+        assertEquals(before, state.pointIds)
+        assertFalse(viewModel.isSaved.value)
+        assertEquals(12L, state.pointNumber(0))
+        assertEquals(PlotCreationError.NUMBER_CHANGED, state.error)
+        coEvery { plots.insertPlacettesForParcelle(any()) } coAnswers { batches.add(firstArg<List<Placette>>()) }
+        viewModel.save()
+        runCurrent()
+        assertEquals("Placette 12", batches.single().single().name)
     }
 
     @After fun cleanup() {
@@ -366,6 +410,109 @@ class CreatePlacetteViewModelTest {
         assertFalse(viewModel.formState.value.gridPreviewReady)
         assertFalse(viewModel.formState.value.boundaryReviewConfirmed)
         assertTrue(batches.isEmpty())
+    }
+
+    @Test fun exclusions_et_retraits_sont_reversibles_sans_deplacer_les_centres() = runTest(dispatcher) {
+        parent.value = smallParcelFixture()
+        runCurrent()
+        viewModel.updateScope(PlotScope.AUTOMATIC_GRID)
+        viewModel.updateFootprintArea("10000")
+        viewModel.generateGrid()
+        runCurrent()
+        val initial = viewModel.formState.value
+        assertTrue(initial.edgeWarningCount in 1 until initial.points.size)
+        val interior = initial.gridSites.first { !it.footprint.crossesBoundary }
+        viewModel.toggleGridSite(interior.id)
+        val reduced = viewModel.formState.value
+        val removed = reduced.gridSites.single { it.removed }
+        assertEquals(initial.pointNumber(initial.pointIds.indexOf(interior.id)), removed.removedNumber)
+        viewModel.reviewGrid(initial, true)
+        assertSame(reduced, viewModel.formState.value)
+        viewModel.reviewGrid(reduced, true)
+        val filtered = viewModel.formState.value
+        assertEquals(reduced.points.size - initial.edgeWarningCount, filtered.points.size)
+        assertFalse(interior.id in filtered.pointIds)
+        viewModel.saveGrid(reduced, "Périmé")
+        runCurrent()
+        assertTrue(batches.isEmpty())
+        assertSame(filtered, viewModel.formState.value)
+        viewModel.reviewGrid(filtered, false)
+        assertEquals(reduced.pointIds, viewModel.formState.value.pointIds)
+        viewModel.toggleGridSite(interior.id)
+        assertEquals(initial.pointIds, viewModel.formState.value.pointIds)
+        assertTrue(viewModel.formState.value.requiresBoundaryReview)
+        viewModel.save()
+        runCurrent()
+        assertTrue(batches.isEmpty())
+        viewModel.reviewGrid(viewModel.formState.value, true)
+        viewModel.save()
+        runCurrent()
+        val plots = batches.single()
+        assertEquals(initial.points.size - initial.edgeWarningCount, plots.size)
+        plots.forEachIndexed { index, plot ->
+            assertEquals("Placette ${index + 1}", plot.name)
+            val plan = PlotSamplingPlan.fromJson(requireNotNull(plot.samplingPlanJson))
+            assertEquals("FULLY_INSIDE", plan.boundaryPolicy)
+            assertFalse(plan.boundaryWarning)
+        }
+    }
+
+    @Test fun la_modification_d_un_reglage_ne_peut_pas_retablir_un_ancien_contour() = runTest(dispatcher) {
+        parent.value = smallParcelFixture()
+        runCurrent()
+        viewModel.updateScope(PlotScope.AUTOMATIC_GRID)
+        viewModel.generateGrid()
+        runCurrent()
+        val initial = viewModel.formState.value
+        val preview = initial.copy(areaInput = "250").previewGrid(initial.gridSites)
+        assertEquals(initial.pointIds, preview.pointIds)
+        assertEquals(initial.points, preview.points)
+        assertTrue(batches.isEmpty())
+        parent.value = smallParcelFixture().copy(shape = "POLYGON ((2 46, 2.001 46, 2.001 46.001, 2 46.001, 2 46))")
+        runCurrent()
+        viewModel.applyGridPreview(initial, preview)
+        assertTrue(viewModel.formState.value.points.isEmpty())
+        assertTrue(viewModel.formState.value.gridSites.isEmpty())
+    }
+
+    @Test fun le_rayon_manuel_reste_identique_en_passant_a_la_grille() = runTest(dispatcher) {
+        parent.value = smallParcelFixture()
+        runCurrent()
+        viewModel.updateScope(PlotScope.MAP_POINTS)
+        viewModel.updateRayonM("10")
+        viewModel.updateScope(PlotScope.AUTOMATIC_GRID)
+        viewModel.generateGrid()
+        runCurrent()
+        val state = viewModel.formState.value
+        assertTrue(state.gridPreviewReady)
+        assertEquals(100.0 * Math.PI, requireNotNull(state.footprintAreaM2), 1e-10)
+        state.pointIds.take(2).forEach { viewModel.toggleGridSite(it) }
+        assertEquals(listOf(state.firstNumber, state.firstNumber),
+            viewModel.formState.value.gridSites.mapNotNull { it.removedNumber })
+        viewModel.restoreGridSites()
+        assertEquals(state.pointIds, viewModel.formState.value.pointIds)
+        assertTrue(batches.isEmpty())
+    }
+
+    @Test fun les_surfaces_limites_sont_valides_apres_conversion_en_rayon() {
+        for (area in listOf(1.0, 1000000.0)) {
+            val state = CreatePlacetteFormState(areaInput = area.toString(), sizeMeasure = FootprintSizeMeasure.AREA)
+            val converted = PlotParameterDraft.from(state).withMeasure(FootprintSizeMeasure.RADIUS)
+            assertEquals(area, requireNotNull(converted.asForm().footprintAreaM2), 0.0)
+        }
+        assertNull(CreatePlacetteFormState(radiusInput = "0,564").footprintAreaM2)
+        assertNull(CreatePlacetteFormState(radiusInput = "565").footprintAreaM2)
+    }
+
+    @Test fun une_grande_maille_ne_change_pas_la_surface_de_la_placette() {
+        val parcel = com.forestry.counter.domain.location.ParcelGeometry.fromWkt(requireNotNull(smallParcelFixture().shape))
+        for (ha in listOf(101.0, 10000.0)) {
+            val grid = com.forestry.counter.domain.location.PlotSamplingGeometry.grid(
+                parcel, ha, com.forestry.counter.domain.location.SampleFootprintShape.CIRCLE, 500.0)
+            assertEquals(1, grid.cells.size)
+            assertEquals(ha * 10000.0, grid.cells.single().areaSquareMetres, ha * 5.0)
+            assertEquals(498.57, grid.footprints.single().geometry.areaSquareMetres, 0.5)
+        }
     }
 
     private companion object {

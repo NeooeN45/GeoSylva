@@ -2,11 +2,11 @@
   "schema_version": 1,
   "date_audit": "2026-11-16",
   "fuseau_affichage": "Europe/Paris",
-  "references_de_travail_attendues": 121,
+  "references_de_travail_attendues": 135,
   "annexe": "docs/maquettes/REGISTRE_COMPLEMENTS.json",
   "registre": "docs/developpement/PREUVES_MAQUETTES_ECRANS_2026-11-16.json",
   "definition_original": "Octets de la pièce jointe associée au choix du Fondateur, conservés dans leur format ; aucune reconstruction ni capture du code. La récupération ne certifie pas les pixels de l’application.",
-  "poids_images_octets": 46132639,
+  "poids_images_octets": 121723141,
   "images": [
     {
       "identifiant": "cartographie/54",
@@ -1458,7 +1458,2227 @@
         "metadonnees": "Original préservé. Vérifier les métadonnées avant diffusion.",
         "retouche": false
       }
+    },
+    {
+      "identifiant": "technicien/qualite-vente-chantier-v01",
+      "chemin": "docs/maquettes/technicien/qualite-vente-chantier-v01.png",
+      "sha256": "c60b8cee1e3bd09bcf4157d482c9660bdc8b7c7cd128b6598ed6c147b091a66c",
+      "largeur": 1254,
+      "hauteur": 1254,
+      "format_origine": "PNG",
+      "octets": 1501271,
+      "metier": "technicien",
+      "statut_reference": "retenue",
+      "date_recuperation": "2026-12-14",
+      "source_recuperation": {
+        "nature": "ImageGen intégré, planche commune au technicien et au conducteur de travaux",
+        "methode": "Copie du PNG sans transformation, contrôle SHA-256.",
+        "conversation": "01a1f346-7836-7360-b937-94d10167213e",
+        "fichier_source": "exec-fde1ca35-6867-4dcd-a6dc-e117df438dfb.png"
+      },
+      "decision_fondateur": {
+        "nature": "validation_de_la_planche_qualite_vente_et_suivi_du_chantier",
+        "extrait_exact": "je valide en parrallele je suis entraint de tester l'application sur mon télphone j'ai deja rémarqué des changemnt a faire mais on le fera dans un second temps",
+        "conversation": "01a1f346-7836-7360-b937-94d10167213e",
+        "date": "2026-12-14"
+      },
+      "controle_publication": {
+        "date": "2026-12-14",
+        "contenu": "Simulation fictive à Lanmary et réception de démonstration. La validation porte sur la maquette des deux écrans.",
+        "metadonnees": "Original préservé. Vérifier les métadonnées avant diffusion.",
+        "retouche": false
+      }
+    },
+    {
+      "identifiant": "technicien/parcelles-v01",
+      "chemin": "docs/maquettes/technicien/parcelles-v01.png",
+      "sha256": "52595a51b0ad2f4c295fba4a0951f09cfa4cd005681d40415eb515e1dc218396",
+      "largeur": 841,
+      "hauteur": 1870,
+      "format_origine": "PNG",
+      "octets": 1801693,
+      "metier": "technicien",
+      "statut_reference": "retenue",
+      "date_recuperation": "2026-12-17",
+      "source_recuperation": {
+        "nature": "ImageGen intégré, proposition de liste des parcelles à partir de la capture de Forêts",
+        "methode": "Copie du PNG sans transformation, contrôle SHA-256.",
+        "conversation": "01a1f346-7836-7360-b937-94d10167213e",
+        "fichier_source": "exec-8408f421-c356-4507-922d-db743c1f594d.png"
+      },
+      "decision_fondateur": {
+        "nature": "validation_parcelles_v01_avec_contours_disponibles",
+        "extrait_exact": "Parfait je valide la V1 de Parcelles, intègre-la avec la vraie forme de chaque parcelle quand elle est disponible et montre-moi le rendu sur Android en clair et en sombre avec les menus.",
+        "conversation": "01a1f346-7836-7360-b937-94d10167213e",
+        "date": "2026-12-17"
+      },
+      "controle_publication": {
+        "date": "2026-12-17",
+        "contenu": "Dossier de démonstration de Lanmary, sans donnée de client ni jeton visible. Le polygone générique est un repère de maquette.",
+        "metadonnees": "Bloc de provenance caBX conservé. Aucune section EXIF ou texte libre dans le PNG.",
+        "retouche": false
+      }
+    },
+    {
+      "identifiant": "technicien/placettes-v02",
+      "chemin": "docs/maquettes/technicien/placettes-v02.png",
+      "sha256": "0c9bb3fa2eec4f11633cc18d62732348a35e6c36a35138996d13692cd9d21092",
+      "largeur": 841,
+      "hauteur": 1870,
+      "format_origine": "PNG",
+      "octets": 1888562,
+      "metier": "technicien",
+      "statut_reference": "retenue",
+      "date_recuperation": "2026-12-17",
+      "source_recuperation": {
+        "nature": "ImageGen intégré, liste de placettes à numéros vert sauge",
+        "methode": "Copie du PNG sans transformation, contrôle SHA-256.",
+        "conversation": "01a1f346-7836-7360-b937-94d10167213e",
+        "fichier_source": "exec-4a9c0da6-1f1f-4520-b28e-0d8876a69cb4.png"
+      },
+      "decision_fondateur": {
+        "nature": "validation_placettes_et_parcelle_entiere_v02",
+        "extrait_exact": "Je valide les deux présentations pour Android",
+        "conversation": "01a1f346-7836-7360-b937-94d10167213e",
+        "date": "2026-12-17"
+      },
+      "controle_publication": {
+        "date": "2026-12-17",
+        "contenu": "Dossier de démonstration de Lanmary, sans donnée de client ni jeton visible. Les numéros et les surfaces illustrent la liste de démonstration.",
+        "metadonnees": "Bloc de provenance caBX conservé. Aucune section EXIF ou texte libre dans le PNG.",
+        "retouche": false
+      }
+    },
+    {
+      "identifiant": "technicien/parcelle-entiere-v02",
+      "chemin": "docs/maquettes/technicien/parcelle-entiere-v02.png",
+      "sha256": "190ee00568c2c5d92a1905c4f975f2f687acd26af6cb8704414f5c4f506eb973",
+      "largeur": 841,
+      "hauteur": 1870,
+      "format_origine": "PNG",
+      "octets": 1803303,
+      "metier": "technicien",
+      "statut_reference": "retenue",
+      "date_recuperation": "2026-12-17",
+      "source_recuperation": {
+        "nature": "ImageGen intégré, relevé sur toute la parcelle avec contour et surface",
+        "methode": "Copie du PNG sans transformation, contrôle SHA-256.",
+        "conversation": "01a1f346-7836-7360-b937-94d10167213e",
+        "fichier_source": "exec-068f1680-eff0-4ccf-b14b-e181dee4c40b.png"
+      },
+      "decision_fondateur": {
+        "nature": "validation_placettes_et_parcelle_entiere_v02",
+        "extrait_exact": "Je valide les deux présentations pour Android",
+        "conversation": "01a1f346-7836-7360-b937-94d10167213e",
+        "date": "2026-12-17"
+      },
+      "controle_publication": {
+        "date": "2026-12-17",
+        "contenu": "Dossier de démonstration de Lanmary, sans donnée de client ni jeton visible. Le dessin du contour illustre le principe de la vignette.",
+        "metadonnees": "Bloc de provenance caBX conservé. Aucune section EXIF ou texte libre dans le PNG.",
+        "retouche": false
+      }
+    },
+    {
+      "identifiant": "technicien/menus-contextuels-v01",
+      "chemin": "docs/maquettes/technicien/menus-contextuels-v01.png",
+      "sha256": "605a71491f7875afc6a6bd997ee3c4916e94a55e290fc9196ea0af4564a4e6f4",
+      "largeur": 1536,
+      "hauteur": 1024,
+      "format_origine": "PNG",
+      "octets": 1664192,
+      "metier": "technicien",
+      "statut_reference": "retenue",
+      "date_recuperation": "2026-12-17",
+      "source_recuperation": {
+        "nature": "ImageGen intégré, trois fenêtres communes à tous les métiers illustrées sur les placettes",
+        "methode": "Copie du PNG sans transformation, contrôle SHA-256.",
+        "conversation": "01a1f346-7836-7360-b937-94d10167213e",
+        "fichier_source": "exec-0253d8c3-c74e-4fe7-a816-0ad122769475.png"
+      },
+      "decision_fondateur": {
+        "nature": "validation_menus_contextuels_v01",
+        "extrait_exact": "Je valide les trois pour toute l’application",
+        "conversation": "01a1f346-7836-7360-b937-94d10167213e",
+        "date": "2026-12-17"
+      },
+      "controle_publication": {
+        "date": "2026-12-17",
+        "contenu": "Dossier de démonstration de Lanmary, sans donnée de client ni jeton visible. Saisie, information et confirmation de suppression.",
+        "metadonnees": "Bloc de provenance caBX conservé. Aucune section EXIF ou texte libre dans le PNG.",
+        "retouche": false
+      }
+    },
+    {
+      "identifiant": "technicien/infos-parcelle-v01",
+      "chemin": "docs/maquettes/technicien/infos-parcelle-v01.png",
+      "sha256": "fa2c8bf096b62889c58651d0f06776ffa479ae7ec889fde49c33df9108504522",
+      "largeur": 841,
+      "hauteur": 1870,
+      "format_origine": "PNG",
+      "octets": 1469039,
+      "metier": "technicien",
+      "statut_reference": "retenue",
+      "date_recuperation": "2026-12-17",
+      "source_recuperation": {
+        "nature": "ImageGen intégré, fiche Infos parcelle à trois onglets à partir du cas public de Lanmary",
+        "methode": "Copie du PNG sans transformation, contrôle SHA-256.",
+        "conversation": "01a1f346-7836-7360-b937-94d10167213e",
+        "fichier_source": "exec-67619dd6-2ab6-4783-81d4-8ecee3d44b11.png"
+      },
+      "decision_fondateur": {
+        "nature": "validation_infos_parcelle_v01",
+        "extrait_exact": "Parfait je valide la V1 et les trois onglets, intègre-la dans GeoSylva avec le préremplissage automatique des données disponibles et montre-moi le vrai rendu sur Android en clair et en sombre.",
+        "conversation": "01a1f346-7836-7360-b937-94d10167213e",
+        "date": "2026-12-17"
+      },
+      "controle_publication": {
+        "date": "2026-12-17",
+        "contenu": "Parcelle publique 23 de Lanmary. Estimations IGN de la maquette, sans identité de client ni jeton visible.",
+        "metadonnees": "Bloc de provenance caBX conservé. Aucune section EXIF ou texte libre dans le PNG.",
+        "retouche": false
+      }
+    },
+    {
+      "identifiant": "technicien/packs-departementaux-v01",
+      "chemin": "docs/maquettes/technicien/packs-departementaux-v01.png",
+      "sha256": "fb85f603743eeaee7582200f8086b087452c74bea7d92bef1e3f88c9345f5738",
+      "largeur": 1652,
+      "hauteur": 1752,
+      "format_origine": "PNG",
+      "octets": 668647,
+      "metier": "technicien",
+      "statut_reference": "retenue",
+      "date_recuperation": "2026-12-18",
+      "source_recuperation": {
+        "nature": "Planche originale de la maquette interactive des cartes hors ligne. Photo générée du Périgord et géométries IGN locales.",
+        "methode": "Copie intégrale du PNG et vérification SHA-256.",
+        "conversation": "01a1f346-7836-7360-b937-94d10167213e",
+        "fichier_source": "Packs-departementaux-V1.png"
+      },
+      "decision_fondateur": {
+        "nature": "validation_packs_departementaux_v01",
+        "extrait_exact": "Parfait je valide les deux écrans, intègre-les dans GeoSylva et montre-moi le vrai rendu sur Android en clair et en sombre. Teste aussi le téléchargement et la mise à jour du pack de la Dordogne jusqu’au préremplissage d’Infos parcelle.",
+        "conversation": "01a1f346-7836-7360-b937-94d10167213e",
+        "date": "2026-12-18"
+      },
+      "controle_publication": {
+        "date": "2026-12-18",
+        "contenu": "Premier lancement et gestion des mises à jour. Exemples de stockage simulés. Aucune donnée client.",
+        "metadonnees": "Blocs PNG relevés lors du contrôle — IDAT, IEND, IHDR.",
+        "retouche": false
+      }
+    },
+    {
+      "identifiant": "technicien/packs-departementaux-v01-sombre",
+      "chemin": "docs/maquettes/technicien/packs-departementaux-v01-sombre.png",
+      "sha256": "ebe7850781e45ba4655893de21133a7b9de2c94e283b75caa836e86fb1a03179",
+      "largeur": 1652,
+      "hauteur": 1752,
+      "format_origine": "PNG",
+      "octets": 648933,
+      "metier": "technicien",
+      "statut_reference": "non finalisée",
+      "date_recuperation": "2026-12-18",
+      "source_recuperation": {
+        "nature": "Planche originale de la maquette interactive des cartes hors ligne. Photo générée du Périgord et géométries IGN locales.",
+        "methode": "Copie intégrale du PNG et vérification SHA-256.",
+        "conversation": "01a1f346-7836-7360-b937-94d10167213e",
+        "fichier_source": "Packs-departementaux-sombre.png"
+      },
+      "decision_fondateur": {
+        "nature": "annexe_visuelle_sans_validation_distincte",
+        "extrait_exact": "Parfait je valide les deux écrans, intègre-les dans GeoSylva et montre-moi le vrai rendu sur Android en clair et en sombre. Teste aussi le téléchargement et la mise à jour du pack de la Dordogne jusqu’au préremplissage d’Infos parcelle.",
+        "conversation": "01a1f346-7836-7360-b937-94d10167213e",
+        "date": "2026-12-18"
+      },
+      "controle_publication": {
+        "date": "2026-12-18",
+        "contenu": "Premier lancement et gestion des mises à jour. Exemples de stockage simulés. Aucune donnée client.",
+        "metadonnees": "Blocs PNG relevés lors du contrôle — IDAT, IEND, IHDR.",
+        "retouche": false
+      }
+    },
+    {
+      "identifiant": "technicien/packs-departementaux-v01-confirmations",
+      "chemin": "docs/maquettes/technicien/packs-departementaux-v01-confirmations.png",
+      "sha256": "dbaf4be64999f4415915472c0584d276c1f8e1a591f1b03dcef4516a9954f14d",
+      "largeur": 1652,
+      "hauteur": 1752,
+      "format_origine": "PNG",
+      "octets": 726518,
+      "metier": "technicien",
+      "statut_reference": "non finalisée",
+      "date_recuperation": "2026-12-18",
+      "source_recuperation": {
+        "nature": "Planche originale de la maquette interactive des cartes hors ligne. Photo générée du Périgord et géométries IGN locales.",
+        "methode": "Copie intégrale du PNG et vérification SHA-256.",
+        "conversation": "01a1f346-7836-7360-b937-94d10167213e",
+        "fichier_source": "Packs-departementaux-confirmations.png"
+      },
+      "decision_fondateur": {
+        "nature": "annexe_visuelle_sans_validation_distincte",
+        "extrait_exact": "Parfait je valide les deux écrans, intègre-les dans GeoSylva et montre-moi le vrai rendu sur Android en clair et en sombre. Teste aussi le téléchargement et la mise à jour du pack de la Dordogne jusqu’au préremplissage d’Infos parcelle.",
+        "conversation": "01a1f346-7836-7360-b937-94d10167213e",
+        "date": "2026-12-18"
+      },
+      "controle_publication": {
+        "date": "2026-12-18",
+        "contenu": "Premier lancement et gestion des mises à jour. Exemples de stockage simulés. Aucune donnée client.",
+        "metadonnees": "Blocs PNG relevés lors du contrôle — IDAT, IEND, IHDR.",
+        "retouche": false
+      }
+    },
+    {
+      "identifiant": "technicien/cartes-lanmary-v01",
+      "chemin": "docs/maquettes/technicien/cartes-lanmary-v01.png",
+      "sha256": "07de748398606dabfb19fb33775698fa2d8c36ad6641148f3114c26d22a7aa98",
+      "largeur": 1844,
+      "hauteur": 2160,
+      "format_origine": "PNG",
+      "octets": 2975587,
+      "metier": "technicien",
+      "statut_reference": "retenue",
+      "date_recuperation": "2026-12-18",
+      "source_recuperation": {
+        "nature": "Planche originale de la maquette Cartes sur la parcelle 23 de Lanmary, fond Mapbox Satellite et couches du pack 24.1.",
+        "methode": "Copie intégrale du PNG et vérification SHA-256.",
+        "conversation": "01a1f346-7836-7360-b937-94d10167213e",
+        "fichier_source": "Cartes-Lanmary-V1.png"
+      },
+      "decision_fondateur": {
+        "nature": "validation_cartes_lanmary_v01",
+        "extrait_exact": "Parfait je valide la V1 du mode Cartes, intègre-la dans GeoSylva et montre-moi le vrai rendu sur Android en clair et en sombre sur Lanmary. Teste aussi la superposition des couches du pack de la Dordogne et le réglage de l’opacité.",
+        "conversation": "01a1f346-7836-7360-b937-94d10167213e",
+        "date": "2026-12-18"
+      },
+      "controle_publication": {
+        "date": "2026-12-18",
+        "contenu": "Référence locale de conception. Sources Mapbox, ONF, IGN, DGFiP, INPN et Mapzen. Revoir les droits et crédits avant diffusion.",
+        "metadonnees": "Blocs PNG relevés lors du contrôle — IDAT, IEND, IHDR.",
+        "retouche": false
+      }
+    },
+    {
+      "identifiant": "technicien/cartes-lanmary-v01-sombre",
+      "chemin": "docs/maquettes/technicien/cartes-lanmary-v01-sombre.png",
+      "sha256": "987699c4c728e8a5168ed1c31b82b7df61d9aa5e8ad765dacc37e97f39000571",
+      "largeur": 1844,
+      "hauteur": 2160,
+      "format_origine": "PNG",
+      "octets": 2909498,
+      "metier": "technicien",
+      "statut_reference": "non finalisée",
+      "date_recuperation": "2026-12-18",
+      "source_recuperation": {
+        "nature": "Planche originale de la maquette Cartes sur la parcelle 23 de Lanmary, fond Mapbox Satellite et couches du pack 24.1.",
+        "methode": "Copie intégrale du PNG et vérification SHA-256.",
+        "conversation": "01a1f346-7836-7360-b937-94d10167213e",
+        "fichier_source": "Cartes-Lanmary-V1-sombre.png"
+      },
+      "decision_fondateur": {
+        "nature": "annexe_visuelle_sans_validation_distincte",
+        "extrait_exact": "Parfait je valide la V1 du mode Cartes, intègre-la dans GeoSylva et montre-moi le vrai rendu sur Android en clair et en sombre sur Lanmary. Teste aussi la superposition des couches du pack de la Dordogne et le réglage de l’opacité.",
+        "conversation": "01a1f346-7836-7360-b937-94d10167213e",
+        "date": "2026-12-18"
+      },
+      "controle_publication": {
+        "date": "2026-12-18",
+        "contenu": "Référence locale de conception. Sources Mapbox, ONF, IGN, DGFiP, INPN et Mapzen. Revoir les droits et crédits avant diffusion.",
+        "metadonnees": "Blocs PNG relevés lors du contrôle — IDAT, IEND, IHDR.",
+        "retouche": false
+      }
+    },
+    {
+      "identifiant": "technicien/cartes-lanmary-v01-couches",
+      "chemin": "docs/maquettes/technicien/cartes-lanmary-v01-couches.png",
+      "sha256": "639fe88161a98ee687be1ef6613057948faa5d173a94a606dc7480777393cfe1",
+      "largeur": 1844,
+      "hauteur": 2160,
+      "format_origine": "PNG",
+      "octets": 2139801,
+      "metier": "technicien",
+      "statut_reference": "non finalisée",
+      "date_recuperation": "2026-12-18",
+      "source_recuperation": {
+        "nature": "Planche originale de la maquette Cartes sur la parcelle 23 de Lanmary, fond Mapbox Satellite et couches du pack 24.1.",
+        "methode": "Copie intégrale du PNG et vérification SHA-256.",
+        "conversation": "01a1f346-7836-7360-b937-94d10167213e",
+        "fichier_source": "Cartes-Lanmary-V1-couches.png"
+      },
+      "decision_fondateur": {
+        "nature": "annexe_visuelle_sans_validation_distincte",
+        "extrait_exact": "Parfait je valide la V1 du mode Cartes, intègre-la dans GeoSylva et montre-moi le vrai rendu sur Android en clair et en sombre sur Lanmary. Teste aussi la superposition des couches du pack de la Dordogne et le réglage de l’opacité.",
+        "conversation": "01a1f346-7836-7360-b937-94d10167213e",
+        "date": "2026-12-18"
+      },
+      "controle_publication": {
+        "date": "2026-12-18",
+        "contenu": "Référence locale de conception. Sources Mapbox, ONF, IGN, DGFiP, INPN et Mapzen. Revoir les droits et crédits avant diffusion.",
+        "metadonnees": "Blocs PNG relevés lors du contrôle — IDAT, IEND, IHDR.",
+        "retouche": false
+      }
+    },
+    {
+      "identifiant": "technicien/cartes-lanmary-v01-opacite",
+      "chemin": "docs/maquettes/technicien/cartes-lanmary-v01-opacite.png",
+      "sha256": "91031a12bb1558b79137d5d859e3dd9de54d4e53f498e6fefc6ce3c271637d70",
+      "largeur": 1844,
+      "hauteur": 2160,
+      "format_origine": "PNG",
+      "octets": 2972696,
+      "metier": "technicien",
+      "statut_reference": "non finalisée",
+      "date_recuperation": "2026-12-18",
+      "source_recuperation": {
+        "nature": "Planche originale de la maquette Cartes sur la parcelle 23 de Lanmary, fond Mapbox Satellite et couches du pack 24.1.",
+        "methode": "Copie intégrale du PNG et vérification SHA-256.",
+        "conversation": "01a1f346-7836-7360-b937-94d10167213e",
+        "fichier_source": "Cartes-Lanmary-V1-opacite.png"
+      },
+      "decision_fondateur": {
+        "nature": "annexe_visuelle_sans_validation_distincte",
+        "extrait_exact": "Parfait je valide la V1 du mode Cartes, intègre-la dans GeoSylva et montre-moi le vrai rendu sur Android en clair et en sombre sur Lanmary. Teste aussi la superposition des couches du pack de la Dordogne et le réglage de l’opacité.",
+        "conversation": "01a1f346-7836-7360-b937-94d10167213e",
+        "date": "2026-12-18"
+      },
+      "controle_publication": {
+        "date": "2026-12-18",
+        "contenu": "Référence locale de conception. Sources Mapbox, ONF, IGN, DGFiP, INPN et Mapzen. Revoir les droits et crédits avant diffusion.",
+        "metadonnees": "Blocs PNG relevés lors du contrôle — IDAT, IEND, IHDR.",
+        "retouche": false
+      }
+    },
+    {
+      "identifiant": "technicien/accueil-peuplement-v01",
+      "chemin": "docs/maquettes/technicien/accueil-peuplement-v01.png",
+      "sha256": "ea5d37b01d22a51275995129ceffef10d802ca615bd522a8a0b3a9d4c943f148",
+      "largeur": 1844,
+      "hauteur": 2238,
+      "format_origine": "PNG",
+      "octets": 2440032,
+      "metier": "technicien",
+      "statut_reference": "retenue",
+      "date_recuperation": "2026-12-18",
+      "source_recuperation": {
+        "nature": "Comparaison Android 16 avant intégration automatique sur les dossiers de démonstration de Dordogne.",
+        "methode": "Copie intégrale du PNG et vérification SHA-256.",
+        "conversation": "01a1f346-7836-7360-b937-94d10167213e",
+        "fichier_source": "Accueil-Technicien-V1.png"
+      },
+      "decision_fondateur": {
+        "nature": "validation_accueil_peuplement_v01",
+        "extrait_exact": "Je valide",
+        "conversation": "01a1f346-7836-7360-b937-94d10167213e",
+        "date": "2026-12-18"
+      },
+      "controle_publication": {
+        "date": "2026-12-18",
+        "contenu": "Illustration IA. La comparaison repose sur des dossiers de démonstration et la BD Forêt du pack Dordogne. Référence locale de conception.",
+        "metadonnees": "Blocs PNG relevés lors du contrôle — IDAT, IEND, IHDR.",
+        "retouche": false
+      }
+    },
+    {
+      "identifiant": "technicien/accueil-peuplement-v01-sombre",
+      "chemin": "docs/maquettes/technicien/accueil-peuplement-v01-sombre.png",
+      "sha256": "592289f3964e31929e52955c1029f9873992cacfe5059a397ff7e3a2af4e9ab3",
+      "largeur": 1844,
+      "hauteur": 2238,
+      "format_origine": "PNG",
+      "octets": 2416638,
+      "metier": "technicien",
+      "statut_reference": "non finalisée",
+      "date_recuperation": "2026-12-18",
+      "source_recuperation": {
+        "nature": "Comparaison Android 16 avant intégration automatique sur les dossiers de démonstration de Dordogne.",
+        "methode": "Copie intégrale du PNG et vérification SHA-256.",
+        "conversation": "01a1f346-7836-7360-b937-94d10167213e",
+        "fichier_source": "Accueil-Technicien-Sombre.png"
+      },
+      "decision_fondateur": {
+        "nature": "annexe_visuelle_sans_validation_distincte",
+        "extrait_exact": "Je valide",
+        "conversation": "01a1f346-7836-7360-b937-94d10167213e",
+        "date": "2026-12-18"
+      },
+      "controle_publication": {
+        "date": "2026-12-18",
+        "contenu": "Illustration IA. La comparaison repose sur des dossiers de démonstration et la BD Forêt du pack Dordogne. Référence locale de conception.",
+        "metadonnees": "Blocs PNG relevés lors du contrôle — IDAT, IEND, IHDR.",
+        "retouche": false
+      }
+    },
+    {
+      "identifiant": "technicien/accueil-peuplement-v01-fond-mixte",
+      "chemin": "docs/maquettes/technicien/accueil-peuplement-v01-fond-mixte.png",
+      "sha256": "076043e1bc62288eebb7e6cd10b774334ca365e33c00154333c92d33f8c723e7",
+      "largeur": 864,
+      "hauteur": 1820,
+      "format_origine": "PNG",
+      "octets": 3118895,
+      "metier": "technicien",
+      "statut_reference": "non finalisée",
+      "date_recuperation": "2026-12-18",
+      "source_recuperation": {
+        "nature": "Illustration originale de chênes et de pins créée avec ImageGen pour l’accueil.",
+        "methode": "Copie intégrale du PNG et vérification SHA-256.",
+        "conversation": "01a1f346-7836-7360-b937-94d10167213e",
+        "fichier_source": "Fond-mixte-V1b.png"
+      },
+      "decision_fondateur": {
+        "nature": "annexe_visuelle_sans_validation_distincte",
+        "extrait_exact": "Je valide",
+        "conversation": "01a1f346-7836-7360-b937-94d10167213e",
+        "date": "2026-12-18"
+      },
+      "controle_publication": {
+        "date": "2026-12-18",
+        "contenu": "Illustration IA. La comparaison repose sur des dossiers de démonstration et la BD Forêt du pack Dordogne. Référence locale de conception.",
+        "metadonnees": "Blocs PNG relevés lors du contrôle — IDAT, IEND, IHDR, caBX.",
+        "retouche": false
+      }
+    },
+    {
+      "identifiant": "technicien/reperes-placettes-v01",
+      "chemin": "docs/maquettes/technicien/reperes-placettes-v01.png",
+      "sha256": "3994fbb9e42de321e4d41e8016c8f6a579693a37aa3381a532199bc8454e1daa",
+      "largeur": 1844,
+      "hauteur": 2238,
+      "format_origine": "PNG",
+      "octets": 1634881,
+      "metier": "technicien",
+      "statut_reference": "retenue",
+      "date_recuperation": "2026-12-19",
+      "source_recuperation": {
+        "nature": "Planche V1 du 18 décembre 2026. Capture Android 16 avant intégration et prototype interactif sur la parcelle 23 de démonstration de Lanmary.",
+        "methode": "Copie intégrale du PNG et vérification SHA-256.",
+        "conversation": "01a1f346-7836-7360-b937-94d10167213e",
+        "fichier_source": "Comparaison-clair.png"
+      },
+      "decision_fondateur": {
+        "nature": "validation_reperes_placettes_v01",
+        "extrait_exact": "c'est très bien comme ça",
+        "conversation": "01a1f346-7836-7360-b937-94d10167213e",
+        "date": "2026-12-19"
+      },
+      "controle_publication": {
+        "date": "2026-12-19",
+        "contenu": "Démonstration locale. Les vues de la carte montrent le fond satellite Mapbox avec attribution et trois centres provisoires, sans données client.",
+        "metadonnees": "Blocs PNG relevés lors du contrôle — IDAT, IEND, IHDR.",
+        "retouche": false
+      }
+    },
+    {
+      "identifiant": "technicien/reperes-placettes-v01-sombre",
+      "chemin": "docs/maquettes/technicien/reperes-placettes-v01-sombre.png",
+      "sha256": "0c2b8b45c55a9fb605d92320f96ad55f16ea4bd56f8cdd5e126ff931df2ef692",
+      "largeur": 1844,
+      "hauteur": 2238,
+      "format_origine": "PNG",
+      "octets": 1708944,
+      "metier": "technicien",
+      "statut_reference": "non finalisée",
+      "date_recuperation": "2026-12-19",
+      "source_recuperation": {
+        "nature": "Planche V1 du 18 décembre 2026. Capture Android 16 avant intégration et prototype interactif sur la parcelle 23 de démonstration de Lanmary.",
+        "methode": "Copie intégrale du PNG et vérification SHA-256.",
+        "conversation": "01a1f346-7836-7360-b937-94d10167213e",
+        "fichier_source": "Comparaison-sombre.png"
+      },
+      "decision_fondateur": {
+        "nature": "annexe_visuelle_sans_validation_distincte",
+        "extrait_exact": "c'est très bien comme ça",
+        "conversation": "01a1f346-7836-7360-b937-94d10167213e",
+        "date": "2026-12-19"
+      },
+      "controle_publication": {
+        "date": "2026-12-19",
+        "contenu": "Démonstration locale. Les vues de la carte montrent le fond satellite Mapbox avec attribution et trois centres provisoires, sans données client.",
+        "metadonnees": "Blocs PNG relevés lors du contrôle — IDAT, IEND, IHDR.",
+        "retouche": false
+      }
+    },
+    {
+      "identifiant": "technicien/reperes-placettes-v01-carte",
+      "chemin": "docs/maquettes/technicien/reperes-placettes-v01-carte.png",
+      "sha256": "963781b9bc419afae0e910d01c41c5adee7790f272f18aa7604cd5af21827733",
+      "largeur": 1844,
+      "hauteur": 2238,
+      "format_origine": "PNG",
+      "octets": 1624622,
+      "metier": "technicien",
+      "statut_reference": "non finalisée",
+      "date_recuperation": "2026-12-19",
+      "source_recuperation": {
+        "nature": "Planche V1 du 18 décembre 2026. Capture Android 16 avant intégration et prototype interactif sur la parcelle 23 de démonstration de Lanmary.",
+        "methode": "Copie intégrale du PNG et vérification SHA-256.",
+        "conversation": "01a1f346-7836-7360-b937-94d10167213e",
+        "fichier_source": "Carte-clair.png"
+      },
+      "decision_fondateur": {
+        "nature": "annexe_visuelle_sans_validation_distincte",
+        "extrait_exact": "c'est très bien comme ça",
+        "conversation": "01a1f346-7836-7360-b937-94d10167213e",
+        "date": "2026-12-19"
+      },
+      "controle_publication": {
+        "date": "2026-12-19",
+        "contenu": "Démonstration locale. Les vues de la carte montrent le fond satellite Mapbox avec attribution et trois centres provisoires, sans données client.",
+        "metadonnees": "Blocs PNG relevés lors du contrôle — IDAT, IEND, IHDR.",
+        "retouche": false
+      }
+    },
+    {
+      "identifiant": "technicien/reperes-placettes-v01-carte-sombre",
+      "chemin": "docs/maquettes/technicien/reperes-placettes-v01-carte-sombre.png",
+      "sha256": "99b0a7461f4d1187c5b4a92820d4447eecfb6dfe32d2ea99423776c6dd7331d5",
+      "largeur": 1844,
+      "hauteur": 2238,
+      "format_origine": "PNG",
+      "octets": 1700049,
+      "metier": "technicien",
+      "statut_reference": "non finalisée",
+      "date_recuperation": "2026-12-19",
+      "source_recuperation": {
+        "nature": "Planche V1 du 18 décembre 2026. Capture Android 16 avant intégration et prototype interactif sur la parcelle 23 de démonstration de Lanmary.",
+        "methode": "Copie intégrale du PNG et vérification SHA-256.",
+        "conversation": "01a1f346-7836-7360-b937-94d10167213e",
+        "fichier_source": "Carte-sombre.png"
+      },
+      "decision_fondateur": {
+        "nature": "annexe_visuelle_sans_validation_distincte",
+        "extrait_exact": "c'est très bien comme ça",
+        "conversation": "01a1f346-7836-7360-b937-94d10167213e",
+        "date": "2026-12-19"
+      },
+      "controle_publication": {
+        "date": "2026-12-19",
+        "contenu": "Démonstration locale. Les vues de la carte montrent le fond satellite Mapbox avec attribution et trois centres provisoires, sans données client.",
+        "metadonnees": "Blocs PNG relevés lors du contrôle — IDAT, IEND, IHDR.",
+        "retouche": false
+      }
+    },
+    {
+      "identifiant": "technicien/reperes-placettes-v01-apparence",
+      "chemin": "docs/maquettes/technicien/reperes-placettes-v01-apparence.png",
+      "sha256": "8db28a58aaa656406c2aa8b6fe8cf9e82bb695d453be2f04fb7beff1424c3475",
+      "largeur": 1844,
+      "hauteur": 2238,
+      "format_origine": "PNG",
+      "octets": 547459,
+      "metier": "technicien",
+      "statut_reference": "non finalisée",
+      "date_recuperation": "2026-12-19",
+      "source_recuperation": {
+        "nature": "Planche V1 du 18 décembre 2026. Capture Android 16 avant intégration et prototype interactif sur la parcelle 23 de démonstration de Lanmary.",
+        "methode": "Copie intégrale du PNG et vérification SHA-256.",
+        "conversation": "01a1f346-7836-7360-b937-94d10167213e",
+        "fichier_source": "Apparence-clair.png"
+      },
+      "decision_fondateur": {
+        "nature": "annexe_visuelle_sans_validation_distincte",
+        "extrait_exact": "c'est très bien comme ça",
+        "conversation": "01a1f346-7836-7360-b937-94d10167213e",
+        "date": "2026-12-19"
+      },
+      "controle_publication": {
+        "date": "2026-12-19",
+        "contenu": "Démonstration locale. Les vues de la carte montrent le fond satellite Mapbox avec attribution et trois centres provisoires, sans données client.",
+        "metadonnees": "Blocs PNG relevés lors du contrôle — IDAT, IEND, IHDR.",
+        "retouche": false
+      }
+    },
+    {
+      "identifiant": "technicien/reperes-placettes-v01-apparence-sombre",
+      "chemin": "docs/maquettes/technicien/reperes-placettes-v01-apparence-sombre.png",
+      "sha256": "68ad0e48cc517c6febd9fdd86cde3737b5c6b5959bb2cb92141a5a80e7b175c2",
+      "largeur": 1844,
+      "hauteur": 2238,
+      "format_origine": "PNG",
+      "octets": 515723,
+      "metier": "technicien",
+      "statut_reference": "non finalisée",
+      "date_recuperation": "2026-12-19",
+      "source_recuperation": {
+        "nature": "Planche V1 du 18 décembre 2026. Capture Android 16 avant intégration et prototype interactif sur la parcelle 23 de démonstration de Lanmary.",
+        "methode": "Copie intégrale du PNG et vérification SHA-256.",
+        "conversation": "01a1f346-7836-7360-b937-94d10167213e",
+        "fichier_source": "Apparence-sombre.png"
+      },
+      "decision_fondateur": {
+        "nature": "annexe_visuelle_sans_validation_distincte",
+        "extrait_exact": "c'est très bien comme ça",
+        "conversation": "01a1f346-7836-7360-b937-94d10167213e",
+        "date": "2026-12-19"
+      },
+      "controle_publication": {
+        "date": "2026-12-19",
+        "contenu": "Démonstration locale. Les vues de la carte montrent le fond satellite Mapbox avec attribution et trois centres provisoires, sans données client.",
+        "metadonnees": "Blocs PNG relevés lors du contrôle — IDAT, IEND, IHDR.",
+        "retouche": false
+      }
+    },
+    {
+      "identifiant": "technicien/details-foret-v01",
+      "chemin": "docs/maquettes/technicien/details-foret-v01.png",
+      "sha256": "a632987f7b9c452c4e76dd272dc7e330e886bd9b3ca1cd91a26d9088a95efa69",
+      "largeur": 1443,
+      "hauteur": 1667,
+      "format_origine": "PNG",
+      "octets": 828571,
+      "metier": "technicien",
+      "statut_reference": "retenue",
+      "date_recuperation": "2026-12-19",
+      "source_recuperation": {
+        "nature": "Détails de la forêt du 19 décembre 2026. Prototype V1 sur l’exemple de Lanmary et captures du dossier de démonstration Android 16.",
+        "methode": "Copie intégrale du PNG et vérification SHA-256.",
+        "conversation": "01a1f346-7836-7360-b937-94d10167213e",
+        "fichier_source": "Comparatif.png"
+      },
+      "decision_fondateur": {
+        "nature": "validation_details_foret_v01",
+        "extrait_exact": "Parfait je valide la V1 de Détails de la forêt, intègre-la dans GeoSylva et montre-moi le vrai rendu sur Android en clair et en sombre avec les cinq onglets et le menu de modification.",
+        "conversation": "01a1f346-7836-7360-b937-94d10167213e",
+        "date": "2026-12-19"
+      },
+      "controle_publication": {
+        "date": "2026-12-19",
+        "contenu": "Démonstration locale. La fiche présente le dossier de démonstration et la référence publique ONF, sans données client. Carte satellite Mapbox avec attribution.",
+        "metadonnees": "Blocs PNG relevés lors du contrôle — IDAT, IEND, IHDR.",
+        "retouche": false
+      }
+    },
+    {
+      "identifiant": "technicien/details-foret-v01-sombre",
+      "chemin": "docs/maquettes/technicien/details-foret-v01-sombre.png",
+      "sha256": "a6db9079b6890f76204efd00c021ba2f4f92af53627bc755476d3e873465ffa7",
+      "largeur": 1443,
+      "hauteur": 1667,
+      "format_origine": "PNG",
+      "octets": 823952,
+      "metier": "technicien",
+      "statut_reference": "non finalisée",
+      "date_recuperation": "2026-12-19",
+      "source_recuperation": {
+        "nature": "Détails de la forêt du 19 décembre 2026. Prototype V1 sur l’exemple de Lanmary et captures du dossier de démonstration Android 16.",
+        "methode": "Copie intégrale du PNG et vérification SHA-256.",
+        "conversation": "01a1f346-7836-7360-b937-94d10167213e",
+        "fichier_source": "Comparatif-sombre.png"
+      },
+      "decision_fondateur": {
+        "nature": "annexe_visuelle_sans_validation_distincte",
+        "extrait_exact": "Parfait je valide la V1 de Détails de la forêt, intègre-la dans GeoSylva et montre-moi le vrai rendu sur Android en clair et en sombre avec les cinq onglets et le menu de modification.",
+        "conversation": "01a1f346-7836-7360-b937-94d10167213e",
+        "date": "2026-12-19"
+      },
+      "controle_publication": {
+        "date": "2026-12-19",
+        "contenu": "Démonstration locale. La fiche présente le dossier de démonstration et la référence publique ONF, sans données client. Carte satellite Mapbox avec attribution.",
+        "metadonnees": "Blocs PNG relevés lors du contrôle — IDAT, IEND, IHDR.",
+        "retouche": false
+      }
+    },
+    {
+      "identifiant": "technicien/details-foret-v01-onglets",
+      "chemin": "docs/maquettes/technicien/details-foret-v01-onglets.png",
+      "sha256": "a1e9e244eadcee37a7911f08ccf898e6f23d67c81151feb20f0871249dca28cd",
+      "largeur": 2736,
+      "hauteur": 1667,
+      "format_origine": "PNG",
+      "octets": 1834160,
+      "metier": "technicien",
+      "statut_reference": "non finalisée",
+      "date_recuperation": "2026-12-19",
+      "source_recuperation": {
+        "nature": "Détails de la forêt du 19 décembre 2026. Prototype V1 sur l’exemple de Lanmary et captures du dossier de démonstration Android 16.",
+        "methode": "Copie intégrale du PNG et vérification SHA-256.",
+        "conversation": "01a1f346-7836-7360-b937-94d10167213e",
+        "fichier_source": "Onglets.png"
+      },
+      "decision_fondateur": {
+        "nature": "annexe_visuelle_sans_validation_distincte",
+        "extrait_exact": "Parfait je valide la V1 de Détails de la forêt, intègre-la dans GeoSylva et montre-moi le vrai rendu sur Android en clair et en sombre avec les cinq onglets et le menu de modification.",
+        "conversation": "01a1f346-7836-7360-b937-94d10167213e",
+        "date": "2026-12-19"
+      },
+      "controle_publication": {
+        "date": "2026-12-19",
+        "contenu": "Démonstration locale. La fiche présente le dossier de démonstration et la référence publique ONF, sans données client. Carte satellite Mapbox avec attribution.",
+        "metadonnees": "Blocs PNG relevés lors du contrôle — IDAT, IEND, IHDR.",
+        "retouche": false
+      }
+    },
+    {
+      "identifiant": "technicien/details-foret-v01-onglets-sombre",
+      "chemin": "docs/maquettes/technicien/details-foret-v01-onglets-sombre.png",
+      "sha256": "125ba9865234f03b582a9188f51bade9cd97e897b23cb38852067d56a01df087",
+      "largeur": 2736,
+      "hauteur": 1667,
+      "format_origine": "PNG",
+      "octets": 1793169,
+      "metier": "technicien",
+      "statut_reference": "non finalisée",
+      "date_recuperation": "2026-12-19",
+      "source_recuperation": {
+        "nature": "Détails de la forêt du 19 décembre 2026. Prototype V1 sur l’exemple de Lanmary et captures du dossier de démonstration Android 16.",
+        "methode": "Copie intégrale du PNG et vérification SHA-256.",
+        "conversation": "01a1f346-7836-7360-b937-94d10167213e",
+        "fichier_source": "Onglets-sombre.png"
+      },
+      "decision_fondateur": {
+        "nature": "annexe_visuelle_sans_validation_distincte",
+        "extrait_exact": "Parfait je valide la V1 de Détails de la forêt, intègre-la dans GeoSylva et montre-moi le vrai rendu sur Android en clair et en sombre avec les cinq onglets et le menu de modification.",
+        "conversation": "01a1f346-7836-7360-b937-94d10167213e",
+        "date": "2026-12-19"
+      },
+      "controle_publication": {
+        "date": "2026-12-19",
+        "contenu": "Démonstration locale. La fiche présente le dossier de démonstration et la référence publique ONF, sans données client. Carte satellite Mapbox avec attribution.",
+        "metadonnees": "Blocs PNG relevés lors du contrôle — IDAT, IEND, IHDR.",
+        "retouche": false
+      }
+    },
+    {
+      "identifiant": "technicien/details-foret-v01-modifier",
+      "chemin": "docs/maquettes/technicien/details-foret-v01-modifier.png",
+      "sha256": "fbd148b8a8d814ffebb84a8d9893a6d126dd35de262a03c8eff5a3d1682054b4",
+      "largeur": 2064,
+      "hauteur": 1667,
+      "format_origine": "PNG",
+      "octets": 627446,
+      "metier": "technicien",
+      "statut_reference": "non finalisée",
+      "date_recuperation": "2026-12-19",
+      "source_recuperation": {
+        "nature": "Détails de la forêt du 19 décembre 2026. Prototype V1 sur l’exemple de Lanmary et captures du dossier de démonstration Android 16.",
+        "methode": "Copie intégrale du PNG et vérification SHA-256.",
+        "conversation": "01a1f346-7836-7360-b937-94d10167213e",
+        "fichier_source": "Modifier.png"
+      },
+      "decision_fondateur": {
+        "nature": "annexe_visuelle_sans_validation_distincte",
+        "extrait_exact": "Parfait je valide la V1 de Détails de la forêt, intègre-la dans GeoSylva et montre-moi le vrai rendu sur Android en clair et en sombre avec les cinq onglets et le menu de modification.",
+        "conversation": "01a1f346-7836-7360-b937-94d10167213e",
+        "date": "2026-12-19"
+      },
+      "controle_publication": {
+        "date": "2026-12-19",
+        "contenu": "Démonstration locale. La fiche présente le dossier de démonstration et la référence publique ONF, sans données client. Carte satellite Mapbox avec attribution.",
+        "metadonnees": "Blocs PNG relevés lors du contrôle — IDAT, IEND, IHDR.",
+        "retouche": false
+      }
+    },
+    {
+      "identifiant": "technicien/details-foret-v01-modifier-sombre",
+      "chemin": "docs/maquettes/technicien/details-foret-v01-modifier-sombre.png",
+      "sha256": "1e67af8f70fb0be8473bd4161c7884320e6f970e2321a274cd8ccfc3d5f10bcf",
+      "largeur": 2064,
+      "hauteur": 1667,
+      "format_origine": "PNG",
+      "octets": 593121,
+      "metier": "technicien",
+      "statut_reference": "non finalisée",
+      "date_recuperation": "2026-12-19",
+      "source_recuperation": {
+        "nature": "Détails de la forêt du 19 décembre 2026. Prototype V1 sur l’exemple de Lanmary et captures du dossier de démonstration Android 16.",
+        "methode": "Copie intégrale du PNG et vérification SHA-256.",
+        "conversation": "01a1f346-7836-7360-b937-94d10167213e",
+        "fichier_source": "Modifier-sombre.png"
+      },
+      "decision_fondateur": {
+        "nature": "annexe_visuelle_sans_validation_distincte",
+        "extrait_exact": "Parfait je valide la V1 de Détails de la forêt, intègre-la dans GeoSylva et montre-moi le vrai rendu sur Android en clair et en sombre avec les cinq onglets et le menu de modification.",
+        "conversation": "01a1f346-7836-7360-b937-94d10167213e",
+        "date": "2026-12-19"
+      },
+      "controle_publication": {
+        "date": "2026-12-19",
+        "contenu": "Démonstration locale. La fiche présente le dossier de démonstration et la référence publique ONF, sans données client. Carte satellite Mapbox avec attribution.",
+        "metadonnees": "Blocs PNG relevés lors du contrôle — IDAT, IEND, IHDR.",
+        "retouche": false
+      }
+    },
+    {
+      "identifiant": "technicien/details-foret-v01-gestion",
+      "chemin": "docs/maquettes/technicien/details-foret-v01-gestion.png",
+      "sha256": "6daf57b485e4c0daa9281b79b000a9a40b264cff6018b04f9a8a3e505d7ad1f4",
+      "largeur": 2736,
+      "hauteur": 1667,
+      "format_origine": "PNG",
+      "octets": 951618,
+      "metier": "technicien",
+      "statut_reference": "non finalisée",
+      "date_recuperation": "2026-12-19",
+      "source_recuperation": {
+        "nature": "Détails de la forêt du 19 décembre 2026. Prototype V1 sur l’exemple de Lanmary et captures du dossier de démonstration Android 16.",
+        "methode": "Copie intégrale du PNG et vérification SHA-256.",
+        "conversation": "01a1f346-7836-7360-b937-94d10167213e",
+        "fichier_source": "Gestion.png"
+      },
+      "decision_fondateur": {
+        "nature": "annexe_visuelle_sans_validation_distincte",
+        "extrait_exact": "Parfait je valide la V1 de Détails de la forêt, intègre-la dans GeoSylva et montre-moi le vrai rendu sur Android en clair et en sombre avec les cinq onglets et le menu de modification.",
+        "conversation": "01a1f346-7836-7360-b937-94d10167213e",
+        "date": "2026-12-19"
+      },
+      "controle_publication": {
+        "date": "2026-12-19",
+        "contenu": "Démonstration locale. La fiche présente le dossier de démonstration et la référence publique ONF, sans données client. Carte satellite Mapbox avec attribution.",
+        "metadonnees": "Blocs PNG relevés lors du contrôle — IDAT, IEND, IHDR.",
+        "retouche": false
+      }
+    },
+    {
+      "identifiant": "technicien/details-foret-v01-gestion-sombre",
+      "chemin": "docs/maquettes/technicien/details-foret-v01-gestion-sombre.png",
+      "sha256": "0f8761450f16f17482cf77e8540a06824b91eb8484389e8b2b8b9c75c8d6da89",
+      "largeur": 2736,
+      "hauteur": 1667,
+      "format_origine": "PNG",
+      "octets": 888797,
+      "metier": "technicien",
+      "statut_reference": "non finalisée",
+      "date_recuperation": "2026-12-19",
+      "source_recuperation": {
+        "nature": "Détails de la forêt du 19 décembre 2026. Prototype V1 sur l’exemple de Lanmary et captures du dossier de démonstration Android 16.",
+        "methode": "Copie intégrale du PNG et vérification SHA-256.",
+        "conversation": "01a1f346-7836-7360-b937-94d10167213e",
+        "fichier_source": "Gestion-sombre.png"
+      },
+      "decision_fondateur": {
+        "nature": "annexe_visuelle_sans_validation_distincte",
+        "extrait_exact": "Parfait je valide la V1 de Détails de la forêt, intègre-la dans GeoSylva et montre-moi le vrai rendu sur Android en clair et en sombre avec les cinq onglets et le menu de modification.",
+        "conversation": "01a1f346-7836-7360-b937-94d10167213e",
+        "date": "2026-12-19"
+      },
+      "controle_publication": {
+        "date": "2026-12-19",
+        "contenu": "Démonstration locale. La fiche présente le dossier de démonstration et la référence publique ONF, sans données client. Carte satellite Mapbox avec attribution.",
+        "metadonnees": "Blocs PNG relevés lors du contrôle — IDAT, IEND, IHDR.",
+        "retouche": false
+      }
+    },
+    {
+      "identifiant": "technicien/details-foret-v01-documents",
+      "chemin": "docs/maquettes/technicien/details-foret-v01-documents.png",
+      "sha256": "ac687d5c161bec05c643424b89b6006572eae33f6fd8034867faed9d318cb160",
+      "largeur": 2064,
+      "hauteur": 1667,
+      "format_origine": "PNG",
+      "octets": 1003363,
+      "metier": "technicien",
+      "statut_reference": "non finalisée",
+      "date_recuperation": "2026-12-19",
+      "source_recuperation": {
+        "nature": "Détails de la forêt du 19 décembre 2026. Prototype V1 sur l’exemple de Lanmary et captures du dossier de démonstration Android 16.",
+        "methode": "Copie intégrale du PNG et vérification SHA-256.",
+        "conversation": "01a1f346-7836-7360-b937-94d10167213e",
+        "fichier_source": "References.png"
+      },
+      "decision_fondateur": {
+        "nature": "annexe_visuelle_sans_validation_distincte",
+        "extrait_exact": "Parfait je valide la V1 de Détails de la forêt, intègre-la dans GeoSylva et montre-moi le vrai rendu sur Android en clair et en sombre avec les cinq onglets et le menu de modification.",
+        "conversation": "01a1f346-7836-7360-b937-94d10167213e",
+        "date": "2026-12-19"
+      },
+      "controle_publication": {
+        "date": "2026-12-19",
+        "contenu": "Démonstration locale. La fiche présente le dossier de démonstration et la référence publique ONF, sans données client. Carte satellite Mapbox avec attribution.",
+        "metadonnees": "Blocs PNG relevés lors du contrôle — IDAT, IEND, IHDR.",
+        "retouche": false
+      }
+    },
+    {
+      "identifiant": "technicien/details-foret-v01-documents-sombre",
+      "chemin": "docs/maquettes/technicien/details-foret-v01-documents-sombre.png",
+      "sha256": "e4a37dc2b237c23c50f7e7b0c19a69725fdb8019a198a2bd8ceaf7de34a41cfb",
+      "largeur": 2064,
+      "hauteur": 1667,
+      "format_origine": "PNG",
+      "octets": 985362,
+      "metier": "technicien",
+      "statut_reference": "non finalisée",
+      "date_recuperation": "2026-12-19",
+      "source_recuperation": {
+        "nature": "Détails de la forêt du 19 décembre 2026. Prototype V1 sur l’exemple de Lanmary et captures du dossier de démonstration Android 16.",
+        "methode": "Copie intégrale du PNG et vérification SHA-256.",
+        "conversation": "01a1f346-7836-7360-b937-94d10167213e",
+        "fichier_source": "References-sombre.png"
+      },
+      "decision_fondateur": {
+        "nature": "annexe_visuelle_sans_validation_distincte",
+        "extrait_exact": "Parfait je valide la V1 de Détails de la forêt, intègre-la dans GeoSylva et montre-moi le vrai rendu sur Android en clair et en sombre avec les cinq onglets et le menu de modification.",
+        "conversation": "01a1f346-7836-7360-b937-94d10167213e",
+        "date": "2026-12-19"
+      },
+      "controle_publication": {
+        "date": "2026-12-19",
+        "contenu": "Démonstration locale. La fiche présente le dossier de démonstration et la référence publique ONF, sans données client. Carte satellite Mapbox avec attribution.",
+        "metadonnees": "Blocs PNG relevés lors du contrôle — IDAT, IEND, IHDR.",
+        "retouche": false
+      }
+    },
+    {
+      "identifiant": "technicien/releve-ibp-v02",
+      "chemin": "docs/maquettes/technicien/releve-ibp-v02.png",
+      "sha256": "61aa3cc534285e1e8191224236fd6ea24b2e74ed9cb8d6fb4d29a3cabea01b97",
+      "largeur": 1856,
+      "hauteur": 2176,
+      "format_origine": "PNG",
+      "octets": 1043076,
+      "metier": "technicien",
+      "statut_reference": "retenue",
+      "date_recuperation": "2026-12-19",
+      "source_recuperation": {
+        "nature": "Relevé IBP V2 du 19 décembre 2026. Prototype local et captures de GeoSylva 3.0.0, Android 16. Visuels IA, données de démonstration de Lanmary.",
+        "methode": "Copie intégrale du PNG et vérification SHA-256.",
+        "conversation": "01a1f346-7836-7360-b937-94d10167213e",
+        "fichier_source": "Comparatif-clair.png"
+      },
+      "decision_fondateur": {
+        "nature": "validation_releve_ibp_v02",
+        "extrait_exact": "Parfait je valide la V2 du relevé IBP, intègre-la dans GeoSylva et montre-moi le vrai rendu sur Android en clair et en sombre avec les menus de saisie. Vérifie aussi les calculs des dix facteurs selon le protocole du CNPF.",
+        "conversation": "01a1f346-7836-7360-b937-94d10167213e",
+        "date": "2026-12-19"
+      },
+      "controle_publication": {
+        "date": "2026-12-19",
+        "contenu": "Dossier de démonstration, forestier et valeurs fictives, aucune donnée client.",
+        "metadonnees": "Blocs PNG relevés lors du contrôle — IDAT, IEND, IHDR.",
+        "retouche": false
+      }
+    },
+    {
+      "identifiant": "technicien/releve-ibp-v02-sombre",
+      "chemin": "docs/maquettes/technicien/releve-ibp-v02-sombre.png",
+      "sha256": "cc424983c78e7bc027ca7a6b0a607939906e8a760b32d23cf5797e3fd1db4851",
+      "largeur": 1856,
+      "hauteur": 2176,
+      "format_origine": "PNG",
+      "octets": 1003272,
+      "metier": "technicien",
+      "statut_reference": "non finalisée",
+      "date_recuperation": "2026-12-19",
+      "source_recuperation": {
+        "nature": "Relevé IBP V2 du 19 décembre 2026. Prototype local et captures de GeoSylva 3.0.0, Android 16. Visuels IA, données de démonstration de Lanmary.",
+        "methode": "Copie intégrale du PNG et vérification SHA-256.",
+        "conversation": "01a1f346-7836-7360-b937-94d10167213e",
+        "fichier_source": "Comparatif-sombre.png"
+      },
+      "decision_fondateur": {
+        "nature": "annexe_visuelle_sans_validation_distincte",
+        "extrait_exact": "Parfait je valide la V2 du relevé IBP, intègre-la dans GeoSylva et montre-moi le vrai rendu sur Android en clair et en sombre avec les menus de saisie. Vérifie aussi les calculs des dix facteurs selon le protocole du CNPF.",
+        "conversation": "01a1f346-7836-7360-b937-94d10167213e",
+        "date": "2026-12-19"
+      },
+      "controle_publication": {
+        "date": "2026-12-19",
+        "contenu": "Dossier de démonstration, forestier et valeurs fictives, aucune donnée client.",
+        "metadonnees": "Blocs PNG relevés lors du contrôle — IDAT, IEND, IHDR.",
+        "retouche": false
+      }
+    },
+    {
+      "identifiant": "technicien/releve-ibp-v02-essences",
+      "chemin": "docs/maquettes/technicien/releve-ibp-v02-essences.png",
+      "sha256": "be8889e8efb00dd7a588fe4b93e27bafca7422193e98de8aedd66a701302a6a8",
+      "largeur": 1856,
+      "hauteur": 2176,
+      "format_origine": "PNG",
+      "octets": 897078,
+      "metier": "technicien",
+      "statut_reference": "non finalisée",
+      "date_recuperation": "2026-12-19",
+      "source_recuperation": {
+        "nature": "Relevé IBP V2 du 19 décembre 2026. Prototype local et captures de GeoSylva 3.0.0, Android 16. Visuels IA, données de démonstration de Lanmary.",
+        "methode": "Copie intégrale du PNG et vérification SHA-256.",
+        "conversation": "01a1f346-7836-7360-b937-94d10167213e",
+        "fichier_source": "Essences-clair.png"
+      },
+      "decision_fondateur": {
+        "nature": "annexe_visuelle_sans_validation_distincte",
+        "extrait_exact": "Parfait je valide la V2 du relevé IBP, intègre-la dans GeoSylva et montre-moi le vrai rendu sur Android en clair et en sombre avec les menus de saisie. Vérifie aussi les calculs des dix facteurs selon le protocole du CNPF.",
+        "conversation": "01a1f346-7836-7360-b937-94d10167213e",
+        "date": "2026-12-19"
+      },
+      "controle_publication": {
+        "date": "2026-12-19",
+        "contenu": "Dossier de démonstration, forestier et valeurs fictives, aucune donnée client.",
+        "metadonnees": "Blocs PNG relevés lors du contrôle — IDAT, IEND, IHDR.",
+        "retouche": false
+      }
+    },
+    {
+      "identifiant": "technicien/releve-ibp-v02-essences-sombre",
+      "chemin": "docs/maquettes/technicien/releve-ibp-v02-essences-sombre.png",
+      "sha256": "a4a8a5b141ec15ee5f3a559f262ee266ad0f4bc0a50d7e611ec988d1a2cb109c",
+      "largeur": 1856,
+      "hauteur": 2176,
+      "format_origine": "PNG",
+      "octets": 872422,
+      "metier": "technicien",
+      "statut_reference": "non finalisée",
+      "date_recuperation": "2026-12-19",
+      "source_recuperation": {
+        "nature": "Relevé IBP V2 du 19 décembre 2026. Prototype local et captures de GeoSylva 3.0.0, Android 16. Visuels IA, données de démonstration de Lanmary.",
+        "methode": "Copie intégrale du PNG et vérification SHA-256.",
+        "conversation": "01a1f346-7836-7360-b937-94d10167213e",
+        "fichier_source": "Essences-sombre.png"
+      },
+      "decision_fondateur": {
+        "nature": "annexe_visuelle_sans_validation_distincte",
+        "extrait_exact": "Parfait je valide la V2 du relevé IBP, intègre-la dans GeoSylva et montre-moi le vrai rendu sur Android en clair et en sombre avec les menus de saisie. Vérifie aussi les calculs des dix facteurs selon le protocole du CNPF.",
+        "conversation": "01a1f346-7836-7360-b937-94d10167213e",
+        "date": "2026-12-19"
+      },
+      "controle_publication": {
+        "date": "2026-12-19",
+        "contenu": "Dossier de démonstration, forestier et valeurs fictives, aucune donnée client.",
+        "metadonnees": "Blocs PNG relevés lors du contrôle — IDAT, IEND, IHDR.",
+        "retouche": false
+      }
+    },
+    {
+      "identifiant": "technicien/releve-ibp-v02-saisie",
+      "chemin": "docs/maquettes/technicien/releve-ibp-v02-saisie.png",
+      "sha256": "c5de042a235fe0e92d0018d6cbd4fb06369b3bfc84892d49460eab66dba33507",
+      "largeur": 1856,
+      "hauteur": 2176,
+      "format_origine": "PNG",
+      "octets": 1362147,
+      "metier": "technicien",
+      "statut_reference": "non finalisée",
+      "date_recuperation": "2026-12-19",
+      "source_recuperation": {
+        "nature": "Relevé IBP V2 du 19 décembre 2026. Prototype local et captures de GeoSylva 3.0.0, Android 16. Visuels IA, données de démonstration de Lanmary.",
+        "methode": "Copie intégrale du PNG et vérification SHA-256.",
+        "conversation": "01a1f346-7836-7360-b937-94d10167213e",
+        "fichier_source": "Saisie-clair.png"
+      },
+      "decision_fondateur": {
+        "nature": "annexe_visuelle_sans_validation_distincte",
+        "extrait_exact": "Parfait je valide la V2 du relevé IBP, intègre-la dans GeoSylva et montre-moi le vrai rendu sur Android en clair et en sombre avec les menus de saisie. Vérifie aussi les calculs des dix facteurs selon le protocole du CNPF.",
+        "conversation": "01a1f346-7836-7360-b937-94d10167213e",
+        "date": "2026-12-19"
+      },
+      "controle_publication": {
+        "date": "2026-12-19",
+        "contenu": "Dossier de démonstration, forestier et valeurs fictives, aucune donnée client.",
+        "metadonnees": "Blocs PNG relevés lors du contrôle — IDAT, IEND, IHDR.",
+        "retouche": false
+      }
+    },
+    {
+      "identifiant": "technicien/releve-ibp-v02-saisie-sombre",
+      "chemin": "docs/maquettes/technicien/releve-ibp-v02-saisie-sombre.png",
+      "sha256": "7af8fde84ae1846757fe75944e9bf97559adbfa6ab8cdc90ee6daa2630a75ce9",
+      "largeur": 1856,
+      "hauteur": 2176,
+      "format_origine": "PNG",
+      "octets": 1313585,
+      "metier": "technicien",
+      "statut_reference": "non finalisée",
+      "date_recuperation": "2026-12-19",
+      "source_recuperation": {
+        "nature": "Relevé IBP V2 du 19 décembre 2026. Prototype local et captures de GeoSylva 3.0.0, Android 16. Visuels IA, données de démonstration de Lanmary.",
+        "methode": "Copie intégrale du PNG et vérification SHA-256.",
+        "conversation": "01a1f346-7836-7360-b937-94d10167213e",
+        "fichier_source": "Saisie-sombre.png"
+      },
+      "decision_fondateur": {
+        "nature": "annexe_visuelle_sans_validation_distincte",
+        "extrait_exact": "Parfait je valide la V2 du relevé IBP, intègre-la dans GeoSylva et montre-moi le vrai rendu sur Android en clair et en sombre avec les menus de saisie. Vérifie aussi les calculs des dix facteurs selon le protocole du CNPF.",
+        "conversation": "01a1f346-7836-7360-b937-94d10167213e",
+        "date": "2026-12-19"
+      },
+      "controle_publication": {
+        "date": "2026-12-19",
+        "contenu": "Dossier de démonstration, forestier et valeurs fictives, aucune donnée client.",
+        "metadonnees": "Blocs PNG relevés lors du contrôle — IDAT, IEND, IHDR.",
+        "retouche": false
+      }
+    },
+    {
+      "identifiant": "technicien/releve-ibp-v02-options",
+      "chemin": "docs/maquettes/technicien/releve-ibp-v02-options.png",
+      "sha256": "73565ca20db513c6bb0e68a96778671a9b89abd0916fef954beb50deee9b3567",
+      "largeur": 1856,
+      "hauteur": 2176,
+      "format_origine": "PNG",
+      "octets": 744749,
+      "metier": "technicien",
+      "statut_reference": "non finalisée",
+      "date_recuperation": "2026-12-19",
+      "source_recuperation": {
+        "nature": "Relevé IBP V2 du 19 décembre 2026. Prototype local et captures de GeoSylva 3.0.0, Android 16. Visuels IA, données de démonstration de Lanmary.",
+        "methode": "Copie intégrale du PNG et vérification SHA-256.",
+        "conversation": "01a1f346-7836-7360-b937-94d10167213e",
+        "fichier_source": "Options-clair.png"
+      },
+      "decision_fondateur": {
+        "nature": "annexe_visuelle_sans_validation_distincte",
+        "extrait_exact": "Parfait je valide la V2 du relevé IBP, intègre-la dans GeoSylva et montre-moi le vrai rendu sur Android en clair et en sombre avec les menus de saisie. Vérifie aussi les calculs des dix facteurs selon le protocole du CNPF.",
+        "conversation": "01a1f346-7836-7360-b937-94d10167213e",
+        "date": "2026-12-19"
+      },
+      "controle_publication": {
+        "date": "2026-12-19",
+        "contenu": "Dossier de démonstration, forestier et valeurs fictives, aucune donnée client.",
+        "metadonnees": "Blocs PNG relevés lors du contrôle — IDAT, IEND, IHDR.",
+        "retouche": false
+      }
+    },
+    {
+      "identifiant": "technicien/releve-ibp-v02-options-sombre",
+      "chemin": "docs/maquettes/technicien/releve-ibp-v02-options-sombre.png",
+      "sha256": "85fbdeba3ad66630936f84811bf420117d954ee539e651327f51484581717c68",
+      "largeur": 1856,
+      "hauteur": 2176,
+      "format_origine": "PNG",
+      "octets": 715243,
+      "metier": "technicien",
+      "statut_reference": "non finalisée",
+      "date_recuperation": "2026-12-19",
+      "source_recuperation": {
+        "nature": "Relevé IBP V2 du 19 décembre 2026. Prototype local et captures de GeoSylva 3.0.0, Android 16. Visuels IA, données de démonstration de Lanmary.",
+        "methode": "Copie intégrale du PNG et vérification SHA-256.",
+        "conversation": "01a1f346-7836-7360-b937-94d10167213e",
+        "fichier_source": "Options-sombre.png"
+      },
+      "decision_fondateur": {
+        "nature": "annexe_visuelle_sans_validation_distincte",
+        "extrait_exact": "Parfait je valide la V2 du relevé IBP, intègre-la dans GeoSylva et montre-moi le vrai rendu sur Android en clair et en sombre avec les menus de saisie. Vérifie aussi les calculs des dix facteurs selon le protocole du CNPF.",
+        "conversation": "01a1f346-7836-7360-b937-94d10167213e",
+        "date": "2026-12-19"
+      },
+      "controle_publication": {
+        "date": "2026-12-19",
+        "contenu": "Dossier de démonstration, forestier et valeurs fictives, aucune donnée client.",
+        "metadonnees": "Blocs PNG relevés lors du contrôle — IDAT, IEND, IHDR.",
+        "retouche": false
+      }
+    },
+    {
+      "identifiant": "technicien/releve-ibp-v02-contexte",
+      "chemin": "docs/maquettes/technicien/releve-ibp-v02-contexte.png",
+      "sha256": "fc59fb3d3b69bf0aad5d6094e1269c6fa6e4f54f1415f81794cf0a7b53596f34",
+      "largeur": 1856,
+      "hauteur": 2176,
+      "format_origine": "PNG",
+      "octets": 1042201,
+      "metier": "technicien",
+      "statut_reference": "non finalisée",
+      "date_recuperation": "2026-12-19",
+      "source_recuperation": {
+        "nature": "Relevé IBP V2 du 19 décembre 2026. Prototype local et captures de GeoSylva 3.0.0, Android 16. Visuels IA, données de démonstration de Lanmary.",
+        "methode": "Copie intégrale du PNG et vérification SHA-256.",
+        "conversation": "01a1f346-7836-7360-b937-94d10167213e",
+        "fichier_source": "Contexte-clair.png"
+      },
+      "decision_fondateur": {
+        "nature": "annexe_visuelle_sans_validation_distincte",
+        "extrait_exact": "Parfait je valide la V2 du relevé IBP, intègre-la dans GeoSylva et montre-moi le vrai rendu sur Android en clair et en sombre avec les menus de saisie. Vérifie aussi les calculs des dix facteurs selon le protocole du CNPF.",
+        "conversation": "01a1f346-7836-7360-b937-94d10167213e",
+        "date": "2026-12-19"
+      },
+      "controle_publication": {
+        "date": "2026-12-19",
+        "contenu": "Dossier de démonstration, forestier et valeurs fictives, aucune donnée client.",
+        "metadonnees": "Blocs PNG relevés lors du contrôle — IDAT, IEND, IHDR.",
+        "retouche": false
+      }
+    },
+    {
+      "identifiant": "technicien/releve-ibp-v02-contexte-sombre",
+      "chemin": "docs/maquettes/technicien/releve-ibp-v02-contexte-sombre.png",
+      "sha256": "43b5c20171102929ef899ce92f08919a7c638b0f2132ed563918f8c41e157763",
+      "largeur": 1856,
+      "hauteur": 2176,
+      "format_origine": "PNG",
+      "octets": 1003015,
+      "metier": "technicien",
+      "statut_reference": "non finalisée",
+      "date_recuperation": "2026-12-19",
+      "source_recuperation": {
+        "nature": "Relevé IBP V2 du 19 décembre 2026. Prototype local et captures de GeoSylva 3.0.0, Android 16. Visuels IA, données de démonstration de Lanmary.",
+        "methode": "Copie intégrale du PNG et vérification SHA-256.",
+        "conversation": "01a1f346-7836-7360-b937-94d10167213e",
+        "fichier_source": "Contexte-sombre.png"
+      },
+      "decision_fondateur": {
+        "nature": "annexe_visuelle_sans_validation_distincte",
+        "extrait_exact": "Parfait je valide la V2 du relevé IBP, intègre-la dans GeoSylva et montre-moi le vrai rendu sur Android en clair et en sombre avec les menus de saisie. Vérifie aussi les calculs des dix facteurs selon le protocole du CNPF.",
+        "conversation": "01a1f346-7836-7360-b937-94d10167213e",
+        "date": "2026-12-19"
+      },
+      "controle_publication": {
+        "date": "2026-12-19",
+        "contenu": "Dossier de démonstration, forestier et valeurs fictives, aucune donnée client.",
+        "metadonnees": "Blocs PNG relevés lors du contrôle — IDAT, IEND, IHDR.",
+        "retouche": false
+      }
+    },
+    {
+      "identifiant": "technicien/diagnostic-stationnel-v02",
+      "chemin": "docs/maquettes/technicien/diagnostic-stationnel-v02.png",
+      "sha256": "504c2f7ca36bedd3f64d7d671197077ab4082c61aab9b119ec4d1e61ba08cce1",
+      "largeur": 928,
+      "hauteur": 1088,
+      "format_origine": "PNG",
+      "octets": 397366,
+      "metier": "technicien",
+      "statut_reference": "retenue",
+      "date_recuperation": "2026-12-20",
+      "source_recuperation": {
+        "nature": "Diagnostic stationnel V2 du 20 décembre 2026. Prototype local et captures de GeoSylva 3.0.0, Android 16. Visuels IA, données de démonstration de Lanmary.",
+        "methode": "Copie intégrale du PNG et vérification SHA-256.",
+        "conversation": "01a1f346-7836-7360-b937-94d10167213e",
+        "fichier_source": "Comparatif-clair.png"
+      },
+      "decision_fondateur": {
+        "nature": "validation_diagnostic_stationnel_v02",
+        "extrait_exact": "Vas y",
+        "conversation": "01a1f346-7836-7360-b937-94d10167213e",
+        "date": "2026-12-20"
+      },
+      "controle_publication": {
+        "date": "2026-12-20",
+        "contenu": "Lanmary, parcelle publique de démonstration. Contour et estimations issus du pack, mesures simulées.",
+        "metadonnees": "Blocs PNG relevés lors du contrôle — IDAT, IEND, IHDR.",
+        "retouche": false
+      }
+    },
+    {
+      "identifiant": "technicien/diagnostic-stationnel-v02-sombre",
+      "chemin": "docs/maquettes/technicien/diagnostic-stationnel-v02-sombre.png",
+      "sha256": "24cd31eae277e84fbf8ff542d0e238f8255351c2a13e23e12dd636bbd0617dd2",
+      "largeur": 928,
+      "hauteur": 1088,
+      "format_origine": "PNG",
+      "octets": 387039,
+      "metier": "technicien",
+      "statut_reference": "non finalisée",
+      "date_recuperation": "2026-12-20",
+      "source_recuperation": {
+        "nature": "Diagnostic stationnel V2 du 20 décembre 2026. Prototype local et captures de GeoSylva 3.0.0, Android 16. Visuels IA, données de démonstration de Lanmary.",
+        "methode": "Copie intégrale du PNG et vérification SHA-256.",
+        "conversation": "01a1f346-7836-7360-b937-94d10167213e",
+        "fichier_source": "Comparatif-sombre.png"
+      },
+      "decision_fondateur": {
+        "nature": "annexe_visuelle_sans_validation_distincte",
+        "extrait_exact": "Vas y",
+        "conversation": "01a1f346-7836-7360-b937-94d10167213e",
+        "date": "2026-12-20"
+      },
+      "controle_publication": {
+        "date": "2026-12-20",
+        "contenu": "Lanmary, parcelle publique de démonstration. Contour et estimations issus du pack, mesures simulées.",
+        "metadonnees": "Blocs PNG relevés lors du contrôle — IDAT, IEND, IHDR.",
+        "retouche": false
+      }
+    },
+    {
+      "identifiant": "technicien/diagnostic-stationnel-v02-carte",
+      "chemin": "docs/maquettes/technicien/diagnostic-stationnel-v02-carte.png",
+      "sha256": "9da2ddc50b0166afe69960dbe7f7ffd827e261603f15fea539cd8882ce6d36c3",
+      "largeur": 928,
+      "hauteur": 1088,
+      "format_origine": "PNG",
+      "octets": 235845,
+      "metier": "technicien",
+      "statut_reference": "non finalisée",
+      "date_recuperation": "2026-12-20",
+      "source_recuperation": {
+        "nature": "Diagnostic stationnel V2 du 20 décembre 2026. Prototype local et captures de GeoSylva 3.0.0, Android 16. Visuels IA, données de démonstration de Lanmary.",
+        "methode": "Copie intégrale du PNG et vérification SHA-256.",
+        "conversation": "01a1f346-7836-7360-b937-94d10167213e",
+        "fichier_source": "Carte-clair.png"
+      },
+      "decision_fondateur": {
+        "nature": "annexe_visuelle_sans_validation_distincte",
+        "extrait_exact": "Vas y",
+        "conversation": "01a1f346-7836-7360-b937-94d10167213e",
+        "date": "2026-12-20"
+      },
+      "controle_publication": {
+        "date": "2026-12-20",
+        "contenu": "Lanmary, parcelle publique de démonstration. Contour et estimations issus du pack, mesures simulées.",
+        "metadonnees": "Blocs PNG relevés lors du contrôle — IDAT, IEND, IHDR.",
+        "retouche": false
+      }
+    },
+    {
+      "identifiant": "technicien/diagnostic-stationnel-v02-carte-sombre",
+      "chemin": "docs/maquettes/technicien/diagnostic-stationnel-v02-carte-sombre.png",
+      "sha256": "55dd922ec427414bde57afb8f38c8065f1c5e6b00c87de58790f83e36375c2bf",
+      "largeur": 928,
+      "hauteur": 1088,
+      "format_origine": "PNG",
+      "octets": 233566,
+      "metier": "technicien",
+      "statut_reference": "non finalisée",
+      "date_recuperation": "2026-12-20",
+      "source_recuperation": {
+        "nature": "Diagnostic stationnel V2 du 20 décembre 2026. Prototype local et captures de GeoSylva 3.0.0, Android 16. Visuels IA, données de démonstration de Lanmary.",
+        "methode": "Copie intégrale du PNG et vérification SHA-256.",
+        "conversation": "01a1f346-7836-7360-b937-94d10167213e",
+        "fichier_source": "Carte-sombre.png"
+      },
+      "decision_fondateur": {
+        "nature": "annexe_visuelle_sans_validation_distincte",
+        "extrait_exact": "Vas y",
+        "conversation": "01a1f346-7836-7360-b937-94d10167213e",
+        "date": "2026-12-20"
+      },
+      "controle_publication": {
+        "date": "2026-12-20",
+        "contenu": "Lanmary, parcelle publique de démonstration. Contour et estimations issus du pack, mesures simulées.",
+        "metadonnees": "Blocs PNG relevés lors du contrôle — IDAT, IEND, IHDR.",
+        "retouche": false
+      }
+    },
+    {
+      "identifiant": "technicien/diagnostic-stationnel-v02-terrain",
+      "chemin": "docs/maquettes/technicien/diagnostic-stationnel-v02-terrain.png",
+      "sha256": "56350e3c9a41ac8b4041638c4d67a933b1819af0b834ef99c4329585ff41ca12",
+      "largeur": 928,
+      "hauteur": 1088,
+      "format_origine": "PNG",
+      "octets": 211264,
+      "metier": "technicien",
+      "statut_reference": "non finalisée",
+      "date_recuperation": "2026-12-20",
+      "source_recuperation": {
+        "nature": "Diagnostic stationnel V2 du 20 décembre 2026. Prototype local et captures de GeoSylva 3.0.0, Android 16. Visuels IA, données de démonstration de Lanmary.",
+        "methode": "Copie intégrale du PNG et vérification SHA-256.",
+        "conversation": "01a1f346-7836-7360-b937-94d10167213e",
+        "fichier_source": "Terrain-clair.png"
+      },
+      "decision_fondateur": {
+        "nature": "annexe_visuelle_sans_validation_distincte",
+        "extrait_exact": "Vas y",
+        "conversation": "01a1f346-7836-7360-b937-94d10167213e",
+        "date": "2026-12-20"
+      },
+      "controle_publication": {
+        "date": "2026-12-20",
+        "contenu": "Lanmary, parcelle publique de démonstration. Contour et estimations issus du pack, mesures simulées.",
+        "metadonnees": "Blocs PNG relevés lors du contrôle — IDAT, IEND, IHDR.",
+        "retouche": false
+      }
+    },
+    {
+      "identifiant": "technicien/diagnostic-stationnel-v02-terrain-sombre",
+      "chemin": "docs/maquettes/technicien/diagnostic-stationnel-v02-terrain-sombre.png",
+      "sha256": "c22570ad90d8e2599b1e23a045011189539beeb11c4b6f065c1626d21efac84f",
+      "largeur": 928,
+      "hauteur": 1088,
+      "format_origine": "PNG",
+      "octets": 208174,
+      "metier": "technicien",
+      "statut_reference": "non finalisée",
+      "date_recuperation": "2026-12-20",
+      "source_recuperation": {
+        "nature": "Diagnostic stationnel V2 du 20 décembre 2026. Prototype local et captures de GeoSylva 3.0.0, Android 16. Visuels IA, données de démonstration de Lanmary.",
+        "methode": "Copie intégrale du PNG et vérification SHA-256.",
+        "conversation": "01a1f346-7836-7360-b937-94d10167213e",
+        "fichier_source": "Terrain-sombre.png"
+      },
+      "decision_fondateur": {
+        "nature": "annexe_visuelle_sans_validation_distincte",
+        "extrait_exact": "Vas y",
+        "conversation": "01a1f346-7836-7360-b937-94d10167213e",
+        "date": "2026-12-20"
+      },
+      "controle_publication": {
+        "date": "2026-12-20",
+        "contenu": "Lanmary, parcelle publique de démonstration. Contour et estimations issus du pack, mesures simulées.",
+        "metadonnees": "Blocs PNG relevés lors du contrôle — IDAT, IEND, IHDR.",
+        "retouche": false
+      }
+    },
+    {
+      "identifiant": "technicien/diagnostic-stationnel-v02-sol",
+      "chemin": "docs/maquettes/technicien/diagnostic-stationnel-v02-sol.png",
+      "sha256": "b79c6052c4a967d1b0888a5734dcd9cf1e146a5221c865eb2a20880032573d9a",
+      "largeur": 928,
+      "hauteur": 1088,
+      "format_origine": "PNG",
+      "octets": 229853,
+      "metier": "technicien",
+      "statut_reference": "non finalisée",
+      "date_recuperation": "2026-12-20",
+      "source_recuperation": {
+        "nature": "Diagnostic stationnel V2 du 20 décembre 2026. Prototype local et captures de GeoSylva 3.0.0, Android 16. Visuels IA, données de démonstration de Lanmary.",
+        "methode": "Copie intégrale du PNG et vérification SHA-256.",
+        "conversation": "01a1f346-7836-7360-b937-94d10167213e",
+        "fichier_source": "Sol-clair.png"
+      },
+      "decision_fondateur": {
+        "nature": "annexe_visuelle_sans_validation_distincte",
+        "extrait_exact": "Vas y",
+        "conversation": "01a1f346-7836-7360-b937-94d10167213e",
+        "date": "2026-12-20"
+      },
+      "controle_publication": {
+        "date": "2026-12-20",
+        "contenu": "Lanmary, parcelle publique de démonstration. Contour et estimations issus du pack, mesures simulées.",
+        "metadonnees": "Blocs PNG relevés lors du contrôle — IDAT, IEND, IHDR.",
+        "retouche": false
+      }
+    },
+    {
+      "identifiant": "technicien/diagnostic-stationnel-v02-sol-sombre",
+      "chemin": "docs/maquettes/technicien/diagnostic-stationnel-v02-sol-sombre.png",
+      "sha256": "4e8c648067012e9ddc591138fb0536170bc898f97cdf172ecd87f626c3b97767",
+      "largeur": 928,
+      "hauteur": 1088,
+      "format_origine": "PNG",
+      "octets": 226222,
+      "metier": "technicien",
+      "statut_reference": "non finalisée",
+      "date_recuperation": "2026-12-20",
+      "source_recuperation": {
+        "nature": "Diagnostic stationnel V2 du 20 décembre 2026. Prototype local et captures de GeoSylva 3.0.0, Android 16. Visuels IA, données de démonstration de Lanmary.",
+        "methode": "Copie intégrale du PNG et vérification SHA-256.",
+        "conversation": "01a1f346-7836-7360-b937-94d10167213e",
+        "fichier_source": "Sol-sombre.png"
+      },
+      "decision_fondateur": {
+        "nature": "annexe_visuelle_sans_validation_distincte",
+        "extrait_exact": "Vas y",
+        "conversation": "01a1f346-7836-7360-b937-94d10167213e",
+        "date": "2026-12-20"
+      },
+      "controle_publication": {
+        "date": "2026-12-20",
+        "contenu": "Lanmary, parcelle publique de démonstration. Contour et estimations issus du pack, mesures simulées.",
+        "metadonnees": "Blocs PNG relevés lors du contrôle — IDAT, IEND, IHDR.",
+        "retouche": false
+      }
+    },
+    {
+      "identifiant": "technicien/diagnostic-stationnel-v02-humus",
+      "chemin": "docs/maquettes/technicien/diagnostic-stationnel-v02-humus.png",
+      "sha256": "fed7eca7a4361e5c0a228ee6051f6b274d0603057382cc3ea8404a41fe791f06",
+      "largeur": 928,
+      "hauteur": 1088,
+      "format_origine": "PNG",
+      "octets": 194334,
+      "metier": "technicien",
+      "statut_reference": "non finalisée",
+      "date_recuperation": "2026-12-20",
+      "source_recuperation": {
+        "nature": "Diagnostic stationnel V2 du 20 décembre 2026. Prototype local et captures de GeoSylva 3.0.0, Android 16. Visuels IA, données de démonstration de Lanmary.",
+        "methode": "Copie intégrale du PNG et vérification SHA-256.",
+        "conversation": "01a1f346-7836-7360-b937-94d10167213e",
+        "fichier_source": "Humus-clair.png"
+      },
+      "decision_fondateur": {
+        "nature": "annexe_visuelle_sans_validation_distincte",
+        "extrait_exact": "Vas y",
+        "conversation": "01a1f346-7836-7360-b937-94d10167213e",
+        "date": "2026-12-20"
+      },
+      "controle_publication": {
+        "date": "2026-12-20",
+        "contenu": "Lanmary, parcelle publique de démonstration. Contour et estimations issus du pack, mesures simulées.",
+        "metadonnees": "Blocs PNG relevés lors du contrôle — IDAT, IEND, IHDR.",
+        "retouche": false
+      }
+    },
+    {
+      "identifiant": "technicien/diagnostic-stationnel-v02-humus-sombre",
+      "chemin": "docs/maquettes/technicien/diagnostic-stationnel-v02-humus-sombre.png",
+      "sha256": "e68df4c388fdc4b0d9186fb6355b4e76188bbf857e64e94a611a55ace2a0a3b7",
+      "largeur": 928,
+      "hauteur": 1088,
+      "format_origine": "PNG",
+      "octets": 190911,
+      "metier": "technicien",
+      "statut_reference": "non finalisée",
+      "date_recuperation": "2026-12-20",
+      "source_recuperation": {
+        "nature": "Diagnostic stationnel V2 du 20 décembre 2026. Prototype local et captures de GeoSylva 3.0.0, Android 16. Visuels IA, données de démonstration de Lanmary.",
+        "methode": "Copie intégrale du PNG et vérification SHA-256.",
+        "conversation": "01a1f346-7836-7360-b937-94d10167213e",
+        "fichier_source": "Humus-sombre.png"
+      },
+      "decision_fondateur": {
+        "nature": "annexe_visuelle_sans_validation_distincte",
+        "extrait_exact": "Vas y",
+        "conversation": "01a1f346-7836-7360-b937-94d10167213e",
+        "date": "2026-12-20"
+      },
+      "controle_publication": {
+        "date": "2026-12-20",
+        "contenu": "Lanmary, parcelle publique de démonstration. Contour et estimations issus du pack, mesures simulées.",
+        "metadonnees": "Blocs PNG relevés lors du contrôle — IDAT, IEND, IHDR.",
+        "retouche": false
+      }
+    },
+    {
+      "identifiant": "technicien/diagnostic-stationnel-v02-criteres",
+      "chemin": "docs/maquettes/technicien/diagnostic-stationnel-v02-criteres.png",
+      "sha256": "a5533c14b5e81512a06342fc570ab0104b597be155fffcc562bb9e84da6687e4",
+      "largeur": 928,
+      "hauteur": 1088,
+      "format_origine": "PNG",
+      "octets": 212908,
+      "metier": "technicien",
+      "statut_reference": "non finalisée",
+      "date_recuperation": "2026-12-20",
+      "source_recuperation": {
+        "nature": "Diagnostic stationnel V2 du 20 décembre 2026. Prototype local et captures de GeoSylva 3.0.0, Android 16. Visuels IA, données de démonstration de Lanmary.",
+        "methode": "Copie intégrale du PNG et vérification SHA-256.",
+        "conversation": "01a1f346-7836-7360-b937-94d10167213e",
+        "fichier_source": "Criteres-clair.png"
+      },
+      "decision_fondateur": {
+        "nature": "annexe_visuelle_sans_validation_distincte",
+        "extrait_exact": "Vas y",
+        "conversation": "01a1f346-7836-7360-b937-94d10167213e",
+        "date": "2026-12-20"
+      },
+      "controle_publication": {
+        "date": "2026-12-20",
+        "contenu": "Lanmary, parcelle publique de démonstration. Contour et estimations issus du pack, mesures simulées.",
+        "metadonnees": "Blocs PNG relevés lors du contrôle — IDAT, IEND, IHDR.",
+        "retouche": false
+      }
+    },
+    {
+      "identifiant": "technicien/diagnostic-stationnel-v02-criteres-sombre",
+      "chemin": "docs/maquettes/technicien/diagnostic-stationnel-v02-criteres-sombre.png",
+      "sha256": "47d0eac973904cd75832c60c64a43b03b537b2ac947b4a940bb5b2aee66f3b69",
+      "largeur": 928,
+      "hauteur": 1088,
+      "format_origine": "PNG",
+      "octets": 207968,
+      "metier": "technicien",
+      "statut_reference": "non finalisée",
+      "date_recuperation": "2026-12-20",
+      "source_recuperation": {
+        "nature": "Diagnostic stationnel V2 du 20 décembre 2026. Prototype local et captures de GeoSylva 3.0.0, Android 16. Visuels IA, données de démonstration de Lanmary.",
+        "methode": "Copie intégrale du PNG et vérification SHA-256.",
+        "conversation": "01a1f346-7836-7360-b937-94d10167213e",
+        "fichier_source": "Criteres-sombre.png"
+      },
+      "decision_fondateur": {
+        "nature": "annexe_visuelle_sans_validation_distincte",
+        "extrait_exact": "Vas y",
+        "conversation": "01a1f346-7836-7360-b937-94d10167213e",
+        "date": "2026-12-20"
+      },
+      "controle_publication": {
+        "date": "2026-12-20",
+        "contenu": "Lanmary, parcelle publique de démonstration. Contour et estimations issus du pack, mesures simulées.",
+        "metadonnees": "Blocs PNG relevés lors du contrôle — IDAT, IEND, IHDR.",
+        "retouche": false
+      }
+    },
+    {
+      "identifiant": "technicien/diagnostic-stationnel-v02-controles",
+      "chemin": "docs/maquettes/technicien/diagnostic-stationnel-v02-controles.png",
+      "sha256": "420185543f342e979cd4957c1a5628a80e2b1ac321fa6052db46815b0ac05a3b",
+      "largeur": 928,
+      "hauteur": 1088,
+      "format_origine": "PNG",
+      "octets": 362889,
+      "metier": "technicien",
+      "statut_reference": "non finalisée",
+      "date_recuperation": "2026-12-20",
+      "source_recuperation": {
+        "nature": "Diagnostic stationnel V2 du 20 décembre 2026. Prototype local et captures de GeoSylva 3.0.0, Android 16. Visuels IA, données de démonstration de Lanmary.",
+        "methode": "Copie intégrale du PNG et vérification SHA-256.",
+        "conversation": "01a1f346-7836-7360-b937-94d10167213e",
+        "fichier_source": "Controles-clair.png"
+      },
+      "decision_fondateur": {
+        "nature": "annexe_visuelle_sans_validation_distincte",
+        "extrait_exact": "Vas y",
+        "conversation": "01a1f346-7836-7360-b937-94d10167213e",
+        "date": "2026-12-20"
+      },
+      "controle_publication": {
+        "date": "2026-12-20",
+        "contenu": "Lanmary, parcelle publique de démonstration. Contour et estimations issus du pack, mesures simulées.",
+        "metadonnees": "Blocs PNG relevés lors du contrôle — IDAT, IEND, IHDR.",
+        "retouche": false
+      }
+    },
+    {
+      "identifiant": "technicien/diagnostic-stationnel-v02-controles-sombre",
+      "chemin": "docs/maquettes/technicien/diagnostic-stationnel-v02-controles-sombre.png",
+      "sha256": "846df0832600d29b0355fa0ddbf678e00bcbf386d9d5483afc09be2a08d501fb",
+      "largeur": 928,
+      "hauteur": 1088,
+      "format_origine": "PNG",
+      "octets": 349313,
+      "metier": "technicien",
+      "statut_reference": "non finalisée",
+      "date_recuperation": "2026-12-20",
+      "source_recuperation": {
+        "nature": "Diagnostic stationnel V2 du 20 décembre 2026. Prototype local et captures de GeoSylva 3.0.0, Android 16. Visuels IA, données de démonstration de Lanmary.",
+        "methode": "Copie intégrale du PNG et vérification SHA-256.",
+        "conversation": "01a1f346-7836-7360-b937-94d10167213e",
+        "fichier_source": "Controles-sombre.png"
+      },
+      "decision_fondateur": {
+        "nature": "annexe_visuelle_sans_validation_distincte",
+        "extrait_exact": "Vas y",
+        "conversation": "01a1f346-7836-7360-b937-94d10167213e",
+        "date": "2026-12-20"
+      },
+      "controle_publication": {
+        "date": "2026-12-20",
+        "contenu": "Lanmary, parcelle publique de démonstration. Contour et estimations issus du pack, mesures simulées.",
+        "metadonnees": "Blocs PNG relevés lors du contrôle — IDAT, IEND, IHDR.",
+        "retouche": false
+      }
+    },
+    {
+      "identifiant": "technicien/diagnostic-stationnel-v02-bilan",
+      "chemin": "docs/maquettes/technicien/diagnostic-stationnel-v02-bilan.png",
+      "sha256": "9cf84f3c419365e1e616de81d78e4838e722dcdf3873208a65d939e52bbcba81",
+      "largeur": 928,
+      "hauteur": 1088,
+      "format_origine": "PNG",
+      "octets": 365066,
+      "metier": "technicien",
+      "statut_reference": "non finalisée",
+      "date_recuperation": "2026-12-20",
+      "source_recuperation": {
+        "nature": "Diagnostic stationnel V2 du 20 décembre 2026. Prototype local et captures de GeoSylva 3.0.0, Android 16. Visuels IA, données de démonstration de Lanmary.",
+        "methode": "Copie intégrale du PNG et vérification SHA-256.",
+        "conversation": "01a1f346-7836-7360-b937-94d10167213e",
+        "fichier_source": "Bilan-clair.png"
+      },
+      "decision_fondateur": {
+        "nature": "annexe_visuelle_sans_validation_distincte",
+        "extrait_exact": "Vas y",
+        "conversation": "01a1f346-7836-7360-b937-94d10167213e",
+        "date": "2026-12-20"
+      },
+      "controle_publication": {
+        "date": "2026-12-20",
+        "contenu": "Lanmary, parcelle publique de démonstration. Contour et estimations issus du pack, mesures simulées.",
+        "metadonnees": "Blocs PNG relevés lors du contrôle — IDAT, IEND, IHDR.",
+        "retouche": false
+      }
+    },
+    {
+      "identifiant": "technicien/diagnostic-stationnel-v02-bilan-sombre",
+      "chemin": "docs/maquettes/technicien/diagnostic-stationnel-v02-bilan-sombre.png",
+      "sha256": "81212c07e39d2cbc5f01ccbbc96fbb7a1ef9deeeee8833e6c6b19e60fcac6b1f",
+      "largeur": 928,
+      "hauteur": 1088,
+      "format_origine": "PNG",
+      "octets": 352301,
+      "metier": "technicien",
+      "statut_reference": "non finalisée",
+      "date_recuperation": "2026-12-20",
+      "source_recuperation": {
+        "nature": "Diagnostic stationnel V2 du 20 décembre 2026. Prototype local et captures de GeoSylva 3.0.0, Android 16. Visuels IA, données de démonstration de Lanmary.",
+        "methode": "Copie intégrale du PNG et vérification SHA-256.",
+        "conversation": "01a1f346-7836-7360-b937-94d10167213e",
+        "fichier_source": "Bilan-sombre.png"
+      },
+      "decision_fondateur": {
+        "nature": "annexe_visuelle_sans_validation_distincte",
+        "extrait_exact": "Vas y",
+        "conversation": "01a1f346-7836-7360-b937-94d10167213e",
+        "date": "2026-12-20"
+      },
+      "controle_publication": {
+        "date": "2026-12-20",
+        "contenu": "Lanmary, parcelle publique de démonstration. Contour et estimations issus du pack, mesures simulées.",
+        "metadonnees": "Blocs PNG relevés lors du contrôle — IDAT, IEND, IHDR.",
+        "retouche": false
+      }
+    },
+    {
+      "identifiant": "technicien/ripisylve-v01",
+      "chemin": "docs/maquettes/technicien/ripisylve-v01.png",
+      "sha256": "86d83b8ed846865e953b652ef167c64228fd565b839d641fd85d248f380953e5",
+      "largeur": 1856,
+      "hauteur": 2176,
+      "format_origine": "PNG",
+      "octets": 1022850,
+      "metier": "technicien",
+      "statut_reference": "retenue",
+      "date_recuperation": "2026-12-20",
+      "source_recuperation": {
+        "nature": "Diagnostic de ripisylve V1 du 20 décembre 2026. Prototype local et captures de GeoSylva 3.0.0, Android 16. Visuels IA, données de démonstration de Lanmary.",
+        "methode": "Copie intégrale du PNG et vérification SHA-256.",
+        "conversation": "01a1f346-7836-7360-b937-94d10167213e",
+        "fichier_source": "Comparatif-clair.png"
+      },
+      "decision_fondateur": {
+        "nature": "accord_integration_ripisylve_v01",
+        "extrait_exact": "Continuons",
+        "conversation": "01a1f346-7836-7360-b937-94d10167213e",
+        "date": "2026-12-20"
+      },
+      "controle_publication": {
+        "date": "2026-12-20",
+        "contenu": "Lanmary, parcelle publique de démonstration. Rivière illustrée par IA, observations fictives.",
+        "metadonnees": "Blocs PNG relevés lors du contrôle — IDAT, IEND, IHDR.",
+        "retouche": false
+      }
+    },
+    {
+      "identifiant": "technicien/ripisylve-v01-sombre",
+      "chemin": "docs/maquettes/technicien/ripisylve-v01-sombre.png",
+      "sha256": "b77342d69a299071c1ce4674238692baa76730518d3dd8d16fb6f03f56bbb038",
+      "largeur": 1856,
+      "hauteur": 2176,
+      "format_origine": "PNG",
+      "octets": 1011973,
+      "metier": "technicien",
+      "statut_reference": "non finalisée",
+      "date_recuperation": "2026-12-20",
+      "source_recuperation": {
+        "nature": "Diagnostic de ripisylve V1 du 20 décembre 2026. Prototype local et captures de GeoSylva 3.0.0, Android 16. Visuels IA, données de démonstration de Lanmary.",
+        "methode": "Copie intégrale du PNG et vérification SHA-256.",
+        "conversation": "01a1f346-7836-7360-b937-94d10167213e",
+        "fichier_source": "Comparatif-sombre.png"
+      },
+      "decision_fondateur": {
+        "nature": "annexe_visuelle_sans_validation_distincte",
+        "extrait_exact": "Continuons",
+        "conversation": "01a1f346-7836-7360-b937-94d10167213e",
+        "date": "2026-12-20"
+      },
+      "controle_publication": {
+        "date": "2026-12-20",
+        "contenu": "Lanmary, parcelle publique de démonstration. Rivière illustrée par IA, observations fictives.",
+        "metadonnees": "Blocs PNG relevés lors du contrôle — IDAT, IEND, IHDR.",
+        "retouche": false
+      }
+    },
+    {
+      "identifiant": "technicien/ripisylve-v01-rive",
+      "chemin": "docs/maquettes/technicien/ripisylve-v01-rive.png",
+      "sha256": "10f6939e7e29fbf7859ce02af17120d8a824b38a45fbc7c8d8db6db8945d0e6b",
+      "largeur": 1856,
+      "hauteur": 2176,
+      "format_origine": "PNG",
+      "octets": 609383,
+      "metier": "technicien",
+      "statut_reference": "non finalisée",
+      "date_recuperation": "2026-12-20",
+      "source_recuperation": {
+        "nature": "Diagnostic de ripisylve V1 du 20 décembre 2026. Prototype local et captures de GeoSylva 3.0.0, Android 16. Visuels IA, données de démonstration de Lanmary.",
+        "methode": "Copie intégrale du PNG et vérification SHA-256.",
+        "conversation": "01a1f346-7836-7360-b937-94d10167213e",
+        "fichier_source": "Terrain-clair.png"
+      },
+      "decision_fondateur": {
+        "nature": "annexe_visuelle_sans_validation_distincte",
+        "extrait_exact": "Continuons",
+        "conversation": "01a1f346-7836-7360-b937-94d10167213e",
+        "date": "2026-12-20"
+      },
+      "controle_publication": {
+        "date": "2026-12-20",
+        "contenu": "Lanmary, parcelle publique de démonstration. Rivière illustrée par IA, observations fictives.",
+        "metadonnees": "Blocs PNG relevés lors du contrôle — IDAT, IEND, IHDR.",
+        "retouche": false
+      }
+    },
+    {
+      "identifiant": "technicien/ripisylve-v01-rive-sombre",
+      "chemin": "docs/maquettes/technicien/ripisylve-v01-rive-sombre.png",
+      "sha256": "1f9aecbf421113688d6244baf478f02bdcf93c530fe84f69c9a40a76886f9f1b",
+      "largeur": 1856,
+      "hauteur": 2176,
+      "format_origine": "PNG",
+      "octets": 602142,
+      "metier": "technicien",
+      "statut_reference": "non finalisée",
+      "date_recuperation": "2026-12-20",
+      "source_recuperation": {
+        "nature": "Diagnostic de ripisylve V1 du 20 décembre 2026. Prototype local et captures de GeoSylva 3.0.0, Android 16. Visuels IA, données de démonstration de Lanmary.",
+        "methode": "Copie intégrale du PNG et vérification SHA-256.",
+        "conversation": "01a1f346-7836-7360-b937-94d10167213e",
+        "fichier_source": "Terrain-sombre.png"
+      },
+      "decision_fondateur": {
+        "nature": "annexe_visuelle_sans_validation_distincte",
+        "extrait_exact": "Continuons",
+        "conversation": "01a1f346-7836-7360-b937-94d10167213e",
+        "date": "2026-12-20"
+      },
+      "controle_publication": {
+        "date": "2026-12-20",
+        "contenu": "Lanmary, parcelle publique de démonstration. Rivière illustrée par IA, observations fictives.",
+        "metadonnees": "Blocs PNG relevés lors du contrôle — IDAT, IEND, IHDR.",
+        "retouche": false
+      }
+    },
+    {
+      "identifiant": "technicien/ripisylve-v01-continuite",
+      "chemin": "docs/maquettes/technicien/ripisylve-v01-continuite.png",
+      "sha256": "6063a45d5f58b604782e832f2d660b9607124cdefd3bf58fd32c34948fa92e12",
+      "largeur": 1856,
+      "hauteur": 2176,
+      "format_origine": "PNG",
+      "octets": 591258,
+      "metier": "technicien",
+      "statut_reference": "non finalisée",
+      "date_recuperation": "2026-12-20",
+      "source_recuperation": {
+        "nature": "Diagnostic de ripisylve V1 du 20 décembre 2026. Prototype local et captures de GeoSylva 3.0.0, Android 16. Visuels IA, données de démonstration de Lanmary.",
+        "methode": "Copie intégrale du PNG et vérification SHA-256.",
+        "conversation": "01a1f346-7836-7360-b937-94d10167213e",
+        "fichier_source": "Continuite-clair.png"
+      },
+      "decision_fondateur": {
+        "nature": "annexe_visuelle_sans_validation_distincte",
+        "extrait_exact": "Continuons",
+        "conversation": "01a1f346-7836-7360-b937-94d10167213e",
+        "date": "2026-12-20"
+      },
+      "controle_publication": {
+        "date": "2026-12-20",
+        "contenu": "Lanmary, parcelle publique de démonstration. Rivière illustrée par IA, observations fictives.",
+        "metadonnees": "Blocs PNG relevés lors du contrôle — IDAT, IEND, IHDR.",
+        "retouche": false
+      }
+    },
+    {
+      "identifiant": "technicien/ripisylve-v01-continuite-sombre",
+      "chemin": "docs/maquettes/technicien/ripisylve-v01-continuite-sombre.png",
+      "sha256": "e90cc1e11ccaa11f1c6229f242c0fea4fa04d7a36606a0cba79069accc2b3c81",
+      "largeur": 1856,
+      "hauteur": 2176,
+      "format_origine": "PNG",
+      "octets": 583577,
+      "metier": "technicien",
+      "statut_reference": "non finalisée",
+      "date_recuperation": "2026-12-20",
+      "source_recuperation": {
+        "nature": "Diagnostic de ripisylve V1 du 20 décembre 2026. Prototype local et captures de GeoSylva 3.0.0, Android 16. Visuels IA, données de démonstration de Lanmary.",
+        "methode": "Copie intégrale du PNG et vérification SHA-256.",
+        "conversation": "01a1f346-7836-7360-b937-94d10167213e",
+        "fichier_source": "Continuite-sombre.png"
+      },
+      "decision_fondateur": {
+        "nature": "annexe_visuelle_sans_validation_distincte",
+        "extrait_exact": "Continuons",
+        "conversation": "01a1f346-7836-7360-b937-94d10167213e",
+        "date": "2026-12-20"
+      },
+      "controle_publication": {
+        "date": "2026-12-20",
+        "contenu": "Lanmary, parcelle publique de démonstration. Rivière illustrée par IA, observations fictives.",
+        "metadonnees": "Blocs PNG relevés lors du contrôle — IDAT, IEND, IHDR.",
+        "retouche": false
+      }
+    },
+    {
+      "identifiant": "technicien/ripisylve-v01-strates",
+      "chemin": "docs/maquettes/technicien/ripisylve-v01-strates.png",
+      "sha256": "eaed23599933a6981f5e120bfecc667c84d78d64421f7b2b419b775003fc5ed2",
+      "largeur": 1856,
+      "hauteur": 2176,
+      "format_origine": "PNG",
+      "octets": 811556,
+      "metier": "technicien",
+      "statut_reference": "non finalisée",
+      "date_recuperation": "2026-12-20",
+      "source_recuperation": {
+        "nature": "Diagnostic de ripisylve V1 du 20 décembre 2026. Prototype local et captures de GeoSylva 3.0.0, Android 16. Visuels IA, données de démonstration de Lanmary.",
+        "methode": "Copie intégrale du PNG et vérification SHA-256.",
+        "conversation": "01a1f346-7836-7360-b937-94d10167213e",
+        "fichier_source": "Strates-clair.png"
+      },
+      "decision_fondateur": {
+        "nature": "annexe_visuelle_sans_validation_distincte",
+        "extrait_exact": "Continuons",
+        "conversation": "01a1f346-7836-7360-b937-94d10167213e",
+        "date": "2026-12-20"
+      },
+      "controle_publication": {
+        "date": "2026-12-20",
+        "contenu": "Lanmary, parcelle publique de démonstration. Rivière illustrée par IA, observations fictives.",
+        "metadonnees": "Blocs PNG relevés lors du contrôle — IDAT, IEND, IHDR.",
+        "retouche": false
+      }
+    },
+    {
+      "identifiant": "technicien/ripisylve-v01-strates-sombre",
+      "chemin": "docs/maquettes/technicien/ripisylve-v01-strates-sombre.png",
+      "sha256": "1c1659fe9bb8576370b67f1f498e36d61f66ffda6985fb010ef8a691815416b9",
+      "largeur": 1856,
+      "hauteur": 2176,
+      "format_origine": "PNG",
+      "octets": 803294,
+      "metier": "technicien",
+      "statut_reference": "non finalisée",
+      "date_recuperation": "2026-12-20",
+      "source_recuperation": {
+        "nature": "Diagnostic de ripisylve V1 du 20 décembre 2026. Prototype local et captures de GeoSylva 3.0.0, Android 16. Visuels IA, données de démonstration de Lanmary.",
+        "methode": "Copie intégrale du PNG et vérification SHA-256.",
+        "conversation": "01a1f346-7836-7360-b937-94d10167213e",
+        "fichier_source": "Strates-sombre.png"
+      },
+      "decision_fondateur": {
+        "nature": "annexe_visuelle_sans_validation_distincte",
+        "extrait_exact": "Continuons",
+        "conversation": "01a1f346-7836-7360-b937-94d10167213e",
+        "date": "2026-12-20"
+      },
+      "controle_publication": {
+        "date": "2026-12-20",
+        "contenu": "Lanmary, parcelle publique de démonstration. Rivière illustrée par IA, observations fictives.",
+        "metadonnees": "Blocs PNG relevés lors du contrôle — IDAT, IEND, IHDR.",
+        "retouche": false
+      }
+    },
+    {
+      "identifiant": "technicien/ripisylve-v01-diametres",
+      "chemin": "docs/maquettes/technicien/ripisylve-v01-diametres.png",
+      "sha256": "30c8d2f9769ef7437cd6ae09f61c9c879d7a10de99c6a12af0108e2246a00654",
+      "largeur": 1856,
+      "hauteur": 2176,
+      "format_origine": "PNG",
+      "octets": 596560,
+      "metier": "technicien",
+      "statut_reference": "non finalisée",
+      "date_recuperation": "2026-12-20",
+      "source_recuperation": {
+        "nature": "Diagnostic de ripisylve V1 du 20 décembre 2026. Prototype local et captures de GeoSylva 3.0.0, Android 16. Visuels IA, données de démonstration de Lanmary.",
+        "methode": "Copie intégrale du PNG et vérification SHA-256.",
+        "conversation": "01a1f346-7836-7360-b937-94d10167213e",
+        "fichier_source": "Diametres-clair.png"
+      },
+      "decision_fondateur": {
+        "nature": "annexe_visuelle_sans_validation_distincte",
+        "extrait_exact": "Continuons",
+        "conversation": "01a1f346-7836-7360-b937-94d10167213e",
+        "date": "2026-12-20"
+      },
+      "controle_publication": {
+        "date": "2026-12-20",
+        "contenu": "Lanmary, parcelle publique de démonstration. Rivière illustrée par IA, observations fictives.",
+        "metadonnees": "Blocs PNG relevés lors du contrôle — IDAT, IEND, IHDR.",
+        "retouche": false
+      }
+    },
+    {
+      "identifiant": "technicien/ripisylve-v01-diametres-sombre",
+      "chemin": "docs/maquettes/technicien/ripisylve-v01-diametres-sombre.png",
+      "sha256": "a724c3d3b603ae1e0c249c9765b50123ac0d0b0e7b45a6969077bc754dd25664",
+      "largeur": 1856,
+      "hauteur": 2176,
+      "format_origine": "PNG",
+      "octets": 591053,
+      "metier": "technicien",
+      "statut_reference": "non finalisée",
+      "date_recuperation": "2026-12-20",
+      "source_recuperation": {
+        "nature": "Diagnostic de ripisylve V1 du 20 décembre 2026. Prototype local et captures de GeoSylva 3.0.0, Android 16. Visuels IA, données de démonstration de Lanmary.",
+        "methode": "Copie intégrale du PNG et vérification SHA-256.",
+        "conversation": "01a1f346-7836-7360-b937-94d10167213e",
+        "fichier_source": "Diametres-sombre.png"
+      },
+      "decision_fondateur": {
+        "nature": "annexe_visuelle_sans_validation_distincte",
+        "extrait_exact": "Continuons",
+        "conversation": "01a1f346-7836-7360-b937-94d10167213e",
+        "date": "2026-12-20"
+      },
+      "controle_publication": {
+        "date": "2026-12-20",
+        "contenu": "Lanmary, parcelle publique de démonstration. Rivière illustrée par IA, observations fictives.",
+        "metadonnees": "Blocs PNG relevés lors du contrôle — IDAT, IEND, IHDR.",
+        "retouche": false
+      }
+    },
+    {
+      "identifiant": "technicien/ripisylve-v01-berges",
+      "chemin": "docs/maquettes/technicien/ripisylve-v01-berges.png",
+      "sha256": "10cf5d5b140e10cc5cc6dcc2ff3ca14cf4bf55cc4b55072c2d074cc23d587dc1",
+      "largeur": 1856,
+      "hauteur": 2176,
+      "format_origine": "PNG",
+      "octets": 752518,
+      "metier": "technicien",
+      "statut_reference": "non finalisée",
+      "date_recuperation": "2026-12-20",
+      "source_recuperation": {
+        "nature": "Diagnostic de ripisylve V1 du 20 décembre 2026. Prototype local et captures de GeoSylva 3.0.0, Android 16. Visuels IA, données de démonstration de Lanmary.",
+        "methode": "Copie intégrale du PNG et vérification SHA-256.",
+        "conversation": "01a1f346-7836-7360-b937-94d10167213e",
+        "fichier_source": "Berges-clair.png"
+      },
+      "decision_fondateur": {
+        "nature": "annexe_visuelle_sans_validation_distincte",
+        "extrait_exact": "Continuons",
+        "conversation": "01a1f346-7836-7360-b937-94d10167213e",
+        "date": "2026-12-20"
+      },
+      "controle_publication": {
+        "date": "2026-12-20",
+        "contenu": "Lanmary, parcelle publique de démonstration. Rivière illustrée par IA, observations fictives.",
+        "metadonnees": "Blocs PNG relevés lors du contrôle — IDAT, IEND, IHDR.",
+        "retouche": false
+      }
+    },
+    {
+      "identifiant": "technicien/ripisylve-v01-berges-sombre",
+      "chemin": "docs/maquettes/technicien/ripisylve-v01-berges-sombre.png",
+      "sha256": "2ef1f2a48851e3a4c2afeb83dccbe8ffc83b317b0039a58d6ac6c700cf336db6",
+      "largeur": 1856,
+      "hauteur": 2176,
+      "format_origine": "PNG",
+      "octets": 746263,
+      "metier": "technicien",
+      "statut_reference": "non finalisée",
+      "date_recuperation": "2026-12-20",
+      "source_recuperation": {
+        "nature": "Diagnostic de ripisylve V1 du 20 décembre 2026. Prototype local et captures de GeoSylva 3.0.0, Android 16. Visuels IA, données de démonstration de Lanmary.",
+        "methode": "Copie intégrale du PNG et vérification SHA-256.",
+        "conversation": "01a1f346-7836-7360-b937-94d10167213e",
+        "fichier_source": "Berges-sombre.png"
+      },
+      "decision_fondateur": {
+        "nature": "annexe_visuelle_sans_validation_distincte",
+        "extrait_exact": "Continuons",
+        "conversation": "01a1f346-7836-7360-b937-94d10167213e",
+        "date": "2026-12-20"
+      },
+      "controle_publication": {
+        "date": "2026-12-20",
+        "contenu": "Lanmary, parcelle publique de démonstration. Rivière illustrée par IA, observations fictives.",
+        "metadonnees": "Blocs PNG relevés lors du contrôle — IDAT, IEND, IHDR.",
+        "retouche": false
+      }
+    },
+    {
+      "identifiant": "technicien/ripisylve-v01-controles",
+      "chemin": "docs/maquettes/technicien/ripisylve-v01-controles.png",
+      "sha256": "66f0a1c5a454fcda913983dc5ddda516b4f597f08fda000239e34a5d2a8171e8",
+      "largeur": 1856,
+      "hauteur": 2176,
+      "format_origine": "PNG",
+      "octets": 785741,
+      "metier": "technicien",
+      "statut_reference": "non finalisée",
+      "date_recuperation": "2026-12-20",
+      "source_recuperation": {
+        "nature": "Diagnostic de ripisylve V1 du 20 décembre 2026. Prototype local et captures de GeoSylva 3.0.0, Android 16. Visuels IA, données de démonstration de Lanmary.",
+        "methode": "Copie intégrale du PNG et vérification SHA-256.",
+        "conversation": "01a1f346-7836-7360-b937-94d10167213e",
+        "fichier_source": "Controles-clair.png"
+      },
+      "decision_fondateur": {
+        "nature": "annexe_visuelle_sans_validation_distincte",
+        "extrait_exact": "Continuons",
+        "conversation": "01a1f346-7836-7360-b937-94d10167213e",
+        "date": "2026-12-20"
+      },
+      "controle_publication": {
+        "date": "2026-12-20",
+        "contenu": "Lanmary, parcelle publique de démonstration. Rivière illustrée par IA, observations fictives.",
+        "metadonnees": "Blocs PNG relevés lors du contrôle — IDAT, IEND, IHDR.",
+        "retouche": false
+      }
+    },
+    {
+      "identifiant": "technicien/ripisylve-v01-controles-sombre",
+      "chemin": "docs/maquettes/technicien/ripisylve-v01-controles-sombre.png",
+      "sha256": "5f56916ea087e86b821fe0562101f03542dcf528586cdc0cc16af197294819b9",
+      "largeur": 1856,
+      "hauteur": 2176,
+      "format_origine": "PNG",
+      "octets": 777157,
+      "metier": "technicien",
+      "statut_reference": "non finalisée",
+      "date_recuperation": "2026-12-20",
+      "source_recuperation": {
+        "nature": "Diagnostic de ripisylve V1 du 20 décembre 2026. Prototype local et captures de GeoSylva 3.0.0, Android 16. Visuels IA, données de démonstration de Lanmary.",
+        "methode": "Copie intégrale du PNG et vérification SHA-256.",
+        "conversation": "01a1f346-7836-7360-b937-94d10167213e",
+        "fichier_source": "Controles-sombre.png"
+      },
+      "decision_fondateur": {
+        "nature": "annexe_visuelle_sans_validation_distincte",
+        "extrait_exact": "Continuons",
+        "conversation": "01a1f346-7836-7360-b937-94d10167213e",
+        "date": "2026-12-20"
+      },
+      "controle_publication": {
+        "date": "2026-12-20",
+        "contenu": "Lanmary, parcelle publique de démonstration. Rivière illustrée par IA, observations fictives.",
+        "metadonnees": "Blocs PNG relevés lors du contrôle — IDAT, IEND, IHDR.",
+        "retouche": false
+      }
+    },
+    {
+      "identifiant": "technicien/ripisylve-v01-bilan",
+      "chemin": "docs/maquettes/technicien/ripisylve-v01-bilan.png",
+      "sha256": "138da353ee09d4ee82c4d729b6c8fe2fbcdb3f19195adf7e9e4ed120fb59c020",
+      "largeur": 1856,
+      "hauteur": 2176,
+      "format_origine": "PNG",
+      "octets": 873174,
+      "metier": "technicien",
+      "statut_reference": "non finalisée",
+      "date_recuperation": "2026-12-20",
+      "source_recuperation": {
+        "nature": "Diagnostic de ripisylve V1 du 20 décembre 2026. Prototype local et captures de GeoSylva 3.0.0, Android 16. Visuels IA, données de démonstration de Lanmary.",
+        "methode": "Copie intégrale du PNG et vérification SHA-256.",
+        "conversation": "01a1f346-7836-7360-b937-94d10167213e",
+        "fichier_source": "Bilan-clair.png"
+      },
+      "decision_fondateur": {
+        "nature": "annexe_visuelle_sans_validation_distincte",
+        "extrait_exact": "Continuons",
+        "conversation": "01a1f346-7836-7360-b937-94d10167213e",
+        "date": "2026-12-20"
+      },
+      "controle_publication": {
+        "date": "2026-12-20",
+        "contenu": "Lanmary, parcelle publique de démonstration. Rivière illustrée par IA, observations fictives.",
+        "metadonnees": "Blocs PNG relevés lors du contrôle — IDAT, IEND, IHDR.",
+        "retouche": false
+      }
+    },
+    {
+      "identifiant": "technicien/ripisylve-v01-bilan-sombre",
+      "chemin": "docs/maquettes/technicien/ripisylve-v01-bilan-sombre.png",
+      "sha256": "ca9b25ffc568dd873f856959d29136caede4cb1124a36dfcacf1d7d634d5792d",
+      "largeur": 1856,
+      "hauteur": 2176,
+      "format_origine": "PNG",
+      "octets": 863654,
+      "metier": "technicien",
+      "statut_reference": "non finalisée",
+      "date_recuperation": "2026-12-20",
+      "source_recuperation": {
+        "nature": "Diagnostic de ripisylve V1 du 20 décembre 2026. Prototype local et captures de GeoSylva 3.0.0, Android 16. Visuels IA, données de démonstration de Lanmary.",
+        "methode": "Copie intégrale du PNG et vérification SHA-256.",
+        "conversation": "01a1f346-7836-7360-b937-94d10167213e",
+        "fichier_source": "Bilan-sombre.png"
+      },
+      "decision_fondateur": {
+        "nature": "annexe_visuelle_sans_validation_distincte",
+        "extrait_exact": "Continuons",
+        "conversation": "01a1f346-7836-7360-b937-94d10167213e",
+        "date": "2026-12-20"
+      },
+      "controle_publication": {
+        "date": "2026-12-20",
+        "contenu": "Lanmary, parcelle publique de démonstration. Rivière illustrée par IA, observations fictives.",
+        "metadonnees": "Blocs PNG relevés lors du contrôle — IDAT, IEND, IHDR.",
+        "retouche": false
+      }
     }
   ],
-  "date_derniere_mise_a_jour": "2026-12-13"
+  "date_derniere_mise_a_jour": "2026-12-20"
 }

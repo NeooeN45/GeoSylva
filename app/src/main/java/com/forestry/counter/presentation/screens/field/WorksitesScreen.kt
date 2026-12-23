@@ -12,6 +12,8 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
@@ -27,20 +29,20 @@ import com.forestry.counter.domain.repository.FieldError
 @Composable
 fun WorksitesScreen(repository: FieldRepository, onJournal: (FieldTarget) -> Unit, onBack: () -> Unit,
     onReceipts: ((String) -> Unit)? = null, onExport: ((String) -> Unit)? = null, onManageWood: (() -> Unit)? = null,
-    onMap: ((String) -> Unit)? = null,
+    onMap: ((String) -> Unit)? = null, onNewReceipt: ((String) -> Unit)? = null,
 ) {
     val factory = remember(repository) { object : ViewModelProvider.Factory {
         @Suppress("UNCHECKED_CAST") override fun <T : ViewModel> create(modelClass: Class<T>): T = WorksitesViewModel(repository) as T
     } }
     val vm: WorksitesViewModel = viewModel(factory = factory)
-    WorksitesContent(vm, onJournal, onBack, onReceipts, onExport, onManageWood, onMap)
+    WorksitesContent(vm, onJournal, onBack, onReceipts, onExport, onManageWood, onMap, onNewReceipt)
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun WorksitesContent(vm: WorksitesViewModel, onJournal: (FieldTarget) -> Unit, onBack: () -> Unit,
     onReceipts: ((String) -> Unit)? = null, onExport: ((String) -> Unit)? = null, onManageWood: (() -> Unit)? = null,
-    onMap: ((String) -> Unit)? = null,
+    onMap: ((String) -> Unit)? = null, onNewReceipt: ((String) -> Unit)? = null,
 ) {
     val state by vm.state.collectAsStateWithLifecycle()
     var associatedWood by remember(state.detail?.id, state.accessLost) { mutableStateOf(false) }
@@ -63,6 +65,19 @@ internal fun WorksitesContent(vm: WorksitesViewModel, onJournal: (FieldTarget) -
         val observer = LifecycleEventObserver { _, event -> if (event == Lifecycle.Event.ON_RESUME) vm.reload() }
         owner.lifecycle.addObserver(observer)
         onDispose { owner.lifecycle.removeObserver(observer) }
+    }
+    var tracking by androidx.compose.runtime.saveable.rememberSaveable(state.detail?.id, state.accessLost) {
+        mutableStateOf(false)
+    }
+    val tracked = state.detail
+    val current = state.sheet
+    if (tracking && current != null && tracked != null && current.plan.siteId == tracked.id &&
+        state.form == null && !state.accessLost) {
+        BackHandler { if (!state.busy) tracking = false }
+        TimberProgressPage(current, tracked.archived, state.busy, state.error,
+            { tracking = false }, vm::classify, { onJournal(FieldTarget(FieldTargetKind.WORKSITE, tracked.id)) },
+            (if (tracked.archived) onReceipts else onNewReceipt ?: onReceipts)?.let { open -> { open(tracked.id) } })
+        return
     }
     WorksiteDossierTheme(enabled = state.detail != null && state.form == null && !associatedWood && !state.accessLost) {
         Scaffold(topBar = {
@@ -119,6 +134,12 @@ internal fun WorksitesContent(vm: WorksitesViewModel, onJournal: (FieldTarget) -
                                         onMap = onMap?.let { action -> { action(detail.id) } },
                                         onExport = onExport?.let { action -> { action(detail.id) } })
                                 }
+                                if (state.sheet != null) item(key = "site_tracking") {
+                                    Button({ tracking = true }, Modifier.fillMaxWidth().heightIn(min = 52.dp)
+                                        .testTag("dispatch_track"), enabled = !state.busy) {
+                                        Text(stringResource(R.string.dispatch_track) + " · " + state.sheet?.plan?.lot.orEmpty())
+                                    }
+                                }
                                 item(key = "site_journal") {
                                     WorksiteDossierJournal(!state.busy) { onJournal(FieldTarget(FieldTargetKind.WORKSITE, detail.id)) }
                                 }
@@ -159,13 +180,40 @@ internal fun WorksitesContent(vm: WorksitesViewModel, onJournal: (FieldTarget) -
     }
 }
 
+/** Conserver le texte, la sélection et la composition du clavier dès chaque frappe.
+ * Un ancien état du dossier ne doit pas remplacer une saisie plus récente au rendu suivant. */
+@Composable
+internal fun FieldNameInput(
+    label: Int, value: String, enabled: Boolean, tag: String, missing: Boolean = false, change: (String) -> Unit,
+) {
+    var edit by remember { mutableStateOf(TextFieldValue(value)) }
+    var focused by remember { mutableStateOf(false) }
+    LaunchedEffect(value, focused) {
+        if (!focused && value != edit.text) edit = TextFieldValue(value)
+    }
+    OutlinedTextField(
+        value = edit,
+        onValueChange = { next ->
+            if (next.text.length <= 200) {
+                val changed = next.text != edit.text
+                edit = next
+                if (changed) change(next.text)
+            }
+        },
+        label = { Text(stringResource(label)) },
+        enabled = enabled, isError = missing,
+        supportingText = if (missing) {{ Text(stringResource(R.string.site_name_required)) }} else null,
+        modifier = Modifier.fillMaxWidth().testTag(tag).onFocusChanged { focused = it.isFocused },
+        shape = MaterialTheme.shapes.medium,
+    )
+}
+
 @Composable private fun WorksiteEditor(form:WorksiteForm,parcels:List<WorksiteParcel>,enabled:Boolean,nameMissing:Boolean,change:(WorksiteForm)->Unit) {
     var source by remember {mutableStateOf("")};var reference by remember {mutableStateOf("")};var label by remember {mutableStateOf("")};var version by remember {mutableStateOf("")}
     Column(verticalArrangement=Arrangement.spacedBy(12.dp)) {
-        OutlinedTextField(form.name, { change(form.copy(name=it)) }, enabled=enabled,
-            label={ Text(stringResource(R.string.site_name)) }, isError=nameMissing,
-            supportingText=if (nameMissing) {{ Text(stringResource(R.string.site_name_required)) }} else null,
-            modifier=Modifier.fillMaxWidth().testTag("site_name"), shape=MaterialTheme.shapes.medium)
+        FieldNameInput(R.string.site_name, form.name, enabled, "site_name", nameMissing) {
+            change(form.copy(name = it))
+        }
         FieldText(R.string.field_notes,form.notes,enabled) {change(form.copy(notes=it))}
         Text(stringResource(R.string.site_parcels),style=MaterialTheme.typography.titleLarge)
         form.parcels.forEach {p ->

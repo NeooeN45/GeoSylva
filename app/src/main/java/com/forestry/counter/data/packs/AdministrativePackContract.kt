@@ -92,7 +92,8 @@ internal class AdministrativePackContract(publicKeyDerBase64: String) {
         require(manifest.version.matches(Regex("[A-Za-z0-9][A-Za-z0-9._-]{0,49}")))
         require(manifest.territoryId.matches(Regex("region:[0-9]{2}|department:(?:[0-9]{2,3}|2A|2B)")))
         val forestry = manifest.contentKind == OfflineForestryLayerStore.CONTENT_KIND
-        require(if (forestry) manifest.format in setOf(OfflineForestryLayerStore.FORMAT, OfflineForestryLayerStore.FORMAT_V2) &&
+        require(if (forestry && manifest.format == CompactPack.FORMAT) manifest.minReaderVersion == 3
+            else if (forestry) manifest.format in setOf(OfflineForestryLayerStore.FORMAT, OfflineForestryLayerStore.FORMAT_V2) &&
             manifest.minReaderVersion == if (manifest.format == OfflineForestryLayerStore.FORMAT_V2) 2 else 1
             else manifest.contentKind == CONTENT_KIND && manifest.format == FORMAT && manifest.minReaderVersion == 1)
         require(manifest.archiveBytes in 1..(if (forestry) OfflineForestryLayerStore.MAX_ARCHIVE_BYTES else MAX_ARCHIVE_BYTES) && manifest.sha256.matches(Regex("[0-9a-f]{64}")))
@@ -123,7 +124,7 @@ internal class AdministrativePackContract(publicKeyDerBase64: String) {
             metaInfo = PackMetaInfo(author = "IGN / fournisseurs cités", license = manifest.layers.takeIf { it.isNotEmpty() }?.joinToString("\n") { "${it.layer} : ${it.licence}" } ?: manifest.licence, notes = manifest.layers.takeIf { it.isNotEmpty() }?.joinToString("\n") { it.attribution } ?: manifest.attribution, minAppVersion = ""),
             contentKind = manifest.contentKind, archiveBytes = manifest.archiveBytes, territoryId = manifest.territoryId,
             signedManifest = signed, forestryLayerCounts = manifest.layers.associate { it.layer to it.featureCount },
-            forestryQuarantinedCounts = if (manifest.format == OfflineForestryLayerStore.FORMAT_V2) manifest.layers.associate { it.layer to it.quarantinedCount } else emptyMap()
+            forestryQuarantinedCounts = if (manifest.format != OfflineForestryLayerStore.FORMAT) manifest.layers.associate { it.layer to it.quarantinedCount } else emptyMap()
         )
     }
 
@@ -168,7 +169,7 @@ internal class AdministrativePackContract(publicKeyDerBase64: String) {
         require(manifest.contentKind == OfflineForestryLayerStore.CONTENT_KIND && descriptor.id == manifest.packId && descriptor.version == manifest.version &&
             descriptor.checksum == manifest.sha256 && descriptor.archiveBytes == manifest.archiveBytes && descriptor.contentKind == manifest.contentKind && descriptor.territoryId == manifest.territoryId)
         require(descriptor.forestryLayerCounts == manifest.layers.associate { it.layer to it.featureCount }) { "Comptes de couches divergents du manifeste" }
-        require(descriptor.forestryQuarantinedCounts == if (manifest.format == OfflineForestryLayerStore.FORMAT_V2) manifest.layers.associate { it.layer to it.quarantinedCount } else emptyMap())
+        require(descriptor.forestryQuarantinedCounts == if (manifest.format != OfflineForestryLayerStore.FORMAT) manifest.layers.associate { it.layer to it.quarantinedCount } else emptyMap())
         require(file.isFile && !java.nio.file.Files.isSymbolicLink(file.toPath()) && file.length() == manifest.archiveBytes)
         val digest = MessageDigest.getInstance("SHA-256")
         file.inputStream().use { input ->
@@ -185,6 +186,7 @@ internal class AdministrativePackContract(publicKeyDerBase64: String) {
     }
 
     private fun verifyForestryLayers(manifest: AdministrativeManifest) {
+        if (manifest.format == CompactPack.FORMAT) return CompactPack.verify(manifest)
         require(manifest.quarantinedCount in 0..manifest.featureCount && manifest.quarantinedCount == manifest.layers.sumOf { it.quarantinedCount })
         if (manifest.format == OfflineForestryLayerStore.FORMAT) require(manifest.quarantinedCount == 0)
         require(manifest.labelCount == 0 && manifest.layers.size in 2..3 && manifest.layers.map { it.layer }.distinct().size == manifest.layers.size)

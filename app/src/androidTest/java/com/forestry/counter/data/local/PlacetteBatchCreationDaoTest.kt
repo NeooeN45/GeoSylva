@@ -89,6 +89,49 @@ class PlacetteBatchCreationDaoTest {
         }
     }
 
+    @Test fun les_numeros_restent_reserves_apres_suppression_et_un_lot_perime_est_refuse() = runBlocking {
+        withTimeout(20_000L) {
+            val parent = "fixture-parent"
+            database.parcelleDao().insertParcelle(parcel().toParcelleEntity())
+            val dao = database.placetteDao()
+            val repo = PlacetteRepositoryImpl(dao, MetadataService { null })
+            assertEquals(1L, repo.nextPlotNumber(parent))
+            repo.insertPlacettesForParcelle(listOf(point("a").copy(name = "Placette 1")))
+            repo.insertPlacettesForParcelle(listOf(
+                point("b").copy(name = "Plot 2"), point("c").copy(name = "Placette 3")
+            ))
+            repo.insertPlacettesForParcelle(listOf(point("total").copy(name = "Campagne 2026",
+                type = "ENTIRE_PARCEL", surfaceM2 = 12500.0, rayonM = null, centerWkt = null)))
+            repo.deletePlacette("c")
+            assertEquals(4L, repo.nextPlotNumber(parent))
+            val failure = runCatching { repo.insertPlacettesForParcelle(listOf(
+                point("d").copy(name = "Placette 3"), point("e").copy(name = "Placette 4")
+            )) }.exceptionOrNull()
+            assertTrue(failure is com.forestry.counter.domain.model.PlotNumberConflict)
+            assertNull(dao.getPlacetteById("d"))
+            assertNull(dao.getPlacetteById("e"))
+            repo.insertPlacettesForParcelle(listOf(point("f").copy(name = "Placette 4")))
+            assertEquals(5L, repo.nextPlotNumber(parent))
+            assertEquals(setOf("a", "b", "total", "f"), dao.getAllPlacettesNow().map { it.placetteId }.toSet())
+        }
+    }
+
+    @Test fun renommer_conserve_le_numero_et_refuse_les_doublons_sans_modifier_le_releve() = runBlocking {
+        withTimeout(20_000L) {
+            database.parcelleDao().insertParcelle(parcel().toParcelleEntity())
+            val dao = database.placetteDao()
+            val repo = PlacetteRepositoryImpl(dao, MetadataService { null })
+            val second = point("b").copy(name = "Placette 2")
+            repo.insertPlacettesForParcelle(listOf(point("a").copy(name = "Plot 1"), second))
+            repo.updatePlacette(second.copy(name = "Chênaie"))
+            assertEquals("Chênaie 2", dao.getPlacetteById("b")?.name)
+            assertEquals(3L, repo.nextPlotNumber("fixture-parent"))
+            val failure = runCatching { repo.updatePlacette(second.copy(name = "Chênaie 1")) }.exceptionOrNull()
+            assertTrue(failure is com.forestry.counter.domain.model.PlotNumberConflict)
+            assertEquals("Chênaie 2", dao.getPlacetteById("b")?.name)
+        }
+    }
+
     private fun point(id: String) = Placette(
         id = id, parcelleId = "fixture-parent", name = "Synthetic plot fixture", type = "CIRC",
         rayonM = 10.0, surfaceM2 = PI * 100.0, centerWkt = "POINT (2.3 46.3)",

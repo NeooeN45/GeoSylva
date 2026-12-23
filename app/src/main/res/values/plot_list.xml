@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="plots_ref">Réf. %1$s</string>
+    <string name="plots_retained_name">Nom enregistré avec le numéro de terrain · %1$s</string>
+    <string name="plots_number_conflict">La numérotation a changé. Vérifiez les nouveaux numéros sur la carte puis confirmez à nouveau.</string>
+    <string name="plots_both">Voir les relevés et placettes</string>
+    <string name="plots_pair">%1$s · %2$s</string>
+    <string name="plots_unnamed">Placette sans nom</string>
+    <string name="plots_surveys">Relevés</string>
+    <string name="plots_add">Ajouter une placette</string>
+    <string name="plots_new_survey">Nouveau relevé</string>
+    <string name="plots_open_survey">Ouvrir le relevé</string>
+    <string name="plots_area">%1$s m²</string>
+    <string name="plots_sort">Trier les placettes</string>
+    <string name="plots_edit">Modifier la placette</string>
+    <string name="plots_edit_survey">Modifier le relevé</string>
+    <string name="plots_delete_survey">Supprimer le relevé</string>
+    <string name="plots_delete_info">Supprimer le relevé « %1$s » ?</string>
+    <string name="plots_delete_warning">Toutes les tiges seront supprimées.</string>
+    <string name="plots_parcel_warning">Toutes les placettes et tiges de cette parcelle seront supprimées.</string>
+    <plurals name="plots_stem_warning">
+        <item quantity="one">%1$d tige sera supprimée.</item>
+        <item quantity="other">%1$d tiges seront supprimées.</item>
+    </plurals>
+    <string name="plots_area_explanation">La surface détermine le rayon de la placette circulaire.</string>
+    <string name="plots_area_label">Surface</string>
+    <string name="plots_radius_label">Rayon</string>
+    <string name="plots_radius_value">%1$s m</string>
+    <string name="plots_no_area">Non renseignée</string>
+    <string name="plots_duplicate">Numéro déjà utilisé dans cette parcelle. Choisissez un autre nom ou numéro.</string>
+    <string name="plots_failed">Modification impossible. Vérifiez le dossier et réessayez.</string>
+    <string name="plots_survey_saved">Relevé modifié</string>
+    <string name="plots_survey_deleted">Relevé supprimé</string>
+    <string name="plots_empty_title">Aucun relevé</string>
+    <string name="plots_empty_desc">Ajoutez des placettes ou choisissez toute la parcelle au moment de la création.</string>
+    <string name="plots_unavailable">Cette parcelle est indisponible.</string>
+    <string name="plots_other">Autre forme</string>
+    <plurals name="plots_surveys_link">
+        <item quantity="one">Voir le relevé</item>
+        <item quantity="other">Voir les %1$d relevés</item>
+    </plurals>
+    <plurals name="plots_create">
+        <item quantity="one">Créer %1$d placette</item>
+        <item quantity="other">Créer %1$d placettes</item>
+    </plurals>
+</resources>

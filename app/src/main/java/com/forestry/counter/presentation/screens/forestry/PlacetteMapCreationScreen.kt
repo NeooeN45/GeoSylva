@@ -11,6 +11,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.List
 import androidx.compose.material.icons.automirrored.filled.Undo
 import androidx.compose.material.icons.filled.Info
+import androidx.compose.material.icons.filled.MyLocation
 import androidx.compose.material.icons.filled.RemoveCircleOutline
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -19,27 +20,32 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.forestry.counter.R
+import com.forestry.counter.data.preferences.UserPreferencesManager
+import com.forestry.counter.presentation.components.PlotMarkerButton
+import com.forestry.counter.presentation.components.PlotMarkerPalette
+import com.forestry.counter.presentation.components.rememberPlotMarkerEditor
 import com.forestry.counter.domain.location.SampleFootprintShape
-import com.forestry.counter.domain.location.PlotSamplingGeometry
 import com.quintessences.geosylva.cartography.ui.forestry.ForestryMapLayout
 import com.quintessences.geosylva.cartography.ui.forestry.ForestryMetric
 import java.util.Locale
 import kotlin.math.PI
 import kotlin.math.sqrt
 
-private enum class PlotPanel { OVERVIEW, PARAMETERS, DISTRIBUTION, LIST, DETAIL, HELP, BOUNDARY_REVIEW }
+private enum class PlotPanel { OVERVIEW, PARAMETERS, LIST, DETAIL, HELP, BOUNDARY_REVIEW }
 
 /** References 57–63, all operating on the existing repository-backed batch draft. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun PlacetteMapCreationScreen(
     viewModel: CreatePlacetteViewModel,
+    preferences: UserPreferencesManager,
     onNavigateBack: () -> Unit,
     onCreated: () -> Unit,
     modifier: Modifier = Modifier,
@@ -50,39 +56,59 @@ internal fun PlacetteMapCreationScreen(
     val form by viewModel.formState.collectAsStateWithLifecycle()
     val saved by viewModel.isSaved.collectAsStateWithLifecycle()
     val context = LocalContext.current
+    val markers = rememberPlotMarkerEditor(preferences)
+    if (form.scope == PlotScope.AUTOMATIC_GRID) {
+        AutomaticGridScreen(form, saved, viewModel, markers, onNavigateBack, onCreated, modifier,
+            onMapRenderStatusChanged, onMapOverlayStatusChanged, onOutsidePreviewChanged)
+        return
+    }
+    val numbers = remember(form.pointIds, form.firstNumber) {
+        form.pointIds.mapIndexed { index, id -> id to form.pointNumber(index).toString() }.toMap()
+    }
     var panel by rememberSaveable { mutableStateOf(PlotPanel.OVERVIEW) }
     var parameters by rememberSaveable(stateSaver = parameterSaver) { mutableStateOf(PlotParameterDraft.from(form)) }
-    var distribution by rememberSaveable(stateSaver = distributionSaver) { mutableStateOf(PlotDistributionDraft.from(form)) }
     val selectedIndex = form.pointIds.indexOf(form.selectedPointId)
     val selectedFootprint = form.footprints.getOrNull(selectedIndex)
-    val editable = !form.isSaving && !form.isGenerating
+    val editable = !form.isSaving && !form.isGenerating && !markers.isOpen
     fun openParameters() { parameters = PlotParameterDraft.from(form); panel = PlotPanel.PARAMETERS }
-    fun openDistribution() { distribution = PlotDistributionDraft.from(form); panel = PlotPanel.DISTRIBUTION }
-    fun back() { if (panel == PlotPanel.OVERVIEW) onNavigateBack() else panel = PlotPanel.OVERVIEW }
+    fun back() {
+        when {
+            panel != PlotPanel.OVERVIEW -> panel = PlotPanel.OVERVIEW
+            markers.isOpen -> markers.close()
+            else -> onNavigateBack()
+        }
+    }
     fun create() {
         if (form.requiresBoundaryReview) panel = PlotPanel.BOUNDARY_REVIEW
-        else viewModel.save(context.getString(R.string.plot_default_prefix))
+        else viewModel.save(context.getString(
+            if (form.scope == PlotScope.ENTIRE_PARCEL) R.string.plot_scope_whole else R.string.plot_default_prefix
+        ))
     }
-    BackHandler(enabled = form.isSaving || panel != PlotPanel.OVERVIEW) { if (!form.isSaving) back() }
+    BackHandler(enabled = form.isSaving || markers.isOpen || panel != PlotPanel.OVERVIEW) { if (!form.isSaving) back() }
     LaunchedEffect(saved) { if (saved) onCreated() }
     if (saved) return
     ForestryMapLayout(
         title = stringResource(when (panel) {
             PlotPanel.PARAMETERS -> R.string.fc_plot_parameters
-            PlotPanel.DISTRIBUTION -> R.string.fc_plot_distribution
             PlotPanel.LIST -> R.string.fc_plot_list
-            else -> R.string.fc_plot_place
+            else -> if (form.scope == PlotScope.ENTIRE_PARCEL) R.string.plots_new_survey else R.string.fc_plot_place
         }),
         subtitle = form.parent?.name, backLabel = stringResource(R.string.back), onBack = ::back,
-        enabled = !form.isSaving, modifier = modifier,
-        helpLabel = stringResource(R.string.fc_plot_info, if (selectedIndex >= 0) selectedIndex + 1 else 1),
+        enabled = !form.isSaving && !markers.saving, modifier = modifier,
+        helpLabel = if (form.scope == PlotScope.ENTIRE_PARCEL) stringResource(R.string.plot_scope_whole)
+            else stringResource(R.string.fc_plot_info, form.pointNumber(selectedIndex.coerceAtLeast(0))),
         onHelp = { panel = PlotPanel.HELP },
-        expandedPanel = panel in setOf(PlotPanel.PARAMETERS, PlotPanel.DISTRIBUTION, PlotPanel.LIST),
+        expandedPanel = panel in setOf(PlotPanel.PARAMETERS, PlotPanel.LIST),
         headerControls = {
             if (panel == PlotPanel.OVERVIEW) {
                 var menuExpanded by remember { mutableStateOf(false) }
                 Box {
-                    FilledTonalButton(onClick = { menuExpanded = true }, enabled = editable) {
+                    // Garder le libellé de portée lisible sur le satellite pendant l’aperçu.
+                    val scopeColors = if (markers.isOpen) ButtonDefaults.filledTonalButtonColors(
+                        disabledContainerColor = MaterialTheme.colorScheme.secondaryContainer,
+                        disabledContentColor = MaterialTheme.colorScheme.onSecondaryContainer,
+                    ) else ButtonDefaults.filledTonalButtonColors()
+                    FilledTonalButton(onClick = { menuExpanded = true }, enabled = editable, colors = scopeColors) {
                         Text(stringResource(scopeLabel(form.scope)))
                     }
                     DropdownMenu(expanded = menuExpanded, onDismissRequest = { menuExpanded = false }) {
@@ -105,23 +131,30 @@ internal fun PlacetteMapCreationScreen(
                 plotPoints = form.points, parcelGeometry = form.geometry,
                 plotFootprints = form.footprints, gridCells = form.gridCells,
                 plotPointIds = form.pointIds, selectedPlotId = form.selectedPointId,
-                onPlotSelected = { id -> viewModel.selectPoint(id); if (panel == PlotPanel.OVERVIEW) panel = PlotPanel.DETAIL },
+                plotMarkers = if (form.scope == PlotScope.ENTIRE_PARCEL) null else PlotMarkers(numbers, markers.color),
+                onPlotSelected = { id ->
+                    if (editable) {
+                        viewModel.selectPoint(id)
+                        if (panel == PlotPanel.OVERVIEW) panel = PlotPanel.DETAIL
+                    }
+                },
                 controlsTopPadding = controlsTop,
                 onMapRenderStatusChanged = onMapRenderStatusChanged,
                 onMapOverlayStatusChanged = onMapOverlayStatusChanged,
                 onOutsidePreviewChanged = onOutsidePreviewChanged,
             )
         },
-        panel = {
+        panel = content@{
+            if (markers.isOpen && panel == PlotPanel.OVERVIEW) {
+                PlotMarkerPalette(markers)
+                return@content
+            }
             if (form.isLoading || form.isGenerating || form.isSaving) LinearProgressIndicator(Modifier.fillMaxWidth())
             form.error?.let { Text(stringResource(errorLabel(it)), color = MaterialTheme.colorScheme.error) }
             if (!form.isLoading && form.geometry == null) Text(stringResource(R.string.plot_missing_boundary), color = MaterialTheme.colorScheme.error)
             when (panel) {
                 PlotPanel.PARAMETERS -> PlotParameterEditor(parameters, { parameters = it }, editable) {
                     viewModel.applyParameters(parameters); panel = PlotPanel.OVERVIEW
-                }
-                PlotPanel.DISTRIBUTION -> PlotDistributionEditor(distribution, { distribution = it }, editable) {
-                    viewModel.applyDistribution(distribution); viewModel.generateGrid(); panel = PlotPanel.OVERVIEW
                 }
                 PlotPanel.LIST -> {
                     PlotCountHeader(form) { panel = PlotPanel.OVERVIEW }
@@ -132,13 +165,13 @@ internal fun PlacetteMapCreationScreen(
                                 Row(Modifier.fillMaxWidth().clickable(enabled = editable, role = Role.Button,
                                     onClick = { viewModel.selectPoint(id) }).padding(start = 12.dp),
                                     verticalAlignment = Alignment.CenterVertically) {
-                                    Text((index + 1).toString(), style = MaterialTheme.typography.titleMedium)
+                                    Text((form.pointNumber(index)).toString(), style = MaterialTheme.typography.titleMedium)
                                     Text(plotName(form, index), Modifier.weight(1f).padding(horizontal = 12.dp))
                                     IconButton(onClick = { viewModel.selectPoint(id); panel = PlotPanel.DETAIL }, enabled = editable) {
-                                        Icon(Icons.Default.Info, stringResource(R.string.fc_plot_info, index + 1))
+                                        Icon(Icons.Default.Info, stringResource(R.string.fc_plot_info, form.pointNumber(index)))
                                     }
                                     IconButton(onClick = { viewModel.removePoint(index) }, enabled = editable) {
-                                        Icon(Icons.Default.RemoveCircleOutline, stringResource(R.string.fc_plot_remove, index + 1))
+                                        Icon(Icons.Default.RemoveCircleOutline, stringResource(R.string.fc_plot_remove, form.pointNumber(index)))
                                     }
                                 }
                             }
@@ -175,7 +208,6 @@ internal fun PlacetteMapCreationScreen(
                     Text(stringResource(R.string.fc_effective_unknown), style = MaterialTheme.typography.bodySmall)
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         TextButton(onClick = { panel = PlotPanel.LIST }) { Text(stringResource(R.string.fc_plot_list)) }
-                        if (form.scope == PlotScope.AUTOMATIC_GRID) TextButton(onClick = ::openDistribution) { Text(stringResource(R.string.fc_plot_distribution)) }
                     }
                     Button(onClick = { viewModel.confirmBoundaryReview(); panel = PlotPanel.OVERVIEW },
                         enabled = editable, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.fc_confirm_boundary)) }
@@ -190,21 +222,17 @@ internal fun PlacetteMapCreationScreen(
                             singleLine = true, modifier = Modifier.fillMaxWidth())
                     } else {
                         PlotCountHeader(form) { panel = PlotPanel.LIST }
-                        if (form.scope == PlotScope.AUTOMATIC_GRID) {
-                            TextButton(onClick = ::openDistribution, enabled = editable, modifier = Modifier.fillMaxWidth()) {
-                                Text(form.cellAreaHa?.let { stringResource(R.string.fc_grid_cell, number(it, 2)) }
-                                    ?: stringResource(R.string.fc_plot_distribution))
+                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                            OutlinedButton(onClick = ::openParameters, enabled = editable,
+                                modifier = Modifier.weight(1.38f).heightIn(min = 48.dp),
+                                contentPadding = PaddingValues(horizontal = 8.dp, vertical = 6.dp)) {
+                                Icon(Icons.Default.MyLocation, contentDescription = null, modifier = Modifier.size(18.dp))
+                                Spacer(Modifier.width(6.dp))
+                                Text(stringResource(shapeLabel(form.footprintShape)) + " · " +
+                                    (form.footprintAreaM2?.let { stringResource(R.string.fc_area_m2, number(it, if (it % 1.0 == 0.0) 0 else 1)) }
+                                        ?: stringResource(R.string.fc_plot_parameters)))
                             }
-                            if (!form.gridPreviewReady) Text(stringResource(R.string.fc_grid_not_ready), style = MaterialTheme.typography.bodySmall)
-                            if (!form.gridPreviewReady) Button(onClick = viewModel::generateGrid, enabled = form.canGenerate && editable,
-                                modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.fc_preview)) }
-                            if (form.gridPreviewReady) form.neighborDistanceM?.let { Text(stringResource(R.string.sampling_grid_distance, number(it, 1)), style = MaterialTheme.typography.bodySmall) }
-                            if (form.excludedBoundaryCount > 0) Text(stringResource(R.string.sampling_grid_excluded, form.excludedBoundaryCount), style = MaterialTheme.typography.bodySmall)
-                        }
-                        TextButton(onClick = ::openParameters, enabled = editable, modifier = Modifier.fillMaxWidth()) {
-                            Text(stringResource(shapeLabel(form.footprintShape)) + " · " +
-                                (form.footprintAreaM2?.let { stringResource(R.string.fc_area_m2, number(it, 1)) }
-                                    ?: stringResource(R.string.fc_plot_parameters)))
+                            PlotMarkerButton(markers, editable, Modifier.weight(1f))
                         }
                         if (form.scope == PlotScope.MAP_POINTS) Row(verticalAlignment = Alignment.CenterVertically) {
                             Text(stringResource(R.string.plot_points_hint), Modifier.weight(1f), style = MaterialTheme.typography.bodySmall)
@@ -225,18 +253,23 @@ internal fun PlacetteMapCreationScreen(
 @Composable
 private fun PlotCountHeader(form: CreatePlacetteFormState, onList: () -> Unit) {
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-        Text(stringResource(R.string.fc_plot_count, form.points.size), Modifier.weight(1f), style = MaterialTheme.typography.titleLarge)
-        Text(stringResource(R.string.fc_planned), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
+        Text(pluralStringResource(R.plurals.plot_count, form.points.size, form.points.size),
+            Modifier.weight(1f), style = MaterialTheme.typography.titleLarge)
+        Text(stringResource(if (form.points.size == 1) R.string.fc_planned_single else R.string.fc_planned),
+            style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
         IconButton(onClick = onList) { Icon(Icons.AutoMirrored.Filled.List, stringResource(R.string.fc_plot_list)) }
     }
 }
 
 @Composable
 private fun CreatePlotButton(form: CreatePlacetteFormState, editable: Boolean, onCreate: () -> Unit) {
-    Button(onClick = onCreate, enabled = form.isValid && editable, modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(24.dp)) {
-        Text(if (form.requiresBoundaryReview) stringResource(R.string.fc_review_boundary) else stringResource(
-            if (form.scope == PlotScope.ENTIRE_PARCEL) R.string.plot_create_whole else R.string.plot_create_points,
-            if (form.scope == PlotScope.ENTIRE_PARCEL) 1 else form.points.size))
+    Button(onClick = onCreate, enabled = form.isValid && editable,
+        modifier = Modifier.fillMaxWidth().heightIn(min = 50.dp), shape = RoundedCornerShape(50)) {
+        Text(when {
+            form.requiresBoundaryReview -> stringResource(R.string.fc_review_boundary)
+            form.scope == PlotScope.ENTIRE_PARCEL -> stringResource(R.string.plot_create_whole)
+            else -> pluralStringResource(R.plurals.plots_create, form.points.size, form.points.size)
+        })
     }
 }
 
@@ -290,44 +323,21 @@ private fun PlotParameterEditor(draft: PlotParameterDraft, onChange: (PlotParame
 }
 
 @Composable
-private fun PlotDistributionEditor(draft: PlotDistributionDraft, onChange: (PlotDistributionDraft) -> Unit,
-    editable: Boolean, onPreview: () -> Unit) {
-    Text(stringResource(R.string.sampling_grid_density_title), style = MaterialTheme.typography.titleLarge)
-    OutlinedTextField(value = draft.cellAreaInput, onValueChange = { onChange(draft.copy(cellAreaInput = it)) },
-        label = { Text(stringResource(R.string.sampling_grid_cell_area)) }, suffix = { Text("ha") }, enabled = editable,
-        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal), singleLine = true, modifier = Modifier.fillMaxWidth())
-    Text(stringResource(R.string.sampling_grid_cell_hint), style = MaterialTheme.typography.bodySmall)
-    draft.asForm().cellAreaHa?.let { cellArea ->
-        Text(stringResource(R.string.sampling_grid_distance, number(PlotSamplingGeometry.neighborDistanceM(cellArea), 1)),
-            style = MaterialTheme.typography.bodySmall)
-    }
-    OutlinedTextField(value = draft.rotationInput, onValueChange = { onChange(draft.copy(rotationInput = it)) },
-        label = { Text(stringResource(R.string.sampling_grid_rotation)) }, suffix = { Text("°") }, enabled = editable,
-        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal), singleLine = true, modifier = Modifier.fillMaxWidth())
-    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-        Text(stringResource(R.string.sampling_boundary_exclude), Modifier.weight(1f))
-        Switch(checked = draft.excludeBoundary, onCheckedChange = { onChange(draft.copy(excludeBoundary = it)) }, enabled = editable)
-    }
-    Text(stringResource(R.string.fc_boundary_review_help), style = MaterialTheme.typography.bodySmall)
-    Button(onClick = onPreview, enabled = editable && draft.asForm().cellAreaHa != null && draft.asForm().rotationDeg != null,
-        modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.fc_preview)) }
-}
-
-@Composable
 private fun plotName(form: CreatePlacetteFormState, index: Int): String =
-    (form.name.trim().ifBlank { stringResource(R.string.plot_default_prefix) }) + " ${index + 1}"
+    (form.name.trim().ifBlank { stringResource(R.string.plot_default_prefix) }) + " ${form.pointNumber(index)}"
 
 private fun number(value: Double, decimals: Int) = String.format(Locale.getDefault(), "%.${decimals}f", value)
-private fun scopeLabel(scope: PlotScope) = when (scope) {
+internal fun scopeLabel(scope: PlotScope) = when (scope) {
     PlotScope.ENTIRE_PARCEL -> R.string.plot_scope_whole
     PlotScope.MAP_POINTS -> R.string.plot_scope_points
     PlotScope.AUTOMATIC_GRID -> R.string.sampling_grid_title
 }
 private fun shapeLabel(shape: SampleFootprintShape) = if (shape == SampleFootprintShape.CIRCLE) R.string.sampling_shape_circle else R.string.sampling_shape_hexagon
-private fun errorLabel(error: PlotCreationError) = when (error) {
+internal fun errorLabel(error: PlotCreationError) = when (error) {
     PlotCreationError.PARENT_UNAVAILABLE -> R.string.plot_parent_unavailable
     PlotCreationError.POINT_OUTSIDE -> R.string.plot_point_outside
     PlotCreationError.POINT_LIMIT -> R.string.plot_point_limit
+    PlotCreationError.NUMBER_CHANGED -> R.string.plots_number_conflict
     PlotCreationError.SAVE_FAILED -> R.string.plot_save_failed
     PlotCreationError.GRID_UNSUPPORTED -> R.string.sampling_grid_unsupported
     PlotCreationError.EMPTY_GRID -> R.string.sampling_grid_empty
@@ -335,7 +345,4 @@ private fun errorLabel(error: PlotCreationError) = when (error) {
 private val parameterSaver = listSaver<PlotParameterDraft, String>(
     save = { listOf(it.name, it.radiusInput, it.areaInput, it.shape.name, it.measure.name, it.rotationInput) },
     restore = { PlotParameterDraft(it[0], it[1], it[2], SampleFootprintShape.valueOf(it[3]), FootprintSizeMeasure.valueOf(it[4]), it[5]) })
-private val distributionSaver = listSaver<PlotDistributionDraft, String>(
-    save = { listOf(it.cellAreaInput, it.rotationInput, it.excludeBoundary.toString()) },
-    restore = { PlotDistributionDraft(it[0], it[1], it[2].toBoolean()) })
-private const val EMPTY_SELECTION = "{\"type\":\"FeatureCollection\",\"features\":[]}"
+internal const val EMPTY_SELECTION = "{\"type\":\"FeatureCollection\",\"features\":[]}"

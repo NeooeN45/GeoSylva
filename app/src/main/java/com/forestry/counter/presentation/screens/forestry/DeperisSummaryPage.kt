@@ -24,6 +24,11 @@ import com.forestry.counter.domain.diagnostic.*
 import com.forestry.counter.domain.usecase.export.DeperisPdf
 import com.forestry.counter.presentation.components.SurveyTone
 import com.forestry.counter.presentation.components.colors
+import com.quintessences.geosylva.cartography.ui.dialog.GeoContextDialog
+import com.quintessences.geosylva.cartography.ui.dialog.GeoDialogConfirmButton
+import com.quintessences.geosylva.cartography.ui.dialog.GeoDialogDismissButton
+import com.quintessences.geosylva.cartography.ui.dialog.GeoDialogKind
+import com.quintessences.geosylva.cartography.ui.dialog.GeoDialogNotice
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -149,12 +154,16 @@ internal fun DeperisSummaryPage(
             items(rows.drop(3), key = { it.observationId }) { row -> CrownRow(row) { select(row) } }
         }
     }
-    if (confirmation) AlertDialog(onDismissRequest = { confirmation = false },
+    if (confirmation) GeoContextDialog(
+        kind = GeoDialogKind.SENSITIVE,
+        onDismissRequest = { confirmation = false },
         title = { Text(stringResource(R.string.dep_finish)) },
-        text = { Text(stringResource(R.string.dep_lock, rows.size - located)) },
-        confirmButton = { TextButton({ confirmation = false; generate() }) { Text(stringResource(R.string.dep_finish)) } },
-        dismissButton = { TextButton({ confirmation = false }) { Text(stringResource(R.string.class_volume_cancel)) } })
-    if (selected != null && selected in rows) AlertDialog(onDismissRequest = { select(null) },
+        text = { GeoDialogNotice(sensitive = true) { Text(stringResource(R.string.dep_lock, rows.size - located)) } },
+        confirmButton = { GeoDialogConfirmButton({ confirmation = false; generate() }) { Text(stringResource(R.string.dep_finish)) } },
+        dismissButton = { GeoDialogDismissButton({ confirmation = false }) { Text(stringResource(R.string.class_volume_cancel)) } })
+    if (selected != null && selected in rows) GeoContextDialog(
+        kind = GeoDialogKind.INFO,
+        onDismissRequest = { select(null) },
         title = { Text("${selected.tree.tag} · ${selected.tree.species}") },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -165,7 +174,7 @@ internal fun DeperisSummaryPage(
                 selected.position?.let { Text(stringResource(R.string.dep_accuracy, it.accuracyM)) }
             }
         },
-        confirmButton = { TextButton({ select(null) }) { Text("OK") } })
+        confirmButton = { GeoDialogConfirmButton({ select(null) }) { Text("OK") } })
 }
 
 @Composable

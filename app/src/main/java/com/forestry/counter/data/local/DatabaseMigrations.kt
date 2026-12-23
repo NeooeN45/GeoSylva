@@ -885,6 +885,25 @@ object DatabaseMigrations {
     }
 
     /** Liste ordonnée de toutes les migrations pour Room.databaseBuilder. */
+    /** Les lignes antérieures restent des archives et ne reçoivent aucune valeur de terrain. */
+    val MIGRATION_49_50 = object : Migration(49, 50) {
+        override fun migrate(db: SupportSQLiteDatabase) {
+            db.execSQL("ALTER TABLE station_diagnostics ADD COLUMN surveyJson TEXT")
+        }
+    }
+
+    /** Les observations existantes ne permettent pas de distinguer les valeurs absentes des zéros. */
+    val MIGRATION_50_51 = object : Migration(50, 51) {
+        override fun migrate(db: SupportSQLiteDatabase) {
+            db.execSQL("""CREATE TABLE ripisylve_visites (
+                id TEXT NOT NULL PRIMARY KEY, parcelleId TEXT NOT NULL, updatedAt INTEGER NOT NULL,
+                closed INTEGER NOT NULL, version INTEGER NOT NULL, surveyJson TEXT NOT NULL, deletedAt INTEGER,
+                FOREIGN KEY(parcelleId) REFERENCES parcelles(parcelleId) ON UPDATE NO ACTION ON DELETE CASCADE
+            )""")
+            db.execSQL("CREATE INDEX index_ripisylve_visites_parcelleId_updatedAt ON ripisylve_visites(parcelleId, updatedAt)")
+        }
+    }
+
     val ALL = arrayOf(
         MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5,
         MIGRATION_5_6, MIGRATION_6_7, MIGRATION_7_8, MIGRATION_8_9,
@@ -912,5 +931,6 @@ object DatabaseMigrations {
         ControlBasisMigrations.MIGRATION_46_47,
         CartographicMeasurementMigrations.MIGRATION_47_48,
         CartographicWorkspaceMigrations.MIGRATION_48_49,
+        MIGRATION_49_50, MIGRATION_50_51,
     )
 }

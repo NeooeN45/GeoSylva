@@ -106,6 +106,10 @@ import com.forestry.counter.presentation.components.SurveyTone
 import com.forestry.counter.presentation.components.colors
 import com.forestry.counter.presentation.utils.rememberHapticFeedback
 import com.forestry.counter.presentation.utils.rememberSoundFeedback
+import com.quintessences.geosylva.cartography.ui.dialog.GeoContextDialog
+import com.quintessences.geosylva.cartography.ui.dialog.GeoDialogConfirmButton
+import com.quintessences.geosylva.cartography.ui.dialog.GeoDialogDismissButton
+import com.quintessences.geosylva.cartography.ui.dialog.GeoDialogKind
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOf
@@ -988,7 +992,8 @@ fun PlacetteDetailScreen(
             animationsEnabled = animationsEnabled,
             icon = Icons.Default.Delete,
             title = stringResource(R.string.delete_essence_title),
-            description = stringResource(R.string.delete_essence_confirm_format, name, uses),
+            description = stringResource(R.string.delete_essence_confirm_format, name),
+            warning = pluralStringResource(R.plurals.plots_stem_warning, uses, uses),
             confirmText = stringResource(R.string.delete),
             dismissText = stringResource(R.string.cancel),
             confirmIsDestructive = true,
@@ -1083,7 +1088,8 @@ fun PlacetteDetailScreen(
     renameTargetPhoto?.let { target ->
         val initialName = target.nameWithoutExtension
         var newName by remember(target) { mutableStateOf(initialName) }
-        AlertDialog(
+        GeoContextDialog(
+            kind = GeoDialogKind.EDIT,
             onDismissRequest = { renameTargetPhoto = null },
             title = { Text(stringResource(R.string.photo_rename_title)) },
             text = {
@@ -1096,7 +1102,7 @@ fun PlacetteDetailScreen(
                 )
             },
             confirmButton = {
-                Button(
+                GeoDialogConfirmButton(
                     enabled = newName.isNotBlank() && newName.trim() != initialName,
                     onClick = {
                         val sanitized = newName.trim().replace(Regex("[\\\\/:*?\"<>|]"), "_")
@@ -1112,7 +1118,7 @@ fun PlacetteDetailScreen(
                 ) { Text(stringResource(R.string.validate)) }
             },
             dismissButton = {
-                TextButton(onClick = { renameTargetPhoto = null }) { Text(stringResource(R.string.cancel)) }
+                GeoDialogDismissButton(onClick = { renameTargetPhoto = null }) { Text(stringResource(R.string.cancel)) }
             }
         )
     }

@@ -19,7 +19,6 @@
     <string name="fc_plot_parameters">Parameters</string>
     <string name="fc_plot_distribution">Distribution</string>
     <string name="fc_plot_list">Sample plot list</string>
-    <string name="fc_plot_count">%1$d sample plots</string>
     <string name="fc_planned">Planned</string>
     <string name="fc_planned_single">Planned</string>
     <string name="fc_target_area">Target area</string>

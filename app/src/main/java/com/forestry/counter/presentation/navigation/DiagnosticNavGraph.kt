@@ -51,7 +51,7 @@ fun NavGraphBuilder.diagnosticNavGraph(
     }
     composable(Screen.StationDiagnostic.route, arguments = listOf(navArgument("parcelleId") { type = NavType.StringType })) { entry ->
         val parcelleId = entry.arguments?.getString("parcelleId") ?: return@composable
-        StationDiagnosticScreen(parcelleId, app.stationRepository, app.userPreferences) { navController.popBackStack() }
+        StationDiagnosticScreen(parcelleId, app) { navController.popBackStack() }
     }
     composable(
         route = Screen.DiagnosticMenu.route,
@@ -101,6 +101,7 @@ fun NavGraphBuilder.diagnosticNavGraph(
     ) { backStackEntry ->
         val parcelleId = backStackEntry.arguments?.getString("parcelleId") ?: return@composable
         RipisylveDiagnosticScreen(
+            app = app,
             parcelleId = parcelleId,
             onNavigateBack = { navController.popBackStack() }
         )
@@ -114,6 +115,7 @@ fun NavGraphBuilder.diagnosticNavGraph(
         popExitTransition = transitions.popExit,
     ) {
         RipisylveDiagnosticScreen(
+            app = app,
             parcelleId = "",
             onNavigateBack = { navController.popBackStack() }
         )

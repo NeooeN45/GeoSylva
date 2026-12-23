@@ -27,6 +27,11 @@ import com.forestry.counter.R
 import com.forestry.counter.domain.field.*
 import com.forestry.counter.domain.repository.*
 import com.forestry.counter.domain.wood.*
+import com.quintessences.geosylva.cartography.ui.dialog.GeoContextDialog
+import com.quintessences.geosylva.cartography.ui.dialog.GeoDialogConfirmButton
+import com.quintessences.geosylva.cartography.ui.dialog.GeoDialogDismissButton
+import com.quintessences.geosylva.cartography.ui.dialog.GeoDialogKind
+import com.quintessences.geosylva.cartography.ui.dialog.GeoDialogNotice
 import java.text.DateFormat
 import java.text.NumberFormat
 import java.time.Instant
@@ -35,12 +40,18 @@ import java.util.Date
 import java.util.UUID
 
 @Composable
-fun ReceiptsScreen(repository: FieldRepository, siteId: String, onJournal: (FieldTarget) -> Unit, onBack: () -> Unit, onOpenWood: (() -> Unit)? = null) {
+fun ReceiptsScreen(repository: FieldRepository, siteId: String, onJournal: (FieldTarget) -> Unit, onBack: () -> Unit,
+    onOpenWood: (() -> Unit)? = null, consumeNewReceipt: () -> Boolean = { false }) {
     val factory = remember(repository, siteId) { object : ViewModelProvider.Factory {
         @Suppress("UNCHECKED_CAST")
         override fun <T : ViewModel> create(modelClass: Class<T>): T = ReceiptsViewModel(repository, siteId) as T
     } }
     val vm: ReceiptsViewModel = viewModel(key = "receipts-$siteId", factory = factory)
+    val state by vm.state.collectAsStateWithLifecycle()
+    LaunchedEffect(vm, state.busy) {
+        if (!state.busy && consumeNewReceipt() && state.writable && !state.retry && state.error == null &&
+            state.form == null && state.detail == null && state.choices.any { !it.alreadyHasStock }) vm.create()
+    }
     ReceiptsContent(vm, onJournal, onBack, onOpenWood)
 }
 
@@ -184,21 +195,27 @@ internal fun ReceiptsContent(vm: ReceiptsViewModel, onJournal: (FieldTarget) -> 
             }
         }
     }
-    if (confirm) AlertDialog(onDismissRequest = { confirm = false }, icon = { Icon(Icons.Default.CheckCircle, null) },
+    if (confirm) GeoContextDialog(
+        kind = GeoDialogKind.EDIT,
+        bodyOwnsScroll = true,
+        onDismissRequest = { confirm = false }, icon = { Icon(Icons.Default.CheckCircle, null) },
         title = { Text(stringResource(R.string.receipt_validate)) }, text = { Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Text(stringResource(R.string.receipt_confirm_help))
             state.detail?.form?.lines.orEmpty().forEach { line ->
                 Text("+ ${line.quantity} ${unitLabel(line.unit)} · ${line.ledgerConvention()}", style = MaterialTheme.typography.titleMedium)
             }
-        } }, confirmButton = { TextButton({ confirm = false; vm.validate() }, modifier = Modifier.testTag("receipt_confirm")) { Text(stringResource(R.string.receipt_confirm)) } },
-        dismissButton = { TextButton({ confirm = false }) { Text(stringResource(R.string.field_cancel)) } })
-    if (cancelDialog) AlertDialog(onDismissRequest = { cancelDialog = false }, title = { Text(stringResource(R.string.receipt_cancel)) },
+        } }, confirmButton = { GeoDialogConfirmButton({ confirm = false; vm.validate() }, modifier = Modifier.testTag("receipt_confirm")) { Text(stringResource(R.string.receipt_confirm)) } },
+        dismissButton = { GeoDialogDismissButton({ confirm = false }) { Text(stringResource(R.string.field_cancel)) } })
+    if (cancelDialog) GeoContextDialog(
+        kind = GeoDialogKind.SENSITIVE,
+        bodyOwnsScroll = true,
+        onDismissRequest = { cancelDialog = false }, title = { Text(stringResource(R.string.receipt_cancel)) },
         text = { Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            Text(stringResource(R.string.receipt_cancel_help))
+            GeoDialogNotice(sensitive = true) { Text(stringResource(R.string.receipt_cancel_help)) }
             FieldText(R.string.field_reason, cancelReason) { if (it.length <= 500) cancelReason = it }
             Text("${cancelReason.length}/500", style = MaterialTheme.typography.bodySmall)
-        } }, confirmButton = { TextButton({ cancelDialog = false; vm.cancel(cancelReason) }, enabled = cancelReason.isNotBlank()) { Text(stringResource(R.string.receipt_cancel_confirm)) } },
-        dismissButton = { TextButton({ cancelDialog = false }) { Text(stringResource(R.string.field_cancel)) } })
+        } }, confirmButton = { GeoDialogConfirmButton({ cancelDialog = false; vm.cancel(cancelReason) }, enabled = cancelReason.isNotBlank()) { Text(stringResource(R.string.receipt_cancel_confirm)) } },
+        dismissButton = { GeoDialogDismissButton({ cancelDialog = false }) { Text(stringResource(R.string.field_cancel)) } })
     if (leaveUnsaved) FieldConfirmation(R.string.field_leave_unsaved, R.string.field_leave_unsaved_body, R.string.field_leave,
         onConfirm = { leaveUnsaved = false; onBack() }, onDismiss = { leaveUnsaved = false })
 }
@@ -206,7 +223,7 @@ internal fun ReceiptsContent(vm: ReceiptsViewModel, onJournal: (FieldTarget) -> 
 @Composable private fun ReceiptHeaderEditor(form: ReceiptForm, enabled: Boolean, change: (ReceiptForm.() -> ReceiptForm) -> Unit, setNow: () -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Text(stringResource(R.string.receipt_draft_help), style = MaterialTheme.typography.bodyMedium)
-        FieldText(R.string.receipt_name, form.title, enabled, tag = "receipt_name") { if (it.length <= 200) change { copy(title = it) } }
+        FieldNameInput(R.string.receipt_name, form.title, enabled, "receipt_name") { change { copy(title = it) } }
         FieldText(R.string.field_date, form.observed, enabled, tag = "receipt_date") { if (it.length <= 32) change { copy(observed = it) } }
         TextButton(setNow, enabled = enabled) { Text(stringResource(R.string.field_now)) }
         FieldText(R.string.field_zone, form.zone, enabled) { if (it.length <= 100) change { copy(zone = it) } }

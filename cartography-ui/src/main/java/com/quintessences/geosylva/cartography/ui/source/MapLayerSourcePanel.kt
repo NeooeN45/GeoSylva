@@ -38,6 +38,9 @@ import androidx.compose.ui.unit.sp
 import com.quintessences.geosylva.cartography.ui.MapCompactSlider
 import com.quintessences.geosylva.cartography.ui.MapPreviewKey
 import com.quintessences.geosylva.cartography.ui.R
+import com.quintessences.geosylva.cartography.ui.dialog.GeoContextDialog
+import com.quintessences.geosylva.cartography.ui.dialog.GeoDialogConfirmButton
+import com.quintessences.geosylva.cartography.ui.dialog.GeoDialogKind
 
 /** Host values describe the current authorized render, independently of its profession or storage. */
 data class MapSourceLayerUi(
@@ -137,10 +140,12 @@ fun MapLayerSourcePanel(
 private fun LayerControls(layer: MapSourceLayerUi, visibility: ((Boolean) -> Unit)?, opacity: ((Float) -> Unit)?, source: () -> Unit) {
     var help by remember(layer.id) { mutableStateOf<SourceControlHelp?>(null) }
     help?.let { topic ->
-        AlertDialog(onDismissRequest = { help = null },
+        GeoContextDialog(
+            kind = GeoDialogKind.INFO,
+            onDismissRequest = { help = null },
             title = { Text(stringResource(topic.title)) },
             text = { Text(stringResource(topic.explanation)) },
-            confirmButton = { TextButton(onClick = { help = null }) {
+            confirmButton = { GeoDialogConfirmButton(onClick = { help = null }) {
                 Text(stringResource(R.string.gs_source_panel_close))
             } })
     }

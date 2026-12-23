@@ -35,6 +35,11 @@ import com.forestry.counter.domain.repository.*
 import com.forestry.counter.domain.wood.*
 import com.forestry.counter.presentation.theme.GsShape
 import com.forestry.counter.presentation.theme.Space
+import com.quintessences.geosylva.cartography.ui.dialog.GeoContextDialog
+import com.quintessences.geosylva.cartography.ui.dialog.GeoDialogConfirmButton
+import com.quintessences.geosylva.cartography.ui.dialog.GeoDialogDismissButton
+import com.quintessences.geosylva.cartography.ui.dialog.GeoDialogKind
+import com.quintessences.geosylva.cartography.ui.dialog.GeoDialogNotice
 import java.text.DateFormat
 import java.text.NumberFormat
 import java.util.Date
@@ -229,9 +234,11 @@ internal fun WoodObjectsContent(vm: WoodObjectsViewModel, onBack: () -> Unit, on
         val body = stringResource(R.string.wo_discard_body)
         val leave = stringResource(R.string.wo_discard)
         val keep = stringResource(R.string.wo_cancel)
-        AlertDialog(onDismissRequest = { discard = false }, title = { Text(title) }, text = { Text(body) },
-            confirmButton = { TextButton({ discard = false; vm.close() }) { Text(leave) } },
-            dismissButton = { TextButton({ discard = false }) { Text(keep) } })
+        GeoContextDialog(
+            kind = GeoDialogKind.SENSITIVE,
+            onDismissRequest = { discard = false }, title = { Text(title) }, text = { GeoDialogNotice(sensitive = true) { Text(body) } },
+            confirmButton = { GeoDialogConfirmButton({ discard = false; vm.close() }) { Text(leave) } },
+            dismissButton = { GeoDialogDismissButton({ discard = false }) { Text(keep) } })
     }
 }
 

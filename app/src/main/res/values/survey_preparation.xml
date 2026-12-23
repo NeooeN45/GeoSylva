@@ -12,7 +12,7 @@
     <string name="survey_preparation_combined_limit">Ce choix déclare l’objectif du relevé. La gestion distincte des désignations sera ajoutée dans une prochaine étape.</string>
     <string name="survey_preparation_start_steps">Le minuteur apparaît en haut de la page. Mettez en pause, reprenez, puis terminez pour vérifier la synthèse. Chaque relevé reste daté et indépendant.</string>
     <string name="survey_preparation_start_action">Démarrer le relevé</string>
-    <string name="survey_preparation_consult_action">Consulter la placette</string>
+    <string name="survey_preparation_consult_action">Consulter sans démarrer</string>
     <string name="survey_preparation_start_failed">Le démarrage n’a pas abouti. Vos relevés sont conservés. Fermez cette fenêtre et vérifiez le statut avant de réessayer.</string>
     <string name="survey_preparation_context_title">Contexte du relevé</string>
     <string name="survey_preparation_context_description">Renseignez les informations dont vous disposez. Vous pouvez compléter le contexte plus tard.</string>

@@ -22,6 +22,9 @@ import com.forestry.counter.domain.wood.*
 import com.forestry.counter.presentation.screens.field.RetainedActionRow
 import com.forestry.counter.presentation.screens.field.RetainedHeading
 import com.forestry.counter.presentation.screens.field.RetainedHelp
+import com.quintessences.geosylva.cartography.ui.dialog.GeoContextDialog
+import com.quintessences.geosylva.cartography.ui.dialog.GeoDialogConfirmButton
+import com.quintessences.geosylva.cartography.ui.dialog.GeoDialogKind
 import java.time.Instant
 import java.util.UUID
 
@@ -71,7 +74,10 @@ internal fun pilePreview(form: WoodManualForm): RawWoodObservation {
             WoodPileInput(form.reason, R.string.wo_reason, "wood_reason", enabled, limit = 5000) { change { copy(reason = it) } }
         }
     }
-    if (panel != null) AlertDialog(onDismissRequest = { panel = null },
+    if (panel != null) GeoContextDialog(
+        kind = GeoDialogKind.EDIT,
+        bodyOwnsScroll = true,
+        onDismissRequest = { panel = null },
         title = { Text(stringResource(when (panel) { "method" -> R.string.retained_method; "date" -> R.string.retained_date_part; else -> R.string.retained_details })) },
         text = { Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             when (panel) {
@@ -96,7 +102,7 @@ internal fun pilePreview(form: WoodManualForm): RawWoodObservation {
                     WoodPileInput(form.notes, R.string.wo_notes, "wood_notes", enabled, 5000) { change { copy(notes = it) } }
                 }
             }
-        } }, confirmButton = { TextButton({ panel = null }, modifier = Modifier.testTag("wood_panel_close")) { Text(stringResource(R.string.retained_close)) } })
+        } }, confirmButton = { GeoDialogConfirmButton({ panel = null }, modifier = Modifier.testTag("wood_panel_close")) { Text(stringResource(R.string.retained_close)) } })
 }
 
 @Composable private fun WoodPileDimension(value: String, label: Int, accessibleLabel: Int, tag: String,

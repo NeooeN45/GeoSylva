@@ -21,18 +21,23 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.forestry.counter.R
 import com.forestry.counter.domain.field.*
 import com.forestry.counter.domain.repository.*
-import java.time.LocalDateTime
+import com.quintessences.geosylva.cartography.ui.dialog.GeoContextDialog
+import com.quintessences.geosylva.cartography.ui.dialog.GeoDialogConfirmButton
+import com.quintessences.geosylva.cartography.ui.dialog.GeoDialogDismissButton
+import com.quintessences.geosylva.cartography.ui.dialog.GeoDialogKind
+import com.quintessences.geosylva.cartography.ui.dialog.GeoDialogNotice
+import java.time.Instant
 import com.forestry.counter.presentation.screens.wood.ObservationCard
 
-@Composable fun FieldJournalScreen(repository: FieldRepository, target: FieldTarget, onOpenWood: ((String,String?)->Unit)? = null, onBack: ()->Unit) {
+@Composable fun FieldJournalScreen(repository: FieldRepository, target: FieldTarget, onOpenWood: ((String,String?)->Unit)? = null, onPlace: ((FieldTarget)->Unit)? = null, onBack: ()->Unit) {
     val factory=remember(repository,target) { object: ViewModelProvider.Factory {
         @Suppress("UNCHECKED_CAST") override fun <T: ViewModel> create(modelClass: Class<T>): T=FieldJournalViewModel(repository,target) as T
     } }
     val vm: FieldJournalViewModel=viewModel(key="field-${target.kind}-${target.id}",factory=factory)
-    FieldJournalContent(vm,onBack,onOpenWood)
+    FieldJournalContent(vm,onBack,onOpenWood,onPlace)
 }
 @OptIn(ExperimentalMaterial3Api::class)
-@Composable internal fun FieldJournalContent(vm: FieldJournalViewModel, onBack: ()->Unit, onOpenWood: ((String,String?)->Unit)? = null) {
+@Composable internal fun FieldJournalContent(vm: FieldJournalViewModel, onBack: ()->Unit, onOpenWood: ((String,String?)->Unit)? = null, onPlace: ((FieldTarget)->Unit)? = null) {
     val state by vm.state.collectAsStateWithLifecycle()
     val listState=rememberLazyListState()
     val pageKey=state.form?.let { "editor-${it.correctionOf ?: "new"}" } ?: "journal"
@@ -52,9 +57,17 @@ import com.forestry.counter.presentation.screens.wood.ObservationCard
         owner.lifecycle.addObserver(observer)
         onDispose { owner.lifecycle.removeObserver(observer); vm.flush() }
     }
-    Scaffold(topBar={ TopAppBar(title={ Column {
+    if (vm.target.isForestJournal && state.form == null && !state.accessLost) {
+        ForestJournal(vm, state, back, onPlace)
+        return
+    }
+    if (vm.target.isForestJournal && state.form != null && !state.accessLost) {
+        key(vm, state.form?.correctionOf) {
+            ObservationEditor(vm, state, checkNotNull(state.form), back, { discard = true })
+        }
+    } else Scaffold(topBar={ TopAppBar(title={ Column {
         Text(stringResource(R.string.field_title))
-        Text(state.title,style=MaterialTheme.typography.labelMedium)
+        Text(vm.target.caption(state.title),style=MaterialTheme.typography.labelMedium)
     } },navigationIcon={ IconButton({ if (state.accessLost) onBack() else back() },enabled=!state.busy) {
         Icon(Icons.AutoMirrored.Filled.ArrowBack,stringResource(R.string.field_leave))
     } }) },bottomBar={ if (state.form != null && !state.accessLost && state.writable) Surface(shadowElevation=4.dp) {
@@ -144,7 +157,7 @@ import com.forestry.counter.presentation.screens.wood.ObservationCard
     FieldQuantityUnit.SOLID_M3->R.string.field_solid_m3;FieldQuantityUnit.APPARENT_M3->R.string.field_apparent_m3
     FieldQuantityUnit.TONNE->R.string.field_tonne;FieldQuantityUnit.STERE->R.string.field_stere;FieldQuantityUnit.PIECE->R.string.field_piece
 })
-@Composable private fun activityLabel(type: FieldActivity)=stringResource(when(type) {
+@Composable internal fun activityLabel(type: FieldActivity)=stringResource(when(type) {
     FieldActivity.PRODUCTION->R.string.field_production; FieldActivity.TRAVEL->R.string.field_travel
     FieldActivity.WAITING->R.string.field_waiting;FieldActivity.MAINTENANCE->R.string.field_maintenance;FieldActivity.SURVEY->R.string.field_survey
 })
@@ -164,7 +177,13 @@ import com.forestry.counter.presentation.screens.wood.ObservationCard
         }
         FieldText(R.string.field_name,form.title,enabled,tag="field_name") {change {copy(title=it)}}
         FieldText(R.string.field_date,form.observed,enabled,tag="field_date") {change {copy(observed=it)}}
-        TextButton({change {copy(observed=LocalDateTime.now().format(FieldEntryForm.dateFormat))}},enabled=enabled) {Text(stringResource(R.string.field_now))}
+        var instantError by remember(form.zone, form.observed) { mutableStateOf(false) }
+        TextButton({
+            val current = form.observationAt(Instant.now())
+            instantError = current == null
+            if (current != null) change { copy(observed = current) }
+        },enabled=enabled) {Text(stringResource(R.string.field_now))}
+        if (instantError) Text("Vérifiez le fuseau horaire ou saisissez une heure non ambiguë.", color = MaterialTheme.colorScheme.error)
         FieldText(R.string.field_zone,form.zone,enabled) {change {copy(zone=it)}}
         when(form.kind) {
             FieldEntryKind.ACCESS -> {
@@ -172,7 +191,9 @@ import com.forestry.counter.presentation.screens.wood.ObservationCard
                 FieldText(R.string.field_restriction,form.restriction,enabled) {change {copy(restriction=it)}}
             }
             FieldEntryKind.ACTIVITY -> {
-                FieldChoice(R.string.field_activity,form.activity,FieldActivity.entries,{activityLabel(it)},enabled) {change {copy(activity=it)}}
+                FieldChoice(R.string.field_activity,form.activity,FieldActivity.entries,{activityLabel(it)},enabled) { selected ->
+                    change { copy(activity = selected, journalTemplate = journalTemplate.takeIf { selected == FieldActivity.SURVEY }) }
+                }
                 FieldText(R.string.field_minutes,form.durationMinutes,enabled,true) {change {copy(durationMinutes=it)}}
                 FieldText(R.string.field_equipment,form.equipment,enabled) {change {copy(equipment=it)}}
             }
@@ -186,7 +207,7 @@ import com.forestry.counter.presentation.screens.wood.ObservationCard
         Text(stringResource(R.string.field_location_manual),style=MaterialTheme.typography.labelMedium)
         FieldText(R.string.field_lat,form.latitude,enabled) {change {copy(latitude=it,locationSource="MANUAL",accuracyM="")}}
         FieldText(R.string.field_lon,form.longitude,enabled) {change {copy(longitude=it,locationSource="MANUAL",accuracyM="")}}
-        if(form.correctionOf!=null) FieldText(R.string.field_reason,form.correctionReason,enabled) {change {copy(correctionReason=it)}}
+        if(form.correctionOf!=null) FieldText(R.string.field_reason,form.correctionReason,enabled,tag="journal_reason") {change {copy(correctionReason=it)}}
     }
 }
 @Composable private fun FieldEntryCard(entry: FieldEntry,active: Boolean,all: List<FieldEntry>,vm: FieldJournalViewModel,writable: Boolean,isReceiptProtected: Boolean) {
@@ -237,6 +258,8 @@ private data class FieldTimelineRow(val note: FieldEntry?=null,val measurement: 
 @Composable internal fun FieldConfirmation(title: Int,body: Int,confirm: Int,onConfirm:()->Unit,onDismiss:()->Unit) {
     val titleText=stringResource(title);val bodyText=stringResource(body)
     val confirmText=stringResource(confirm);val cancelText=stringResource(R.string.field_cancel)
-    AlertDialog(onDismissRequest=onDismiss,title={Text(titleText)},text={Text(bodyText)},
-        confirmButton={TextButton(onConfirm) {Text(confirmText)}},dismissButton={TextButton(onDismiss) {Text(cancelText)}})
+    GeoContextDialog(
+        kind = if (title == R.string.site_restore) GeoDialogKind.INFO else GeoDialogKind.SENSITIVE,
+        onDismissRequest=onDismiss,title={Text(titleText)},text = { GeoDialogNotice(sensitive = title != R.string.site_restore) { Text(bodyText) } },
+        confirmButton={GeoDialogConfirmButton(onConfirm) {Text(confirmText)}},dismissButton={GeoDialogDismissButton(onDismiss) {Text(cancelText)}})
 }

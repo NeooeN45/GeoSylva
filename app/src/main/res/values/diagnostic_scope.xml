@@ -28,5 +28,5 @@
     <string name="diag_scope_ripisylve">Diagnostic de ripisylve</string>
     <string name="diag_scope_ripisylve_description">Décrire la végétation des berges.</string>
     <string name="diag_scope_changed">La zone sélectionnée n’est plus disponible dans cet espace. Vérifiez votre sélection.</string>
-    <string name="plot_geometric_edit_hint">Le périmètre et le plan d’échantillonnage sont conservés. Vous pouvez modifier le nom de cette placette.</string>
+    <string name="plot_geometric_edit_hint">Le périmètre et le plan d’échantillonnage sont conservés.</string>
 </resources>

@@ -23,7 +23,6 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import com.forestry.counter.ForestryCounterApplication
 import com.forestry.counter.presentation.screens.account.LoginScreen
-import com.forestry.counter.presentation.screens.explorer.ExplorerCategory
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.CancellationException
 
@@ -42,6 +41,7 @@ sealed class Screen(val route: String) {
     object Calculator : Screen("group/{groupId}/calculator") {
         fun createRoute(groupId: String) = "group/$groupId/calculator"
     }
+    object QuickCalculator : Screen("calculator/quick")
     object SettingsHome : Screen("settings_home")
     object Settings : Screen("settings?section={section}") {
         fun createRoute(section: String? = null) =
@@ -204,11 +204,9 @@ fun ForestryNavigation(app: ForestryCounterApplication) {
 @Composable
 private fun ForestryIdentityNavigation(app: ForestryCounterApplication) {
     val navController = rememberNavController()
-    // Remonté depuis TopLevelTabContent (branche Carte) pour piloter le
-    // masquage plein écran de la bottom nav sur les modes Maps/Recherche/
-    // Libre — voir MainScaffold(hideBottomBar).
-    var carteMode by androidx.compose.runtime.remember {
-        androidx.compose.runtime.mutableStateOf<com.forestry.counter.presentation.screens.forestry.CarteMode?>(null)
+    // Le choix reste dans l’entrée Carte. La racine ne connaît que la visibilité du menu.
+    var cartePleinEcran by androidx.compose.runtime.remember {
+        androidx.compose.runtime.mutableStateOf(false)
     }
 
     val animationsEnabled by app.userPreferences.animationsEnabled.collectAsStateWithLifecycle(initialValue = true)
@@ -292,7 +290,7 @@ private fun ForestryIdentityNavigation(app: ForestryCounterApplication) {
         else -> Screen.ProfessionSelection.route
     }
 
-    MainScaffold(navController = navController, app = app, hideBottomBar = carteMode != null) { innerModifier ->
+    MainScaffold(navController = navController, app = app, hideBottomBar = cartePleinEcran) { innerModifier ->
         NavHost(
             navController = navController,
             startDestination = startDest,
@@ -384,8 +382,7 @@ private fun ForestryIdentityNavigation(app: ForestryCounterApplication) {
                     TopLevelTabContent(
                         route = destination.route,
                         app = app,
-                        carteMode = carteMode,
-                        onCarteModeChange = { carteMode = it },
+                        onCartePleinEcran = { cartePleinEcran = it },
                         onNavigateToExplorer = {
                             navController.navigate(BottomNavDestination.EXPLORER.route) {
                                 popUpTo(navController.graph.startDestinationId) { saveState = true }
@@ -423,23 +420,7 @@ private fun ForestryIdentityNavigation(app: ForestryCounterApplication) {
                         onCreateForest = {
                             navController.navigate(Screen.CreateForest.route)
                         },
-                        onCategoryClick = { category ->
-                            when (category) {
-                                // Placettes et Diagnostics n'ont pas de vue globale
-                                // propre : elles n'existent que rattachées à une
-                                // parcelle. La liste globale des parcelles (déjà
-                                // câblée vers Placettes/Diagnostic/Carte/Martelage/
-                                // IBP par parcelle) est le point d'entrée commun.
-                                ExplorerCategory.PARCELLES,
-                                ExplorerCategory.PLACETTES,
-                                ExplorerCategory.DIAGNOSTICS -> {
-                                    navController.navigate(Screen.DiagnosticScopes.route)
-                                }
-                                // Le reste n'a encore ni écran ni entrée dédiée
-                                // (Lot 1) : rien à faire.
-                                else -> {}
-                            }
-                        },
+                        onOpenExplorerRoute = { target -> navController.navigate(target) { launchSingleTop = true } },
                         onNavigateToWoodDepots = { navController.navigate(Screen.WoodDepots.route) },
                         onNavigateToWorksites = { navController.navigate(Screen.Worksites.route) },
                         modifier = innerModifier,

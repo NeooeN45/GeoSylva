@@ -24,6 +24,9 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import com.forestry.counter.domain.calculation.*
+import com.quintessences.geosylva.cartography.ui.dialog.GeoContextDialog
+import com.quintessences.geosylva.cartography.ui.dialog.GeoDialogConfirmButton
+import com.quintessences.geosylva.cartography.ui.dialog.GeoDialogKind
 import java.util.Locale
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -154,7 +157,10 @@ internal fun MeasureInput(method: ExtraMethod, field: CubageMeasure, value: Stri
                 }
                 Icon(Icons.Default.ExpandMore, null, tint = cubageAccent(group))
             }
-            if (choosing) AlertDialog(onDismissRequest = { choosing = false }, title = {
+            if (choosing) GeoContextDialog(
+                kind = GeoDialogKind.EDIT,
+                bodyOwnsScroll = true,
+                onDismissRequest = { choosing = false }, title = {
                 Text(field.label, fontWeight = FontWeight.SemiBold, fontSize = 20.sp)
             }, text = {
                 Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState())) {
@@ -168,7 +174,7 @@ internal fun MeasureInput(method: ExtraMethod, field: CubageMeasure, value: Stri
                         }
                     }
                 }
-            }, confirmButton = { TextButton(onClick = { choosing = false }) { Text("Annuler") } })
+            }, confirmButton = { GeoDialogConfirmButton(onClick = { choosing = false }) { Text("Annuler") } })
         }
     }
 }

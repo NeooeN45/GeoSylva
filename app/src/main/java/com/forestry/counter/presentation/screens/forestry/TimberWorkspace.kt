@@ -26,8 +26,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.compose.ui.window.Dialog
-import androidx.compose.ui.window.DialogProperties
 import coil.compose.AsyncImage
 import com.forestry.counter.R
 import com.forestry.counter.data.packs.DepartmentTimberPack
@@ -38,6 +36,10 @@ import com.forestry.counter.data.sync.hierarchy.BusinessReadAccess
 import com.forestry.counter.domain.calculation.*
 import com.forestry.counter.domain.model.Foret
 import com.forestry.counter.domain.repository.ForetRepository
+import com.quintessences.geosylva.cartography.ui.dialog.GeoContextDialog
+import com.quintessences.geosylva.cartography.ui.dialog.GeoDialogConfirmButton
+import com.quintessences.geosylva.cartography.ui.dialog.GeoDialogDismissButton
+import com.quintessences.geosylva.cartography.ui.dialog.GeoDialogKind
 import java.math.BigDecimal
 import com.forestry.counter.domain.usecase.export.TimberAnalysis
 import com.forestry.counter.domain.usecase.export.woodMoney
@@ -62,7 +64,8 @@ internal enum class WoodTab(val label: Int) {
 @Composable
 internal fun TimberWorkspace(
     state: SynthesisUiState, source: FamilyCubageSource, access: BusinessReadAccess,
-    forestRepository: ForetRepository?, purpose: String, vm: MartelageViewModel,
+    forestRepository: ForetRepository?, fieldRepository: com.forestry.counter.domain.repository.FieldRepository?,
+    purpose: String, vm: MartelageViewModel,
     busy: Boolean, scroll: ScrollState, onArchive: () -> Unit, allowExport: (Boolean) -> Unit,
     onPrint: (TimberAnalysis, Boolean) -> Unit, onBack: () -> Unit, original: @Composable (WoodTab) -> Unit,
 ) {
@@ -191,7 +194,14 @@ internal fun TimberWorkspace(
         WoodTabs(tab) { tab = it }
         when (tab) {
             WoodTab.VOLUME, WoodTab.SALE -> TimberPanels(analysis, session, tab, pack, ::restart,
-                { tab = it }, { detail -> onPrint(analysis, detail) }, onArchive)
+                { tab = it }, { detail -> onPrint(analysis, detail) }, onArchive, location,
+                fieldRepository?.let { repository ->
+                    DispatchBridge(repository) {
+                        val live = vm.uiState.value
+                        live.accessSnapshot == snapshot && live.selection == state.selection && live.familySource() == source &&
+                            vm.isReadable(live) && !vm.busy.value && vm.captureExportGuard(live) != null
+                    }
+                })
             else -> original(tab)
         }
         if (tab == WoodTab.VOLUME) CompositionLocalProvider(LocalSurveyActions provides surveyActions) {
@@ -234,6 +244,7 @@ internal fun WoodTabs(current: WoodTab, select: (WoodTab) -> Unit) {
 }
 
 internal class TimberDraft {
+    var lot by mutableStateOf("")
     var products by mutableStateOf(emptyList<ProductAllocation>())
     var confirmed by mutableStateOf(false)
     var quotes by mutableStateOf(emptyMap<WoodSaleMode, SaleQuote>())
@@ -251,7 +262,7 @@ private fun WoodGroup(content: @Composable ColumnScope.() -> Unit) {
 }
 
 @Composable
-private fun WoodLine(left: String, right: String, emphasis: Boolean = false) {
+internal fun WoodLine(left: String, right: String, emphasis: Boolean = false) {
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp),
         verticalAlignment = Alignment.CenterVertically) {
         Text(left, Modifier.weight(1f), fontSize = 14.sp, lineHeight = 19.sp)
@@ -274,13 +285,13 @@ private fun WoodCta(label: Int, tag: String, pdf: Boolean = false, click: () -> 
 internal fun TimberPanels(
     analysis: TimberAnalysis, draft: TimberDraft, tab: WoodTab, pack: DepartmentTimberPack?,
     restart: () -> Unit, switch: (WoodTab) -> Unit, print: (Boolean) -> Unit, archive: () -> Unit,
+    location: String = analysis.sector, bridge: DispatchBridge? = null,
 ) {
     val result = analysis.volume
     var allocating by remember { mutableStateOf(false) }
     var editing by remember { mutableStateOf<WoodSaleMode?>(null) }
     var printing by remember { mutableStateOf(false) }
     var review by remember { mutableStateOf(false) }
-    var expanded by remember { mutableStateOf<WoodSaleMode?>(null) }
     val palette = MaterialTheme.colorScheme
     val isLight = palette.surface.luminance() > .5f
     if (tab == WoodTab.VOLUME) {
@@ -374,63 +385,19 @@ internal fun TimberPanels(
             color = palette.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
         TextButton(onClick = { printing = true }, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.wood_pdf)) }
     } else {
-        Text(stringResource(R.string.wood_compare), fontSize = 18.sp, fontWeight = FontWeight.Bold)
-        Text(stringResource(R.string.wood_scenario), fontSize = 13.sp, fontWeight = FontWeight.SemiBold,
-            color = if (isLight) Color(0xFF714C0D) else palette.onSurface,
-            modifier = Modifier.background(if (isLight) Color(0xFFFFEDCB) else palette.surfaceVariant, RoundedCornerShape(6.dp))
-                .padding(horizontal = 8.dp, vertical = 3.dp))
-        Text(stringResource(R.string.wood_netmsg), fontSize = 15.sp)
-        if (analysis.source.snapshot != null)
-            Text(stringResource(R.string.wood_notice), style = MaterialTheme.typography.bodySmall)
-        if (analysis.confirmed) {
-            WoodLine(stringResource(R.string.wood_allocated), woodVolume(analysis.allocated.toDouble()))
-            if (analysis.unpriced.signum() > 0) {
-                WoodLine(stringResource(R.string.wood_loss), woodVolume(analysis.unpriced.toDouble()))
-                Text(stringResource(R.string.wood_partial), color = palette.error, style = MaterialTheme.typography.bodySmall)
-            }
+        SaleQualityPage(analysis, draft, location, bridge, { switch(WoodTab.VOLUME) },
+            { allocating = true }, { editing = it }) {
+            WoodCta(R.string.wood_pdf, "wood_pdf", true) { printing = true }
+            LocalWoodMarket(pack)
         }
-        WoodSaleMode.modes.forEach { mode ->
-            val visible = expanded == mode
-            val amounts = analysis.amounts[mode]
-            WoodGroup {
-                Row(Modifier.fillMaxWidth().heightIn(min = 44.dp)
-                    .testTag("wood_mode_${mode.delivery}_${mode.settlement}")
-                    .clickable { expanded = if (visible) null else mode }, verticalAlignment = Alignment.CenterVertically) {
-                    Text(mode.title(), Modifier.weight(1f), fontSize = 14.sp, lineHeight = 19.sp, fontWeight = FontWeight.SemiBold)
-                    Text(amounts?.let { woodMoney(it.net) } ?: stringResource(R.string.wood_incomplete),
-                        fontWeight = FontWeight.Bold, fontSize = 14.sp, color = palette.primary)
-                    Icon(if (visible) Icons.Default.ExpandLess else Icons.Default.ExpandMore, null)
-                }
-                if (visible) {
-                    if (amounts != null) {
-                        WoodLine(stringResource(R.string.wood_gross), woodMoney(amounts.gross))
-                        if (mode.delivery == WoodDelivery.ROADSIDE) WoodLine(stringResource(R.string.wood_oper), woodMoney(-amounts.operation))
-                        WoodLine(stringResource(R.string.wood_fees), woodMoney(-amounts.fees))
-                        WoodLine(stringResource(R.string.wood_more), woodMoney(-amounts.other))
-                        HorizontalDivider()
-                        WoodLine(stringResource(R.string.wood_net), woodMoney(amounts.net), true)
-                        val q = analysis.quotes.getValue(mode)
-                        Text("${q.reference} · ${q.date}", style = MaterialTheme.typography.bodySmall)
-                    }
-                    if (mode.settlement == WoodSettlement.UNIT && !draft.confirmed) {
-                        Text(stringResource(R.string.wood_unitneed), style = MaterialTheme.typography.bodySmall)
-                        TextButton(onClick = { allocating = true }) { Text(stringResource(R.string.wood_quality)) }
-                    } else TextButton(onClick = { editing = mode }, modifier = Modifier.testTag("wood_cost")) {
-                        Icon(Icons.Default.Edit, null, Modifier.size(17.dp))
-                        Text(" " + stringResource(R.string.wood_cost))
-                    }
-                }
-            }
-        }
-        Text(stringResource(R.string.wood_hint), style = MaterialTheme.typography.bodySmall, color = palette.onSurfaceVariant)
-        WoodCta(R.string.wood_pdf, "wood_pdf", true) { printing = true }
-        LocalWoodMarket(pack)
     }
-    if (review) AlertDialog(onDismissRequest = { review = false },
+    if (review) GeoContextDialog(
+        kind = GeoDialogKind.INFO,
+        onDismissRequest = { review = false },
         title = { Text(stringResource(R.string.wood_reopen)) },
         text = { Text(stringResource(R.string.wood_warn_new)) },
-        confirmButton = { TextButton(onClick = { review = false; restart() }) { Text(stringResource(R.string.wood_reopen)) } },
-        dismissButton = { TextButton(onClick = { review = false }) { Text(stringResource(R.string.cancel)) } })
+        confirmButton = { GeoDialogConfirmButton(onClick = { review = false; restart() }) { Text(stringResource(R.string.wood_reopen)) } },
+        dismissButton = { GeoDialogDismissButton(onClick = { review = false }) { Text(stringResource(R.string.cancel)) } })
     if (allocating) ProductDialog(analysis, { allocating = false }) { allocations ->
         if (allocations != draft.products) draft.quotes = draft.quotes.filterKeys { it.settlement == WoodSettlement.BLOCK }
         draft.products = allocations
@@ -441,15 +408,17 @@ internal fun TimberPanels(
         draft.quotes = draft.quotes + (mode to value)
         editing = null
     } }
-    if (printing) AlertDialog(onDismissRequest = { printing = false }, title = { Text(stringResource(R.string.wood_pdf)) },
+    if (printing) GeoContextDialog(
+        kind = GeoDialogKind.INFO,
+        onDismissRequest = { printing = false }, title = { Text(stringResource(R.string.wood_pdf)) },
         text = { Column {
             TextButton(onClick = { printing = false; print(false) }, modifier = Modifier.testTag("wood_print_volumes")) {
                 Text(stringResource(R.string.wood_sheet))
             }
             TextButton(enabled = analysis.amounts.isNotEmpty(), onClick = { printing = false; print(true) },
                 modifier = Modifier.testTag("wood_print_sale")) { Text(stringResource(R.string.wood_sheet_sale)) }
-            TextButton(onClick = { printing = false; archive() }) { Text(stringResource(R.string.wood_report)) }
-        } }, confirmButton = { TextButton(onClick = { printing = false }) { Text(stringResource(R.string.cancel)) } })
+            TextButton(onClick = { printing = false; switch(WoodTab.VOLUME); archive() }) { Text(stringResource(R.string.wood_report)) }
+        } }, confirmButton = { GeoDialogConfirmButton(onClick = { printing = false }) { Text(stringResource(R.string.cancel)) } })
 }
 
 @Composable
@@ -486,21 +455,20 @@ private fun LocalWoodMarket(pack: DepartmentTimberPack?) {
 @Composable
 private fun WoodEditor(title: String, valid: Boolean, dismiss: () -> Unit, apply: () -> Unit,
                        content: @Composable ColumnScope.() -> Unit) {
-    Dialog(onDismissRequest = dismiss, properties = DialogProperties(usePlatformDefaultWidth = false)) {
-        Surface(modifier = Modifier.padding(12.dp).widthIn(max = 520.dp).imePadding(), shape = RoundedCornerShape(18.dp)) {
-            Column(Modifier.padding(14.dp)) {
-                Text(title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
-                Column(Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()).padding(vertical = 10.dp),
-                    verticalArrangement = Arrangement.spacedBy(9.dp), content = content)
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
-                    TextButton(onClick = dismiss) { Text(stringResource(R.string.cancel)) }
-                    Button(onClick = apply, enabled = valid, modifier = Modifier.testTag("wood_apply")) {
-                        Text(stringResource(R.string.wood_save))
-                    }
-                }
+    GeoContextDialog(
+        kind = GeoDialogKind.EDIT,
+        onDismissRequest = dismiss,
+        title = { Text(title) },
+        text = { Column(verticalArrangement = Arrangement.spacedBy(9.dp), content = content) },
+        dismissButton = {
+            GeoDialogDismissButton(onClick = dismiss) { Text(stringResource(R.string.cancel)) }
+        },
+        confirmButton = {
+            GeoDialogConfirmButton(onClick = apply, enabled = valid, modifier = Modifier.testTag("wood_apply")) {
+                Text(stringResource(R.string.wood_save))
             }
-        }
-    }
+        },
+    )
 }
 
 @Composable

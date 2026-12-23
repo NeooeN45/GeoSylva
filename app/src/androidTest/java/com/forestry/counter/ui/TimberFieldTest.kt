@@ -226,10 +226,17 @@ class TimberFieldTest {
         compose.onNodeWithTag("family_confirm").assertIsNotEnabled()
         compose.onNodeWithTag("family_d130").performClick()
         capture("confirmation")
-        compose.onNodeWithTag("family_confirm").performClick()
+        compose.onNodeWithTag("family_confirm").assertIsEnabled().performClick()
+        // Le même volume figure déjà dans le dialogue de confirmation.
+        compose.waitUntil(5_000) { route.value == WoodTab.VOLUME }
+        compose.onNodeWithTag("wood_reopen").assertIsDisplayed()
         compose.onNodeWithText("19,500 m³").assertExists()
-        compose.waitUntil(15000) { compose.onAllNodesWithContentDescription(context.getString(
-            com.forestry.counter.R.string.wood_illustration)).fetchSemanticsNodes().size >= 2 }
+        val illustrations = compose.onAllNodesWithContentDescription(
+            context.getString(com.forestry.counter.R.string.wood_illustration), useUnmergedTree = true
+        )
+        compose.waitUntil(15_000) { illustrations.fetchSemanticsNodes().size >= 2 }
+        illustrations[0].assertIsDisplayed()
+        illustrations[1].assertIsDisplayed()
         capture("volumes")
         tap("wood_quality")
         compose.onNodeWithTag("quantity_0").performScrollTo().performTextReplacement("9,500")
@@ -291,6 +298,8 @@ class TimberFieldTest {
             assertEquals(roadside.prices, draft.quotes.getValue(roadside.mode).prices)
         }
     }
+
+    @Test fun deLaQualiteAuTriSurBaseLocaleChiffree() = verifyDispatch(compose, context, sale)
 
     @Test fun chaqueEssencePossedeUneIllustration() = runBlocking {
         val codes = CanonicalEssences.ALL.map { it.code }

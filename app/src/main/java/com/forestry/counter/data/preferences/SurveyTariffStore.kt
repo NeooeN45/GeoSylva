@@ -90,8 +90,10 @@ internal class SurveyTariffStore(
         snapshot.accountId?.isBlank() != true && access.canReadParcelle(source.parcel.id, snapshot) &&
             access.revalidate(snapshot)
 
+    // DataStore reprend le contexte de l'appelant pendant edit. La transaction Room
+    // de contrôle des droits doit aussi rester hors du fil de l'interface.
     private suspend fun <T> onDisk(action: suspend () -> T?): T? = try {
-        action()
+        withContext(Dispatchers.IO) { action() }
     } catch (_: IOException) {
         null
     }

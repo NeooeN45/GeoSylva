@@ -12,6 +12,8 @@ import com.forestry.counter.domain.location.PlotSamplingGeometry
 import com.forestry.counter.domain.location.PlotSamplingPlan
 import com.forestry.counter.domain.location.SampleFootprintShape
 import com.forestry.counter.domain.model.Placette
+import com.forestry.counter.domain.model.PlotNumbering
+import com.forestry.counter.domain.model.PlotNumberConflict
 import com.forestry.counter.domain.repository.PlacetteRepository
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
@@ -24,6 +26,14 @@ class PlacetteRepositoryImpl(
     private val mutationGuardFactory: ((String?) -> (() -> Boolean))? = null,
     private val readAccess: BusinessReadAccess? = null,
 ) : PlacetteRepository {
+
+    override fun observeSearchPlots(): Flow<List<Placette>> {
+        val source = placetteDao.observeLivePlots()
+        val access = readAccess ?: return source.map { rows -> rows.map { it.toPlacette() } }
+        return access.observe(source, emptyList()) { rows, snapshot ->
+            rows.filter { access.canReadParcelle(it.parcelleOwnerId, snapshot) }
+        }.map { rows -> rows.map { it.toPlacette() } }
+    }
 
     override fun getPlacettesByParcelle(parcelleId: String): Flow<List<Placette>> {
         val source = placetteDao.getPlacettesByParcelle(parcelleId).map { list -> list.map { it.toPlacette() } }
@@ -41,11 +51,34 @@ class PlacetteRepositoryImpl(
         }
     }
 
+    override suspend fun nextPlotNumber(parcelleId: String): Long {
+        val actor = metadataService.currentAccountId()
+        var next = 0L
+        withAuthorizedMutation {
+            authorizeParent(parcelleId, actor)
+            next = PlotNumbering.nextNames(placetteDao.plotNamesForNumbering(parcelleId))
+        }
+        return next
+    }
+
+    // Lecture et écriture dans la même transaction Room. Un autre lot peut avoir été
+    // validé pendant le placement. Dans ce cas, le technicien revoit les numéros.
+    private suspend fun verifyNumbers(parcelleId: String, plots: List<Placette>) {
+        val points = plots.filter { it.type != "ENTIRE_PARCEL" }
+        val numbers = points.mapNotNull { PlotNumbering.number(it.name) }
+        if (numbers.isEmpty()) return
+        val first = PlotNumbering.nextNames(placetteDao.plotNamesForNumbering(parcelleId))
+        if (numbers.size != points.size || numbers.indices.any { numbers[it] != first + it }) {
+            throw PlotNumberConflict(first)
+        }
+    }
+
     override suspend fun insertPlacette(placette: Placette) {
         require(placette.deletedAt == null) { "PLOT_DELETED_INSERT_REFUSED" }
         val actor = metadataService.currentAccountId()
         withAuthorizedMutation {
             authorizeParent(placette.parcelleId, actor)
+            verifyNumbers(placette.parcelleId, listOf(placette))
             val enriched = metadataService.enrichForCreate(placette)
             // Creation never replaces an existing plot and its dependent observations.
             placetteDao.insertNewPlacettes(listOf(enriched.toPlacetteEntity()))
@@ -111,6 +144,7 @@ class PlacetteRepositoryImpl(
                     else -> error("PLOT_SCOPE_INVALID")
                 }
             }
+            verifyNumbers(parcelleId, enriched)
             placetteDao.insertNewPlacettes(enriched.map { it.toPlacetteEntity() })
             checkCurrentAccount(actor)
         }
@@ -142,7 +176,18 @@ class PlacetteRepositoryImpl(
             val current = checkNotNull(placetteDao.getPlacetteById(placette.id)) { "PLOT_UNAVAILABLE" }
             require(current.parcelleOwnerId == placette.parcelleId) { "PLOT_PARENT_CHANGE_REFUSED" }
             authorizeParent(current.parcelleOwnerId, actor)
-            val enriched = metadataService.enrichForUpdate(placette, baseVersion = current.version)
+            val name = if (current.type == "ENTIRE_PARCEL") placette.name
+                else PlotNumbering.editedName(current.name, placette.name)
+            if (current.type != "ENTIRE_PARCEL") {
+                val newNumber = PlotNumbering.number(name)
+                if (newNumber != null && newNumber != PlotNumbering.number(current.name)) {
+                    val names = placetteDao.plotNamesForNumbering(placette.parcelleId)
+                    if (names.any { PlotNumbering.number(it) == newNumber }) {
+                        throw PlotNumberConflict(PlotNumbering.nextNames(names))
+                    }
+                }
+            }
+            val enriched = metadataService.enrichForUpdate(placette.copy(name = name), baseVersion = current.version)
             placetteDao.updatePlacette(enriched.toPlacetteEntity().copy(
                 uuid = current.uuid, sessionId = current.sessionId, typeReleve = current.typeReleve,
                 referenceGpsWkt = current.referenceGpsWkt, azimutRef = current.azimutRef,

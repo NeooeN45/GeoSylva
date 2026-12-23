@@ -8,7 +8,17 @@
     <string name="forest_list_action_error">This dossier cannot be opened right now. Try again.</string>
     <string name="forest_list_empty">No forests saved</string>
     <string name="forest_list_empty_help">Add a forest from the map, or browse your historical dossiers.</string>
-    <string name="forest_list_area">Boundary area: approximately %1$s ha</string>
+    <plurals name="forest_list_count">
+        <item quantity="one">%1$d dossier</item>
+        <item quantity="other">%1$d dossiers</item>
+    </plurals>
+    <string name="forest_list_department">%1$s · %2$s</string>
+    <string name="forest_list_department_unknown">Department not provided</string>
+    <string name="forest_list_manual">Manual entry</string>
+    <string name="forest_list_import">Import</string>
+    <string name="forest_list_sync">Sync</string>
+    <string name="forest_list_area">≈ %1$s ha</string>
+    <string name="forest_list_metadata">%1$s  ·  %2$s</string>
     <string name="forest_list_area_unknown">Area not provided</string>
     <string name="forest_list_source">Source: %1$s</string>
 </resources>

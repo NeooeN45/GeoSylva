@@ -1,5 +1,6 @@
 package com.forestry.counter.presentation.screens.forestry
 
+import com.forestry.counter.data.preferences.UserPreferencesManager
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
@@ -130,9 +131,10 @@ fun CreateParcelleWizard(
 @Composable
 fun CreatePlacetteWizard(
     viewModel: CreatePlacetteViewModel,
+    preferences: UserPreferencesManager,
     onNavigateBack: () -> Unit,
     onCreated: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    PlacetteMapCreationScreen(viewModel, onNavigateBack, onCreated, modifier)
+    PlacetteMapCreationScreen(viewModel, preferences, onNavigateBack, onCreated, modifier)
 }

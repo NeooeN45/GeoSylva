@@ -37,7 +37,6 @@ import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material.icons.outlined.Check
 import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.Description
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
@@ -47,7 +46,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.*
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.drawscope.Stroke
@@ -66,6 +64,11 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.forestry.counter.R
+import com.quintessences.geosylva.cartography.ui.dialog.GeoContextDialog
+import com.quintessences.geosylva.cartography.ui.dialog.GeoDialogConfirmButton
+import com.quintessences.geosylva.cartography.ui.dialog.GeoDialogDismissButton
+import com.quintessences.geosylva.cartography.ui.dialog.GeoDialogKind
+import com.quintessences.geosylva.cartography.ui.dialog.GeoDialogNotice
 
 /** Host-owned route. This file never reads a repository, a file or a device service. */
 internal enum class ManualMeasureAuxiliary { NONE, SEGMENTS, COLOR, CLEAR, HELP, SAVED, DETAIL, SHARE }
@@ -138,16 +141,17 @@ internal fun ManualMeasureAuxiliaryPanels(
         onSurfaceVariant = AuxiliaryStyle.muted, secondaryContainer = AuxiliaryStyle.lavender)) {
     when (state.panel) {
         ManualMeasureAuxiliary.NONE -> Unit
-        ManualMeasureAuxiliary.CLEAR -> AlertDialog(
+        ManualMeasureAuxiliary.CLEAR -> GeoContextDialog(
+            kind = GeoDialogKind.SENSITIVE,
             onDismissRequest = onClose,
             title = { Text(stringResource(R.string.manual_aux_clear_title)) },
-            text = { Text(stringResource(R.string.manual_aux_clear_body)) },
+            text = { GeoDialogNotice(sensitive = true) { Text(stringResource(R.string.manual_aux_clear_body)) } },
             confirmButton = {
-                TextButton(onClick = onClear, enabled = state.actionsEnabled) {
+                GeoDialogConfirmButton(onClick = onClear, enabled = state.actionsEnabled) {
                     Text(stringResource(R.string.manual_aux_clear_action))
                 }
             },
-            dismissButton = { TextButton(onClick = onClose) { Text(stringResource(R.string.manual_aux_cancel)) } },
+            dismissButton = { GeoDialogDismissButton(onClick = onClose) { Text(stringResource(R.string.manual_aux_cancel)) } },
         )
         ManualMeasureAuxiliary.COLOR -> ColorDialog(state, onClose, onColor)
         else -> AuxiliarySheet(title = auxiliaryTitle(state), onClose = onClose, onPanelHeightChanged = onPanelHeightChanged,
@@ -369,7 +373,9 @@ private fun ColorDialog(state: ManualMeasureAuxiliaryState, onClose: () -> Unit,
         Color(0xFF237F82) to R.string.manual_aux_color_teal,
         Color(0xFFAD4242) to R.string.manual_aux_color_red,
     )
-    AlertDialog(onDismissRequest = onClose, title = { Text(stringResource(R.string.manual_aux_color_title)) },
+    GeoContextDialog(
+        kind = GeoDialogKind.EDIT,
+        onDismissRequest = onClose, title = { Text(stringResource(R.string.manual_aux_color_title)) },
         text = {
             Column(Modifier.selectableGroup(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 choices.chunked(4).forEach { row ->
@@ -393,7 +399,7 @@ private fun ColorDialog(state: ManualMeasureAuxiliaryState, onClose: () -> Unit,
                 }
             }
         },
-        confirmButton = { TextButton(onClick = onClose) { Text(stringResource(R.string.manual_aux_close)) } },
+        confirmButton = { GeoDialogConfirmButton(onClick = onClose) { Text(stringResource(R.string.manual_aux_close)) } },
     )
 }
 

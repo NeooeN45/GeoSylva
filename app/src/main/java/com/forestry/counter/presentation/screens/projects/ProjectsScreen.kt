@@ -26,7 +26,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -40,6 +39,10 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.forestry.counter.domain.model.Project
+import com.quintessences.geosylva.cartography.ui.dialog.GeoContextDialog
+import com.quintessences.geosylva.cartography.ui.dialog.GeoDialogConfirmButton
+import com.quintessences.geosylva.cartography.ui.dialog.GeoDialogDismissButton
+import com.quintessences.geosylva.cartography.ui.dialog.GeoDialogKind
 
 /**
  * Liste des projets — spec GEOSYLVA-003 §29.11.
@@ -191,7 +194,8 @@ private fun CreateProjectDialog(
     var name by remember { mutableStateOf("") }
     var description by remember { mutableStateOf("") }
 
-    androidx.compose.material3.AlertDialog(
+    GeoContextDialog(
+        kind = GeoDialogKind.EDIT,
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.projects_new)) },
         text = {
@@ -211,13 +215,13 @@ private fun CreateProjectDialog(
             }
         },
         confirmButton = {
-            TextButton(
+            GeoDialogConfirmButton(
                 onClick = { onCreate(name.trim(), description.trim().ifEmpty { null }) },
                 enabled = name.isNotBlank(),
             ) { Text(stringResource(R.string.create)) }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) }
+            GeoDialogDismissButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) }
         }
     )
 }

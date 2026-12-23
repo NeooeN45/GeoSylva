@@ -179,6 +179,8 @@ class HeightClassInputFieldTest {
                 MaterialTheme(typography = scaledTypography) {
                     var value by remember { mutableStateOf(initialValue) }
                     AppMiniDialog(
+                        // Comme dans EssenceDiamScreen, la colonne des hauteurs défile elle-même.
+                        bodyOwnsScroll = true,
                         onDismissRequest = {},
                         title = frenchContext.getString(R.string.height_by_class_m),
                         description = frenchContext.getString(

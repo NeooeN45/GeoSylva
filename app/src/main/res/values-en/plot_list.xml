@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="plots_ref">Ref. %1$s</string>
+    <string name="plots_retained_name">Name with the original field number · %1$s</string>
+    <string name="plots_number_conflict">Plot numbers have changed. Check the new numbers on the map and confirm again.</string>
+    <string name="plots_both">View surveys and plots</string>
+    <string name="plots_pair">%1$s · %2$s</string>
+    <string name="plots_unnamed">Unnamed plot</string>
+    <string name="plots_surveys">Surveys</string>
+    <string name="plots_add">Add a plot</string>
+    <string name="plots_new_survey">New survey</string>
+    <string name="plots_open_survey">Open survey</string>
+    <string name="plots_area">%1$s m²</string>
+    <string name="plots_sort">Sort plots</string>
+    <string name="plots_edit">Edit plot</string>
+    <string name="plots_edit_survey">Edit survey</string>
+    <string name="plots_delete_survey">Delete survey</string>
+    <string name="plots_delete_info">Delete the survey “%1$s”?</string>
+    <string name="plots_delete_warning">All stems will be removed.</string>
+    <string name="plots_parcel_warning">All plots and stems in this parcel will be removed.</string>
+    <plurals name="plots_stem_warning">
+        <item quantity="one">%1$d stem will be removed.</item>
+        <item quantity="other">%1$d stems will be removed.</item>
+    </plurals>
+    <string name="plots_area_explanation">The area determines the radius of a circular plot.</string>
+    <string name="plots_area_label">Area</string>
+    <string name="plots_radius_label">Radius</string>
+    <string name="plots_radius_value">%1$s m</string>
+    <string name="plots_no_area">Not recorded</string>
+    <string name="plots_duplicate">That number has already been used in this parcel. Choose a different name or number.</string>
+    <string name="plots_failed">Could not save changes. Check the record and try again.</string>
+    <string name="plots_survey_saved">Survey updated</string>
+    <string name="plots_survey_deleted">Survey deleted</string>
+    <string name="plots_empty_title">No surveys yet</string>
+    <string name="plots_empty_desc">Add sample plots or choose the entire parcel when creating a survey.</string>
+    <string name="plots_unavailable">This parcel is unavailable.</string>
+    <string name="plots_other">Other shape</string>
+    <plurals name="plots_surveys_link">
+        <item quantity="one">View survey</item>
+        <item quantity="other">View %1$d surveys</item>
+    </plurals>
+    <plurals name="plots_create">
+        <item quantity="one">Create %1$d plot</item>
+        <item quantity="other">Create %1$d plots</item>
+    </plurals>
+</resources>

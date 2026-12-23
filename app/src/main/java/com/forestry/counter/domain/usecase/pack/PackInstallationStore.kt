@@ -153,6 +153,22 @@ internal class PackInstallationStore(private val directory: File) {
         writeRegistry(previous.copy(installations = previous.installations.filterNot { it.id == packId }))
     }
 
+    /** Retrait explicite seulement. Une version devenue active depuis la confirmation est protégée. */
+    fun removeInactive(packId: String, version: String) = synchronized(monitor) {
+        val before = readRegistry()
+        require(before.installations.none { it.id == packId && it.version == version })
+        val old = before.retainedVersions.single { it.id == packId && it.version == version }
+        val file = fileFor(packId, version)
+        require(file.isFile && file.canonicalFile == file.absoluteFile)
+        writeRegistry(before.copy(retainedVersions = before.retainedVersions - old))
+        try {
+            java.nio.file.Files.delete(file.toPath())
+        } catch (failure: Exception) {
+            writeRegistry(before)
+            throw failure
+        }
+    }
+
     fun activeSizeBytes(): Long = synchronized(monitor) {
         readRegistry().installations.sumOf { fileFor(it.id, it.version).takeIf(File::isFile)?.length() ?: 0L }
     }
