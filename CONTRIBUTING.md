@@ -149,11 +149,12 @@ Format: `type/short-description`
 
 ## License
 
-By contributing to GeoSylva, you acknowledge that:
+The [repository license](LICENSE) governs this version. The terms of public
+GitHub repositories also apply to access and forks within the service. See
+[commercial licensing](COMMERCIAL_LICENSE.md) for historical versions and
+third-party integrations.
 
-1. **NO FORKS ALLOWED** - Creating forks of this codebase is strictly prohibited
-2. **CONTRIBUTION RIGHTS** - Before accepting external code, record its author, provenance, third-party licences and the applicable written contribution agreement. This guide does not itself transfer ownership.
-3. **NO REDISTRIBUTION** - Code cannot be shared or redistributed outside the project
-4. **COMMERCIAL USE RESTRICTED** - Only for direct professional forestry activities
-
-This is a **proprietary restrictive license** - not open source. All rights reserved by GeoSylva.
+Before accepting an external contribution, record its author, provenance and
+applicable licenses. If the project needs rights to offer the contribution
+under separate terms, document those rights in a written agreement before
+merging. This guide does not assign copyright.

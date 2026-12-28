@@ -1,84 +1,63 @@
-                    GÉOSYLVA - LICENCE PROPRIÉTAIRE RESTREINTE
-Copyright (c) 2026 GeoSylva
+GeoSylva — Licence propriétaire d’utilisation
+Copyright (c) 2026 GeoSylva. Droits réservés à leurs titulaires.
 
-Cette licence accorde des droits limités d'utilisation du logiciel GeoSylva. 
-Le logiciel reste la propriété exclusive de GeoSylva.
+1. Périmètre
 
-DROITS ACCORDÉS
-===============
+Pour les éléments de GeoSylva sur lesquels il détient les droits nécessaires,
+Camille Perraudeau, éditeur de GeoSylva, accorde les droits d’usage ci-dessous.
+Cette licence s’applique aux versions dont l’éditeur approuve expressément
+la diffusion sous ces conditions. Un exemplaire sur une branche de revue
+présente les conditions proposées. Les droits existants y restent applicables. Les
+composants, données, médias et autres éléments de tiers restent régis par
+leurs propres licences et conditions. Les droits valablement accordés pour
+d’autres versions ou sous d’autres licences restent applicables à ces versions.
 
-1. UTILISATION PERSONNELLE
-   Vous êtes autorisé à installer et utiliser GeoSylva sur vos appareils 
-   personnels à des fins non commerciales.
+2. Usage personnel et professionnel direct
 
-2. UTILISATION PROFESSIONNELLE
-   Vous êtes autorisé à utiliser GeoSylva dans le cadre de vos activités 
-   professionnelles forestières.
+L’utilisateur est autorisé à installer et à exécuter une copie obtenue
+licitement pour son usage personnel non commercial ou pour ses propres
+activités professionnelles forestières, y compris rémunérées. Une organisation
+peut faire utiliser sa copie par ses utilisateurs autorisés, dans le périmètre
+convenu si l’offre prévoit des comptes, appareils ou sièges déterminés.
 
-RESTRICTIONS
-============
+L’utilisateur peut exploiter et remettre à ses clients les résultats de ses
+propres relevés et travaux. La réutilisation de fonds cartographiques, de
+données, d’illustrations ou d’autres contenus tiers présents dans ses résultats
+reste soumise aux conditions applicables à ces éléments.
 
-1. INTERDICTION DE FORK
-   Il est formellement interdit de créer un fork (dérivé) de ce code source,
-   que ce soit publiquement ou privément. Toute tentative de fork constitue 
-   une violation de cette licence et du droit d'auteur.
+3. Services et offres payantes
 
-2. INTERDICTION DE REDISTRIBUTION
-   Vous ne pouvez pas redistribuer, vendre ou céder ce logiciel, 
-   ni sous forme source ni compilée.
+La licence d’utilisation du logiciel permet l’usage prévu au point 2.
+L’accès aux fonctionnalités, services hébergés, packs ou prestations compris
+dans une offre payante est défini par les conditions de cette offre, notamment
+sa durée, son périmètre et ses modalités d’accès. Les droits d’usage et de
+récupération des données à l’issue d’une offre sont précisés dans les
+conditions applicables à l’offre et par les dispositions légales impératives.
 
-3. INTERDICTION DE MODIFICATION
-   Vous ne pouvez pas modifier, adapter ou créer des œuvres dérivées 
-   basées sur ce logiciel.
+4. Exploitations soumises à une autorisation distincte
 
-4. PROTECTION DU CODE SOURCE
-   Le code source est protégé et ne peut être partagé, diffusé ou 
-   rendu public sous aucune forme.
+Sous réserve des droits prévus par la loi, par une licence distincte applicable
+ou par les conditions du service GitHub, toute redistribution du logiciel, en
+source ou en binaire, ainsi que l’adaptation au-delà des droits légaux,
+l’intégration dans un produit tiers, la mise à disposition du logiciel comme
+service pour des tiers, la revente, la sous-licence et la marque blanche
+requièrent l’autorisation écrite du ou des titulaires des droits concernés.
 
-5. UTILISATION COMMERCIALE RESTREINTE
-   L'utilisation commerciale est autorisée uniquement pour vos activités 
-   professionnelles directes, pas pour la revente ou l'intégration dans 
-   des produits tiers.
+La consultation et le fork dans le service GitHub obéissent à ses conditions
+lorsque le dépôt est public. Les autorisations propres à GitHub s’exercent
+dans le périmètre prévu par ses conditions.
 
-PROPRIÉTÉ INTELLECTUELLE
-=======================
+5. Droits légaux et marques
 
-Le logiciel GeoSylva, y compris mais sans s'y limiter :
-- Le code source complet
-- La documentation
-- Les ressources graphiques
-- Les bases de données embarquées
-- Les algorithmes de calcul
+Les exceptions et droits impératifs de l’utilisateur sont réservés, notamment
+ceux prévus par l’article L. 122-6-1 du code de la propriété intellectuelle.
+L’utilisation du logiciel emporte uniquement les droits précisés dans cette
+licence et les autres titres applicables. Tout usage des marques et logos qui
+nécessite l’autorisation de leur titulaire fait l’objet d’une autorisation
+distincte.
 
-Reste la propriété exclusive de GeoSylva. Tous les droits non 
-expressément accordés dans cette licence sont réservés.
+6. Droit applicable et contact
 
-VIOLATION DE LICENCE
-===================
-
-Toute violation des termes de cette licence entraînera :
-1. La révocation immédiate de tous les droits d'utilisation
-2. Des poursuites judiciaires pour violation du droit d'auteur
-3. Des dommages et intérêts pour préjudice commercial
-
-DURÉE ET RÉSILIATION
-====================
-
-Cette licence est effective jusqu'à sa résiliation. GeoSylva se réserve 
-le droit de résilier cette licence à tout moment sans préavis en cas 
-de violation des termes.
-
-DROIT APPLICABLE
-================
-
-Cette licence est régie par le droit français. Tout litige sera de la 
-compétence exclusive des tribunaux français.
-
-CONTACT
-=======
-
-Pour toute question concernant cette licence :
-GeoSylva
-contact@geosylva.fr
-
-Dernière mise à jour : 9 mai 2026
+Le droit français régit cette licence, sous réserve des règles impératives
+applicables. Les demandes d’autorisation ou de licence commerciale peuvent
+être adressées à contact@geosylva.fr. Voir aussi COMMERCIAL_LICENSE.md et NOTICE.
