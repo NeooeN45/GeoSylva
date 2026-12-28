@@ -1,25 +1,33 @@
-GeoSylva
-Copyright (c) 2024-2026 GeoSylva Project. All rights reserved.
+GeoSylva — Mentions de licence et crédits
 
-This project is dual-licensed:
+Copyright (c) 2024-2026 GeoSylva Project. Les droits appartiennent à leurs titulaires.
+La licence de cette version figure dans LICENSE. Les versions antérieures et les
+modalités d’intégration commerciale sont documentées dans COMMERCIAL_LICENSE.md.
 
-  1. Open Source: GNU Affero General Public License v3.0 (AGPL-3.0)
-     See the LICENSE file for the full license text.
+Bibliothèques et services
+- AndroidX, Jetpack Compose, Material 3, Room, Kotlin et coroutines,
+  kotlinx.serialization, OpenCSV, Apache POI et exp4j : licences et notices
+  des versions de chaque composant applicables, généralement Apache 2.0
+  pour ces composants.
+- JTS : EPL-2.0 ou EDL-1.0, selon les conditions de l’artefact.
+- La carte Android utilise le SDK Mapbox et ses dépendances selon les conditions
+  applicables à ces versions. La mention MapLibre ci-dessous concerne les
+  glyphes de démonstration crédités, selon leur provenance, et n’identifie
+  pas le SDK cartographique du build principal.
 
-  2. Commercial: A separate commercial license is available for use
-     without AGPL-3.0 source disclosure obligations.
-     See COMMERCIAL_LICENSE.md for details.
+Données et ressources
+- Glyphes Open Sans et MapLibre DemoTiles :
+  app/src/main/assets/fonts/provenance.json et notices dans le même dossier.
+- Photographies métiers : app/src/main/assets/professions/provenance.json.
+- Montage de l’écran de création de compte :
+  app/src/main/res/raw/registration_nature_credits.txt.
+- Données territoriales IGN : app/src/main/assets/packs/provenance.json.
+- Parcelles ONF : app/src/main/assets/onf_parcel_terms.txt. Cette fiche
+  identifie les données et leurs conditions propres.
+- Documents de référence IBP : se reporter aux mentions et crédits des
+  documents concernés et aux conditions accordées par leurs titulaires.
 
----
-
-This project includes or depends on the following third-party components:
-
-- Jetpack Compose (Apache License 2.0) - https://developer.android.com/jetpack/compose
-- Material 3 (Apache License 2.0) - https://m3.material.io/
-- Room Database (Apache License 2.0) - https://developer.android.com/training/data-storage/room
-- Kotlin & Coroutines (Apache License 2.0) - https://kotlinlang.org/
-- MapLibre GL Native (BSD 2-Clause License) - https://maplibre.org/
-- OpenCSV (Apache License 2.0) - https://opencsv.sourceforge.net/
-- Apache POI (Apache License 2.0) - https://poi.apache.org/
-- exp4j (Apache License 2.0) - https://www.objecthunter.net/exp4j/
-- kotlinx.serialization (Apache License 2.0) - https://github.com/Kotlin/kotlinx.serialization
+Les conditions applicables dépendent des versions et des éléments effectivement
+inclus dans le produit. Ce fichier identifie les principaux crédits du dépôt.
+Les textes, mentions et attributions requis restent à joindre à chaque
+distribution dans les formats et emplacements applicables.

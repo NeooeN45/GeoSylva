@@ -27,8 +27,8 @@ calcul de volume (7 méthodes de cubage normalisées), indice de biodiversité *
 officiel**, cartographie multi-couches et exports professionnels (PDF, Shapefile, GeoJSON).
 
 Le produit est **mature techniquement** (architecture Clean, 420+ tests, chiffrement,
-conformité RGPD documentée) et repose sur un **modèle de double licence** (open source +
-licence commerciale) ouvrant la voie à une monétisation B2B.
+conformité RGPD documentée) et repose sur une **licence propriétaire** avec des
+abonnements professionnels et des accords d’intégration B2B.
 
 ---
 
@@ -81,12 +81,13 @@ numérisation du secteur, pression réglementaire (documents de gestion durable)
 
 ## 5. Modèle économique
 
-**Logiciel propriétaire** (voir [LICENSE](LICENSE)) — fork, redistribution et modification
-du code source interdits ; usage personnel et professionnel forestier autorisés.
+La [licence propriétaire](LICENSE) autorise l’usage personnel non commercial et
+l’usage professionnel forestier direct. Les conditions de chaque offre définissent
+les fonctions et les services souscrits.
 
-1. **Licence par défaut** — usage professionnel forestier direct, sans intégration tierce.
-2. **Licence commerciale** — pour intégrations tierces, SaaS, services hébergés
-   (voir [COMMERCIAL_LICENSE.md](COMMERCIAL_LICENSE.md)).
+1. **GeoSylva Pro et Entreprise**. Accès aux fonctionnalités et services convenus.
+2. **Accords d’intégration B2B**. Redistribution, intégration et marque blanche selon
+   [le périmètre convenu par écrit](COMMERCIAL_LICENSE.md).
 
 **Pistes de revenus** :
 - Abonnement Pro (fonctions avancées, multi-utilisateurs, synchronisation cloud).
