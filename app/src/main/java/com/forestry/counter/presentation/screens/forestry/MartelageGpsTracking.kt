@@ -42,16 +42,19 @@ fun MartelageGpsTracking(session: InventaireSession?, enabled: Boolean = true) {
     val lifecycle = LocalLifecycleOwner.current.lifecycle
     var permitted by remember { mutableStateOf(MartelageGpsService.hasPermission(context)) }
     val status by MartelageGpsService.currentStatus.collectAsStateWithLifecycle()
-    val activeId = session?.takeIf {
+    val active = session?.takeIf {
         it.placetteId != null && it.martelageState == MartelageStates.RUNNING
-    }?.sessionId
+    }
+    val activeId = active?.sessionId
     // Oublier la demande si le dossier ou la séance change pendant la fenêtre système.
-    var pending by remember(activeId, session?.placetteId, enabled) { mutableStateOf(false) }
+    var pending by remember(activeId, active?.placetteId, active?.segmentStartedElapsedMs, active?.segmentBootCount, enabled) {
+        mutableStateOf(false)
+    }
     val request = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) {
         permitted = MartelageGpsService.hasPermission(context)
         val accepted = pending && permitted && enabled
         pending = false
-        if (accepted && activeId != null) MartelageGpsService.start(context, activeId)
+        if (accepted && active != null) MartelageGpsService.start(context, active)
     }
     DisposableEffect(lifecycle, context) {
         val observer = LifecycleEventObserver { _, event ->
@@ -66,7 +69,7 @@ fun MartelageGpsTracking(session: InventaireSession?, enabled: Boolean = true) {
             MartelageGpsService.stop(context, session.sessionId)
         }
     }
-    if (activeId != null) {
+    if (active != null) {
         val currentStatus = status.takeIf { permitted && it.sessionId == activeId }
         val recording = currentStatus?.recording == true
         Column {
@@ -79,8 +82,8 @@ fun MartelageGpsTracking(session: InventaireSession?, enabled: Boolean = true) {
             TextButton(
                 onClick = {
                     when {
-                        recording -> MartelageGpsService.stop(context, activeId)
-                        permitted -> MartelageGpsService.start(context, activeId)
+                        recording -> MartelageGpsService.stop(context, active.sessionId)
+                        permitted -> MartelageGpsService.start(context, active)
                         else -> {
                             pending = true
                             request.launch(if (Build.VERSION.SDK_INT >= 33) arrayOf(Manifest.permission.ACCESS_FINE_LOCATION,

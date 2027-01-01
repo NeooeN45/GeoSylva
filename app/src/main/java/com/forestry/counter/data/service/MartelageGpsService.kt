@@ -72,10 +72,17 @@ class MartelageGpsService : Service() {
             if (sessionId == requestedId) finish("GPS arrêté")
             return START_NOT_STICKY
         }
-        if (sessionId.isNullOrBlank() || !hasPermission(this)) {
+        if (sessionId.isNullOrBlank() || intent == null || !hasPermission(this)) {
             finish("Autorisation GPS nécessaire")
             return START_NOT_STICKY
         }
+        val expectedSegment = intent.getLongExtra(SEGMENT, -1L)
+        val expectedBoot = intent.getIntExtra(BOOT, -1)
+        val expectedPlot = intent.getStringExtra(PLOT)
+        fun matchesRequest(row: InventaireSession) =
+            row.placetteId == expectedPlot && row.martelageState == MartelageStates.RUNNING &&
+                row.segmentStartedElapsedMs == expectedSegment && row.segmentBootCount == expectedBoot &&
+                expectedSegment >= 0L && expectedBoot >= 0 && !row.recoveryRequired
         try {
             showNotification()
         } catch (_: RuntimeException) {
@@ -94,7 +101,7 @@ class MartelageGpsService : Service() {
             try {
                 val session = app.inventaireSessionRepository.getById(sessionId)
                 val plotId = session?.placetteId
-                if (session == null || plotId == null || session.martelageState != MartelageStates.RUNNING || !authority()) {
+                if (session == null || plotId == null || !matchesRequest(session) || !authority()) {
                     if (requestVersion == expectedRequest) finish("GPS arrêté : martelage indisponible")
                     return@launch
                 }
@@ -104,16 +111,12 @@ class MartelageGpsService : Service() {
                 installCallback(expectedRequest)
                 app.inventaireSessionRepository.getByPlacette(plotId).collect { sessions ->
                     val current = sessions.firstOrNull { it.sessionId == sessionId }
-                    if (!authority() || current == null || current.martelageState != MartelageStates.RUNNING) {
+                    // Room peut regrouper une pause et une reprise rapides. Un autre
+                    // segment nécessite toujours une nouvelle activation explicite.
+                    if (!authority() || current == null || !matchesRequest(current)) {
                         if (requestVersion == expectedRequest) finish("GPS arrêté")
                     } else if (requestVersion == expectedRequest) {
-                        if (current.segmentStartedElapsedMs != active?.segmentStartedElapsedMs ||
-                            current.segmentBootCount != active?.segmentBootCount) {
-                            removeCallback()
-                            active = current
-                            sensorStarted = SystemClock.elapsedRealtime()
-                            installCallback(expectedRequest)
-                        } else active = current
+                        active = current
                     }
                 }
             } catch (e: CancellationException) {
@@ -221,6 +224,9 @@ class MartelageGpsService : Service() {
 
     companion object {
         private const val SESSION_ID = "session_id"
+        private const val SEGMENT = "segment_start"
+        private const val BOOT = "segment_boot"
+        private const val PLOT = "plot_id"
         private const val STOP = "com.forestry.counter.STOP_MARTELAGE_GPS"
         private const val CHANNEL = "martelage_gps"
         private const val NOTIFICATION_ID = 7301
@@ -228,8 +234,19 @@ class MartelageGpsService : Service() {
         val currentStatus = status.asStateFlow()
         fun hasPermission(context: Context) = ContextCompat.checkSelfPermission(context,
             Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED
-        fun start(context: Context, sessionId: String) {
-            try { ContextCompat.startForegroundService(context, Intent(context, MartelageGpsService::class.java).putExtra(SESSION_ID, sessionId)) }
+        fun start(context: Context, session: InventaireSession) {
+            val sessionId = session.sessionId
+            if (session.segmentStartedElapsedMs == null || session.segmentBootCount == null ||
+                session.placetteId == null || session.martelageState != MartelageStates.RUNNING || session.recoveryRequired) {
+                status.value = MartelageGpsStatus(sessionId, "Reprenez le martelage avant d’activer le GPS")
+                return
+            }
+            val request = Intent(context, MartelageGpsService::class.java)
+                .putExtra(SESSION_ID, sessionId)
+                .putExtra(PLOT, session.placetteId)
+                .putExtra(SEGMENT, session.segmentStartedElapsedMs)
+                .putExtra(BOOT, session.segmentBootCount)
+            try { ContextCompat.startForegroundService(context, request) }
             catch (_: RuntimeException) { status.value = MartelageGpsStatus(sessionId, "GPS indisponible : rouvrir le martelage") }
         }
         fun stop(context: Context, sessionId: String) {
