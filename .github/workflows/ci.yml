@@ -161,8 +161,23 @@ jobs:
 
       # Exécute R8 et la réduction des ressources de la vraie variante de
       # livraison. Le bundle reste volontairement non signé dans la CI.
+      - name: Tester les contrôles de diffusion et comparer la notice embarquée
+        run: |
+          python3 -B -m unittest discover -s tools/verification -v
+          cmp PRIVACY_POLICY.md app/src/main/res/raw/privacy_policy.md
+
       - name: Build unsigned release bundle
         run: ./gradlew --no-daemon --max-workers=1 "-Dorg.gradle.jvmargs=$GEOSYLVA_CI_GRADLE_JVMARGS" bundleRelease --stacktrace
+
+      - name: Contrôler le bundle, ses permissions, sa notice et ses bibliothèques
+        run: |
+          outil="$RUNNER_TEMP/bundletool.jar"
+          curl --fail --silent --show-error --location --retry 3 --max-time 120 \
+            --proto '=https' --proto-redir '=https' \
+            https://github.com/google/bundletool/releases/download/1.18.2/bundletool-all-1.18.2.jar -o "$outil"
+          echo "378b5434cd1378bef6b2bc527b8c7f0ff2584b273830335bce54d6d0813c8584  $outil" | sha256sum --check
+          python3 -B tools/verification/verifier_publication.py app/build/outputs/bundle/release/app-release.aab \
+            --bundletool "$outil" --preparation
 
   quality-gate:
     name: Quality Gate
