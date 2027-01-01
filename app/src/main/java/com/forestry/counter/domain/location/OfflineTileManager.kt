@@ -51,13 +51,9 @@ class OfflineTileManager(private val context: Context) {
         private const val MAX_RETRY_ATTEMPTS = 3
         /** Base du backoff exponentiel : 500ms, 1000ms, 2000ms */
         private const val RETRY_BACKOFF_BASE_MS = 500L
-        /**
-         * User-Agent conforme à la politique OSM Tile Usage :
-         * https://operations.osmfoundation.org/policies/tiles/
-         * Doit identifier l'application + fournir un moyen de contact.
-         */
-        private val USER_AGENT =
-            "GeoSylva/${BuildConfig.VERSION_NAME} (+https://geosylva.fr; contact: contact@geosylva.fr)"
+        // Identifier le logiciel auprès des fournisseurs sans transmettre d’adresse personnelle.
+        internal val USER_AGENT =
+            "GeoSylva/${BuildConfig.VERSION_NAME} (Horizon Origin, +https://github.com/NeooeN45/GeoSylva)"
     }
 
     data class DownloadProgress(

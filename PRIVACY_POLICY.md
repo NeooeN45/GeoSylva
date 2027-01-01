@@ -8,7 +8,7 @@ Cette notice décrit GeoSylva pour Android en mode local. Elle distingue les fon
 
 Vous pouvez travailler sans compte. Vos relevés sont enregistrés sur cet appareil. Vous pouvez saisir des mesures sans activer le GPS ni utiliser la caméra. Le mode sans compte n’empêche pas les échanges nécessaires aux services en ligne, notamment les cartes.
 
-Pour poser une question ou exercer vos droits, le contact indiqué par l’éditeur est contact@geosylva.fr. Ne joignez ni mot de passe, ni photographie sensible, ni dossier complet à un premier message.
+Pour poser une question ou exercer vos droits, écrivez à Horizon Origin via l’adresse d’assistance indiquée sur la fiche Google Play de GeoSylva. Ne joignez ni mot de passe, ni photographie sensible, ni dossier complet à un premier message.
 
 ## 1. Dossiers, relevés et photos
 
@@ -26,19 +26,23 @@ Sur la carte, le bouton de démarrage lance l’enregistrement du parcours. La n
 
 Une fois lancé, un tracé peut continuer quand vous changez d’écran ou éteignez l’affichage. Android utilise un service de premier plan. La visibilité de sa notification dépend de vos réglages. Revenez dans GeoSylva pour arrêter le suivi. Vous pouvez également retirer l’autorisation de localisation dans les paramètres Android.
 
+Pour obtenir une position, GeoSylva utilise notamment les services de localisation Google Play disponibles sur l’appareil, même sans compte GeoSylva. Selon les réglages Android, ils peuvent combiner le GPS, les réseaux et les capteurs. Le tracé que vous enregistrez dans GeoSylva reste dans votre dossier local tant que vous ne choisissez pas de l’exporter ou de le partager.
+
 ## 3. Cartes et connexions à des services externes
 
 Les fournisseurs sollicités peuvent recevoir votre adresse IP, des informations techniques sur l’application et l’appareil, ainsi que la zone demandée. Une emprise ou une suite de requêtes peut révéler un lieu sensible, notamment si la carte est centrée sur votre position.
 
 ### Mapbox
 
-Le SDK Mapbox sert à afficher les fonds de carte et à obtenir les ressources nécessaires aux zones choisies. Mapbox indique que la télémétrie de son SDK peut transmettre par défaut des informations d’utilisation et de localisation désidentifiées. Le bouton d’attribution « i » de la carte donne accès au choix de télémétrie. Ce choix est distinct de la permission de localisation et des requêtes nécessaires à l’affichage du fond.
+Mapbox fournit les cartes et leurs ressources. Selon les fonctions utilisées et les autorisations accordées, Mapbox peut recevoir votre adresse IP, des identifiants techniques de session ou de facturation, des données d’utilisation et des positions. Sa télémétrie est activée par défaut. Pour la désactiver, ouvrez le bouton d’attribution « i » de la carte Mapbox. Ce choix ne retire pas la permission Android de localisation et n’interrompt pas les requêtes nécessaires à l’affichage de la carte.
 
 Informations du fournisseur sur https://www.mapbox.com/legal/privacy
 
 ### Recherche et couches géographiques
 
-Lors d’une recherche en ligne, le texte saisi pour une adresse ou une forêt peut être transmis à la Géoplateforme de l’IGN. Évitez les noms de propriétaires dans les recherches publiques. À la création d’une parcelle, le cadrage automatique par le nom enregistré dans le dossier consulte seulement les données locales.
+Dans « Ajouter une forêt », les suggestions du formulaire de saisie manuelle consultent uniquement les données locales. Il en va de même pour le cadrage automatique par nom de forêt lors de la création d’une parcelle.
+
+Sur la carte, les suggestions peuvent interroger la Géoplateforme de l’IGN dès la saisie de trois caractères dans le champ de recherche. Si le pack local ne suffit pas, un extrait puis, si nécessaire, le texte de la recherche peuvent être transmis. Une recherche d’adresse en ligne peut aussi transmettre le texte saisi. Évitez d’y inscrire des noms de propriétaires.
 
 Selon les fonds et couches demandés, l’IGN reçoit l’emprise visible pour renvoyer les limites cadastrales ou forestières. Les recherches de parcelles publiques de l’ONF peuvent aussi solliciter les services ArcGIS d’Esri. Un téléchargement de pack ou de zone indique au fournisseur les ressources demandées. Les liens externes de documentation et de photographies ouvrent le site indiqué.
 
@@ -78,4 +82,4 @@ Pour les informations que vous saisissez dans le cadre d’une mission, l’orga
 
 Selon les conditions applicables, vous pouvez demander l’accès à vos données, leur rectification, leur effacement, la limitation du traitement ou la portabilité, vous opposer à certains traitements et retirer votre consentement. Les calculs et diagnostics sont des aides à la décision du professionnel.
 
-Responsable indiqué pour l’application en développement — Micro Entreprise (camil). Contact — contact@geosylva.fr. Pour une donnée conservée dans un dossier professionnel, adressez-vous aussi au responsable du dossier. Vous pouvez saisir la CNIL sur https://www.cnil.fr/fr/plaintes
+Horizon Origin édite GeoSylva. Pour une donnée conservée dans un dossier professionnel, adressez-vous aussi au responsable du dossier. Vous pouvez saisir la CNIL sur https://www.cnil.fr/fr/plaintes

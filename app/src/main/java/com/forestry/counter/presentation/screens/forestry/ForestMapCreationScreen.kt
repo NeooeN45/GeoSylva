@@ -46,13 +46,24 @@ fun ForestMapCreationScreen(
     onCreated: () -> Unit,
 ) {
     var manual by rememberSaveable { mutableStateOf(false) }
+    val selected by viewModel.selectedForest.collectAsStateWithLifecycle()
+    var retry by remember { mutableStateOf(0) }
+    var contourError by remember { mutableStateOf(false) }
+    // Le formulaire peut lui aussi être restauré après la fermeture du processus.
+    LaunchedEffect(selected, retry) {
+        contourError = try {
+            !viewModel.restoreContour(mapRetry = retry > 0)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (_: Exception) {
+            true
+        }
+    }
     if (manual) {
         CreateForestWizard(viewModel, onNavigateBack = { manual = false }, onCreated = onCreated)
         return
     }
-    val selected by viewModel.selectedForest.collectAsStateWithLifecycle()
-    val form by viewModel.formState.collectAsStateWithLifecycle()
-    val lookup by viewModel.lookupState.collectAsStateWithLifecycle()
+    val lookup by viewModel.mapLookupState.collectAsStateWithLifecycle()
     val saving by viewModel.isSaving.collectAsStateWithLifecycle()
     val saved by viewModel.isSaved.collectAsStateWithLifecycle()
     val saveError by viewModel.saveError.collectAsStateWithLifecycle()
@@ -61,22 +72,11 @@ fun ForestMapCreationScreen(
     var forests by remember { mutableStateOf(emptyList<ForestSearchResult>()) }
     var loading by remember { mutableStateOf(false) }
     var loadError by remember { mutableStateOf(false) }
-    var retry by remember { mutableStateOf(0) }
     var choices by remember { mutableStateOf(emptyList<ForestSearchResult>()) }
     val camera = selected?.geometry?.bounds ?: selected?.center?.let {
         ParcelBounds(it.longitude - 0.015, it.latitude - 0.015, it.longitude + 0.015, it.latitude + 0.015)
     } ?: ParcelBounds(-5.2, 41.3, 9.7, 51.1)
     LaunchedEffect(saved) { if (saved) onCreated() }
-    // Only scalar refs are in the Android saved state; reload the actual polygon after recreation.
-    LaunchedEffect(selected?.id, selected?.geometry, retry) {
-        val candidate = selected
-        if (candidate != null && candidate.geometry == null && candidate.sourceDataset != null) {
-            try {
-                maps.searchForests(candidate.name).firstOrNull { it.id == candidate.id && it.geometry != null }
-                    ?.let(viewModel::selectForest)
-            } catch (e: CancellationException) { throw e } catch (_: Exception) { loadError = true }
-        }
-    }
     val needsZoom = viewport?.let { bounds ->
         zoom < 8.0 || bounds.east - bounds.west > 1.0 || bounds.north - bounds.south > 1.0
     } ?: true
@@ -122,20 +122,23 @@ fun ForestMapCreationScreen(
             expandableControls = true,
         )
         ForestMapSearchOverlay(
-            query = form.nom,
+            query = lookup.query,
             candidates = choices.ifEmpty { lookup.suggestions },
             enabled = !saving,
             onNavigateBack = onNavigateBack,
             onQueryChange = {
                 choices = emptyList()
-                viewModel.updateNom(it)
+                viewModel.updateMapQuery(it)
             },
             onCandidate = {
                 viewModel.selectForest(it)
                 choices = emptyList()
                 focus.clearFocus()
             },
-            onSearch = { focus.clearFocus() },
+            onSearch = {
+                viewModel.submitMapQuery()
+                focus.clearFocus()
+            },
             modifier = Modifier.align(Alignment.TopCenter).onSizeChanged { headerHeight = it.height },
         )
         ForestMapBottomOverlay(
@@ -144,11 +147,15 @@ fun ForestMapCreationScreen(
             saved = saved,
             loading = loading || lookup.isLoading,
             needsZoom = needsZoom,
-            saveError = saveError,
-            loadError = loadError || lookup.hasError,
+            // Tant que le contour manque, « Réessayer » doit le recharger avant l’enregistrement.
+            saveError = saveError && !contourError,
+            loadError = contourError || loadError || lookup.hasError,
             onRetry = { viewModel.retryLookup(); retry++ },
             onCreate = viewModel::save,
-            onManual = { manual = true },
+            onManual = {
+                viewModel.beginManualEntry()
+                manual = true
+            },
             modifier = Modifier.align(Alignment.BottomCenter).onSizeChanged { footerHeight = it.height }
                 .heightIn(max = maxHeight * .46f),
         )

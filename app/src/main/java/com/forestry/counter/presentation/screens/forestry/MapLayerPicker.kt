@@ -56,7 +56,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import coil.compose.AsyncImage
-import com.forestry.counter.BuildConfig
 import com.forestry.counter.R
 import com.forestry.counter.domain.location.OfflineTileManager
 import com.forestry.counter.network.SecureHttpClient
@@ -248,11 +247,6 @@ private fun previewTileUrl(layer: MapLayerDef): String? {
     return if (SecureHttpClient.isSecureDomain(url)) url else null
 }
 
-/** Même en-tête que le client HTTP MapLibre — certains serveurs de tuiles
- * (IGN notamment) rejettent les requêtes sans User-Agent identifiable. */
-private val PREVIEW_USER_AGENT =
-    "GeoSylva/${BuildConfig.VERSION_NAME} (+https://geosylva.fr; contact: contact@geosylva.fr)"
-
 /**
  * Grande tuile illustrée d'un fond de carte : dégradé + emoji toujours en
  * fond (lisible immédiatement, jamais "cassé"), aperçu réel (Coil) superposé
@@ -298,7 +292,7 @@ private fun LayerTile(
         if (previewUrl != null) {
             val request = coil.request.ImageRequest.Builder(androidx.compose.ui.platform.LocalContext.current)
                 .data(previewUrl)
-                .setHeader("User-Agent", PREVIEW_USER_AGENT)
+                .setHeader("User-Agent", OfflineTileManager.USER_AGENT)
                 .crossfade(true)
                 .build()
             AsyncImage(

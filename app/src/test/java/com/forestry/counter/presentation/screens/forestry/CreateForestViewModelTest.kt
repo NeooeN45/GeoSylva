@@ -2,7 +2,9 @@ package com.forestry.counter.presentation.screens.forestry
 
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModelStore
+import com.forestry.counter.data.repository.ParcelMapRepositoryImpl
 import com.forestry.counter.domain.location.ForestSearchResult
+import com.forestry.counter.domain.location.ParcelMapRepository
 import com.forestry.counter.domain.location.ParcelCoordinate
 import com.forestry.counter.domain.location.ParcelGeometry
 import com.forestry.counter.domain.model.Foret
@@ -14,12 +16,18 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
+import okhttp3.OkHttpClient
+import okhttp3.Protocol
+import okhttp3.Request
+import okhttp3.Response
+import okhttp3.ResponseBody.Companion.toResponseBody
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -28,6 +36,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 import java.io.IOException
+import java.util.concurrent.CopyOnWriteArrayList
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class CreateForestViewModelTest {
@@ -52,11 +61,242 @@ class CreateForestViewModelTest {
 
     private fun createViewModel(
         handle: SavedStateHandle = SavedStateHandle(),
+        maps: ParcelMapRepository? = null,
         lookup: suspend (String) -> List<ForestSearchResult> = { emptyList() },
-    ): CreateForestViewModel =
-        CreateForestViewModel(repository, handle, lookup).also {
+    ): CreateForestViewModel {
+        val source = maps ?: mockk<ParcelMapRepository>().also { local ->
+            coEvery { local.searchLocalForests(any()) } coAnswers { lookup(firstArg()) }
+        }
+        return CreateForestViewModel(repository, handle, source).also {
             stores += ViewModelStore().apply { put("forest-creation", it) }
         }
+    }
+
+    @Test
+    fun `sans pack seules les recherches carte arrivent au client IGN`() = runTest(dispatcher) {
+        val requests = CopyOnWriteArrayList<Request>()
+        val client = OkHttpClient.Builder().addInterceptor { chain ->
+            val request = chain.request()
+            requests.add(request)
+            // Aucun appel extérieur, y compris si un nom privé atteint le client par erreur.
+            Response.Builder().request(request).protocol(Protocol.HTTP_1_1).code(200).message("Essai")
+                .body("""{"type":"FeatureCollection","features":[]}""".toResponseBody()).build()
+        }.build()
+        try {
+            viewModel = createViewModel(maps = ParcelMapRepositoryImpl(client))
+            viewModel.updateNom("PRIVE-EXEMPLE")
+            viewModel.updateProprietaireNom("PROPRIETAIRE-EXEMPLE")
+            assertTrue(viewModel.lookupState.first { !it.isLoading }.hasSearched)
+            assertTrue(requests.isEmpty())
+            viewModel.updateMapQuery("Lanmary")
+            assertTrue(viewModel.mapLookupState.first { !it.isLoading }.hasSearched)
+            assertEquals(2, requests.size)
+            assertTrue(requests.all { it.url.host == "data.geopf.fr" && it.url.isHttps })
+            assertEquals("llib_frt ILIKE '%Lanm%'", requests[0].url.queryParameter("cql_filter"))
+            assertEquals("Lanmary", requests[1].url.queryParameter("q"))
+            assertTrue(requests.none { "EXEMPLE" in it.url.toString() || "EXEMPLE" in it.headers.toString() })
+            viewModel.beginManualEntry()
+            assertTrue(viewModel.lookupState.first { !it.isLoading }.hasSearched)
+            assertEquals("PRIVE-EXEMPLE", viewModel.formState.value.nom)
+            assertEquals(2, requests.size)
+        } finally {
+            client.dispatcher.executorService.shutdown()
+            client.connectionPool.evictAll()
+        }
+    }
+
+    @Test
+    fun `la saisie sans pack ne lance aucune recherche publique meme apres restauration`() = runTest(dispatcher) {
+        val maps = mockk<ParcelMapRepository>()
+        coEvery { maps.searchLocalForests(any()) } returns emptyList()
+        val handle = SavedStateHandle()
+        viewModel = createViewModel(handle, maps)
+        viewModel.updateNom("  Bois privé fictif  ")
+        advanceTimeBy(500)
+        runCurrent()
+        assertTrue(viewModel.lookupState.value.hasSearched)
+        assertEquals("", viewModel.mapLookupState.value.query)
+        viewModel.retryLookup()
+        val restored = createViewModel(handle, maps)
+        assertEquals("  Bois privé fictif  ", restored.formState.value.nom)
+        assertEquals("", restored.mapLookupState.value.query)
+        restored.retryLookup()
+        restored.updateMapQuery("La")
+        advanceTimeBy(500)
+        runCurrent()
+        coVerify(exactly = 1) { maps.searchLocalForests("Bois privé fictif") }
+        coVerify(exactly = 0) { maps.searchForests(any()) }
+    }
+
+    @Test
+    fun `la carte relance uniquement sa requete et conserve le brouillon prive`() = runTest(dispatcher) {
+        val maps = mockk<ParcelMapRepository>()
+        coEvery { maps.searchLocalForests(any()) } throws IOException()
+        val found = forestSuggestion("Lanmary", "exemple")
+        coEvery { maps.searchForests("Lanmary") } throws IOException() andThen listOf(found)
+        viewModel = createViewModel(maps = maps)
+        viewModel.updateNom("Bois privé fictif")
+        advanceTimeBy(500)
+        runCurrent()
+        assertTrue(viewModel.lookupState.value.hasError)
+        viewModel.retryLookup()
+        advanceTimeBy(500)
+        runCurrent()
+        coVerify(exactly = 0) { maps.searchForests(any()) }
+
+        viewModel.updateMapQuery("  Lanmary ")
+        advanceTimeBy(349)
+        runCurrent()
+        coVerify(exactly = 0) { maps.searchForests(any()) }
+        advanceTimeBy(1)
+        runCurrent()
+        assertTrue(viewModel.mapLookupState.value.hasError)
+        viewModel.retryLookup()
+        advanceTimeBy(350)
+        runCurrent()
+        assertEquals(listOf(found), viewModel.mapLookupState.value.suggestions)
+        assertEquals("Bois privé fictif", viewModel.formState.value.nom)
+        viewModel.beginManualEntry()
+        assertEquals("Bois privé fictif", viewModel.formState.value.nom)
+        assertTrue(viewModel.lookupState.value.suggestions.isEmpty())
+        coVerify(exactly = 2) { maps.searchForests("Lanmary") }
+        coVerify(exactly = 2) { maps.searchForests(any()) }
+    }
+
+    @Test
+    fun `ouvrir le formulaire annule la recherche carte et garde les suggestions locales`() = runTest(dispatcher) {
+        val maps = mockk<ParcelMapRepository>()
+        val found = forestSuggestion("Lanmary", "exemple")
+        coEvery { maps.searchLocalForests("Lanmary") } returns listOf(found)
+        viewModel = createViewModel(maps = maps)
+        viewModel.updateMapQuery("Lanmary")
+        advanceTimeBy(300)
+        viewModel.beginManualEntry()
+        advanceTimeBy(500)
+        runCurrent()
+        assertEquals("Lanmary", viewModel.formState.value.nom)
+        assertEquals(listOf(found), viewModel.lookupState.value.suggestions)
+        assertFalse(viewModel.mapLookupState.value.isLoading)
+        viewModel.selectForestSuggestion(found)
+        assertEquals(found, viewModel.selectedForest.value)
+        coVerify(exactly = 0) { maps.searchForests(any()) }
+    }
+
+    @Test
+    fun `la requete publique survit au nom prive sans relance automatique`() = runTest(dispatcher) {
+        val handle = SavedStateHandle()
+        val maps = mockk<ParcelMapRepository>()
+        coEvery { maps.searchForests("Lanmary") } returns emptyList()
+        coEvery { maps.searchLocalForests(any()) } returns emptyList()
+        viewModel = createViewModel(handle, maps)
+        viewModel.updateMapQuery("Lanmary")
+        viewModel.beginManualEntry()
+        viewModel.updateNom("Bois privé fictif")
+        advanceTimeBy(500)
+        runCurrent()
+        val restored = createViewModel(handle, maps)
+        assertEquals("Bois privé fictif", restored.formState.value.nom)
+        assertEquals("Lanmary", restored.mapLookupState.value.query)
+        restored.retryLookup()
+        advanceTimeBy(500)
+        runCurrent()
+        coVerify(exactly = 0) { maps.searchForests(any()) }
+        restored.submitMapQuery()
+        advanceTimeBy(500)
+        runCurrent()
+        coVerify(exactly = 1) { maps.searchForests("Lanmary") }
+        coVerify(exactly = 1) { maps.searchForests(any()) }
+    }
+
+    @Test
+    fun `la nouvelle recherche remplace seulement un nom repris de la carte`() = runTest(dispatcher) {
+        viewModel.selectForest(forestSuggestion("Ancienne sélection"))
+        viewModel.updateMapQuery("Lanmary")
+        viewModel.beginManualEntry()
+        assertEquals("Lanmary", viewModel.formState.value.nom)
+        viewModel.updateNom("")
+        viewModel.updateMapQuery("Autre forêt")
+        viewModel.beginManualEntry()
+        assertEquals("", viewModel.formState.value.nom)
+    }
+
+    @Test
+    fun `un contour du pack restaure exige la meme source et respecte le departement edite`() = runTest(dispatcher) {
+        val handle = SavedStateHandle()
+        val maps = mockk<ParcelMapRepository>()
+        val feature = forestSuggestion("Lanmary").copy(
+            geometry = ParcelGeometry.fromWkt("POLYGON ((1 46, 1.01 46, 1.01 46.01, 1 46.01, 1 46))"),
+            sourceDataset = "test-pack",
+        )
+        val original = createViewModel(handle, maps)
+        coEvery { maps.searchLocalForests("Lanmary") } returns listOf(feature)
+        original.updateNom("Lanmary")
+        advanceTimeBy(500)
+        runCurrent()
+        original.selectForestSuggestion(feature)
+        original.updateDepartement("24")
+        val restored = createViewModel(handle, maps)
+        coEvery { maps.searchLocalForests("Lanmary") } returns listOf(feature.copy(sourceDataset = "autre"))
+        assertFalse(restored.restoreContour())
+        assertNull(restored.selectedForest.value?.geometry)
+        restored.save()
+        runCurrent()
+        assertTrue(restored.saveError.value)
+        coVerify(exactly = 0) { repository.insert(any()) }
+        coEvery { maps.searchLocalForests("Lanmary") } returns listOf(feature)
+        restored.save()
+        runCurrent()
+        assertTrue(restored.isSaved.value)
+        assertFalse(restored.saveError.value)
+        assertEquals(feature.geometry, restored.selectedForest.value?.geometry)
+        assertEquals("24", restored.formState.value.departement)
+        coVerify(exactly = 1) { repository.insert(match { it.shape == feature.geometry?.toWkt() && it.departement == "24" }) }
+        coVerify(exactly = 0) { maps.searchForests(any()) }
+    }
+
+    @Test
+    fun `seule la relance carte retrouve une ancienne selection ONF sans pack`() = runTest(dispatcher) {
+        val layer = "onf-public-forest-extents-wfs-2026"
+        val handle = SavedStateHandle(mapOf(
+            "forest_creation_lookup_id" to "test-onf",
+            "forest_creation_lookup_name" to "Lanmary",
+            "forest_creation_lookup_dataset" to layer,
+            "forest_creation_name" to "Bois privé fictif",
+        ))
+        val maps = mockk<ParcelMapRepository>()
+        val feature = forestSuggestion("Lanmary", "test-onf").copy(
+            geometry = ParcelGeometry.fromWkt("POLYGON ((1 46, 1.01 46, 1.01 46.01, 1 46.01, 1 46))"),
+            sourceDataset = layer,
+        )
+        coEvery { maps.searchLocalForests("Lanmary") } returns emptyList()
+        coEvery { maps.searchForests("Lanmary") } returns listOf(feature)
+        val restored = createViewModel(handle, maps)
+        assertFalse(restored.restoreContour())
+        restored.save()
+        runCurrent()
+        coVerify(exactly = 0) { maps.searchForests(any()) }
+        coVerify(exactly = 0) { repository.insert(any()) }
+        assertTrue(restored.restoreContour(mapRetry = true))
+        restored.save()
+        runCurrent()
+        assertTrue(restored.isSaved.value)
+        coVerify(exactly = 1) { maps.searchForests("Lanmary") }
+        coVerify(exactly = 1) { maps.searchForests(any()) }
+        coVerify(exactly = 1) { repository.insert(match { it.nom == "Bois privé fictif" && it.shape != null }) }
+    }
+
+    @Test
+    fun `un ancien brouillon incomplet ne remplace jamais le nom public par le nom prive`() = runTest(dispatcher) {
+        val handle = SavedStateHandle(mapOf(
+            "forest_creation_lookup_id" to "test",
+            "forest_creation_lookup_dataset" to "test-pack",
+            "forest_creation_name" to "Bois privé fictif",
+        ))
+        val restored = createViewModel(handle)
+        assertNull(restored.selectedForest.value)
+        assertEquals("", restored.mapLookupState.value.query)
+        assertEquals("Bois privé fictif", restored.formState.value.nom)
+    }
 
     @Test
     fun `a name creates a forest without invented owner location or management`() = runTest(dispatcher) {

@@ -4,6 +4,7 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.forestry.counter.domain.location.ForestSearchResult
+import com.forestry.counter.domain.location.ParcelMapRepository
 import com.forestry.counter.domain.model.Foret
 import com.forestry.counter.domain.repository.ForetRepository
 import kotlinx.coroutines.CancellationException
@@ -16,11 +17,11 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import java.util.UUID
 
-/** Local forest draft; no owner, location or management information is inferred. */
+/** Le nom du dossier est privé. Seul le champ de la carte peut lancer une recherche distante. */
 class CreateForestViewModel(
     private val foretRepository: ForetRepository,
-    private val savedStateHandle: SavedStateHandle = SavedStateHandle(),
-    private val forestLookup: suspend (String) -> List<ForestSearchResult> = { emptyList() },
+    private val savedStateHandle: SavedStateHandle,
+    private val maps: ParcelMapRepository,
 ) : ViewModel() {
     private val _formState = MutableStateFlow(
         CreateForestFormState(
@@ -47,9 +48,11 @@ class CreateForestViewModel(
     private val _lookupState = MutableStateFlow(
         CreateForestLookupState(
             selected = savedStateHandle.get<String>(LOOKUP_ID)?.let { id ->
+                val publicName = savedStateHandle.get<String>(LOOKUP_NAME)?.takeIf { it.isNotBlank() }
+                    ?: return@let null
                 ForestSearchResult(
                     id = id,
-                    name = savedStateHandle[LOOKUP_NAME] ?: _formState.value.nom,
+                    name = publicName,
                     department = savedStateHandle[LOOKUP_DEPARTMENT],
                     geometry = null,
                     center = null,
@@ -60,8 +63,15 @@ class CreateForestViewModel(
         ),
     )
     val lookupState: StateFlow<CreateForestLookupState> = _lookupState.asStateFlow()
+    private val _mapLookupState = MutableStateFlow(
+        CreateForestLookupState(query = savedStateHandle[MAP_QUERY] ?: _lookupState.value.selected?.name.orEmpty()),
+    )
+    val mapLookupState: StateFlow<CreateForestLookupState> = _mapLookupState.asStateFlow()
     private val _selectedForest = MutableStateFlow(_lookupState.value.selected)
     val selectedForest: StateFlow<ForestSearchResult?> = _selectedForest.asStateFlow()
+    // Dans un ancien brouillon, tout nom sans sélection attestée reste privé.
+    private var manualName = savedStateHandle.get<Boolean>(MANUAL_NAME)
+        ?: (_selectedForest.value == null && _formState.value.nom.isNotEmpty())
     private var lookupJob: Job? = null
     private var lookupGeneration = 0L
 
@@ -74,31 +84,57 @@ class CreateForestViewModel(
     fun updateNom(nom: String) {
         if (_isSaving.value || _isSaved.value || _formState.value.nom == nom) return
         update { copy(nom = nom) }
-        requestLookup(nom)
+        manualName = true
+        savedStateHandle[MANUAL_NAME] = true
+        _mapLookupState.value = CreateForestLookupState(query = _mapLookupState.value.query)
+        requestLookup(nom, fromMap = false)
+    }
+
+    fun updateMapQuery(text: String) {
+        if (_isSaving.value || _isSaved.value || _mapLookupState.value.query == text) return
+        savedStateHandle[MAP_QUERY] = text
+        _lookupState.value = CreateForestLookupState()
+        requestLookup(text, fromMap = true)
+    }
+
+    fun beginManualEntry() {
+        if (_isSaving.value || _isSaved.value || _selectedForest.value != null) return
+        // Une recherche peut amorcer le formulaire. Le nom saisi à la main reste prioritaire.
+        val text = _mapLookupState.value.query
+        if (!manualName) update { copy(nom = text) }
+        _mapLookupState.value = CreateForestLookupState(query = text)
+        requestLookup(_formState.value.nom, fromMap = false)
     }
 
     fun retryLookup() {
-        if (_lookupState.value.hasError && !_isSaving.value && !_isSaved.value) requestLookup(_formState.value.nom)
+        if (_mapLookupState.value.hasError) submitMapQuery()
     }
 
-    private fun requestLookup(nom: String) {
+    fun submitMapQuery() {
+        val last = _mapLookupState.value
+        if (_isSaving.value || _isSaved.value || last.isLoading || _selectedForest.value != null) return
+        if (last.query.trim().length >= 3) requestLookup(last.query, fromMap = true)
+    }
+
+    private fun requestLookup(nom: String, fromMap: Boolean) {
         lookupJob?.cancel()
         val generation = ++lookupGeneration
         clearSelectedForest()
         val query = nom.trim()
+        val target = if (fromMap) _mapLookupState else _lookupState
+        val initial = CreateForestLookupState(query = if (fromMap) nom else query)
         if (query.length < 3) {
-            _lookupState.value = CreateForestLookupState(query = query)
+            target.value = initial
             return
         }
-        _lookupState.value = CreateForestLookupState(query = query, isLoading = true)
+        target.value = initial.copy(isLoading = true)
         lookupJob = viewModelScope.launch {
             delay(350)
             try {
-                val suggestions = forestLookup(query)
+                val suggestions = if (fromMap) maps.searchForests(query) else maps.searchLocalForests(query)
                 ensureActive()
                 if (generation != lookupGeneration || _isSaving.value || _isSaved.value) return@launch
-                _lookupState.value = CreateForestLookupState(
-                    query = query,
+                target.value = initial.copy(
                     suggestions = suggestions.filter { it.id.isNotBlank() && it.name.isNotBlank() }.distinctBy { it.id }.take(6),
                     hasSearched = true,
                 )
@@ -106,11 +142,11 @@ class CreateForestViewModel(
                 throw cancelled
             } catch (_: Exception) {
                 if (generation == lookupGeneration && !_isSaving.value && !_isSaved.value) {
-                    _lookupState.value = CreateForestLookupState(query = query, hasError = true)
+                    target.value = initial.copy(hasError = true)
                 }
             } finally {
-                if (generation == lookupGeneration && _lookupState.value.isLoading) {
-                    _lookupState.value = _lookupState.value.copy(isLoading = false)
+                if (generation == lookupGeneration && target.value.isLoading) {
+                    target.value = target.value.copy(isLoading = false)
                 }
             }
         }
@@ -120,11 +156,12 @@ class CreateForestViewModel(
         val lookup = _lookupState.value
         if (lookup.query != _formState.value.nom.trim()) return
         val current = lookup.suggestions.firstOrNull { it.id == candidate.id && it.name == candidate.name } ?: return
-        selectForest(current)
+        selectForest(current, localOnly = true)
     }
 
-    /** The map passes its real selected feature; no proximity-based automatic acceptance. */
-    fun selectForest(selected: ForestSearchResult) {
+    fun selectForest(selected: ForestSearchResult) = selectForest(selected, localOnly = false)
+
+    private fun selectForest(selected: ForestSearchResult, localOnly: Boolean) {
         if (_isSaving.value || _isSaved.value || selected.id.isBlank() || selected.name.isBlank()) return
         lookupJob?.cancel()
         lookupGeneration++
@@ -135,16 +172,47 @@ class CreateForestViewModel(
             )
         }
         savedStateHandle[LOOKUP_ID] = selected.id
+        manualName = false
+        savedStateHandle[MANUAL_NAME] = false
+        savedStateHandle[LOCAL_ONLY] = localOnly
         savedStateHandle[LOOKUP_NAME] = selected.name
         savedStateHandle[LOOKUP_DEPARTMENT] = selected.department
         savedStateHandle[LOOKUP_SOURCE] = selected.sourceLabel
         savedStateHandle[LOOKUP_DATASET] = selected.sourceDataset
         _lookupState.value = CreateForestLookupState(query = selected.name, selected = selected)
+        savedStateHandle[MAP_QUERY] = selected.name
+        _mapLookupState.value = CreateForestLookupState(query = selected.name)
         _selectedForest.value = selected
+    }
+
+    /** Retrouver la géométrie par sa référence, sans modifier les champs du dossier. */
+    suspend fun restoreContour(mapRetry: Boolean = false): Boolean {
+        val candidate = _selectedForest.value ?: return true
+        if (candidate.sourceDataset == null || candidate.geometry != null || candidate.center != null) return true
+        val generation = lookupGeneration
+        val localOnly = savedStateHandle.get<Boolean>(LOCAL_ONLY)
+        // Sans indication de provenance, seule la relance sur la carte peut réinterroger
+        // le référentiel ONF avec le nom public sauvegardé lors de la sélection.
+        val legacyOnf = localOnly == null && mapRetry && candidate.sourceDataset == "onf-public-forest-extents-wfs-2026"
+        val results = if (localOnly != false && !legacyOnf) {
+            maps.searchLocalForests(candidate.name)
+        } else {
+            maps.searchForests(candidate.name)
+        }
+        if (generation != lookupGeneration || candidate !== _selectedForest.value) return true
+        val match = results.singleOrNull {
+            it.id == candidate.id && it.sourceDataset == candidate.sourceDataset && it.geometry != null
+        } ?: return false
+        val restored = candidate.copy(geometry = match.geometry, center = match.center)
+        _selectedForest.value = restored
+        _lookupState.value = _lookupState.value.copy(selected = restored)
+        _saveError.value = false
+        return true
     }
 
     private fun clearSelectedForest() {
         _selectedForest.value = null
+        savedStateHandle.remove<Boolean>(LOCAL_ONLY)
         savedStateHandle.remove<String>(LOOKUP_ID)
         savedStateHandle.remove<String>(LOOKUP_NAME)
         savedStateHandle.remove<String>(LOOKUP_DEPARTMENT)
@@ -190,19 +258,21 @@ class CreateForestViewModel(
     fun save() {
         val form = _formState.value
         if (_isSaving.value || _isSaved.value || !form.isValid) return
-        if (_selectedForest.value?.let { it.sourceDataset != null && it.geometry == null && it.center == null } == true) {
-            _saveError.value = true
-            return
-        }
-        val selected = _selectedForest.value?.takeIf { it.geometry != null }
         // Set synchronously: two taps before the coroutine runs still insert once.
         _isSaving.value = true
         _saveError.value = false
         lookupJob?.cancel()
         lookupGeneration++
         _lookupState.value = _lookupState.value.copy(isLoading = false, suggestions = emptyList())
+        _mapLookupState.value = _mapLookupState.value.copy(isLoading = false, suggestions = emptyList())
         viewModelScope.launch {
             try {
+                // Le pack peut être redevenu disponible depuis le retour dans le formulaire.
+                if (!restoreContour()) {
+                    _saveError.value = true
+                    return@launch
+                }
+                val selected = _selectedForest.value?.takeIf { it.geometry != null }
                 foretRepository.insert(
                     Foret(
                         foretId = forestId,
@@ -236,6 +306,9 @@ class CreateForestViewModel(
 
     private companion object {
         const val NAME = "forest_creation_name"
+        const val MAP_QUERY = "forest_creation_map_query"
+        const val MANUAL_NAME = "forest_creation_manual_name"
+        const val LOCAL_ONLY = "forest_creation_local_selection"
         const val OWNER = "forest_creation_owner"
         const val EMAIL = "forest_creation_email"
         const val MANAGER = "forest_creation_manager"

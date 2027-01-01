@@ -105,7 +105,7 @@ fun NavGraphBuilder.forestDetailNavGraph(
     ) { backStackEntry ->
         val maps = rememberParcelMaps(app)
         val viewModel = viewModel<CreateForestViewModel>(backStackEntry, factory = viewModelFactory {
-            initializer { CreateForestViewModel(app.foretRepository, createSavedStateHandle(), maps::searchForests) }
+            initializer { CreateForestViewModel(app.foretRepository, createSavedStateHandle(), maps) }
         })
         ForestMapCreationScreen(
             viewModel = viewModel,
