@@ -197,12 +197,12 @@ fun ForestryNavigation(app: ForestryCounterApplication) {
     // A new account receives a fresh controller and screen state; the previous
     // account's saved business destinations cannot be restored by the tab bar.
     key(session?.accountId) {
-        ForestryIdentityNavigation(app)
+        ForestryIdentityNavigation(app, sessionActive = session != null)
     }
 }
 
 @Composable
-private fun ForestryIdentityNavigation(app: ForestryCounterApplication) {
+private fun ForestryIdentityNavigation(app: ForestryCounterApplication, sessionActive: Boolean) {
     val navController = rememberNavController()
     // Le choix reste dans l’entrée Carte. La racine ne connaît que la visibilité du menu.
     var cartePleinEcran by androidx.compose.runtime.remember {
@@ -286,7 +286,7 @@ private fun ForestryIdentityNavigation(app: ForestryCounterApplication) {
     // par installation, ce qui justifie d'y placer la vidéo de présentation.
     val startDest = when {
         onboardingCompleted -> BottomNavDestination.startRoute
-        app.identityRepository.session.value != null -> Screen.PackOnboarding.route
+        sessionActive -> Screen.PackOnboarding.route
         else -> Screen.ProfessionSelection.route
     }
 

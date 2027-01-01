@@ -85,7 +85,7 @@ fun ObservationQualificationEntry(
         ScopedObservationQualificationEntry(
             parcelleId, placetteId, essenceCode, essenceName, session, observations, available,
             identityRepository, businessReadAccess, tigeRepository, sessionRepository,
-            qualificationRepository, onSaved, modifier, compact,
+            qualificationRepository, onSaved, modifier, compact, accountId, generation,
         )
     }
 }
@@ -108,6 +108,8 @@ private fun ScopedObservationQualificationEntry(
     onSaved: () -> Unit,
     modifier: Modifier,
     compact: Boolean,
+    accountId: String?,
+    generation: Long,
 ) {
     val scope = rememberCoroutineScope()
     var showList by remember { mutableStateOf(false) }
@@ -142,8 +144,8 @@ private fun ScopedObservationQualificationEntry(
         val sessionId = selectedSessionId ?: return
         if (opening || !available) return
         // Capturer la demande avant le premier await, plutôt qu'adopter le compte au moment du save.
-        val identityGuard = BusinessMutationGuard(identityRepository)
-            .capture(identityRepository.session.value?.accountId)
+        val identityGuard = BusinessMutationGuard(identityRepository).capture(accountId)
+        if (identityRepository.sessionGeneration.value != generation || !identityGuard()) return
         opening = true
         openFailed = false
         scope.launch {
@@ -265,8 +267,8 @@ private fun ScopedObservationQualificationEntry(
     if (activeController != null && basis != null && editorState != null && editorStillAccessible) {
         ObservationQualificationDialog(
             stateKey = listOf(
-                identityRepository.session.value?.accountId?.let { "account:$it" } ?: "anonymous",
-                identityRepository.sessionGeneration.value.toString(),
+                accountId?.let { "account:$it" } ?: "anonymous",
+                generation.toString(),
                 parcelleId, placetteId, essenceCode, basis.sessionId.orEmpty(),
                 basis.tigeId, basis.fingerprint(), editorState.reloadCount.toString(),
                 editorState.read?.record?.revision?.let { "revision:$it" } ?: "no-declaration",
