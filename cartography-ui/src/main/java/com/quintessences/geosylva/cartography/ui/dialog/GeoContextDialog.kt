@@ -173,8 +173,7 @@ private fun AlignDialogWindow() {
         fun align() {
             if (window == null) return
             val attributes = window.attributes
-            val mode = (attributes.softInputMode and LayoutParams.SOFT_INPUT_MASK_ADJUST.inv()) or
-                LayoutParams.SOFT_INPUT_ADJUST_NOTHING
+            val mode = dialogSoftInputMode(attributes.softInputMode)
             if (attributes.fitInsetsTypes != 0 || attributes.softInputMode != mode) {
                 attributes.fitInsetsTypes = 0
                 attributes.softInputMode = mode
@@ -188,6 +187,12 @@ private fun AlignDialogWindow() {
             if (view.viewTreeObserver.isAlive) view.viewTreeObserver.removeOnPreDrawListener(beforeDraw)
         }
     }
+}
+
+/** Remplace uniquement les bits d’ajustement. La visibilité du clavier et la navigation restent intactes. */
+internal fun dialogSoftInputMode(current: Int): Int {
+    val otherFlags = current and LayoutParams.SOFT_INPUT_MASK_ADJUST.inv()
+    return otherFlags or LayoutParams.SOFT_INPUT_ADJUST_NOTHING
 }
 
 /** Réserver la plus grande emprise des barres système et du clavier pendant sa transition. */
