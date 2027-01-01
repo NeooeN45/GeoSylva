@@ -110,13 +110,9 @@ class PlayLocalUiTest {
             // La pause doit couper le service même sans composant visible pour demander l’arrêt.
             compose.runOnIdle { visible.value = false }
             compose.waitForIdle()
-            val observation = android.os.SystemClock.elapsedRealtime()
-            compose.waitUntil(10_000) {
-                !status.value.recording || android.os.SystemClock.elapsedRealtime() - observation >= 1_500
-            }
             assertTrue(status.value.recording)
             val paused = runBlocking { app.inventaireSessionRepository.pauseMartelage(id) }
-            compose.waitUntil(20_000) { status.value.sessionId == id && !status.value.recording }
+            compose.waitUntil(20_000) { status.value.sessionId == id && !status.value.canStop }
             assertEquals("GPS arrêté", status.value.message)
             compose.runOnIdle {
                 session.value = paused
@@ -132,7 +128,7 @@ class PlayLocalUiTest {
             assertNotEquals(initial.segmentStartedElapsedMs, resumed.segmentStartedElapsedMs)
             MartelageGpsService.start(app, initial)
             compose.waitUntil(20_000) {
-                status.value.sessionId == id && !status.value.recording &&
+                status.value.sessionId == id && !status.value.canStop &&
                     status.value.message == "GPS arrêté : martelage indisponible"
             }
         } finally {

@@ -43,7 +43,14 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 
-data class MartelageGpsStatus(val sessionId: String? = null, val message: String = "GPS non démarré", val recording: Boolean = false)
+data class MartelageGpsStatus(
+    val sessionId: String? = null,
+    val message: String = "GPS non démarré",
+    val recording: Boolean = false,
+    val activating: Boolean = false,
+) {
+    val canStop: Boolean get() = activating || recording
+}
 
 /** Service privé, visible par notification ; aucune reprise silencieuse après perte du processus. */
 class MartelageGpsService : Service() {
@@ -72,7 +79,7 @@ class MartelageGpsService : Service() {
             if (sessionId == requestedId) finish("GPS arrêté")
             return START_NOT_STICKY
         }
-        if (sessionId.isNullOrBlank() || intent == null || !hasPermission(this)) {
+        if (intent == null || sessionId.isNullOrBlank() || !hasPermission(this)) {
             finish("Autorisation GPS nécessaire")
             return START_NOT_STICKY
         }
@@ -96,7 +103,7 @@ class MartelageGpsService : Service() {
         val expectedRequest = requestVersion
         requestedId = sessionId
         authority = BusinessMutationGuard(app.identityRepository).capture(app.identityRepository.session.value?.accountId)
-        status.value = MartelageGpsStatus(sessionId, "Recherche du signal GPS…", true)
+        status.value = MartelageGpsStatus(sessionId, "Activation du GPS…", activating = true)
         subscription = scope.launch {
             try {
                 val session = app.inventaireSessionRepository.getById(sessionId)
@@ -144,6 +151,12 @@ class MartelageGpsService : Service() {
             .setMinUpdateIntervalMillis(5_000L).build()
         try {
             client.requestLocationUpdates(request, value, Looper.getMainLooper())
+                .addOnSuccessListener {
+                    // L’autorisation seule ne garantit ni l’abonnement ni la réception d’une position.
+                    if (requestVersion == expectedRequest && callbackVersion == expectedSensor && status.value.activating) {
+                        status.value = MartelageGpsStatus(requestedId, "Recherche du signal GPS…", recording = true)
+                    }
+                }
                 .addOnFailureListener { if (requestVersion == expectedRequest && callbackVersion == expectedSensor)
                     finish("Signal GPS indisponible") }
         } catch (_: SecurityException) { finish("Autorisation GPS retirée") }
@@ -250,7 +263,7 @@ class MartelageGpsService : Service() {
             catch (_: RuntimeException) { status.value = MartelageGpsStatus(sessionId, "GPS indisponible : rouvrir le martelage") }
         }
         fun stop(context: Context, sessionId: String) {
-            if (status.value.sessionId != sessionId || !status.value.recording) return
+            if (status.value.sessionId != sessionId || !status.value.canStop) return
             runCatching { context.startService(Intent(context, MartelageGpsService::class.java).setAction(STOP).putExtra(SESSION_ID, sessionId)) }
         }
     }

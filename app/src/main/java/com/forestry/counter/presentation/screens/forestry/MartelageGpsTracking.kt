@@ -63,15 +63,15 @@ fun MartelageGpsTracking(session: InventaireSession?, enabled: Boolean = true) {
         lifecycle.addObserver(observer)
         onDispose { lifecycle.removeObserver(observer) }
     }
-    LaunchedEffect(session?.sessionId, activeId, permitted, status.sessionId, status.recording) {
-        if (session != null && status.recording && status.sessionId == session.sessionId &&
+    LaunchedEffect(session?.sessionId, activeId, permitted, status.sessionId, status.canStop) {
+        if (session != null && status.canStop && status.sessionId == session.sessionId &&
             (activeId == null || !permitted)) {
             MartelageGpsService.stop(context, session.sessionId)
         }
     }
     if (active != null) {
         val currentStatus = status.takeIf { permitted && it.sessionId == activeId }
-        val recording = currentStatus?.recording == true
+        val canStop = currentStatus?.canStop == true
         Column {
             if (currentStatus != null) {
                 Text(currentStatus.message, style = MaterialTheme.typography.bodySmall,
@@ -82,7 +82,7 @@ fun MartelageGpsTracking(session: InventaireSession?, enabled: Boolean = true) {
             TextButton(
                 onClick = {
                     when {
-                        recording -> MartelageGpsService.stop(context, active.sessionId)
+                        canStop -> MartelageGpsService.stop(context, active.sessionId)
                         permitted -> MartelageGpsService.start(context, active)
                         else -> {
                             pending = true
@@ -92,12 +92,12 @@ fun MartelageGpsTracking(session: InventaireSession?, enabled: Boolean = true) {
                         }
                     }
                 },
-                enabled = recording || (enabled && !pending),
+                enabled = canStop || (enabled && !pending),
                 modifier = Modifier.heightIn(min = 48.dp),
                 contentPadding = PaddingValues(horizontal = 4.dp),
             ) {
                 Icon(Icons.Outlined.MyLocation, contentDescription = null, modifier = Modifier.size(16.dp))
-                Text(stringResource(if (recording) R.string.survey_gps_stop else R.string.survey_gps_activate),
+                Text(stringResource(if (canStop) R.string.survey_gps_stop else R.string.survey_gps_activate),
                     Modifier.padding(start = 5.dp))
             }
         }
