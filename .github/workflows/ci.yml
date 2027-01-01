@@ -21,7 +21,7 @@ env:
 jobs:
   lint:
     name: Lint
-    timeout-minutes: 20
+    timeout-minutes: 30
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
@@ -130,8 +130,18 @@ jobs:
           distribution: 'temurin'
           cache: gradle
 
-      - name: Build debug APK
-        run: ./gradlew --no-daemon --max-workers=1 "-Dorg.gradle.jvmargs=$GEOSYLVA_CI_GRADLE_JVMARGS" assembleDebug --stacktrace
+      - name: Construire les APK de développement et d’instrumentation
+        run: ./gradlew --no-daemon --max-workers=1 "-Dorg.gradle.jvmargs=$GEOSYLVA_CI_GRADLE_JVMARGS" assembleDebug :app:assembleDebugAndroidTest --stacktrace
+
+      - name: Contrôler les pages de 16 Ko des deux APK
+        run: |
+          python3 -B tools/verification/verifier_pages_android.py app/build/outputs/apk/debug/app-debug.apk
+          tests=app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk
+          unzip -Z1 "$tests" > "$RUNNER_TEMP/contenu-tests.txt"
+          # L’instrumentation n’a normalement aucune bibliothèque native.
+          if grep -Eq '^lib/.+[.]so$' "$RUNNER_TEMP/contenu-tests.txt"; then
+            python3 -B tools/verification/verifier_pages_android.py "$tests"
+          fi
 
       - name: Upload debug APK
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4

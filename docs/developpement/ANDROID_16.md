@@ -20,6 +20,7 @@ Sans configuration de signature de livraison, le bundle produit sert aux contrô
 - Le pilote `net.zetetic:sqlcipher-android:4.22.0` remplace `android-database-sqlcipher:4.5.4`. GeoSylva passe par l’interface SupportSQLite de Room. L’application fournit les versions de Kotlin et SQLite de cet ensemble. Le pilote Kotlin multiplateforme optionnel de SQLCipher n’est pas utilisé.
 - La fabrique de la base conserve une copie privée de la clé pour les ouvertures différées et les lectures simultanées du journal WAL. La fermeture efface la copie. Le traitement des erreurs préserve le fichier d’origine. Une erreur d’ouverture ne justifie jamais la suppression des données.
 - Le plugin Android assure l’alignement dans le fichier installable. La seule vérification des segments d’une bibliothèque ne couvre pas cet empaquetage.
+- L’APK d’instrumentation est installé séparément. La dépendance Android inutilisée de MockK 1.13.10 embarquait un agent natif aligné sur 4 Ko. Seuls les tests JVM utilisent MockK. La CI contrôle aussi l’APK d’instrumentation dès qu’il contient du code natif.
 
 ## Contrôler les livrables
 

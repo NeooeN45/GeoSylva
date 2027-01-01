@@ -3,6 +3,7 @@ package com.forestry.counter.ui
 import android.os.Build
 import android.provider.Settings
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -43,11 +44,13 @@ class PlayLocalUiTest {
         }
         text(R.string.identity_local_only).assertIsDisplayed()
         compose.onAllNodes(hasSetTextAction()).assertCountEquals(0)
-        text(R.string.identity_sign_in).assertDoesNotExist()
+        compose.onNodeWithText(app.getString(R.string.identity_sign_in), ignoreCase = true).assertDoesNotExist()
+        val continuer = app.getString(R.string.identity_continue_offline).uppercase()
+        compose.onNodeWithText(continuer).assertIsDisplayed().assertIsEnabled().assertHasClickAction()
         if (Build.HARDWARE in setOf("ranchu", "goldfish") &&
             InstrumentationRegistry.getArguments().getString("instance") == "avd-preparation-play") {
             compose.waitForIdle()
-            val frame = requireNotNull(InstrumentationRegistry.getInstrumentation().uiAutomation.takeScreenshot())
+            val frame = compose.onRoot().captureToImage().asAndroidBitmap()
             try {
                 java.io.File(app.filesDir, "test-accueil-play.png").outputStream().use {
                     check(frame.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it))
@@ -56,7 +59,7 @@ class PlayLocalUiTest {
         }
         text(R.string.view_privacy_policy).performClick()
         compose.onNodeWithContentDescription(app.getString(R.string.cd_back)).performClick()
-        text(R.string.identity_continue_offline).assertIsEnabled().performClick()
+        compose.onNodeWithText(continuer).assertIsDisplayed().assertIsEnabled().performClick()
         compose.runOnIdle { assertTrue(continued) }
     }
 
