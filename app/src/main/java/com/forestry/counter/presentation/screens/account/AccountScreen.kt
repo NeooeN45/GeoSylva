@@ -100,8 +100,8 @@ fun AccountScreen(
     val factory = remember(repository) { GeoSylvaViewModelFactory { AccountViewModel(repository) } }
     val viewModel: AccountViewModel = viewModel(factory = factory)
     val state by viewModel.uiState.collectAsStateWithLifecycle()
-    val context = LocalContext.current
-    val googleClient = remember(context) { GoogleCredentialClient(context) }
+    // Préserver l'accès à la déconnexion si une mise à jour conserve une ancienne session.
+    val localOnly = !repository.isApiConfigured && state.session == null
 
     Scaffold(
         modifier = modifier,
@@ -120,7 +120,7 @@ fun AccountScreen(
                     }
                 },
                 actions = {
-                    IconButton(
+                    if (!localOnly) IconButton(
                         onClick = {
                             viewModel.refreshAccount()
                         },
@@ -137,6 +137,21 @@ fun AccountScreen(
             )
         },
     ) { padding ->
+        if (localOnly) {
+            LazyColumn(
+                modifier = Modifier.padding(padding).fillMaxSize(),
+                contentPadding = PaddingValues(horizontal = Space.screenH, vertical = Space.md),
+            ) {
+                item {
+                    AccountSectionCard(stringResource(R.string.account_management_access_title), Icons.Default.AccountCircle) {
+                        Text(stringResource(R.string.identity_local_only), style = MaterialTheme.typography.bodyLarge)
+                    }
+                }
+            }
+            return@Scaffold
+        }
+        val context = LocalContext.current
+        val googleClient = remember(context) { GoogleCredentialClient(context) }
         AccountContent(
             state = state,
             onLogin = onNavigateToLogin,

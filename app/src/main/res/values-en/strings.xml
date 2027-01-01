@@ -2425,6 +2425,7 @@
     <string name="identity_mfa_cancel">Back to sign-in</string>
     <string name="identity_mfa_setup_required">This account must first set up two-factor authentication from the web interface.</string>
     <string name="identity_continue_offline">Continue offline</string>
+    <string name="identity_local_only">Surveys are saved on this device. This version works without an account or syncing.</string>
     <string name="identity_server_not_configured">The GSIE server is not configured in this build.</string>
     <string name="identity_server_unavailable">The GSIE server is currently unreachable.</string>
     <string name="identity_retry">Retry</string>

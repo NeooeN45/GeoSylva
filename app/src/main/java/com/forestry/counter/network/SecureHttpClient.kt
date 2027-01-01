@@ -118,6 +118,7 @@ object SecureHttpClient {
 
     /** Autorise uniquement les alias locaux Android dans une variante debug. */
     fun isSafeLocalDebugUrl(url: String): Boolean {
+        if (url.isBlank()) return false
         val parsed = url.toHttpUrlOrNull() ?: return false
         if (parsed.scheme != "http" || parsed.username.isNotEmpty() || parsed.password.isNotEmpty()) {
             return false

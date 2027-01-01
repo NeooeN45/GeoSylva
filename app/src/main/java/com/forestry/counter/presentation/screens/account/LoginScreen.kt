@@ -122,6 +122,12 @@ fun LoginScreen(
     animationsEnabled: Boolean = true,
     preferencesManager: UserPreferencesManager? = null,
 ) {
+    // Une absence de service dans cette version est distincte d'une perte de réseau.
+    // Ne jamais demander d'identifiant ni initialiser Google dans le premier cas.
+    if (!repository.isApiConfigured) {
+        LocalWelcome(onContinueOffline, animationsEnabled, preferencesManager)
+        return
+    }
     val factory = remember(repository) { GeoSylvaViewModelFactory { LoginViewModel(repository) } }
     val viewModel: LoginViewModel = viewModel(factory = factory)
     val state by viewModel.uiState.collectAsStateWithLifecycle()
@@ -253,6 +259,45 @@ fun LoginScreen(
                     onCreateAccount = { viewModel.setMode(LoginMode.REGISTER) },
                     modifier = bottomModifier,
                 )
+            }
+        }
+    }
+}
+
+@Composable
+private fun LocalWelcome(
+    onContinueOffline: () -> Unit,
+    animationsEnabled: Boolean,
+    preferencesManager: UserPreferencesManager?,
+) {
+    var privacy by rememberSaveable { mutableStateOf(false) }
+    if (privacy) {
+        BackHandler { privacy = false }
+        MaterialTheme(colorScheme = identityLightColorScheme()) {
+            PrivacyPolicyScreen(onNavigateBack = { privacy = false })
+        }
+        return
+    }
+    if (preferencesManager != null) LanguageSuggestionHost(preferencesManager)
+    VideoBackdrop(animationsEnabled = animationsEnabled) {
+        Box(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing)) {
+            Column(
+                modifier = Modifier.align(Alignment.BottomCenter).fillMaxWidth()
+                    .verticalScroll(rememberScrollState()).padding(Space.lg),
+                horizontalAlignment = Alignment.CenterHorizontally,
+            ) {
+                Text(stringResource(R.string.identity_welcome), color = TextOnMedia,
+                    fontSize = 40.sp, fontWeight = FontWeight.Light, textAlign = TextAlign.Center)
+                Spacer(Modifier.height(Space.md))
+                Text(stringResource(R.string.identity_local_only),
+                    modifier = Modifier.background(FieldOnMedia, GsShape.lg).padding(Space.md),
+                    color = TextOnMedia, style = MaterialTheme.typography.bodyLarge, textAlign = TextAlign.Center)
+                Spacer(Modifier.height(Space.md))
+                PrimaryMediaButton(stringResource(R.string.identity_continue_offline), false, onContinueOffline)
+                Spacer(Modifier.height(Space.xs))
+                TextButton(onClick = { privacy = true }, modifier = Modifier.background(FieldOnMedia, GsShape.pill)) {
+                    Text(stringResource(R.string.view_privacy_policy), color = TextOnMedia)
+                }
             }
         }
     }

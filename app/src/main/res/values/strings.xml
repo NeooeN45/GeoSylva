@@ -2428,6 +2428,7 @@
     <string name="identity_mfa_cancel">Revenir à la connexion</string>
     <string name="identity_mfa_setup_required">Ce compte doit d’abord configurer la double authentification depuis l’interface web.</string>
     <string name="identity_continue_offline">Continuer hors ligne</string>
+    <string name="identity_local_only">Vos relevés sont enregistrés sur cet appareil. Cette version fonctionne sans compte ni synchronisation.</string>
     <string name="identity_server_not_configured">Le serveur GSIE n’est pas configuré dans cette version.</string>
     <string name="identity_server_unavailable">Le serveur GSIE est actuellement inaccessible.</string>
     <string name="identity_retry">Réessayer</string>
