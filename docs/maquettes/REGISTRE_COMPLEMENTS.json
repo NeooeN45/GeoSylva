@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "date": "2026-12-30",
+  "date": "2027-01-01",
   "objet": "Références validées après l’audit initial du 16 novembre. Les preuves et les empreintes sont dans MANIFESTE_IMAGES.json.",
   "references": [
     {
@@ -681,6 +681,20 @@
       "reference_de_travail": true,
       "image_originale_locale": "présente",
       "etat": "Indicateurs tactiles et comparaison de tarifs V2 validés le 30 décembre 2026"
+    },
+    {
+      "id": "technicien/menu-cartes-v01-clair",
+      "metier": "technicien",
+      "reference_de_travail": true,
+      "image_originale_locale": "présente",
+      "etat": "Menu Cartes V1 validé le 1er janvier 2027, déclinaison en thème clair"
+    },
+    {
+      "id": "technicien/menu-cartes-v01-sombre",
+      "metier": "technicien",
+      "reference_de_travail": true,
+      "image_originale_locale": "présente",
+      "etat": "Menu Cartes V1 validé le 1er janvier 2027, déclinaison en thème sombre"
     }
   ]
 }

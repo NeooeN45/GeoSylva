@@ -75,6 +75,9 @@ Android, en comparant les captures aux originaux.
 
 ## Ajouts après l’audit de novembre
 
+Le 1er janvier 2027, les deux originaux du [menu Cartes V1](technicien/README.md#menu-cartes)
+portent le registre à 153 références de travail. La décision concerne le menu de droite.
+
 L’[annexe des validations](REGISTRE_COMPLEMENTS.json) accueille les nouvelles références sans réécrire l’état historique. Le 13 décembre 2026, les sept planches Technicien validées, dont le [catalogue et la synthèse](technicien/README.md#catalogue-et-synthèse-de-cubage), s’ajoutent aux 114 références de travail. Le contrôle automatique vérifie les deux listes ensemble. Les règles sur les doublons, les fichiers absents et les empreintes s’appliquent aux deux listes.
 
 Le 14 décembre, la [planche Qualité et vente et Suivi du chantier](technicien/qualite-vente-chantier-v01.png) porte l’ensemble à 122 références. Une seule image est comptée pour les deux métiers.

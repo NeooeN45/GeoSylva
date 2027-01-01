@@ -1,5 +1,14 @@
 # État d’intégration des maquettes et des deux parcours prioritaires
 
+**1er janvier 2027.** L’onglet Carte du parcours Technicien ouvre le
+[menu Cartes V1](../maquettes/technicien/README.md#menu-cartes).
+« Parcelles et couches » correspond à l’entrée « Cartes » des bilans de décembre.
+« Recherche sur carte » et « Carte libre » gardent leurs écrans respectifs.
+« Me guider » ouvre le choix de zone pour se repérer, sans navigation routière.
+Le menu propose la dernière parcelle cartographiée du compte local ou, à défaut,
+la plus récemment modifiée disposant d’un contour lisible. Le statut des packs
+départementaux ne vaut pas disponibilité de l’imagerie satellite hors ligne.
+
 **18 décembre 2026.** Le [fond automatique de l’accueil Technicien](../maquettes/technicien/README.md#accueil-technicien)
 est intégré. Le classement porte sur les emprises lisibles de tous les dossiers,
 y compris ceux qui ne figurent pas dans les cinq entrées récentes. La forêt

@@ -219,7 +219,8 @@ internal class SearchSession(
 internal val LocalSearchSession = staticCompositionLocalOf<SearchSession?> { null }
 
 @Composable
-internal fun RechercheScopeSelectorScreen(app: ForestryCounterApplication, onBack: () -> Unit) {
+internal fun RechercheScopeSelectorScreen(app: ForestryCounterApplication, choisirZone: Boolean = false,
+    onBack: () -> Unit) {
     val catalog = remember(app) { RechercheScopeCatalog(app.foretRepository, app.groupRepository,
         app.businessReadAccess,app.cartographicScopeAuthority) }
     var retry by remember { mutableIntStateOf(0) }
@@ -236,6 +237,7 @@ internal fun RechercheScopeSelectorScreen(app: ForestryCounterApplication, onBac
         return
     }
     val dark = MaterialTheme.colorScheme.background.luminance() < .4f
+    var proposerZone by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(choisirZone) }
     // Le contexte métier reste ouvert si le pack arrive, change de version ou est retiré.
     key(state.access, index.list) {
         val atlas = remember { AtlasState(AtlasCatalog(),null,false,dark) }
@@ -279,7 +281,14 @@ internal fun RechercheScopeSelectorScreen(app: ForestryCounterApplication, onBac
         }
         // Une rotation redemande le dossier au catalogue qui vérifie les droits et la filiation.
         LaunchedEffect(session) {
+            if (proposerZone && session.groups.isNotEmpty() && retour?.cible == null) {
+                session.panel = SearchPanel.ZONES
+            }
+            proposerZone = false
             retour?.cible?.let { session.choose(MapDataScope.fromLegacyKey(it)) }
+        }
+        LaunchedEffect(session.route) {
+            session.selected?.parcel?.let { app.noterParcelleCarte(droits, it.id) }
         }
         val back = { session.back(onBack) }
         BackHandler(onBack = back)

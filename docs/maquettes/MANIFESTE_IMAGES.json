@@ -2,11 +2,11 @@
   "schema_version": 1,
   "date_audit": "2026-11-16",
   "fuseau_affichage": "Europe/Paris",
-  "references_de_travail_attendues": 151,
+  "references_de_travail_attendues": 153,
   "annexe": "docs/maquettes/REGISTRE_COMPLEMENTS.json",
   "registre": "docs/developpement/PREUVES_MAQUETTES_ECRANS_2026-11-16.json",
   "definition_original": "Octets de la pièce jointe associée au choix du Fondateur, conservés dans leur format ; aucune reconstruction ni capture du code. La récupération ne certifie pas les pixels de l’application.",
-  "poids_images_octets": 130624050,
+  "poids_images_octets": 132497352,
   "images": [
     {
       "identifiant": "cartographie/54",
@@ -4126,7 +4126,63 @@
         "metadonnees": "Blocs PNG relevés au contrôle — IDAT, IEND, IHDR.",
         "retouche": false
       }
+    },
+    {
+      "identifiant": "technicien/menu-cartes-v01-clair",
+      "chemin": "docs/maquettes/technicien/menu-cartes-v01-clair.png",
+      "sha256": "96b170a4955ceff434d63d2d1ae734c36c49e8f9c28c001b4d78980119f42549",
+      "largeur": 1257,
+      "hauteur": 1622,
+      "format_origine": "PNG",
+      "octets": 953507,
+      "metier": "technicien",
+      "statut_reference": "retenue",
+      "date_recuperation": "2027-01-01",
+      "source_recuperation": {
+        "nature": "Comparatif du 22 décembre 2026, écran Android à gauche et menu V1 à droite, thème clair.",
+        "methode": "Copie intégrale du PNG et vérification SHA-256.",
+        "fichier_source": "Menu-clair.png"
+      },
+      "decision_fondateur": {
+        "nature": "validation_menu_cartes_v1_hors_guidage_routier",
+        "extrait_exact": "Oui, intègre ce menu avec la reprise, les packs et les accès disponibles",
+        "date": "2027-01-01"
+      },
+      "controle_publication": {
+        "date": "2027-01-01",
+        "contenu": "Dossier de démonstration de Lanmary sur fond IGN. Choix du menu, sans simulation routière.",
+        "metadonnees": "Blocs PNG relevés au contrôle — IDAT, IEND, IHDR.",
+        "retouche": false
+      }
+    },
+    {
+      "identifiant": "technicien/menu-cartes-v01-sombre",
+      "chemin": "docs/maquettes/technicien/menu-cartes-v01-sombre.png",
+      "sha256": "c52eac474085f7c1396d7ea7fcb534524177b0254006c74308d643e93232d294",
+      "largeur": 1257,
+      "hauteur": 1622,
+      "format_origine": "PNG",
+      "octets": 919795,
+      "metier": "technicien",
+      "statut_reference": "retenue",
+      "date_recuperation": "2027-01-01",
+      "source_recuperation": {
+        "nature": "Comparatif du 22 décembre 2026, écran Android à gauche et menu V1 à droite, thème sombre.",
+        "methode": "Copie intégrale du PNG et vérification SHA-256.",
+        "fichier_source": "Menu-sombre.png"
+      },
+      "decision_fondateur": {
+        "nature": "validation_menu_cartes_v1_hors_guidage_routier",
+        "extrait_exact": "Oui, intègre ce menu avec la reprise, les packs et les accès disponibles",
+        "date": "2027-01-01"
+      },
+      "controle_publication": {
+        "date": "2027-01-01",
+        "contenu": "Dossier de démonstration de Lanmary sur fond IGN. Choix du menu, sans simulation routière.",
+        "metadonnees": "Blocs PNG relevés au contrôle — IDAT, IEND, IHDR.",
+        "retouche": false
+      }
     }
   ],
-  "date_derniere_mise_a_jour": "2026-12-30"
+  "date_derniere_mise_a_jour": "2027-01-01"
 }

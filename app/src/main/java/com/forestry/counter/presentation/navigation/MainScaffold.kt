@@ -422,11 +422,15 @@ fun TopLevelTabContent(
             }
             when (carte.mode) {
                 null -> com.forestry.counter.presentation.screens.forestry.CarteModeSelectorScreen(
+                    app = app,
                     onSelectMode = carte::changerMode,
+                    onResume = carte::ouvrirParcelle,
+                    onLocate = carte::localiser,
+                    onPacks = { onNavigateToSettingsCategory("packs") },
                     modifier = modifier,
                 )
                 CarteMode.RECHERCHE -> {
-                    com.forestry.counter.presentation.screens.forestry.RechercheScopeSelectorScreen(app) {
+                    com.forestry.counter.presentation.screens.forestry.RechercheScopeSelectorScreen(app, carte.choisirZone) {
                         carte.changerMode(null)
                     }
                 }
@@ -435,6 +439,8 @@ fun TopLevelTabContent(
                     com.forestry.counter.presentation.screens.forestry.cartes.CartesScreen(
                         app = app,
                         onBack = { carte.changerMode(null) },
+                        demande = carte.ouverture,
+                        surSelection = carte::suivreParcelle,
                         modifier = Modifier,
                     )
                 }

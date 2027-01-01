@@ -11,6 +11,7 @@ import kotlinx.serialization.json.Json
 import androidx.datastore.preferences.preferencesDataStore
 import com.forestry.counter.domain.location.MapSourcePolicy
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 
 private val Context.dataStore: DataStore<Preferences> by preferencesDataStore(name = "user_preferences")
@@ -32,6 +33,17 @@ class UserPreferencesManager(private val context: Context) {
 
     private val dataStore = context.dataStore
     private val json = Json { ignoreUnknownKeys = true }
+
+    // Un identifiant local par compte. Aucun nom, contour, historique ou point GPS.
+    private fun cleParcelleCarte(compte: String?) =
+        stringPreferencesKey(if (compte == null) "carte_locale" else "carte_compte_$compte")
+
+    internal fun derniereParcelleCarte(compte: String?): Flow<String?> =
+        dataStore.data.map { it[cleParcelleCarte(compte)] }.distinctUntilChanged()
+
+    internal suspend fun memoriserParcelleCarte(compte: String?, id: String) {
+        dataStore.edit { it[cleParcelleCarte(compte)] = id }
+    }
 
     companion object {
         // Theme preferences

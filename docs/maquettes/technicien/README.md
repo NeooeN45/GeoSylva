@@ -93,6 +93,14 @@ la photo. Sur la liste Forêts, le nombre de dossiers par département reste le
 critère. Le choix d’une photo personnelle et la désactivation du fond priment
 sur le réglage automatique.
 
+## Menu Cartes
+
+Le 1er janvier 2027, le Fondateur a choisi le menu de droite de la V1 du 22 décembre.
+Les comparatifs [clair](menu-cartes-v01-clair.png) et [sombre](menu-cartes-v01-sombre.png)
+conservent le même choix. La validation couvre la reprise, les packs et les accès disponibles.
+Le trajet routier du prototype reste une simulation. La photo de Lanmary est créditée dans
+[la notice](../../../NOTICE).
+
 ## Mode Cartes
 
 Le 18 décembre 2026, le Fondateur a validé [la carte plein écran et son menu](cartes-lanmary-v01.png).

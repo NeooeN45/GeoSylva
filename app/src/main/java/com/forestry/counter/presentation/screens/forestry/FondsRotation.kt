@@ -31,10 +31,30 @@ internal class RotationFonds : ViewModel() {
     private var attente: RepriseFonds? = null
     var mode by mutableStateOf<CarteMode?>(null)
         private set
+    var ouverture by mutableStateOf<OuvertureParcelle?>(null)
+        private set
+    var choisirZone by mutableStateOf(false)
+        private set
 
     fun changerMode(nouveau: CarteMode?) {
         if (mode != nouveau || nouveau == null) attente = null
+        ouverture = null
+        choisirZone = false
         mode = nouveau
+    }
+
+    fun ouvrirParcelle(demande: OuvertureParcelle) {
+        changerMode(CarteMode.MAPS)
+        ouverture = demande
+    }
+
+    fun suivreParcelle(cible: OuvertureParcelle) {
+        if (mode == CarteMode.MAPS) ouverture = cible
+    }
+
+    fun localiser() {
+        changerMode(CarteMode.RECHERCHE)
+        choisirZone = true
     }
 
     fun quitter(rotation: Boolean, reprise: () -> RepriseFonds) {

@@ -16,6 +16,10 @@ import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
+import com.forestry.counter.R
+import com.forestry.counter.presentation.screens.forestry.OuvertureParcelle
+import com.forestry.counter.presentation.screens.forestry.noterParcelleCarte
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.*
@@ -58,7 +62,8 @@ internal class AtlasPalette(dark: Boolean) {
 internal val Palette = staticCompositionLocalOf { AtlasPalette(false) }
 
 @Composable
-internal fun CartesScreen(app: ForestryCounterApplication, onBack: () -> Unit, modifier: Modifier = Modifier) {
+internal fun CartesScreen(app: ForestryCounterApplication, onBack: () -> Unit, modifier: Modifier = Modifier,
+    demande: OuvertureParcelle? = null, surSelection: (OuvertureParcelle) -> Unit = {}) {
     val catalog = rememberAtlasCatalog(app)
     val profession by app.userPreferences.userProfession.collectAsStateWithLifecycle(initialValue = null)
     val manager = remember(app) { PackManager.getInstance(app) }
@@ -71,8 +76,28 @@ internal fun CartesScreen(app: ForestryCounterApplication, onBack: () -> Unit, m
         Box(modifier.fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
         return
     }
+    val droits = requireNotNull(catalog.access)
+    val reprise = demande?.resoudre(catalog.targets, droits.sessionGeneration, droits.ownershipEpoch)
+    if (demande != null && reprise == null) {
+        BackHandler(onBack = onBack)
+        Column(modifier.fillMaxSize().safeDrawingPadding().padding(24.dp),
+            verticalArrangement = Arrangement.Center, horizontalAlignment = Alignment.CenterHorizontally) {
+            Text(stringResource(R.string.carte_mode_unavailable))
+            Button(onClick = onBack) { Text(stringResource(R.string.carte_mode_back)) }
+        }
+        return
+    }
+    // Garder le cadrage courant lors du suivi. Seule une recréation de l’atlas relit la cible.
     key(catalog, pack, profession, night) {
-        val state = remember { AtlasState(catalog, pack, profession == "forestier_onf", night) }
+        val state = remember { AtlasState(catalog, pack, profession == "forestier_onf", night, reprise) }
+        LaunchedEffect(state.selected) {
+            val cible = state.selected ?: return@LaunchedEffect
+            // Une entité publique du pack peut avoir le même identifiant qu’une parcelle privée.
+            if (state.people.any { it === cible } && app.businessReadAccess.isCurrent(droits)) {
+                surSelection(OuvertureParcelle(cible.item.id, droits.sessionGeneration, droits.ownershipEpoch))
+                app.noterParcelleCarte(droits, cible.item.id)
+            }
+        }
         ReadAtlas(app,state)
         BackHandler {
             when {

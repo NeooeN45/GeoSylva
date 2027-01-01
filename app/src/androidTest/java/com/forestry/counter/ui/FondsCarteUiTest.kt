@@ -115,12 +115,17 @@ class FondsCarteUiTest {
         compose.setContent {
             CompositionLocalProvider(LocalDensity provides Density(LocalDensity.current.density,1.35f)) {
                 ForestryCounterTheme(themeMode = ThemeMode.LIGHT) {
-                    CarteModeSelectorScreen({ mode = it },Modifier.width(360.dp).height(280.dp))
+                    MenuCartes(
+                        onSelectMode = { mode = it }, onPacks = {}, onLocate = {}, onResume = {},
+                        modifier = Modifier.width(360.dp).height(280.dp),
+                    )
                 }
             }
         }
-        for ((titre,choix) in listOf("Cartes" to CarteMode.MAPS,"Recherche" to CarteMode.RECHERCHE,"Libre" to CarteMode.LIBRE)) {
-            compose.onNodeWithText(titre).performScrollTo().assertIsDisplayed().performClick()
+        for ((titre,choix) in listOf("Parcelles et couches" to CarteMode.MAPS,
+            "Recherche sur carte" to CarteMode.RECHERCHE, "Carte libre" to CarteMode.LIBRE)) {
+            compose.onNodeWithTag("menu_cartes_${choix.name}").assertTextContains(titre)
+                .performScrollTo().assertIsDisplayed().performClick()
             compose.runOnIdle { assertEquals(choix,mode) }
         }
     }

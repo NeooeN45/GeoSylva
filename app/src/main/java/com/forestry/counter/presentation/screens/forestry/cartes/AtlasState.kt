@@ -55,14 +55,16 @@ internal fun rememberAtlasCatalog(app: ForestryCounterApplication): AtlasCatalog
     return catalog?.takeIf { it.access?.let(access::isCurrent) == true }
 }
 
-internal class AtlasState(val catalog: AtlasCatalog, val pack: GeoPackDescriptor?, val onf: Boolean, darkMode: Boolean) {
+internal class AtlasState(val catalog: AtlasCatalog, val pack: GeoPackDescriptor?, val onf: Boolean,
+    darkMode: Boolean, reprise: AtlasTarget? = null) {
     val scope = UUID.randomUUID().toString()
     val people = catalog.targets
-    val initial = people.firstOrNull() ?: catalog.forest
+    private val premiere = reprise ?: people.firstOrNull()
+    val initial = premiere ?: catalog.forest
     private val anchor = initial?.item?.bounds?.center
     var satellite by mutableStateOf(true)
     var night by mutableStateOf(darkMode)
-    var selected by mutableStateOf(people.firstOrNull())
+    var selected by mutableStateOf(premiere)
     var sheet by mutableStateOf<Sheet?>(null)
     var tab by mutableIntStateOf(0)
     var query by mutableStateOf("")
