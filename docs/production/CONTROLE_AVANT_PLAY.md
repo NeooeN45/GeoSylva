@@ -31,6 +31,8 @@ La vérification JAR du JDK lit les entrées jusqu’au bout, contrôle la prés
 
 ## 3. Contrôles fonctionnels
 
+- Installer depuis les morceaux du bundle prévus pour un appareil anglophone, puis activer le mode avion et choisir le français. Contrôler le choix de métier, la notice et le bouton de poursuite locale. Tester aussi le passage inverse. Les deux langues de GeoSylva sont livrées ensemble. Sans ce réglage, le français pouvait rester indisponible sur un appareil configuré en anglais. [Configuration du module de base](https://developer.android.com/guide/app-bundle/configure-base) et [filtrage des traductions des bibliothèques](https://developer.android.com/reference/tools/gradle-api/8.11/com/android/build/api/dsl/ApplicationAndroidResources#localeFilters()).
+
 - Ouvrir un dossier sans géométrie, avec et sans pack. Le libellé privé ne doit pas servir de recherche distante. Vérifier ensuite une recherche publique volontaire.
 - Joindre une photo dans le carnet par le sélecteur système et revenir après annulation. Aucun accès global à la galerie ne doit être demandé. [Autorisations photo](https://support.google.com/googleplay/android-developer/answer/14115180?hl=fr).
 - Rouvrir une séance de martelage active avec permission GPS déjà accordée. Le tracé doit rester arrêté. Démarrer, arrêter, rouvrir, redémarrer puis mettre la séance en pause. Vérifier aussi refus, perte de permission, notification, changement de dossier, écran éteint et reprise. Documenter séparément les tracés de la carte et du martelage. [Services de premier plan](https://support.google.com/googleplay/android-developer/answer/13392821?hl=fr).

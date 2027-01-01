@@ -100,6 +100,15 @@ def ressources(archive):
     return len(catalogue), sans_url
 
 
+def verifier_configuration(config):
+    optimisations = config["optimizations"]
+    natif = optimisations["uncompressNativeLibraries"]
+    exiger(natif.get("enabled") and natif.get("alignment") == "PAGE_ALIGNMENT_16K", "Alignement du bundle")
+    dimensions = optimisations.get("splitsConfig", {}).get("splitDimension", [])
+    langues = [d.get("negate") for d in dimensions if d.get("value") == "LANGUAGE"]
+    exiger(langues == [True], "Langues séparées par Play, changement hors ligne à contrôler")
+
+
 def controle(args):
     def commande(*options):
         return subprocess.run(["java", "-Dfile.encoding=UTF-8", *map(str, options)], check=True, stdout=subprocess.PIPE,
@@ -112,8 +121,7 @@ def controle(args):
     xml = bundle("dump", "manifest", "--module=base")
     rapport = manifeste(xml, args.dernier_code)
     config = json.loads(bundle("dump", "config"))
-    natif = config["optimizations"]["uncompressNativeLibraries"]
-    exiger(natif.get("enabled") and natif.get("alignment") == "PAGE_ALIGNMENT_16K", "Alignement du bundle")
+    verifier_configuration(config)
     exiger(verifier(args.aab), "Alignement des bibliothèques 64 bits")
     with zipfile.ZipFile(args.aab) as archive:
         nombre, manquantes = ressources(archive)

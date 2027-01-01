@@ -2,7 +2,7 @@
 import unittest
 from xml.etree import ElementTree as ET
 
-from verifier_publication import A, GPS, PAQUET, manifeste, verifier_notice
+from verifier_publication import A, GPS, PAQUET, manifeste, verifier_configuration, verifier_notice
 
 
 def exemple():
@@ -81,6 +81,17 @@ class TestPublication(unittest.TestCase):
             doc.find(chemin).set(attribut, valeur)
             with self.subTest(attribut=attribut), self.assertRaises(ValueError):
                 manifeste(ET.tostring(doc))
+
+    def test_basculement_de_langue_sans_telechargement(self):
+        config = {"optimizations": {
+            "uncompressNativeLibraries": {"enabled": True, "alignment": "PAGE_ALIGNMENT_16K"},
+            "splitsConfig": {"splitDimension": [{"value": "LANGUAGE", "negate": True}]},
+        }}
+        verifier_configuration(config)
+        for variantes in ([], [{"value": "LANGUAGE", "negate": False}], [{"value": "ABI", "negate": True}]):
+            config["optimizations"]["splitsConfig"]["splitDimension"] = variantes
+            with self.subTest(variantes=variantes), self.assertRaisesRegex(ValueError, "Langues"):
+                verifier_configuration(config)
 
     def test_notice_synchronisee_malgre_fins_de_ligne_windows(self):
         verifier_notice("AAB", b"texte\r\n", b"texte\n")

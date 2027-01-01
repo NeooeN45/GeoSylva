@@ -152,6 +152,14 @@ android {
         kotlinCompilerExtensionVersion = libs.versions.composeCompiler.get()
     }
 
+    // Changer de langue sur le terrain doit fonctionner sans téléchargement Play.
+    androidResources {
+        localeFilters += listOf("fr", "en")
+    }
+    bundle {
+        language { enableSplit = false }
+    }
+
     packaging {
         resources {
             // Preserve the notices contributed by instrumentation dependencies.
