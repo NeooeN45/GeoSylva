@@ -147,13 +147,14 @@ Format: `type/short-description`
 - **Discussions**: Use GitHub Discussions for questions and ideas
 - **Documentation**: Check `docs/` folder for detailed guides
 
-## License
+## Licence et contributions
 
-By contributing to GeoSylva, you acknowledge that:
+La [licence propriétaire](LICENSE) autorise le travail professionnel forestier
+et la remise de documents aux clients. Les [droits antérieurs et ceux des
+tiers](NOTICE), les dispositions impératives et les permissions de la plateforme
+d’hébergement restent applicables dans leurs périmètres respectifs.
 
-1. **NO FORKS ALLOWED** - Creating forks of this codebase is strictly prohibited
-2. **CONTRIBUTION RIGHTS** - Before accepting external code, record its author, provenance, third-party licences and the applicable written contribution agreement. This guide does not itself transfer ownership.
-3. **NO REDISTRIBUTION** - Code cannot be shared or redistributed outside the project
-4. **COMMERCIAL USE RESTRICTED** - Only for direct professional forestry activities
-
-This is a **proprietary restrictive license** - not open source. All rights reserved by GeoSylva.
+Avant d’accepter une contribution externe, documenter son auteur, sa provenance,
+ses licences et l’accord écrit relatif à son utilisation et à sa diffusion.
+Ce guide n’emporte aucune cession de droits. La modification et la redistribution
+du logiciel nécessitent une autorisation lorsqu’aucun droit applicable ne les couvre.

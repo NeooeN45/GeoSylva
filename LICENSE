@@ -1,84 +1,68 @@
-                    GÉOSYLVA - LICENCE PROPRIÉTAIRE RESTREINTE
+GeoSylva — Licence propriétaire d’utilisation
+Édition du 1er janvier 2027
+Horizon Origin, nom commercial de l’éditeur
 Copyright (c) 2026 GeoSylva
 
-Cette licence accorde des droits limités d'utilisation du logiciel GeoSylva. 
-Le logiciel reste la propriété exclusive de GeoSylva.
+1. Champ d’application
 
-DROITS ACCORDÉS
-===============
+Cette licence s’applique aux versions de GeoSylva qui la contiennent, pour
+les éléments sur lesquels les titulaires des droits accordent les autorisations
+ci-dessous. Elle tient compte des licences antérieures et des droits des tiers
+précisés à l’article 5 et dans le fichier NOTICE.
 
-1. UTILISATION PERSONNELLE
-   Vous êtes autorisé à installer et utiliser GeoSylva sur vos appareils 
-   personnels à des fins non commerciales.
+2. Utilisation personnelle et professionnelle
 
-2. UTILISATION PROFESSIONNELLE
-   Vous êtes autorisé à utiliser GeoSylva dans le cadre de vos activités 
-   professionnelles forestières.
+Si vous obtenez GeoSylva par un canal autorisé, vous pouvez installer et
+utiliser l’application sur les appareils dont vous avez l’usage. Ce droit
+non exclusif couvre vos activités personnelles non commerciales et votre
+activité professionnelle forestière directe, y compris les prestations
+rémunérées que vous réalisez pour vos clients.
 
-RESTRICTIONS
-============
+Ce droit vaut dans le monde entier pour la durée des droits patrimoniaux
+sur la version obtenue, sous réserve du respect de cette licence. Il porte
+sur les fonctions auxquelles vous avez accès. Les éventuels services en
+ligne et abonnements relèvent de leurs propres conditions.
 
-1. INTERDICTION DE FORK
-   Il est formellement interdit de créer un fork (dérivé) de ce code source,
-   que ce soit publiquement ou privément. Toute tentative de fork constitue 
-   une violation de cette licence et du droit d'auteur.
+3. Documents et données
 
-2. INTERDICTION DE REDISTRIBUTION
-   Vous ne pouvez pas redistribuer, vendre ou céder ce logiciel, 
-   ni sous forme source ni compilée.
+Vous pouvez produire, reproduire, imprimer et remettre à vos clients ou
+collègues les documents issus de votre travail avec GeoSylva, notamment les
+rapports d’inventaire, les synthèses de martelage, les bordereaux de cubage
+et les exports de données. Cette autorisation couvre les éléments de mise
+en page propres à GeoSylva intégrés à ces documents lors de l’export.
+Elle s’applique également lorsque la prestation est facturée.
 
-3. INTERDICTION DE MODIFICATION
-   Vous ne pouvez pas modifier, adapter ou créer des œuvres dérivées 
-   basées sur ce logiciel.
+Vous devez disposer des droits nécessaires pour transmettre les contenus
+du document. Les cartes, photographies et données de tiers peuvent imposer
+des conditions particulières de reproduction et d’attribution.
 
-4. PROTECTION DU CODE SOURCE
-   Le code source est protégé et ne peut être partagé, diffusé ou 
-   rendu public sous aucune forme.
+Vous conservez vos droits sur vos relevés et documents. Cette licence
+n’emporte aucune cession de vos droits à l’éditeur et ne vaut pas accord
+pour transmettre vos données à un serveur ou à une communauté.
 
-5. UTILISATION COMMERCIALE RESTREINTE
-   L'utilisation commerciale est autorisée uniquement pour vos activités 
-   professionnelles directes, pas pour la revente ou l'intégration dans 
-   des produits tiers.
+4. Utilisations soumises à une autorisation distincte
 
-PROPRIÉTÉ INTELLECTUELLE
-=======================
+En dehors des permissions prévues par la loi, par cette licence ou par
+un autre droit applicable, vous devez obtenir l’accord des titulaires
+concernés pour modifier, redistribuer, céder ou revendre l’application
+ou son code, en diffuser une version adaptée, ou intégrer tout ou partie
+du logiciel à un produit ou service tiers.
 
-Le logiciel GeoSylva, y compris mais sans s'y limiter :
-- Le code source complet
-- La documentation
-- Les ressources graphiques
-- Les bases de données embarquées
-- Les algorithmes de calcul
+La remise à un client des documents visés à l’article 3 est autorisée
+indépendamment du droit de distribuer le logiciel.
 
-Reste la propriété exclusive de GeoSylva. Tous les droits non 
-expressément accordés dans cette licence sont réservés.
+5. Droits réservés et antériorité
 
-VIOLATION DE LICENCE
-===================
+Les copies obtenues sous une licence antérieure conservent les droits
+accordés dans les conditions de celle-ci. Les licences applicables aux
+composants, données, images, films, cartes et autres ressources de tiers
+demeurent en vigueur pour les éléments concernés. Les permissions attachées
+à l’hébergement du dépôt public s’exercent selon les conditions de la
+plateforme. Les droits qui ne sont pas accordés demeurent réservés.
 
-Toute violation des termes de cette licence entraînera :
-1. La révocation immédiate de tous les droits d'utilisation
-2. Des poursuites judiciaires pour violation du droit d'auteur
-3. Des dommages et intérêts pour préjudice commercial
+Le droit français régit la présente licence sous réserve des dispositions
+impératives applicables. Aucune clause ne restreint les facultés que la loi
+garantit à l’utilisateur d’un logiciel.
 
-DURÉE ET RÉSILIATION
-====================
-
-Cette licence est effective jusqu'à sa résiliation. GeoSylva se réserve 
-le droit de résilier cette licence à tout moment sans préavis en cas 
-de violation des termes.
-
-DROIT APPLICABLE
-================
-
-Cette licence est régie par le droit français. Tout litige sera de la 
-compétence exclusive des tribunaux français.
-
-CONTACT
-=======
-
-Pour toute question concernant cette licence :
-GeoSylva
-contact@geosylva.fr
-
-Dernière mise à jour : 9 mai 2026
+Les fichiers COMMERCIAL_LICENSE.md et NOTICE apportent des exemples
+d’utilisation et des précisions sur les ressources et les droits antérieurs.

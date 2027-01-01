@@ -20,15 +20,14 @@
 
 ## 1. Résumé exécutif
 
-GeoSylva est une application Android professionnelle qui remplace le carnet papier et les
-tableurs Excel par un **outil unique, 100 % hors-ligne**, couvrant l'ensemble du workflow
-forestier de terrain : inventaire des tiges, mesure GPS de précision, clinomètre numérique,
-calcul de volume (7 méthodes de cubage normalisées), indice de biodiversité **IBP CNPF
-officiel**, cartographie multi-couches et exports professionnels (PDF, Shapefile, GeoJSON).
+GeoSylva est une application Android de **saisie forestière hors ligne**.
+Elle réunit l’inventaire des tiges, la localisation GPS, le clinomètre numérique,
+le calcul de volume, le relevé de l’indice de biodiversité potentielle (IBP),
+la cartographie multicouche et les exports professionnels (PDF, Shapefile, GeoJSON).
 
-Le produit est **mature techniquement** (architecture Clean, 420+ tests, chiffrement,
-conformité RGPD documentée) et repose sur un **modèle de double licence** (open source +
-licence commerciale) ouvrant la voie à une monétisation B2B.
+GeoSylva est proposé sous [licence propriétaire](LICENSE). Un professionnel forestier
+peut utiliser l’application pour des prestations rémunérées et remettre à ses clients
+les documents produits, sous réserve des droits sur leur contenu.
 
 ---
 
@@ -54,7 +53,7 @@ Une seule application Android, pensée **terrain-first** et **offline-first** :
 | Saisie rapide par classe de diamètre + GPS auto | Gain de temps massif, zéro ressaisie |
 | Clinomètre numérique (capteurs téléphone) | Plus besoin de matériel dédié coûteux |
 | 7 méthodes de cubage normalisées | Calculs fiables et reconnus |
-| IBP CNPF officiel (10 critères) | Différenciation forte, valeur environnementale |
+| Relevé IBP (10 facteurs) | Documentation de la biodiversité potentielle |
 | Cartographie 12 couches + tuiles hors-ligne | Utilisable en forêt sans réseau |
 | Exports PDF / Shapefile / GeoJSON / Excel | Intégration directe dans les workflows SIG existants |
 
@@ -81,12 +80,11 @@ numérisation du secteur, pression réglementaire (documents de gestion durable)
 
 ## 5. Modèle économique
 
-**Logiciel propriétaire** (voir [LICENSE](LICENSE)) — fork, redistribution et modification
-du code source interdits ; usage personnel et professionnel forestier autorisés.
-
-1. **Licence par défaut** — usage professionnel forestier direct, sans intégration tierce.
-2. **Licence commerciale** — pour intégrations tierces, SaaS, services hébergés
-   (voir [COMMERCIAL_LICENSE.md](COMMERCIAL_LICENSE.md)).
+La [licence d’utilisation](LICENSE) couvre l’usage personnel non commercial et
+l’activité professionnelle forestière directe. La revente ou l’intégration du
+logiciel dans un produit tiers suppose une autorisation distincte, sous réserve
+des droits déjà acquis. Le [guide professionnel](COMMERCIAL_LICENSE.md) précise
+la distinction entre livraison d’un rapport et distribution du logiciel.
 
 **Pistes de revenus** :
 - Abonnement Pro (fonctions avancées, multi-utilisateurs, synchronisation cloud).
@@ -126,9 +124,9 @@ du code source interdits ; usage personnel et professionnel forestier autorisés
 `[À COMPLÉTER]` — Cartographier les alternatives (papier/Excel, apps existantes, logiciels SIG).
 
 **Différenciateurs GeoSylva** :
-- ✅ IBP CNPF officiel intégré.
-- ✅ 100 % hors-ligne réellement fonctionnel.
-- ✅ Maturité technique (chiffrement, RGPD, 420+ tests).
+- Relevé IBP structuré en dix facteurs.
+- Saisie et consultation des dossiers locaux hors connexion. Les fonds distants et les téléchargements nécessitent un accès réseau.
+- Contrôles automatisés de l’application et revue de confidentialité en préparation avant diffusion.
 - ✅ Tout-en-un terrain (saisie → calcul → carto → export).
 
 ---
