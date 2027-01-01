@@ -33,6 +33,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowForward
 import androidx.compose.material.icons.filled.CloudOff
+import androidx.compose.material.icons.outlined.Lock
 import androidx.compose.material.icons.filled.Visibility
 import androidx.compose.material.icons.filled.VisibilityOff
 import androidx.compose.material3.Button
@@ -65,6 +66,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
@@ -289,9 +291,13 @@ private fun LocalWelcome(
                 Text(stringResource(R.string.identity_welcome), color = TextOnMedia,
                     fontSize = 40.sp, fontWeight = FontWeight.Light, textAlign = TextAlign.Center)
                 Spacer(Modifier.height(Space.md))
+                LocalCredentialField(R.string.identity_email, KeyboardType.Email, "local_email")
+                Spacer(Modifier.height(Space.sm))
+                LocalCredentialField(R.string.identity_password, KeyboardType.Password, "local_password")
+                Spacer(Modifier.height(Space.sm))
                 Text(stringResource(R.string.identity_local_only),
-                    modifier = Modifier.background(FieldOnMedia, GsShape.lg).padding(Space.md),
-                    color = TextOnMedia, style = MaterialTheme.typography.bodyLarge, textAlign = TextAlign.Center)
+                    modifier = Modifier.fillMaxWidth().background(FieldOnMedia, GsShape.lg).padding(Space.md),
+                    color = TextOnMedia, style = MaterialTheme.typography.bodyMedium, textAlign = TextAlign.Center)
                 Spacer(Modifier.height(Space.md))
                 PrimaryMediaButton(stringResource(R.string.identity_continue_offline), false, onContinueOffline)
                 Spacer(Modifier.height(Space.xs))
@@ -301,6 +307,25 @@ private fun LocalWelcome(
             }
         }
     }
+}
+
+@Composable
+private fun LocalCredentialField(@androidx.annotation.StringRes label: Int, type: KeyboardType, tag: String) {
+    // Aucun état de saisie ni fournisseur d'identité dans la version sans serveur.
+    MediaTextField(
+        value = "",
+        onValueChange = {},
+        placeholder = stringResource(label),
+        enabled = false,
+        keyboardOptions = KeyboardOptions(keyboardType = type),
+        visualTransformation = if (type == KeyboardType.Password) PasswordVisualTransformation()
+            else VisualTransformation.None,
+        trailingIcon = {
+            Icon(Icons.Outlined.Lock, contentDescription = null, tint = TextSecondaryOnMedia,
+                modifier = Modifier.size(19.dp))
+        },
+        modifier = Modifier.testTag(tag),
+    )
 }
 
 /** Le verre garde les textes foncés lisibles quelle que soit la scène. */
@@ -613,6 +638,7 @@ private fun MediaTextField(
     onValueChange: (String) -> Unit,
     placeholder: String,
     keyboardOptions: KeyboardOptions,
+    modifier: Modifier = Modifier,
     keyboardActions: KeyboardActions = KeyboardActions.Default,
     enabled: Boolean = true,
     visualTransformation: VisualTransformation = VisualTransformation.None,
@@ -643,7 +669,7 @@ private fun MediaTextField(
             focusedTrailingIconColor = TextSecondaryOnMedia,
             unfocusedTrailingIconColor = TextSecondaryOnMedia,
         ),
-        modifier = Modifier
+        modifier = modifier
             .fillMaxWidth()
             .height(Touch.field),
     )

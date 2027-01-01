@@ -43,7 +43,13 @@ class PlayLocalUiTest {
             }
         }
         text(R.string.identity_local_only).assertIsDisplayed()
-        compose.onAllNodes(hasSetTextAction()).assertCountEquals(0)
+        text(R.string.identity_email).assertIsDisplayed()
+        text(R.string.identity_password).assertIsDisplayed()
+        for (tag in listOf("local_email", "local_password")) {
+            compose.onNodeWithTag(tag).assertIsDisplayed().assertIsNotEnabled()
+                .performTouchInput { click() }
+            compose.onAllNodes(hasSetTextAction() and isFocused()).assertCountEquals(0)
+        }
         compose.onNodeWithText(app.getString(R.string.identity_sign_in), ignoreCase = true).assertDoesNotExist()
         val continuer = app.getString(R.string.identity_continue_offline).uppercase()
         compose.onNodeWithText(continuer).assertIsDisplayed().assertIsEnabled().assertHasClickAction()
@@ -59,6 +65,8 @@ class PlayLocalUiTest {
         }
         text(R.string.view_privacy_policy).performClick()
         compose.onNodeWithContentDescription(app.getString(R.string.cd_back)).performClick()
+        compose.onNodeWithTag("local_email").assertIsNotEnabled()
+        compose.onNodeWithTag("local_password").assertIsNotEnabled()
         compose.onNodeWithText(continuer).assertIsDisplayed().assertIsEnabled().performClick()
         compose.runOnIdle { assertTrue(continued) }
     }
