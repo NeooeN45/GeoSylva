@@ -36,6 +36,10 @@ data class SourceParcel(
 data class ParcelMapResult(val parcels: List<SourceParcel>, val truncated: Boolean, val rejected: Int, val unavailableSourceIds: Set<String> = emptySet())
 
 interface ParcelMapRepository {
+    /** Cadrage implicite depuis un nom privé. Aucun appel réseau, même sans pack. */
+    suspend fun searchLocalForests(query: String): List<ForestSearchResult> = emptyList()
+
+    /** Recherche publique demandée explicitement depuis la carte. */
     suspend fun searchForests(query: String): List<ForestSearchResult>
     suspend fun loadForests(bounds: ParcelBounds): List<ForestSearchResult>
     suspend fun loadParcels(bounds: ParcelBounds, source: ParcelMapSource): ParcelMapResult

@@ -70,6 +70,29 @@ class ParcelMapCreationViewModelTest {
         assertNull(model.state.value.selected)
     }
 
+    @Test fun `sans contour ni pack le nom prive ne quitte pas le dossier`() = runTest(dispatcher) {
+        forests.current = forest().copy(shape = null, nom = "Dossier privé 24")
+        val screen = model()
+        runCurrent()
+        assertEquals(0, maps.searches)
+        assertEquals(listOf("Dossier privé 24"), maps.localQueries)
+        assertEquals(ParcelBounds(-5.2, 41.3, 9.7, 51.1), screen.state.value.initialBounds)
+        assertNull(screen.state.value.parentGeometry)
+        assertFalse(screen.state.value.error)
+    }
+
+    @Test fun `le pack cadre un nom unique sans attribuer son contour au proprietaire`() = runTest(dispatcher) {
+        forests.current = forest().copy(shape = null, nom = "Forêt de Lanmary")
+        val shape = ParcelGeometry.fromWkt(FOREST_SHAPE)
+        maps.localResults = listOf(ForestSearchResult("f", "Foret de Lanmary", "24", shape, null, "Pack local"))
+        val screen = model()
+        runCurrent()
+        assertEquals(0, maps.searches)
+        assertEquals(shape.bounds, screen.state.value.initialBounds)
+        assertNull(screen.state.value.parentGeometry)
+        assertNull(screen.state.value.selected)
+    }
+
     @Test fun `initial parent repository failure is recoverable without crashing or inserting data`() = runTest(dispatcher) {
         forests.beforeRead = { if (forests.readAttempts == 1) throw IllegalStateException("TEST database unavailable") }
         val model = model()
@@ -546,6 +569,12 @@ class ParcelMapCreationViewModelTest {
         val requestedSources = mutableListOf<ParcelMapSource>()
         var renderedParcels: List<SourceParcel> = emptyList()
         var searches = 0
+        val localQueries = mutableListOf<String>()
+        var localResults = emptyList<ForestSearchResult>()
+        override suspend fun searchLocalForests(query: String): List<ForestSearchResult> {
+            localQueries += query
+            return localResults
+        }
         var onLoad: (suspend () -> ParcelMapResult)? = null
         override suspend fun searchForests(query: String): List<ForestSearchResult> { searches++; return emptyList() }
         override suspend fun loadForests(bounds: ParcelBounds): List<ForestSearchResult> = emptyList()

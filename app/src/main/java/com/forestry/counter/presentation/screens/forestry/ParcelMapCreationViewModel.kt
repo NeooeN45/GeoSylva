@@ -78,7 +78,7 @@ class ParcelMapCreationViewModel(
             }
             if (bounds == null) {
                 try {
-                    val matches = maps.searchForests(forest.nom)
+                    val matches = maps.searchLocalForests(forest.nom)
                     val exact = matches.filter { normalize(it.name) == normalize(forest.nom) }
                     val chosen = exact.singleOrNull()
                     bounds = chosen?.geometry?.bounds ?: chosen?.center?.let {

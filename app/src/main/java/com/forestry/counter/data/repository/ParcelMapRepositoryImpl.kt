@@ -19,15 +19,20 @@ import kotlin.coroutines.resumeWithException
 class ParcelMapRepositoryImpl(private val client: OkHttpClient, private val offline: OfflineForestryLayerStore? = null) : ParcelMapRepository {
     override fun isAvailable(source: ParcelMapSource) = true
 
+    override suspend fun searchLocalForests(query: String): List<ForestSearchResult> = withContext(Dispatchers.Default) {
+        val clean = query.trim().take(160)
+        val prefix = searchPrefix(clean) ?: return@withContext emptyList()
+        offline?.searchForests(prefix)?.features.orEmpty().map(::localForest)
+            .sortedBy { editDistance(normalize(it.name), normalize(clean)) }.take(8)
+    }
+
+    private fun searchPrefix(text: String) = text.split(Regex("\\s+")).lastOrNull { it.length >= 3 }?.take(4)
+
     override suspend fun searchForests(query: String): List<ForestSearchResult> = withContext(Dispatchers.Default) {
         val clean = query.trim().take(160)
-        if (clean.length < 3) return@withContext emptyList()
-        // A prefix also finds accent/typing variants. Candidates always require confirmation.
-        val word = clean.split(Regex("\\s+")).lastOrNull { it.length >= 3 } ?: return@withContext emptyList()
-        val prefix = word.take(4).replace("'", "''")
-        val local = offline?.searchForests(word.take(4))
-        if (local != null && local.features.isNotEmpty()) return@withContext local.features.map(::localForest)
-            .sortedBy { editDistance(normalize(it.name), normalize(clean)) }.take(8)
+        val prefix = searchPrefix(clean)?.replace("'", "''") ?: return@withContext emptyList()
+        val local = searchLocalForests(clean)
+        if (local.isNotEmpty()) return@withContext local
         val publicForests = getJson(wfsUrl("ONF.FORETS_PUBLIQUES:ONF_FORETS_PUBLIQUES", 20)
             .addQueryParameter("cql_filter", "llib_frt ILIKE '%$prefix%'").build())
         val candidates = publicForests.array("features").mapNotNull { raw ->

@@ -26,6 +26,13 @@ import org.junit.Test
 class ParcelMapRepositoryImplTest {
     private val clients = mutableListOf<OkHttpClient>()
 
+    @Test fun `recentrage implicite sans pack ne sollicite jamais le client public`() = kotlinx.coroutines.runBlocking {
+        val client = OkHttpClient.Builder().addInterceptor {
+            error("Aucune requête attendue pour un nom de forêt privé")
+        }.build().also { clients.add(it) }
+        assertTrue(ParcelMapRepositoryImpl(client).searchLocalForests("Libellé privé").isEmpty())
+    }
+
     @After fun cleanup() {
         clients.forEach { it.dispatcher.executorService.shutdown(); it.connectionPool.evictAll() }
     }
