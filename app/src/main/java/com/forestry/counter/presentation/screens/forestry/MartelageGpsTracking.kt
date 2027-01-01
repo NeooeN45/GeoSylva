@@ -35,15 +35,23 @@ import com.forestry.counter.data.service.MartelageGpsService
 import com.forestry.counter.domain.model.InventaireSession
 import com.forestry.counter.domain.model.MartelageStates
 
-/** Autorisation contextuelle ; la notification permet de continuer écran éteint ou hors de cette page. */
+/** Seul un appui sur le bouton autorise le départ du tracé pour la séance affichée. */
 @Composable
 fun MartelageGpsTracking(session: InventaireSession?, enabled: Boolean = true) {
     val context = LocalContext.current
     val lifecycle = LocalLifecycleOwner.current.lifecycle
     var permitted by remember { mutableStateOf(MartelageGpsService.hasPermission(context)) }
     val status by MartelageGpsService.currentStatus.collectAsStateWithLifecycle()
+    val activeId = session?.takeIf {
+        it.placetteId != null && it.martelageState == MartelageStates.RUNNING
+    }?.sessionId
+    // Oublier la demande si le dossier ou la séance change pendant la fenêtre système.
+    var pending by remember(activeId, session?.placetteId, enabled) { mutableStateOf(false) }
     val request = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) {
         permitted = MartelageGpsService.hasPermission(context)
+        val accepted = pending && permitted && enabled
+        pending = false
+        if (accepted && activeId != null) MartelageGpsService.start(context, activeId)
     }
     DisposableEffect(lifecycle, context) {
         val observer = LifecycleEventObserver { _, event ->
@@ -52,35 +60,42 @@ fun MartelageGpsTracking(session: InventaireSession?, enabled: Boolean = true) {
         lifecycle.addObserver(observer)
         onDispose { lifecycle.removeObserver(observer) }
     }
-    LaunchedEffect(session?.sessionId, session?.martelageState, permitted) {
-        if (session?.placetteId != null && session.martelageState == MartelageStates.RUNNING && permitted) {
-            MartelageGpsService.start(context, session.sessionId)
-        } else if (session != null && status.sessionId == session.sessionId) {
+    LaunchedEffect(session?.sessionId, activeId, permitted, status.sessionId, status.recording) {
+        if (session != null && status.recording && status.sessionId == session.sessionId &&
+            (activeId == null || !permitted)) {
             MartelageGpsService.stop(context, session.sessionId)
         }
     }
-    if (session?.placetteId != null && session.martelageState == MartelageStates.RUNNING) {
-        val currentStatus = status.takeIf { permitted && it.sessionId == session.sessionId }
+    if (activeId != null) {
+        val currentStatus = status.takeIf { permitted && it.sessionId == activeId }
+        val recording = currentStatus?.recording == true
         Column {
             if (currentStatus != null) {
                 Text(currentStatus.message, style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
-            if (currentStatus?.recording != true) {
-                TextButton(
-                    onClick = {
-                        if (permitted) MartelageGpsService.start(context, session.sessionId)
-                        else request.launch(if (Build.VERSION.SDK_INT >= 33) arrayOf(Manifest.permission.ACCESS_FINE_LOCATION,
-                            Manifest.permission.ACCESS_COARSE_LOCATION, Manifest.permission.POST_NOTIFICATIONS)
-                        else arrayOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION))
-                    },
-                    enabled = enabled,
-                    modifier = Modifier.heightIn(min = 48.dp),
-                    contentPadding = PaddingValues(horizontal = 4.dp),
-                ) {
-                    Icon(Icons.Outlined.MyLocation, contentDescription = null, modifier = Modifier.size(16.dp))
-                    Text(stringResource(R.string.survey_gps_activate), Modifier.padding(start = 5.dp))
-                }
+            Text(stringResource(R.string.survey_gps_scope), style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant)
+            TextButton(
+                onClick = {
+                    when {
+                        recording -> MartelageGpsService.stop(context, activeId)
+                        permitted -> MartelageGpsService.start(context, activeId)
+                        else -> {
+                            pending = true
+                            request.launch(if (Build.VERSION.SDK_INT >= 33) arrayOf(Manifest.permission.ACCESS_FINE_LOCATION,
+                                Manifest.permission.ACCESS_COARSE_LOCATION, Manifest.permission.POST_NOTIFICATIONS)
+                            else arrayOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION))
+                        }
+                    }
+                },
+                enabled = recording || (enabled && !pending),
+                modifier = Modifier.heightIn(min = 48.dp),
+                contentPadding = PaddingValues(horizontal = 4.dp),
+            ) {
+                Icon(Icons.Outlined.MyLocation, contentDescription = null, modifier = Modifier.size(16.dp))
+                Text(stringResource(if (recording) R.string.survey_gps_stop else R.string.survey_gps_activate),
+                    Modifier.padding(start = 5.dp))
             }
         }
     }

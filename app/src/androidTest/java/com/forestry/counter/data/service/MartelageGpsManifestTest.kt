@@ -31,6 +31,15 @@ class MartelageGpsManifestTest {
         assertFalse(info.exported)
     }
 
+    @Test fun lesPhotosRestentLimiteesAuChoixDeLUtilisateur() {
+        val names = permissions()
+        assertTrue(Manifest.permission.CAMERA in names)
+        for (right in listOf("READ_MEDIA_IMAGES", "READ_MEDIA_VIDEO", "READ_EXTERNAL_STORAGE",
+            "WRITE_EXTERNAL_STORAGE", "MANAGE_EXTERNAL_STORAGE")) {
+            assertFalse(right, "android.permission.$right" in names)
+        }
+    }
+
     @Test fun installedApkDeclaresForegroundLocationAndNotificationPermissions() {
         val names = permissions()
         for (permission in listOf(

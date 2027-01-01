@@ -11,6 +11,8 @@
     <string name="survey_plot_delete_active">Close the active survey before deleting this plot.</string>
     <string name="survey_plot_delete_failed">Could not delete the plot. Check the status of its surveys.</string>
     <string name="survey_gps_activate">Enable GPS tracking</string>
+    <string name="survey_gps_stop">Stop GPS tracking</string>
+    <string name="survey_gps_scope">Tracking continues with the screen off until you pause or stop it.</string>
     <string name="survey_heights_tarif">The %1$s volume table needs heights to calculate volume.</string>
     <string name="survey_heights_measure">Measure height</string>
     <string name="survey_heights_report">Snooze reminder</string>
