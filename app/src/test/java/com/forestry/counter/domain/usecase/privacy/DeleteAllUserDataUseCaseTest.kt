@@ -175,12 +175,23 @@ class DeleteAllUserDataUseCaseTest {
         val directory = createTempDir(prefix = "geosylva-report-purge-test-")
         every { context.filesDir } returns directory
         every { context.getExternalFilesDir(null) } returns directory
-        val report = File(directory, "martelage_reports/revision/report.pdf").also {
-            it.parentFile.mkdirs(); it.writeText("TESTONLY private report")
+        val reports = listOf("martelage_reports/revision/report.pdf",
+            "martelage_illustrated_reports/v1/dossier/planche.pdf",
+            "martelage_specialized_reports/v2/dossier/inputs.json",
+            "martelage_specialized_reports/v3/dossier/bordereau.pdf").map { path ->
+            File(directory, path).also {
+                it.parentFile.mkdirs()
+                it.writeText("Données de test")
+            }
+        }
+        val untouched = File(directory, "martelage_reports_annexes/temoin.txt").also {
+            it.parentFile.mkdirs()
+            it.writeText("À conserver")
         }
         try {
             useCase.execute()
-            assertFalse(report.exists())
+            reports.forEach { assertFalse(it.exists()) }
+            assertEquals("À conserver", untouched.readText())
             coVerify(exactly = 1) { hierarchySyncDao.hardDeleteOperations() }
             coVerify(exactly = 1) { hierarchySyncDao.hardDeleteAssociations() }
         } finally { directory.deleteRecursively() }
@@ -195,10 +206,14 @@ class DeleteAllUserDataUseCaseTest {
         }
         every { context.getExternalFilesDir(null) } returns directory
         coEvery { parcelleDao.hardDeleteAll() } throws IllegalStateException("fixture-transaction-failure")
+        val preserved = File(privateFiles.root, "martelage_specialized_reports/v2/inputs.json")
+        preserved.parentFile.mkdirs()
+        preserved.writeText("{}")
         try {
             val failure = runCatching { useCase.execute() }.exceptionOrNull()
             assertEquals("fixture-transaction-failure", failure?.message)
             assertTrue(photo.exists())
+            assertTrue(preserved.exists())
             assertEquals(0, heightCapturePurgeCount)
             assertEquals(0, surveyPurgeCount)
             coVerify(exactly = 0) { tigeDao.hardDeleteAll() }
@@ -259,6 +274,8 @@ class DeleteAllUserDataUseCaseTest {
             File(externalPhotos, "photos/test.txt"),
             File(privateFiles.root, "field_capture/test.txt"),
             File(privateFiles.root, "martelage_reports/test.pdf"),
+            File(privateFiles.root, "martelage_illustrated_reports/v1/test.pdf"),
+            File(privateFiles.root, "martelage_specialized_reports/v2/inputs.json"),
             File(privateFiles.root, "backups/test.zip"),
             File(externalBackups, "test.zip"),
         ).onEach { file -> file.parentFile.mkdirs(); file.writeText("TEST-only private artifact") }

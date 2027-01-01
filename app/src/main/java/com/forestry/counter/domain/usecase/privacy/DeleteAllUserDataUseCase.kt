@@ -19,6 +19,12 @@ import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.io.File
+import java.nio.file.FileVisitResult
+import java.nio.file.Files
+import java.nio.file.LinkOption
+import java.nio.file.Path
+import java.nio.file.SimpleFileVisitor
+import java.nio.file.attribute.BasicFileAttributes
 
 /**
  * Use case centralisant le droit à l'effacement RGPD (Art. 17).
@@ -134,8 +140,7 @@ class DeleteAllUserDataUseCase(
         deleteAllPhotos()
         val captures = File(context.cacheDir, "field_capture")
         check(!captures.exists() || captures.deleteRecursively()) { "LOCAL_CAPTURE_PURGE_FAILED" }
-        val reports = File(context.filesDir, "martelage_reports")
-        check(!reports.exists() || reports.deleteRecursively()) { "LOCAL_REPORT_PURGE_FAILED" }
+        deleteReportArchives(context.filesDir)
         val backups = listOfNotNull(File(context.filesDir, "backups"), context.getExternalFilesDir("backups"))
         backups.forEach { directory ->
             check(!directory.exists() || directory.deleteRecursively()) { "LOCAL_BACKUP_PURGE_FAILED" }
@@ -157,6 +162,32 @@ class DeleteAllUserDataUseCase(
         val externalDirectory = context.getExternalFilesDir(null) ?: return
         val photosDir = File(externalDirectory, PHOTOS_DIR_NAME)
         check(!photosDir.exists() || photosDir.deleteRecursively()) { "LOCAL_PHOTO_PURGE_FAILED" }
+    }
+
+    /** Inclut les entrées de calcul et les révisions, jamais les exports choisis hors de l’application. */
+    private fun deleteReportArchives(filesDir: File) {
+        val root = filesDir.toPath().toAbsolutePath().normalize()
+        for (name in listOf("martelage_reports", "martelage_illustrated_reports", "martelage_specialized_reports")) {
+            val directory = root.resolve(name)
+            if (Files.notExists(directory, LinkOption.NOFOLLOW_LINKS)) continue
+            // Sans FOLLOW_LINKS, le visiteur supprime un lien sans parcourir sa cible.
+            try {
+                Files.walkFileTree(directory, object : SimpleFileVisitor<Path>() {
+                    override fun visitFile(file: Path, attrs: BasicFileAttributes): FileVisitResult {
+                        Files.delete(file)
+                        return FileVisitResult.CONTINUE
+                    }
+
+                    override fun postVisitDirectory(dir: Path, exc: java.io.IOException?): FileVisitResult {
+                        if (exc != null) throw exc
+                        Files.delete(dir)
+                        return FileVisitResult.CONTINUE
+                    }
+                })
+            } catch (e: java.io.IOException) {
+                throw IllegalStateException("LOCAL_REPORT_PURGE_FAILED", e)
+            }
+        }
     }
 
     companion object {
