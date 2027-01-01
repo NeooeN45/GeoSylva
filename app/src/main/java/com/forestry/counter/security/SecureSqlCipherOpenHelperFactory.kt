@@ -2,10 +2,10 @@ package com.forestry.counter.security
 
 import androidx.sqlite.db.SupportSQLiteDatabase
 import androidx.sqlite.db.SupportSQLiteOpenHelper
-import net.sqlcipher.database.SQLiteDatabase
-import net.sqlcipher.database.SQLiteOpenHelper
+import net.zetetic.database.sqlcipher.SQLiteDatabase
+import net.zetetic.database.sqlcipher.SQLiteOpenHelper
 
-/** Owns its key until the first actual database opening, not just Room.build(). */
+/** Le pilote doit pouvoir ouvrir d’autres connexions WAL jusqu’à la fermeture de Room. */
 class SecureSqlCipherOpenHelperFactory(passphrase: ByteArray) : SupportSQLiteOpenHelper.Factory {
     private var pendingKey: ByteArray? = passphrase.copyOf().also {
         require(it.size == 32 && it.any { byte -> byte != 0.toByte() }) { "DATABASE_KEY_INVALID" }
@@ -15,7 +15,12 @@ class SecureSqlCipherOpenHelperFactory(passphrase: ByteArray) : SupportSQLiteOpe
     override fun create(configuration: SupportSQLiteOpenHelper.Configuration): SupportSQLiteOpenHelper {
         val ownedKey = checkNotNull(pendingKey) { "DATABASE_FACTORY_ALREADY_USED" }
         pendingKey = null
-        return SecureHelper(configuration, ownedKey)
+        return try {
+            SecureHelper(configuration, ownedKey)
+        } catch (failure: Throwable) {
+            ownedKey.fill(0)
+            throw failure
+        }
     }
 
     private class SecureHelper(
@@ -27,10 +32,11 @@ class SecureSqlCipherOpenHelperFactory(passphrase: ByteArray) : SupportSQLiteOpe
         private val helper: SQLiteOpenHelper
 
         init {
-            SQLiteDatabase.loadLibs(configuration.context)
+            System.loadLibrary("sqlcipher")
+            // Version minimale à zéro. Seules les migrations Room peuvent modifier une base existante.
             helper = object : SQLiteOpenHelper(
-                configuration.context, configuration.name, null, configuration.callback.version,
-                null, LegacySqlCipherRecovery.preserveOnCorruption,
+                configuration.context, configuration.name, ownedKey, null, configuration.callback.version,
+                0, LegacySqlCipherRecovery.preserveOnCorruption, null, false,
             ) {
                 override fun onConfigure(db: SQLiteDatabase) = configuration.callback.onConfigure(db)
                 override fun onCreate(db: SQLiteDatabase) = configuration.callback.onCreate(db)
@@ -53,11 +59,11 @@ class SecureSqlCipherOpenHelperFactory(passphrase: ByteArray) : SupportSQLiteOpe
                 check(!closed) { "DATABASE_CLOSED" }
                 if (!prepared) {
                     val name = checkNotNull(configuration.name) { "DATABASE_NAME_REQUIRED" }
-                    // Executed on Room's opening thread. No recovery I/O in Application.onCreate.
+                    // La vérification attend l’ouverture effective sur le fil de travail de Room.
                     LegacySqlCipherRecovery.prepare(configuration.context, name, ownedKey)
                     prepared = true
                 }
-                return helper.getWritableDatabase(ownedKey).also { ownedKey.fill(0) }
+                return helper.writableDatabase
             }
 
         override val readableDatabase: SupportSQLiteDatabase get() = writableDatabase

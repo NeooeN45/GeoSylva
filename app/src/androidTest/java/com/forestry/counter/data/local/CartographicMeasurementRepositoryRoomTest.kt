@@ -27,7 +27,7 @@ class CartographicMeasurementRepositoryRoomTest {
 
     @Before fun setup() = runBlocking {
         context.deleteDatabase(DB)
-        net.sqlcipher.database.SQLiteDatabase.loadLibs(context)
+        System.loadLibrary("sqlcipher")
         identity = BusinessReadIdentityFixture()
         db = open()
         repository = repo()
@@ -35,7 +35,7 @@ class CartographicMeasurementRepositoryRoomTest {
     }
     @After fun cleanup() { db.close(); context.deleteDatabase(DB) }
     private fun open() = Room.databaseBuilder(context, ForestryDatabase::class.java, DB)
-        .openHelperFactory(net.sqlcipher.database.SupportFactory("TEST-only-cartographic-store".toByteArray()))
+        .openHelperFactory(net.zetetic.database.sqlcipher.SupportOpenHelperFactory("TEST-only-cartographic-store".toByteArray()))
         .addMigrations(*DatabaseMigrations.ALL).build()
     private fun repo() = CartographicMeasurementRepositoryImpl(db, identity, BusinessReadAccess(identity, db.parcelSyncDao()), clock = { 1_234L })
     private fun input(name: String? = null) = CartographicMeasurementInput(UUID.randomUUID().toString(), name,

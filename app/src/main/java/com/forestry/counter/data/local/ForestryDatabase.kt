@@ -231,7 +231,7 @@ abstract class ForestryDatabase : RoomDatabase() {
             migrations: Array<Migration>,
             passphrase: ByteArray
         ): ForestryDatabase {
-            // The factory owns a copy until the first lazy opening and preserves legacy data.
+            // La copie privée reste disponible pour les connexions WAL et est effacée à la fermeture.
             val factory = com.forestry.counter.security.SecureSqlCipherOpenHelperFactory(passphrase)
             return Room.databaseBuilder(
                 context.applicationContext,

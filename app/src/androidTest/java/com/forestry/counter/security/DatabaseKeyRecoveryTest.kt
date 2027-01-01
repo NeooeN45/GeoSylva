@@ -11,8 +11,10 @@ import com.forestry.counter.data.local.DatabaseMigrations
 import com.forestry.counter.data.local.ForestryDatabase
 import java.io.File
 import java.security.MessageDigest
-import net.sqlcipher.database.SQLiteDatabase
-import net.sqlcipher.database.SupportFactory
+import java.util.concurrent.Executors
+import java.util.concurrent.TimeUnit
+import net.zetetic.database.sqlcipher.SQLiteDatabase
+import net.zetetic.database.sqlcipher.SupportOpenHelperFactory
 import org.junit.After
 import org.junit.Assert.*
 import org.junit.Before
@@ -40,7 +42,7 @@ class DatabaseKeyRecoveryTest {
     private val file get() = base.getDatabasePath(dbName)
 
     @Before fun setup() {
-        SQLiteDatabase.loadLibs(base)
+        System.loadLibrary("sqlcipher")
         cleanup()
     }
     @After fun cleanup() {
@@ -52,7 +54,7 @@ class DatabaseKeyRecoveryTest {
     @Test fun historical_room_build_cleared_the_factory_key_before_first_open() {
         val caller = key.copyOf()
         val room = Room.databaseBuilder(base, ForestryDatabase::class.java, dbName)
-            .openHelperFactory(SupportFactory(caller)).addMigrations(*DatabaseMigrations.ALL).build()
+            .openHelperFactory(SupportOpenHelperFactory(caller)).addMigrations(*DatabaseMigrations.ALL).build()
         caller.fill(0)
         try {
             room.openHelper.writableDatabase.execSQL("INSERT INTO forets(foretId,nom,proprietaireNom,createdAt,updatedAt) VALUES('TEST','TEST original path','TEST',1,1)")
@@ -78,6 +80,42 @@ class DatabaseKeyRecoveryTest {
                 assertTrue(it.moveToFirst()); assertEquals("TEST protected", it.getString(0))
             }
         } finally { reopened.close() }
+    }
+
+    @Test fun lecture_concurrente_sur_une_seconde_connexion_chiffree() {
+        val caller = key.copyOf()
+        val room = ForestryDatabase.createDatabase(context, DatabaseMigrations.ALL, caller)
+        caller.fill(0)
+        val reader = Executors.newSingleThreadExecutor()
+        try {
+            room.openHelper.setWriteAheadLoggingEnabled(true)
+            val db = room.openHelper.writableDatabase
+            db.query("PRAGMA journal_mode").use {
+                assertTrue(it.moveToFirst())
+                assertEquals("wal", it.getString(0).lowercase())
+            }
+            fun nombreDeForets() = reader.submit<Int> {
+                db.query("SELECT COUNT(*) FROM forets WHERE foretId='TEST-WAL'").use {
+                    check(it.moveToFirst())
+                    it.getInt(0)
+                }
+            }.get(20, TimeUnit.SECONDS)
+
+            db.beginTransactionNonExclusive()
+            try {
+                db.execSQL("INSERT INTO forets(foretId,nom,proprietaireNom,createdAt,updatedAt) VALUES('TEST-WAL','Forêt témoin','TEST',1,1)")
+                // La seconde connexion doit fonctionner sans lire les données non validées.
+                assertEquals(0, nombreDeForets())
+                db.setTransactionSuccessful()
+            } finally {
+                db.endTransaction()
+            }
+            assertEquals(1, nombreDeForets())
+        } finally {
+            reader.shutdownNow()
+            room.close()
+        }
+        assertTrue(canRead(key))
     }
 
     @Test fun legacy_45_recovery_preserves_observations_stock_photo_and_room_migration() {
@@ -111,7 +149,7 @@ class DatabaseKeyRecoveryTest {
     }
 
     @Test fun unknown_database_encrypted_with_zero_key_is_not_modified() {
-        SQLiteDatabase.openOrCreateDatabase(file.absolutePath, ByteArray(32), null, null,
+        SQLiteDatabase.openOrCreateDatabase(file.absolutePath, ByteArray(32), null,
             LegacySqlCipherRecovery.preserveOnCorruption).use { db ->
             db.execSQL("CREATE TABLE unrelated(value TEXT)")
             db.execSQL("INSERT INTO unrelated VALUES('TEST unrelated owner')")
@@ -174,7 +212,7 @@ class DatabaseKeyRecoveryTest {
 
     private fun legacy(password: ByteArray = ByteArray(32)) {
         val helper = MigrationTestHelper(instrumentation, "com.forestry.counter.data.local.ForestryDatabase",
-            SupportFactory(password.copyOf(), null, false))
+            SupportOpenHelperFactory(password.copyOf()))
         helper.createDatabase(dbName, 45).use { db ->
             db.execSQL("INSERT INTO forets(foretId,nom,proprietaireNom,createdAt,updatedAt) VALUES('TEST','TEST conserved forest','TEST',1,1)")
             db.execSQL("INSERT INTO field_entries(id,ownerKey,targetKind,targetId,payload,sha256,recordedAt,author) VALUES('TEST-base','LOCAL','WOOD_OBJECT','TEST-object','TEST base 100 apparent m3','TEST',1,'anonymous')")
@@ -203,7 +241,7 @@ class DatabaseKeyRecoveryTest {
     }
 
     private fun open(password: ByteArray, flags: Int = SQLiteDatabase.OPEN_READONLY): SQLiteDatabase =
-        SQLiteDatabase.openDatabase(file.absolutePath, password, null, flags, null, LegacySqlCipherRecovery.preserveOnCorruption)
+        SQLiteDatabase.openDatabase(file.absolutePath, password, null, flags, LegacySqlCipherRecovery.preserveOnCorruption, null)
     private fun canRead(password: ByteArray): Boolean = try {
         open(password).use { it.rawQuery("SELECT count(*) FROM sqlite_master", emptyArray<String>()).use { cursor -> cursor.moveToFirst() } }
     } catch (_: android.database.sqlite.SQLiteException) { false }

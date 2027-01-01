@@ -14,12 +14,12 @@ configurations.all {
 
 android {
     namespace = "com.forestry.counter"
-    compileSdk = 35
+    compileSdk = 36
 
     defaultConfig {
         applicationId = "com.forestry.counter"
         minSdk = 26
-        targetSdk = 35
+        targetSdk = 36
         versionCode = 11
         versionName = "3.0.0"
 
@@ -276,8 +276,8 @@ dependencies {
     implementation(libs.okhttp)
 
     // Security dependencies
-    // SQLCipher 4.5.4 — chiffrement DB (RGPD compliance, mandatory Phase 0)
-    implementation(libs.sqlcipher)
+    // Utiliser l’AAR du pilote avec les versions de SQLite et Kotlin déjà fournies par Room.
+    implementation(libs.sqlcipher) { isTransitive = false }
     // AndroidX Security for encrypted file storage
     implementation(libs.security.crypto)
 

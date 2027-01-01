@@ -12,8 +12,8 @@ import java.nio.file.Files
 import java.nio.file.StandardCopyOption
 import java.nio.file.StandardOpenOption
 import java.security.MessageDigest
-import net.sqlcipher.DatabaseErrorHandler
-import net.sqlcipher.database.SQLiteDatabase
+import net.zetetic.database.DatabaseErrorHandler
+import net.zetetic.database.sqlcipher.SQLiteDatabase
 
 /**
  * One bounded recovery for historical GeoSylva databases opened with a prematurely
@@ -25,7 +25,7 @@ internal object LegacySqlCipherRecovery {
     enum class Phase { COPY_VERIFIED, COPY_INSTALLED }
 
     // SQLCipher's default error handler may delete corrupted databases. We never do.
-    val preserveOnCorruption = DatabaseErrorHandler { throw SQLiteException("DATABASE_CORRUPT_PRESERVED") }
+    val preserveOnCorruption = DatabaseErrorHandler { _, _ -> throw SQLiteException("DATABASE_CORRUPT_PRESERVED") }
 
     fun prepare(
         context: Context,
@@ -38,7 +38,7 @@ internal object LegacySqlCipherRecovery {
         val path = context.getDatabasePath(name)
         if (!path.exists()) return Result.NEW_DATABASE
         check(path.isFile && path.length() > 0) { "DATABASE_EXISTING_FILE_INVALID" }
-        SQLiteDatabase.loadLibs(context)
+        System.loadLibrary("sqlcipher")
         // Only the local database startup code uses this lock; no Android database is
         // opened by this application until prepare() returns.
         FileChannel.open(File(path.parentFile, ".${path.name}.key-recovery.lock").toPath(),
@@ -85,7 +85,7 @@ internal object LegacySqlCipherRecovery {
     } catch (_: SQLiteException) { false }
 
     private fun open(path: File, key: ByteArray, flags: Int): SQLiteDatabase =
-        SQLiteDatabase.openDatabase(path.absolutePath, key, null, flags, null, preserveOnCorruption)
+        SQLiteDatabase.openDatabase(path.absolutePath, key, null, flags, preserveOnCorruption, null)
 
     private fun recover(path: File, key: ByteArray, legacyKey: ByteArray, checkpoint: (Phase) -> Unit, beforeInstall: () -> Unit) {
         // A unique private file avoids overwriting an interrupted recovery or any other DB.

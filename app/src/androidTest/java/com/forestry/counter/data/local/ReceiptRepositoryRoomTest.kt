@@ -38,11 +38,11 @@ class ReceiptRepositoryRoomTest {
             RawWoodMeasurement.Pile.RECTANGULAR_ENVELOPE,"TEST enveloppe",RawWoodDimension("2","m")),
         WoodObservedTime(Instant.parse("2026-10-18T08:00:00Z"),"Europe/Paris",7200)))
     private fun open()=Room.databaseBuilder(context,ForestryDatabase::class.java,DB)
-        .openHelperFactory(net.sqlcipher.database.SupportFactory("TEST-only-receipts-key".toByteArray()))
+        .openHelperFactory(net.zetetic.database.sqlcipher.SupportOpenHelperFactory("TEST-only-receipts-key".toByteArray()))
         .addMigrations(*DatabaseMigrations.ALL).build()
     private fun repository()=FieldRepositoryImpl(db,identity,BusinessReadAccess(identity,db.parcelSyncDao()))
     @Before fun setup()=runBlocking<Unit> {
-        context.deleteDatabase(DB);net.sqlcipher.database.SQLiteDatabase.loadLibs(context)
+        context.deleteDatabase(DB);System.loadLibrary("sqlcipher")
         db=open();identity=BusinessReadIdentityFixture()
         val depots=WoodDepotRepositoryImpl(db,identity)
         depots.createDepot(depot.toString(),WoodDepotDraft("TEST dépôt",WoodDepotKind.ROADSIDE),depots.captureAccess())

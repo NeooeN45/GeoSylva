@@ -30,7 +30,7 @@ class FieldRepositoryRoomTest {
     private val target get()=FieldTarget(FieldTargetKind.WOOD_OBJECT,wood.toString())
     @Before fun setup()=runBlocking<Unit> {
         context.deleteDatabase(DB)
-        net.sqlcipher.database.SQLiteDatabase.loadLibs(context)
+        System.loadLibrary("sqlcipher")
         db=open();identity=BusinessReadIdentityFixture()
         val depots=WoodDepotRepositoryImpl(db,identity)
         depots.createDepot(depot.toString(),WoodDepotDraft("TEST dépôt terrain",WoodDepotKind.ROADSIDE),depots.captureAccess())
@@ -38,7 +38,7 @@ class FieldRepositoryRoomTest {
         woods.execute(WoodObjectCommand.Create(command(),WoodObjectKind.PILE,WoodObjectHeader("TEST Pile 01")),woods.captureAccess())
         repository=repo();access=repository.captureAccess()
     }
-    private fun open()=Room.databaseBuilder(context,ForestryDatabase::class.java,DB).openHelperFactory(net.sqlcipher.database.SupportFactory("TEST-only-field-storage".toByteArray())).addMigrations(*DatabaseMigrations.ALL).build()
+    private fun open()=Room.databaseBuilder(context,ForestryDatabase::class.java,DB).openHelperFactory(net.zetetic.database.sqlcipher.SupportOpenHelperFactory("TEST-only-field-storage".toByteArray())).addMigrations(*DatabaseMigrations.ALL).build()
     private fun repo()=FieldRepositoryImpl(db,identity,BusinessReadAccess(identity,db.parcelSyncDao()))
     private fun command()=WoodCommandContext(UUID.randomUUID(),depot,wood,WoodOwner(WoodDepotOwnerScope.LOCAL_DEVICE),"anonymous")
     private fun quantity(kind:FieldEntryKind,amount:String,time:String="18/10/2026 10:00")=FieldEntryForm(kind,title="TEST",observed=time,zone="Europe/Paris",quantity=amount,unit=FieldQuantityUnit.APPARENT_M3,convention="TEST enveloppe")

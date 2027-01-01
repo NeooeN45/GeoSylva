@@ -15,8 +15,8 @@ class Migration43To44Test {
         val instrumentation = InstrumentationRegistry.getInstrumentation()
         val context = instrumentation.targetContext
         val name = "TEST-encrypted-wood-42-44.db"
-        net.sqlcipher.database.SQLiteDatabase.loadLibs(context)
-        fun factory() = net.sqlcipher.database.SupportFactory("TEST-only-disposable-wood-key".toByteArray(), null, false)
+        System.loadLibrary("sqlcipher")
+        fun factory() = net.zetetic.database.sqlcipher.SupportOpenHelperFactory("TEST-only-disposable-wood-key".toByteArray())
         context.deleteDatabase(name)
         try {
             val helper = MigrationTestHelper(instrumentation, "com.forestry.counter.data.local.ForestryDatabase", factory())

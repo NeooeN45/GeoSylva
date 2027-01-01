@@ -56,6 +56,8 @@ Sur une station, recherchez une plante et indiquez son recouvrement. En bord de 
 
 ## Documentation
 
+[Android 16 et vérification des pages de 16 Ko](docs/developpement/ANDROID_16.md)
+
 [État de la livraison 3.1](docs/production/ETAT_LIVRAISON_3_1.json) · [Contrôles automatisés](https://github.com/NeooeN45/GeoSylva/actions/workflows/ci.yml) · [Historique](CHANGELOG.md) · [Contribuer](CONTRIBUTING.md) · [Documentation technique historique](https://github.com/NeooeN45/GeoSylva/blob/3c57225a5331c32af856253a7e8372a03e6e8272/README.md#architecture)
 
 [Confidentialité](PRIVACY_POLICY.md) · [Signaler une vulnérabilité](SECURITY.md) · [Licence du dépôt](LICENSE) · [Crédits](NOTICE)

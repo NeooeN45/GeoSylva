@@ -53,9 +53,9 @@ class WoodObjectRoomTest {
     @Test fun encrypted_observations_and_selection_survive_reopen_and_can_be_purged() = runBlocking {
         val name = "TEST-encrypted-wood-objects.db"
         context.deleteDatabase(name)
-        net.sqlcipher.database.SQLiteDatabase.loadLibs(context)
+        System.loadLibrary("sqlcipher")
         fun openEncrypted() = Room.databaseBuilder(context, ForestryDatabase::class.java, name)
-            .openHelperFactory(net.sqlcipher.database.SupportFactory("TEST-only-wood-records-key".toByteArray()))
+            .openHelperFactory(net.zetetic.database.sqlcipher.SupportOpenHelperFactory("TEST-only-wood-records-key".toByteArray()))
             .addMigrations(*DatabaseMigrations.ALL).build()
         var encrypted = openEncrypted()
         val initial = observation()

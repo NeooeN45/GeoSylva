@@ -30,9 +30,9 @@ import org.junit.Assert.*
 /** Base chiffrée éphémère. Le relevé de référence ne provient d'aucun chantier de production. */
 internal fun verifyDispatch(compose: ComposeContentTestRule, context: Context, sale: TimberAnalysis) {
     val name = "TEST-tri-${UUID.randomUUID()}.db"
-    net.sqlcipher.database.SQLiteDatabase.loadLibs(context)
+    System.loadLibrary("sqlcipher")
     val db = Room.databaseBuilder(context, ForestryDatabase::class.java, name)
-        .openHelperFactory(net.sqlcipher.database.SupportFactory("TEST-tri".toByteArray()))
+        .openHelperFactory(net.zetetic.database.sqlcipher.SupportOpenHelperFactory("TEST-tri".toByteArray()))
         .addMigrations(*DatabaseMigrations.ALL).build()
     val identity = BusinessReadIdentityFixture()
     val repository = FieldRepositoryImpl(db, identity, BusinessReadAccess(identity, db.parcelSyncDao()))

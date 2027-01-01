@@ -3,6 +3,12 @@
 All notable changes to this project will be documented in this file.
 Format follows [Keep a Changelog](https://keepachangelog.com).
 
+## [Non publié] — Android 16
+
+- Compilation des modules Android et ciblage des deux applications en API 36. La version minimale de GeoSylva reste Android 8 (API 26).
+- Mise à jour de CameraX et migration du pilote SQLCipher, avec conservation du schéma Room et des données chiffrées.
+- [Contrôles des bibliothèques et des fichiers installables sur pages de 16 Ko](docs/developpement/ANDROID_16.md).
+
 ## [2026-12-30] — Vente après martelage V1
 
 - Dans une marque à couper, répartir chaque essence entre plusieurs produits et qualités. La commande « Solde » complète la ligne choisie sans déplacer le volume d’une autre essence.

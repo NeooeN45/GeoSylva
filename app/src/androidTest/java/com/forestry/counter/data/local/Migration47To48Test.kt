@@ -15,8 +15,8 @@ class Migration47To48Test {
         val context = instrumentation.targetContext
         val name = "TEST-cartographic-47-48.db"
         context.deleteDatabase(name)
-        net.sqlcipher.database.SQLiteDatabase.loadLibs(context)
-        fun factory() = net.sqlcipher.database.SupportFactory("TEST-only-cartographic-migration".toByteArray(), null, false)
+        System.loadLibrary("sqlcipher")
+        fun factory() = net.zetetic.database.sqlcipher.SupportOpenHelperFactory("TEST-only-cartographic-migration".toByteArray())
         try {
             val helper = MigrationTestHelper(instrumentation, "com.forestry.counter.data.local.ForestryDatabase", factory())
             // Les exports archivés s'arrêtent à46 puis reprennent à49. Préparer

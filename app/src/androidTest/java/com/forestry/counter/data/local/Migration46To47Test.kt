@@ -9,8 +9,7 @@ import com.forestry.counter.data.local.entity.FieldControlBasisEntity
 import com.forestry.counter.data.local.entity.FieldEntryEntity
 import kotlinx.coroutines.runBlocking
 import android.database.sqlite.SQLiteConstraintException
-import net.sqlcipher.database.SQLiteDatabase
-import net.sqlcipher.database.SupportFactory
+import net.zetetic.database.sqlcipher.SupportOpenHelperFactory
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -36,7 +35,7 @@ class Migration46To47Test {
     @Before
     fun setup() {
         context.deleteDatabase(DB_NAME)
-        SQLiteDatabase.loadLibs(context)
+        System.loadLibrary("sqlcipher")
         helper = MigrationTestHelper(
             instrumentation,
             "com.forestry.counter.data.local.ForestryDatabase",
@@ -184,7 +183,7 @@ class Migration46To47Test {
         } finally { current.close() }
     }
 
-    private fun factory() = SupportFactory("TEST-only-control-basis-migration".toByteArray(), null, false)
+    private fun factory() = SupportOpenHelperFactory("TEST-only-control-basis-migration".toByteArray())
 
     private fun open() = Room.databaseBuilder(context, ForestryDatabase::class.java, DB_NAME)
         .openHelperFactory(factory())

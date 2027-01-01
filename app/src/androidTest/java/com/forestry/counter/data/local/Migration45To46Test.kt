@@ -13,8 +13,8 @@ class Migration45To46Test {
     @Test fun encrypted_migration_preserves_initial_stock_without_inventing_receipts() {
         val instrumentation=InstrumentationRegistry.getInstrumentation();val context=instrumentation.targetContext
         val name="TEST-receipt-45-46.db";context.deleteDatabase(name)
-        net.sqlcipher.database.SQLiteDatabase.loadLibs(context)
-        fun factory()=net.sqlcipher.database.SupportFactory("TEST-only-receipt-migration-key".toByteArray(),null,false)
+        System.loadLibrary("sqlcipher")
+        fun factory()=net.zetetic.database.sqlcipher.SupportOpenHelperFactory("TEST-only-receipt-migration-key".toByteArray())
         try {
             val helper=MigrationTestHelper(instrumentation,"com.forestry.counter.data.local.ForestryDatabase",factory())
             helper.createDatabase(name,45).use {db ->

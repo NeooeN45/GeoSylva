@@ -73,9 +73,9 @@ class ReceiptFlowUiTest {
 
     @Before fun setup() = runBlocking<Unit> {
         context.deleteDatabase(databaseName)
-        net.sqlcipher.database.SQLiteDatabase.loadLibs(context)
+        System.loadLibrary("sqlcipher")
         db = Room.databaseBuilder(context, ForestryDatabase::class.java, databaseName)
-            .openHelperFactory(net.sqlcipher.database.SupportFactory("TEST-only-receipt-ui-key".toByteArray()))
+            .openHelperFactory(net.zetetic.database.sqlcipher.SupportOpenHelperFactory("TEST-only-receipt-ui-key".toByteArray()))
             .addMigrations(*DatabaseMigrations.ALL).build()
         val depots = WoodDepotRepositoryImpl(db, identity)
         depots.createDepot(depot.toString(), WoodDepotDraft("TEST · Dépôt du chemin nord", WoodDepotKind.ROADSIDE), depots.captureAccess())

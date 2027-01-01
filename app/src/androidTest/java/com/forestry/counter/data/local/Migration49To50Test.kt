@@ -14,8 +14,8 @@ class Migration49To50Test {
         val ins = InstrumentationRegistry.getInstrumentation()
         val context = ins.targetContext
         val name = "TEST-station-" + java.util.UUID.randomUUID() + ".db"
-        net.sqlcipher.database.SQLiteDatabase.loadLibs(context)
-        fun factory() = net.sqlcipher.database.SupportFactory("TEST-station-49".toByteArray(), null, false)
+        System.loadLibrary("sqlcipher")
+        fun factory() = net.zetetic.database.sqlcipher.SupportOpenHelperFactory("TEST-station-49".toByteArray())
         try {
             val helper = MigrationTestHelper(ins, ForestryDatabase::class.java.name, factory())
             helper.createDatabase(name, 49).use { db ->
