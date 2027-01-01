@@ -28,6 +28,7 @@ import androidx.compose.material.icons.filled.EmojiNature
 import androidx.compose.material.icons.filled.Science
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.ui.res.pluralStringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.Alignment
@@ -274,9 +275,9 @@ fun ParcellesScreen(
                                 style = MaterialTheme.typography.titleLarge
                             )
                             val subtitle = group?.name?.takeIf { it.isNotBlank() }
-                                ?: stringResource(R.string.parcelles_count_format, parcelles.size)
+                                ?: pluralStringResource(R.plurals.parcel_list_count, parcelles.size, parcelles.size)
                             val full = if (group?.name?.isNotBlank() == true) {
-                                "$subtitle · ${stringResource(R.string.parcelles_count_format, parcelles.size)}"
+                                "$subtitle · ${pluralStringResource(R.plurals.parcel_list_count, parcelles.size, parcelles.size)}"
                             } else subtitle
                             Text(
                                 full,

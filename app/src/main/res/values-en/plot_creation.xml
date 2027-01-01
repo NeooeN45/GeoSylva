@@ -10,7 +10,7 @@
     <string name="plot_missing_area">The parcel area is unavailable. Enter it in the parcel before creating a survey for the entire area.</string>
     <string name="plot_whole_summary">One survey for the entire parcel</string>
     <string name="plot_whole_area">Reference area: %1$s ha. No radius is needed.</string>
-    <string name="plot_points_selected">%1$d point(s) selected</string>
+    <string name="plot_points_selected">Selected points · %1$d</string>
     <string name="plot_points_hint">Tap the map to place centres. Check that each plot stays inside the parcel.</string>
     <string name="plot_markers">Markers</string>
     <string name="plot_markers_settings">Plot markers</string>

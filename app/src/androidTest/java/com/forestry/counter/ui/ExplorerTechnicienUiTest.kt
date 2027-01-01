@@ -95,8 +95,8 @@ class ExplorerTechnicienUiTest {
         mesures.writeText("Libellé, ligne, largeur du cadre, largeur du paragraphe, début, fin, hauteur du cadre, bas\n")
         assertTrue(cible("FORETS").fetchSemanticsNode().boundsInRoot.bottom <
             cible("PARCELLES").fetchSemanticsNode().boundsInRoot.top)
-        listOf("Placettes", "Diagnostics", "Relevés d’arbres", "Synthèse de martelage",
-            "Volumes et surface terrière", "Calculatrice", "Changer de métier").forEach { label ->
+        listOf("Placettes", "Diagnostics", "Relevés d’arbres", "Synthèses",
+            "Inventaire et martelage", "Calculatrice", "Changer de métier").forEach { label ->
             val resultats = mutableListOf<TextLayoutResult>()
             compose.onNodeWithText(label, useUnmergedTree = true).performScrollTo().assertIsDisplayed()
                 .performSemanticsAction(SemanticsActions.GetTextLayoutResult) { it(resultats) }

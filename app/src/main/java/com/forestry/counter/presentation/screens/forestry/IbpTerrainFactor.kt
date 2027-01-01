@@ -21,6 +21,7 @@ import androidx.compose.ui.unit.sp
 import com.forestry.counter.domain.model.*
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import com.forestry.counter.presentation.utils.NumberFormatter.countFr
 import java.text.Normalizer
 
 private val continuite = linkedMapOf(
@@ -55,7 +56,7 @@ internal fun resumeIbp(k: String, zone: IbpZone): String? {
         "C","D","E" -> if (v.sum() == 0.0) absent else v[0].saisieIbp() +
             (if (k == "E") " très gros · " else " gros · ") + v[1].saisieIbp() +
             (if (k == "E") " gros" else if (v[1] > 1) " moyens" else " moyen")
-        "F" -> if (v.sum() == 0.0) absent else "${v.count { it > 0 }} groupe(s) observé(s)"
+        "F" -> if (v.sum() == 0.0) absent else countFr(v.count { it > 0 }, "groupe observé", "groupes observés")
         "G" -> if (m.choix.isNotEmpty()) "Lisière florifère" else v.first().saisieIbp() + (if (zone.lineaire) " % du linéaire" else " % de la zone")
         "H" -> continuite[m.choix.first()]
         "I","J" -> if (n == 0) absent else if (n == 1) "1 type observé" else "$n types observés"

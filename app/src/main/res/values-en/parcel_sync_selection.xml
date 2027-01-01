@@ -32,7 +32,10 @@
     <string name="parcel_selection_error_enqueue">The addition could not be confirmed. Reload the list to check existing associations before trying again.</string>
     <string name="parcel_selection_login">Sign in</string>
     <string name="parcel_selection_reload">Reload list</string>
-    <string name="parcel_selection_pull_other_account">%1$d record(s) were not applied: their parcels are associated with another account. Local data was kept.</string>
+    <plurals name="parcel_selection_pull_other_account">
+        <item quantity="one">%1$d record skipped. Its parcel belongs to another account. Local data was kept.</item>
+        <item quantity="other">%1$d records skipped. Their parcels belong to another account. Local data was kept.</item>
+    </plurals>
     <plurals name="parcel_selection_selected">
         <item quantity="one">%d parcel selected</item>
         <item quantity="other">%d parcels selected</item>

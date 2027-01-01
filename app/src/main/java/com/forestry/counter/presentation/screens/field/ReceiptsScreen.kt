@@ -17,6 +17,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.*
@@ -27,15 +28,14 @@ import com.forestry.counter.R
 import com.forestry.counter.domain.field.*
 import com.forestry.counter.domain.repository.*
 import com.forestry.counter.domain.wood.*
+import com.forestry.counter.presentation.utils.DateTimeFormatter as DisplayDates
 import com.quintessences.geosylva.cartography.ui.dialog.GeoContextDialog
 import com.quintessences.geosylva.cartography.ui.dialog.GeoDialogConfirmButton
 import com.quintessences.geosylva.cartography.ui.dialog.GeoDialogDismissButton
 import com.quintessences.geosylva.cartography.ui.dialog.GeoDialogKind
 import com.quintessences.geosylva.cartography.ui.dialog.GeoDialogNotice
-import java.text.DateFormat
 import java.text.NumberFormat
 import java.time.Instant
-import java.time.LocalDateTime
 import java.util.Date
 import java.util.UUID
 
@@ -270,7 +270,7 @@ internal fun ReceiptsContent(vm: ReceiptsViewModel, onJournal: (FieldTarget) -> 
             Text(line.ledgerConvention(), style = MaterialTheme.typography.bodyMedium)
             ReceiptSource(line, payload, hash)
             if (line.differenceReason.isNotBlank()) Text(stringResource(R.string.receipt_difference_summary, line.differenceReason))
-            if (line.photoIds.isNotEmpty()) Text(stringResource(R.string.receipt_photo_count, line.photoIds.size))
+            if (line.photoIds.isNotEmpty()) Text(pluralStringResource(R.plurals.receipt_photo_count, line.photoIds.size, line.photoIds.size))
             OutlinedButton(onJournal, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) { Text(stringResource(R.string.receipt_open_movements)) }
         }
     }
@@ -326,7 +326,7 @@ internal fun ReceiptsContent(vm: ReceiptsViewModel, onJournal: (FieldTarget) -> 
 })
 @Composable private fun receiptRecordedLabel(receipt: SavedReceipt): String {
     val locale = LocalConfiguration.current.locales[0]
-    val date = DateFormat.getDateTimeInstance(DateFormat.SHORT, DateFormat.SHORT, locale).format(Date(receipt.recordedAt))
+    val date = DisplayDates.displayDateTime(locale).format(Date(receipt.recordedAt))
     return if (receipt.recordedBy == "anonymous") stringResource(R.string.receipt_recorded_local, date)
     else stringResource(R.string.receipt_recorded_account, date, receipt.recordedBy)
 }

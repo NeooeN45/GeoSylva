@@ -40,6 +40,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -58,6 +59,7 @@ import com.forestry.counter.domain.repository.DiagnosticSylvicoleRepository
 import com.forestry.counter.domain.repository.ParcelleRepository
 import com.forestry.counter.domain.repository.StationEnvironnementaleRepository
 import com.forestry.counter.domain.repository.TigeRepository
+import com.forestry.counter.presentation.utils.DateTimeFormatter as DisplayDates
 import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -267,8 +269,9 @@ private fun PrerequisRow(label: String, ok: Boolean) {
 
 @Composable
 private fun LastDiagnosticCard(scoreGlobal: Int?, dateMs: Long, onOpen: () -> Unit) {
-    val dateStr = remember(dateMs) {
-        java.text.SimpleDateFormat("dd/MM/yyyy", java.util.Locale.getDefault()).format(java.util.Date(dateMs))
+    val dateLocale = LocalConfiguration.current.locales[0]
+    val dateStr = remember(dateMs, dateLocale, java.util.TimeZone.getDefault().id) {
+        DisplayDates.displayDate(dateLocale).format(java.util.Date(dateMs))
     }
     Card(
         onClick  = onOpen,

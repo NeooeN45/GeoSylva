@@ -168,10 +168,10 @@ private fun StructureTriangleCard(ratios: DiameterCategoryRatio?) {
                 TriangleChart(ratios)
                 Spacer(Modifier.height(8.dp))
                 Row(horizontalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.fillMaxWidth()) {
-                    ChipInfo("PB", "%.0f%%".format(ratios.pbPct), Color(0xFF64B5F6))
-                    ChipInfo("BM", "%.0f%%".format(ratios.bmPct), Color(0xFF81C784))
-                    ChipInfo("GB", "%.0f%%".format(ratios.gbPct), Color(0xFFFFB74D))
-                    ChipInfo("TGB", "%.0f%%".format(ratios.tgbPct), Color(0xFFE57373))
+                    ChipInfo("PB", "%.0f %%".format(ratios.pbPct), Color(0xFF64B5F6))
+                    ChipInfo("BM", "%.0f %%".format(ratios.bmPct), Color(0xFF81C784))
+                    ChipInfo("GB", "%.0f %%".format(ratios.gbPct), Color(0xFFFFB74D))
+                    ChipInfo("TGB", "%.0f %%".format(ratios.tgbPct), Color(0xFFE57373))
                 }
                 Spacer(Modifier.height(4.dp))
                 Text(stringResource(R.string.standclass_position, classifyTrianglePosition(ratios)),

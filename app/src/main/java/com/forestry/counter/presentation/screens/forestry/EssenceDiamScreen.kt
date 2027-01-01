@@ -910,7 +910,7 @@ fun EssenceDiamScreen(
                                         if (existingGps == null) {
                                             captureGpsForTige(id)
                                         }
-                                latestAddition = id
+                                        latestAddition = id
                                     }
                                 }
                             },
@@ -921,7 +921,7 @@ fun EssenceDiamScreen(
                                     if (target == null) {
                                         snackbar.showSnackbar(appContext.getString(R.string.counting_empty_class, measureLabel))
                                     } else if (writeObservation { tigeRepository.deleteTige(target.id) }) {
-                                    if (target.id == latestAddition) latestAddition = null
+                                        if (target.id == latestAddition) latestAddition = null
                                         snackbar.showSnackbar(appContext.getString(R.string.tree_deleted))
                                     }
                                 }

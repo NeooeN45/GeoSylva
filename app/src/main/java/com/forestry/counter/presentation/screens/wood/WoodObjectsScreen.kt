@@ -35,12 +35,12 @@ import com.forestry.counter.domain.repository.*
 import com.forestry.counter.domain.wood.*
 import com.forestry.counter.presentation.theme.GsShape
 import com.forestry.counter.presentation.theme.Space
+import com.forestry.counter.presentation.utils.DateTimeFormatter as DisplayDates
 import com.quintessences.geosylva.cartography.ui.dialog.GeoContextDialog
 import com.quintessences.geosylva.cartography.ui.dialog.GeoDialogConfirmButton
 import com.quintessences.geosylva.cartography.ui.dialog.GeoDialogDismissButton
 import com.quintessences.geosylva.cartography.ui.dialog.GeoDialogKind
 import com.quintessences.geosylva.cartography.ui.dialog.GeoDialogNotice
-import java.text.DateFormat
 import java.text.NumberFormat
 import java.util.Date
 import java.util.UUID
@@ -332,7 +332,7 @@ internal fun ObservationCard(saved: SavedWoodObservation, selected: Boolean, cor
             Text(if (date == null) stringResource(R.string.wo_date_unknown)
                 else stringResource(R.string.wo_observed, WoodManualForm.DATE_FORMAT.format(date.instant.atZone(java.time.ZoneId.of(date.zoneId)))),
                 style = MaterialTheme.typography.titleMedium)
-            Text(stringResource(R.string.wo_recorded, DateFormat.getDateTimeInstance(DateFormat.SHORT, DateFormat.SHORT, locale).format(Date.from(saved.record.observation.recordedAt))),
+            Text(stringResource(R.string.wo_recorded, DisplayDates.displayDateTime(locale).format(Date.from(saved.record.observation.recordedAt))),
                 style = MaterialTheme.typography.bodySmall)
             Text(stringResource(R.string.wo_revision, saved.record.observationRevision), style = MaterialTheme.typography.labelLarge)
             if (corrected) Text(stringResource(R.string.wo_superseded))

@@ -413,7 +413,11 @@ class OfflineForestryLayerStore(
                 database.rawQuery("SELECT key,value FROM pack_metadata", null).use { cursor ->
                     while (cursor.moveToNext()) require(metadata.put(cursor.getString(0), cursor.getString(1)) == null)
                 }
-                require(metadata.keys == setOf("manifest", "territory_geometry", "territory_label", "territory_name", "territory_departments"))
+                val baseKeys = setOf("manifest", "territory_geometry", "territory_label", "territory_name", "territory_departments")
+                if (manifest.format == CompactPack.FORMAT && manifest.minReaderVersion == FieldReferences.READER) {
+                    require(metadata.keys == baseKeys + FieldReferences.KEY)
+                    FieldReferences.decode(metadata.getValue(FieldReferences.KEY))
+                } else require(metadata.keys == baseKeys)
                 val expectedMetadata = json.encodeToJsonElement(AdministrativeManifest.serializer(), manifest).jsonObject.toMutableMap().apply {
                     remove("sha256"); remove("archive_bytes"); remove("created_at")
                     if (manifest.format == FORMAT) {

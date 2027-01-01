@@ -15,6 +15,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.ui.res.pluralStringResource
 import androidx.core.content.ContextCompat
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -137,7 +138,7 @@ fun StationPhotoGalleryBlock(
         Spacer(Modifier.height(4.dp))
         if (photos.size < minPhotos) {
             Text(
-                stringResource(R.string.station_photo_min_required_format, minPhotos),
+                pluralStringResource(R.plurals.station_photo_min_required_format, minPhotos, minPhotos),
                 style = MaterialTheme.typography.bodySmall,
                 color = StationDiagColors.ochrePrimary,
                 fontSize = 11.sp

@@ -27,6 +27,7 @@ import com.forestry.counter.domain.model.station.StationObservation
 import com.forestry.counter.domain.usecase.correlateur.CorrelationEngine
 import com.forestry.counter.domain.usecase.florist.GradientInferenceEngine
 import com.forestry.counter.domain.usecase.station.StationDiagnosticEngine
+import com.forestry.counter.presentation.utils.NumberFormatter.countFr
 
 // ─────────────────────────────────────────────────────────────────────────────
 //  EditableSynthesisBlock — synthèse générée + éditable + notes perso
@@ -293,8 +294,8 @@ private fun buildAutoSynthesis(
 
     // Corrélations
     if (correl != null) {
-        if (correl.confirmations.isNotEmpty()) append("Sources concordantes : ${correl.confirmations.size} confirmation(s). ")
-        if (correl.contradictions.isNotEmpty()) append("⚠ ${correl.contradictions.size} contradiction(s) inter-sources détectée(s). ")
+        if (correl.confirmations.isNotEmpty()) append("${countFr(correl.confirmations.size, "confirmation entre sources", "confirmations entre sources")}. ")
+        if (correl.contradictions.isNotEmpty()) append("⚠ ${countFr(correl.contradictions.size, "contradiction entre sources", "contradictions entre sources")}. ")
     }
 
     // Risques

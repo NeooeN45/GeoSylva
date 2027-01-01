@@ -213,7 +213,7 @@
     <string name="essence">Species</string>
     <string name="product">Product</string>
     <string name="delete_counter_title">Delete counter</string>
-    <string name="delete_counter_confirm">Are you sure you want to delete %1$s?</string>
+    <string name="delete_counter_confirm">Delete counter “%1$s”?</string>
     <string name="delete_counter">Delete counter</string>
     <string name="quick_colors">Quick colors</string>
     <string name="create_counter_title">Create Counter</string>
@@ -258,12 +258,12 @@
     <string name="view_privacy_policy">View privacy policy</string>
     <string name="view_privacy_policy_desc">Read the full privacy policy</string>
     <string name="proprietaire_email_helper">Optional — used only to contact the owner for management reports. Not shared with any third party.</string>
-    <string name="delete_all_data">Delete all my data</string>
-    <string name="delete_all_data_desc">Permanently deletes all forestry data and photos on this device</string>
-    <string name="delete_all_data_warning">This action is irreversible. All forests, plots, trees, observations and photos will be permanently deleted.</string>
+    <string name="delete_all_data">Delete local data</string>
+    <string name="delete_all_data_desc">Delete GeoSylva forestry data and files on this device.</string>
+    <string name="delete_all_data_warning">This cannot be undone. GeoSylva will delete forests, parcels, plots, stems, surveys, observations and photos from this device, along with its tree marking reports and local backups.</string>
     <string name="delete_all_data_confirm">Delete all</string>
     <string name="delete_all_data_cancel">Cancel</string>
-    <string name="delete_all_data_success">All data has been deleted</string>
+    <string name="delete_all_data_success">Local data deleted</string>
     <string name="settings_crash_logs_title">Crash logs</string>
     <string name="settings_crash_logs_desc">Write crashes to local logs (for debugging)</string>
     <string name="settings_view_latest_crash_log">View latest crash log</string>
@@ -285,7 +285,10 @@
     <string name="settings_automatic_backups">Automatic backups</string>
     <string name="settings_automatic_backups_desc">Create periodic ZIP backups in app storage</string>
     <string name="settings_backup_frequency">Backup frequency</string>
-    <string name="settings_backup_frequency_desc">Every %1$d day(s)</string>
+    <plurals name="settings_backup_frequency_desc">
+        <item quantity="one">Every day</item>
+        <item quantity="other">Every %1$d days</item>
+    </plurals>
     <string name="settings_manual_backup">Manual backup (ZIP)</string>
     <string name="settings_manual_backup_desc">Choose a destination and save a ZIP export</string>
     <string name="settings_backup_created">Backup created</string>
@@ -312,7 +315,7 @@
     <string name="settings_product_rules_format">Format: [{essence, min, max, product}]</string>
 
     <string name="settings_edit_price_tables">Edit price tables</string>
-    <string name="settings_edit_price_tables_desc">Edit essence, product, classes and €/m³</string>
+    <string name="settings_edit_price_tables_desc">Adjust prices in €/m³ by species, product, quality and diameter class.</string>
     <string name="price_tables_editor_title">Price tables</string>
     <string name="add_line">Add line</string>
     <string name="price_tables_saved">Price tables saved</string>
@@ -391,7 +394,7 @@
     <string name="dashboard_quality_distribution">Quality grade distribution</string>
     <string name="dashboard_species_count">Species</string>
     <string name="dashboard_no_data">No stems recorded yet.</string>
-    <string name="dashboard_quality_unassessed">%1$d not assessed</string>
+    <string name="dashboard_quality_unassessed">Not assessed · %1$d</string>
 
     <!-- Sanity / Guardrail warnings -->
     <string name="sanity_card_title">Data consistency check</string>
@@ -434,7 +437,7 @@
     <string name="map_preview_streets">Streets</string>
     <string name="map_preview_dark">Dark</string>
     <string name="map_preview_plan_ign">IGN Map</string>
-    <string name="map_preview_ortho_ign">Satellite 20cm</string>
+    <string name="map_preview_ortho_ign">Satellite 20 cm</string>
     <string name="map_preview_plan_cadastre">Map + Cadastre</string>
     <string name="map_preview_ortho_cadastre">Satellite + Cadastre</string>
     <string name="map_preview_relief">Relief</string>
@@ -448,24 +451,30 @@
     <string name="map_layer_osm">OSM</string>
     <string name="gps_periodic_unavailable">⚠ GPS signal unavailable — location capture may fail</string>
     <string name="gps_periodic_poor">⚠ Poor GPS accuracy (±%1$.0f m) — threshold is ±%2$.0f m. Move to an open area for better signal.</string>
-    <string name="map_gps_filtered_out">%1$d stems have GPS but precision exceeds %2$d m threshold.\nDisable the precision filter or move to open sky.</string>
-    <string name="offline_download">Download tiles for offline</string>
+    <plurals name="map_gps_filtered_out">
+        <item quantity="one">%1$d stem hidden. GPS uncertainty exceeds %2$d m.\nTurn off the accuracy filter or move to open sky.</item>
+        <item quantity="other">%1$d stems hidden. GPS uncertainty exceeds %2$d m.\nTurn off the accuracy filter or move to open sky.</item>
+    </plurals>
+    <string name="offline_download">Download</string>
     <string name="offline_regions_title">Offline areas</string>
-    <string name="offline_regions_subtitle">Maps downloaded for use without network.</string>
+    <string name="offline_regions_subtitle">View downloaded areas without a connection.</string>
     <string name="offline_download_current_view">Download visible area</string>
-    <string name="offline_regions_empty">No area downloaded yet.</string>
+    <string name="offline_regions_empty">No areas downloaded.</string>
     <string name="offline_download_confirm_title">Download this area?</string>
-    <string name="offline_download_confirm_body">%1$d tiles, about %2$s MB. The download continues in the background.</string>
-    <string name="settings_section_offline_map">Offline map</string>
-    <string name="offline_cache_title">Tile cache</string>
-    <string name="offline_cache_stats_format">%1$d tiles cached (%2$s MB)</string>
-    <string name="offline_cache_empty">No offline tiles cached</string>
-    <string name="offline_cache_clear">Clear tile cache</string>
-    <string name="offline_cache_clear_desc">Free disk space by removing all offline tiles</string>
-    <string name="offline_cache_clear_confirm">Delete all offline tiles? You will need to re-download them from the map screen.</string>
-    <string name="offline_cache_cleared">Offline cache cleared</string>
-    <string name="offline_downloading">Downloading tiles…</string>
-    <string name="offline_download_done">Tiles downloaded ✓</string>
+    <string name="offline_download_confirm_body">Tiles to download · %1$d\nEstimated size · %2$s MB\nThe download continues in the background.</string>
+    <string name="settings_section_offline_map">Offline maps</string>
+    <string name="offline_cache_title">Map cache</string>
+    <string name="offline_cache_stats_format">Cached tiles · %1$d (%2$s MB)</string>
+    <string name="offline_cache_empty">No maps cached</string>
+    <string name="offline_cache_clear">Clear map cache</string>
+    <string name="offline_cache_clear_desc">Free up space by deleting downloaded areas.</string>
+    <string name="offline_cache_clear_confirm">Delete all cached areas on this device? You will need to download them again for offline use.</string>
+    <string name="offline_cache_cleared">Map cache cleared</string>
+    <string name="offline_downloading">Downloading area…</string>
+    <string name="offline_download_details">Area downloaded · Tiles %1$d · %2$s MB</string>
+    <string name="offline_download_progress">Tiles · %1$d/%2$d · %3$s MB (%4$.0f%%)</string>
+    <string name="offline_region_summary">%1$s MB · Zoom %2$d–%3$d · %4$s</string>
+    <string name="offline_download_done">Area downloaded</string>
     <string name="offline_download_error">Download error</string>
     <string name="offline_pack_unavailable_for_layer">This basemap remains available online, but its provider is not yet approved for offline packs.</string>
     <string name="map_layer_offline_local">Offline local</string>
@@ -509,7 +518,7 @@
     <string name="shp_combine_labels">Combine on one line</string>
     <string name="shp_replace">Replace</string>
     <string name="shp_delete">Delete</string>
-    <string name="shp_info_format">%1$d parcels · %2$d forests</string>
+    <string name="shp_info_format">Parcels · %1$d   Forests · %2$d</string>
 
     <string name="parcelles_title">Parcels</string>
     <string name="parcelles_empty_title">No parcels</string>
@@ -555,8 +564,7 @@
     <string name="delete_placette_confirm_name_format">Delete plot “%1$s”?</string>
 
     <string name="placette_essences_title">Plot - Species</string>
-    <string name="placette_essences_empty_desc">No species. Press + to add.</string>
-    <string name="parcelles_count_format">%1$d plot(s)</string>
+    <string name="placette_essences_empty_desc">Tap + to add a species.</string>
     <string name="dashboard_subtitle_format">%1$d stems · %2$d species</string>
     <string name="placette_essences_subtitle_format">%1$d stems · %2$d species</string>
     <string name="placette_tab_essences">Species</string>
@@ -564,7 +572,7 @@
     <string name="placette_evolution_empty">No stem recorded.</string>
     <string name="placette_evolution_empty_desc">Evolution data will appear once stems have been recorded over several years.</string>
     <string name="placette_evolution_by_year">Evolution by year (%1$d)</string>
-    <string name="placette_evolution_stems_format">%1$d stems · %2$d species</string>
+    <string name="placette_evolution_stems_format">%1$s · %2$s</string>
     <string name="placette_evolution_diam_mean">Mean diameter</string>
     <string name="placette_evolution_diam_mean_format">%1$.1f cm</string>
     <string name="placette_evolution_no_category">Uncategorized</string>
@@ -619,7 +627,6 @@
     <string name="evolution_detail_stem_number">N°</string>
     <string name="evolution_detail_stem_no_height">—</string>
     <string name="evolution_detail_stem_no_category">—</string>
-    <string name="evolution_detail_stems_count_format">%1$d stems</string>
     <string name="evolution_detail_donut_title">Category distribution</string>
     <string name="reorder">Reorder</string>
     <string name="move_up">Move up</string>
@@ -636,11 +643,11 @@
     <string name="essence_photo_licence">License</string>
     <string name="tip_dismissal_save_failed">The app could not save this tip dismissal. If the tip reappears, close it again.</string>
     <string name="search_tolerant_hint">Search (typo-tolerant)</string>
-    <string name="cannot_delete_existing_data">Cannot delete: existing data</string>
+    <string name="cannot_delete_existing_data">This species cannot be removed while reordering.</string>
     <string name="color_for_format">Color for %1$s</string>
     <string name="choose_color_for_essence">Choose a color for this species</string>
     <string name="color_long_press_tip">Tip: long-press a color to reset to automatic color.</string>
-    <string name="essence_actions_title_format">Actions: %1$s</string>
+    <string name="essence_actions_title_format">Species · %1$s</string>
     <string name="essence_info_title">Species properties</string>
     <string name="essence_density">Wood density</string>
     <string name="essence_quality">Typical quality</string>
@@ -651,7 +658,7 @@
     <string name="essence_max_dims">Max dimensions</string>
     <string name="change_color">Change color</string>
     <string name="delete_essence_title">Delete species</string>
-    <string name="delete_essence_confirm_format">Remove %1$s from this plot?</string>
+    <string name="delete_essence_confirm_format">Delete “%1$s” from this survey?</string>
     <string name="delete_placette">Delete plot</string>
     <string name="delete_placette_title">Delete plot</string>
     <string name="delete_placette_confirm_format">Delete this plot? %1$d stems will be removed.</string>
@@ -840,7 +847,7 @@
     <string name="biodiversity_pielou">Piélou J</string>
     <string name="biodiversity_species">Species</string>
     <string name="biodiversity_ibp_score">IBP %1$d/%2$d</string>
-    <string name="biodiversity_tgb">TGB ≥70cm: %1$d</string>
+    <string name="biodiversity_tgb">TGB ≥ 70 cm: %1$d</string>
     <string name="biodiversity_bio_trees">Bio: %1$d</string>
     <string name="biodiversity_dead_trees">Dead: %1$d</string>
     <string name="biodiversity_dying_trees">Dying: %1$d</string>
@@ -1095,8 +1102,8 @@
     <string name="onboarding_map_title">Interactive map</string>
     <string name="onboarding_map_desc">Visualize your stems on the map with 12 cartographic layers including IGN, cadastre and forest maps.</string>
     <string name="onboarding_map_b1">12 map layers: IGN, satellite, forests, cadastre…</string>
-    <string name="onboarding_map_b2">Download tiles for offline use in the field</string>
-    <string name="onboarding_map_b3">Tap on stems to see their details on the map</string>
+    <string name="onboarding_map_b2">Download an area to view it offline</string>
+    <string name="onboarding_map_b3">Tap a stem on the map to see its details</string>
     <string name="onboarding_synthesis_title">Analyze your results</string>
     <string name="onboarding_synthesis_desc">Complete dendrometric synthesis with dashboard charts: volume, basal area and estimated revenue by species.</string>
     <string name="onboarding_synthesis_b1">Volume, basal area, density per hectare</string>
@@ -1141,7 +1148,7 @@
     <string name="onboarding_flora_b3">Family browser and fuzzy-search autocomplete</string>
 
     <string name="onboarding_group_collecte_title">Field data collection</string>
-    <string name="onboarding_group_collecte_desc">Structure your forests, measure your trees and locate them precisely — it all fits in your pocket, even offline.</string>
+    <string name="onboarding_group_collecte_desc">Organize forests, measure stems and locate them on the map, even offline.</string>
     <string name="onboarding_group_analyse_title">Analysis &amp; marking</string>
     <string name="onboarding_group_analyse_desc">Turn your measurements into decisions: dendrometric dashboards and marking simulation.</string>
     <string name="onboarding_group_ecologie_title">Ecology &amp; biodiversity</string>
@@ -1209,13 +1216,13 @@
     <string name="trace_start">Start trace</string>
     <string name="trace_stop">Stop recording</string>
     <string name="trace_add_point">Add point</string>
-    <string name="trace_undo">Undo last point</string>
+    <string name="trace_undo">Remove the last point</string>
     <string name="trace_save">Save</string>
     <string name="trace_save_title">Save parcel trace</string>
     <string name="trace_clear">Clear trace</string>
-    <string name="trace_points_count">%1$d points</string>
-    <string name="trace_surface_ha">Surface: %1$s ha</string>
-    <string name="trace_perimeter_m">Perimeter: %1$s m</string>
+    <string name="trace_points_count">Points · %1$d</string>
+    <string name="trace_surface_ha">Surface: %1$s ha</string>
+    <string name="trace_perimeter_m">Perimeter: %1$s m</string>
     <string name="trace_name_label">Parcel name</string>
     <string name="trace_saved">Parcel trace saved (%1$s ha)</string>
 
@@ -1305,7 +1312,10 @@
     <string name="photo_export">Export</string>
     <string name="photo_export_chooser">Export photos</string>
     <string name="photo_select">Select</string>
-    <string name="photo_selected_count">%1$d selected</string>
+    <plurals name="photo_selected_count">
+        <item quantity="one">%1$d selected</item>
+        <item quantity="other">%1$d selected</item>
+    </plurals>
     <string name="previous">Previous</string>
     <string name="next">Next</string>
     <string name="photo_delete_confirm">Delete this photo permanently?</string>
@@ -1546,7 +1556,7 @@
     <string name="ibp_create_no_placette">No stand in this parcel. Add a stand first.</string>
 
     <!-- Map GPS quality warning -->
-    <string name="map_gps_poor_warning">%1$d stem(s) with poor GPS accuracy (&gt;20 m) · tap to dismiss</string>
+    <string name="map_gps_poor_warning">Stems with poor GPS accuracy (&gt; 20 m) · %1$d\nTap to dismiss.</string>
 
     <!-- Map measure tool -->
     <string name="measure_tool_title">Measure</string>
@@ -1555,7 +1565,7 @@
     <string name="measure_tap_hint">Tap the map to add points</string>
     <string name="measure_panel_distance">Distance: %1$s</string>
     <string name="measure_panel_area">Area: %1$s</string>
-    <string name="measure_points_count">%1$d point(s)</string>
+    <string name="measure_points_count">Points · %1$d</string>
     <string name="measure_undo">Undo last</string>
     <string name="measure_clear">Clear</string>
     <string name="measure_save">Save</string>
@@ -1578,7 +1588,7 @@
     <string name="price_quality_label">Quality</string>
     <string name="price_dmin_label">D min (cm)</string>
     <string name="price_dmax_label">D max (cm)</string>
-    <string name="map_height_label">H %1$d m</string>
+    <string name="map_height_label">H %1$d m</string>
 
     <!-- Price editor labels -->
     <string name="price_quality_all">All qualities</string>
@@ -1670,7 +1680,10 @@
 
     <!-- i18n: StationPhotoGalleryBlock (I-C1) -->
     <string name="station_photo_photos_documents">Photos &amp; Documents</string>
-    <string name="station_photo_min_required_format">Minimum %1$d photos required to finalize the diagnostic.</string>
+    <plurals name="station_photo_min_required_format">
+        <item quantity="one">At least %1$d photo is required to complete the assessment.</item>
+        <item quantity="other">At least %1$d photos are required to complete the assessment.</item>
+    </plurals>
     <string name="station_photo_none">No photo</string>
     <string name="station_photo_empty_desc">Tap to take a photo or import a terrain image</string>
     <string name="station_photo_new">New photo</string>
@@ -1716,7 +1729,7 @@
 
     <!-- i18n: PackManagerScreen extras (I-C1) -->
     <string name="pack_no_regional">No regional pack available for this selection.</string>
-    <string name="pack_installed_summary_format">%1$d active pack(s) · storage %2$.1f MB</string>
+    <string name="pack_installed_summary_format">Active packs · %1$d · Storage · %2$.1f MB</string>
     <string name="pack_size_estimate_format">%1$s · estimated %2$.1f MB</string>
     <string name="pack_active_version_format">Active offline version: %1$s</string>
     <string name="pack_distribution_unavailable">Server distribution unavailable for this version.</string>
@@ -1884,7 +1897,7 @@
     <string name="supercorr_chip_ripisylve">Riparian</string>
     <string name="supercorr_chip_climat">Climate</string>
     <string name="supercorr_zone">Zone: %1$s</string>
-    <string name="supercorr_tiges_basal">%1$d stems (%2$d%% G)</string>
+    <string name="supercorr_tiges_basal">Stems · %1$d (%2$d%% of G)</string>
     <string name="supercorr_cc_resilience">CC %1$d/5</string>
     <string name="supercorr_station_compat">Station: %1$s</string>
     <string name="supercorr_priorite_1">Priority 1</string>
@@ -2139,8 +2152,8 @@
     <string name="tigesyl_kraft_5">5 — Dying/dead</string>
 
     <!-- MapScreen -->
-    <string name="map_diam_format">⌀ %1$d cm</string>
-    <string name="map_precision_format">±%1$s m</string>
+    <string name="map_diam_format">⌀ %1$d cm</string>
+    <string name="map_precision_format">±%1$s m</string>
     <string name="map_no_saved_measures">No saved measurements</string>
 
     <!-- MartelageScreen -->
@@ -2316,9 +2329,18 @@
 
     <!-- i18n : RipisylveFunctionalDiagBlock -->
     <string name="ripi_func_title">Riparian Functional Diagnosis</string>
-    <string name="ripi_func_strates">strata</string>
-    <string name="ripi_func_microhabitats">microhabitats</string>
-    <string name="ripi_func_classes_diam">diameter class(es)</string>
+    <plurals name="ripi_func_strates">
+        <item quantity="one">layer</item>
+        <item quantity="other">layers</item>
+    </plurals>
+    <plurals name="ripi_func_microhabitats">
+        <item quantity="one">microhabitat</item>
+        <item quantity="other">microhabitats</item>
+    </plurals>
+    <plurals name="ripi_func_classes_diam">
+        <item quantity="one">diameter class</item>
+        <item quantity="other">diameter classes</item>
+    </plurals>
 
     <!-- i18n : TipCard -->
     <string name="tip_close">Close</string>
@@ -2517,10 +2539,10 @@
     <string name="developer_sync_errors">Erreurs</string>
     <string name="developer_sync_last_success">Dernier succès</string>
     <string name="developer_sync_all_parcels">Activer et synchroniser les parcelles</string>
-    <string name="developer_sync_queued_result">%1$d parcelle(s) placée(s) dans la file chiffrée</string>
+    <string name="developer_sync_queued_result">Parcels in the encrypted queue · %1$d</string>
     <string name="developer_sync_requires_account">Un compte connecté est nécessaire.</string>
     <string name="developer_sync_pull_parcels">Récupérer depuis le serveur</string>
-    <string name="developer_sync_pull_result">%1$d ajoutée(s), %2$d mise(s) à jour, %3$d supprimée(s), %4$d ignorée(s) (modification locale non synchronisée)</string>
+    <string name="developer_sync_pull_result">Added · %1$d   Updated · %2$d\nDeleted · %3$d   Skipped · %4$d\nUnsynced local changes are kept.</string>
     <string name="developer_sync_pull_error">Échec de la récupération — vérifie la connexion.</string>
 
     <string name="map_layer_loading">Loading map layer…</string>
@@ -2627,7 +2649,7 @@
     <string name="field_qualify">Details</string>
     <string name="field_tip">Tap +1 · Hold −1</string>
     <string name="height_field_add">Add one tree</string>
-    <string name="field_remove">Remove last tree</string>
+    <string name="field_remove">Remove the last stem</string>
     <string name="field_quick">Jump to classes</string>
     <string name="field_distance">Horizontal distance</string>
     <string name="field_dist_label">Observation point to the tree base</string>

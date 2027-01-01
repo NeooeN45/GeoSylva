@@ -5,7 +5,10 @@
     <string name="retained_choose_access_target">Choisir le carnet qui conservera ce constat. Le formulaire commun s’ouvrira avant tout enregistrement.</string>
     <string name="retained_no_local_parcel">Carte indisponible : aucune parcelle locale accessible n’est liée à ce dossier. Les références du chantier restent conservées.</string>
     <string name="retained_no_access_target">Aucun chantier ou parcelle accessible en écriture dans ce parcours. Aucun constat n’a été créé.</string>
-    <string name="retained_unmapped_references">%1$d référence(s) sans parcelle locale accessible.</string>
+    <plurals name="retained_unmapped_references">
+        <item quantity="one">%1$d référence sans parcelle locale accessible.</item>
+        <item quantity="other">%1$d références sans parcelle locale accessible.</item>
+    </plurals>
     <string name="retained_parcel_context">Carnet de parcelle</string>
     <string name="retained_maps_coordinates">Point Maps · longitude %1$s · latitude %2$s</string>
     <string name="retained_access_context_help">Ce point sera proposé dans le texte du formulaire, visible et modifiable. Il ne certifie ni chemin, ni droit de passage, ni position GPS de l’observateur.</string>

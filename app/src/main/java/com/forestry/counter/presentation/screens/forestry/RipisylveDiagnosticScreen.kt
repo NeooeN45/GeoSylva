@@ -29,10 +29,12 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import com.forestry.counter.ForestryCounterApplication
+import com.forestry.counter.presentation.utils.DateTimeFormatter as DisplayDates
+import com.forestry.counter.presentation.utils.NumberFormatter
+import com.forestry.counter.presentation.utils.NumberFormatter.countFr
+import com.forestry.counter.presentation.utils.NumberFormatter.riverCountFr
+import java.util.Locale
 import kotlin.math.roundToInt
-import java.time.Instant
-import java.time.ZoneId
-import java.time.format.DateTimeFormatter
 
 private val pictures = staticCompositionLocalOf<ImageBitmap> { error("Illustration manquante") }
 private val sections = listOf("Continuité et largeur", "Strates de végétation", "Essences et diamètres",
@@ -250,12 +252,16 @@ private fun RipisylveViewModel.details(): List<String> {
     return listOf(
         result.coverage?.let { riverPercent(it) } ?: absent,
         when (s.largeur) { "rang" -> "Une rangée"; "moy" -> "1,5 à moins de 5 m"; "large" -> "5 m ou plus"; else -> absent },
-        result.layers?.let { "$it strate(s) à 25 % ou plus" } ?: absent,
-        s.ess.takeIf { it.isNotBlank() }?.let { "$it espèce(s)" } ?: absent,
+        result.layers?.let { "${countFr(it, "strate")} à 25 % ou plus" } ?: absent,
+        riverCountFr(s.ess, "espèce") ?: absent,
         result.classes?.let { "$it sur 4 classes" } ?: absent,
-        s.micro.takeIf { it.isNotBlank() }?.let { "$it observation(s)" } ?: absent,
+        riverCountFr(s.micro, "observation") ?: absent,
         *listOf(s.san, s.inv, s.inad, s.stab).mapIndexed { i, x ->
-            if (x.isBlank()) absent else if (i == 2) "$x pied(s)" else "$x %"
+            when {
+                x.isBlank() -> absent
+                i == 2 -> riverCountFr(x, "pied") ?: absent
+                else -> "$x %"
+            }
         }.toTypedArray()
     )
 }
@@ -272,7 +278,7 @@ private fun RipisylveViewModel.details(): List<String> {
             val scored = group.filter { result.points[it] != null }
             val media = index == 5 && (s.note.isNotBlank() || s.photos.isNotEmpty())
             val description = when {
-                media -> if (s.photos.isNotEmpty()) "${s.photos.size} photo(s)" else "Note ajoutée"
+                media -> if (s.photos.isNotEmpty()) countFr(s.photos.size, "photo") else "Note ajoutée"
                 scored.isEmpty() -> empty[index]
                 index == 4 -> "${scored.size} critères sur 4"
                 else -> scored.joinToString(" · ") { info[it] }
@@ -305,7 +311,7 @@ private fun RipisylveViewModel.details(): List<String> {
         Row(verticalAlignment = Alignment.CenterVertically,horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             StText(when { current.closed -> "Relevé terminé"; r.total != null -> "Total indicatif"; r.completed == 10 -> "Relevé à vérifier"; else -> "Relevé incomplet" },
                 17,true,modifier = Modifier.weight(1f))
-            StBadge(r.total?.let { "$it points" } ?: "${r.completed} / 10",if (r.total == null) 1 else 0)
+            StBadge(r.total?.let { countFr(it, "point") } ?: "${r.completed} / 10",if (r.total == null) 1 else 0)
         }
         Row(Modifier.padding(vertical = 7.dp), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
             r.points.forEach { Row(Modifier.weight(1f).height(6.dp).clip(CircleShape).background(if (it == null) p.line else p.brand)) {} }
@@ -443,7 +449,7 @@ private fun RipisylveViewModel.details(): List<String> {
     val list by history.collectAsState()
     if (list.isEmpty()) StInfo("Aucune visite enregistrée","Les brouillons de cette parcelle apparaîtront ici.")
     list.forEach { row ->
-        val date = Instant.ofEpochMilli(row.updatedAt).atZone(ZoneId.systemDefault()).format(DateTimeFormatter.ofPattern("dd/MM/yyyy · HH:mm"))
+        val date = DisplayDates.displayDateTime(Locale.FRANCE).format(java.util.Date(row.updatedAt))
         if (!row.readable) StInfo("Fiche indisponible",date,true)
         else Row(verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f).testTag("visite_${row.id}")) {

@@ -25,7 +25,7 @@ import com.forestry.counter.domain.model.station.*
 import com.forestry.counter.domain.usecase.station.*
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
-import java.text.SimpleDateFormat
+import com.forestry.counter.presentation.utils.DateTimeFormatter as DisplayDates
 import java.util.Date
 import java.util.Locale
 
@@ -126,7 +126,7 @@ import java.util.Locale
             val rows by history.collectAsState()
             if (rows.isEmpty()) StInfo("Aucune fiche enregistrée","Enregistre un premier brouillon pour le retrouver ici.")
             rows.sortedByDescending { it.observationDate }.forEach { row ->
-                val date = SimpleDateFormat("dd/MM/yyyy",Locale.FRANCE).format(Date(row.observationDate))
+                val date = DisplayDates.displayDate(Locale.FRANCE).format(Date(row.observationDate))
                 val label = when { row.surveyUnreadable -> "Version inconnue"; row.survey == null -> "Archive"; row.isDraft -> "Brouillon"; else -> "Finalisé" }
                 StEntry("$label · $date",listOfNotNull(row.survey?.point?.name?.let { "Point $it" },
                     row.survey?.depth?.let { "$it cm" },"${row.photos.size} photo" + if (row.photos.size > 1) "s" else "").joinToString(" · "),Icons.Outlined.Description) {

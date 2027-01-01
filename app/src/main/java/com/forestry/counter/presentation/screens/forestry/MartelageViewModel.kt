@@ -6,6 +6,9 @@ import com.forestry.counter.data.sync.hierarchy.BusinessReadAccess
 import com.forestry.counter.domain.calculation.ForestryCalculator
 import com.forestry.counter.domain.calculation.HeightModeEntry
 import com.forestry.counter.domain.calculation.SchaefferClassCubage
+import com.forestry.counter.domain.calculation.FamilyCubageSource
+import com.forestry.counter.domain.calculation.HarvestComparison
+import com.forestry.counter.domain.repository.SurveyContextRepository
 import com.forestry.counter.domain.calculation.FamilyCubageResult
 import com.forestry.counter.domain.calculation.FamilyTariffPlan
 import com.forestry.counter.domain.calculation.SchaefferSeries
@@ -23,6 +26,7 @@ import com.forestry.counter.domain.model.MartelageSnapshotV1
 import com.forestry.counter.domain.model.MartelageStates
 import com.forestry.counter.domain.model.Parcelle
 import com.forestry.counter.domain.model.Placette
+import com.forestry.counter.domain.model.SurveyPurpose
 import com.forestry.counter.domain.model.Tige
 import com.forestry.counter.domain.repository.EssenceRepository
 import com.forestry.counter.domain.repository.InventaireSessionRepository
@@ -217,6 +221,50 @@ class MartelageViewModel(
         selectedParcelId.value = id
         failed.value = false
     }
+
+    /** Seuls les inventaires antérieurs accessibles, clôturés et compatibles peuvent être proposés. */
+    internal suspend fun inventoriesFor(
+        captured: SynthesisUiState, rated: FamilyCubageResult,
+    ): List<HarvestComparison> {
+        val repository = sessionRepository ?: return emptyList()
+        val contexts = repository as? SurveyContextRepository ?: return emptyList()
+        val marking = captured.familySource() ?: return emptyList()
+        val guard = captureExportGuard(captured) ?: return emptyList()
+        fun current(): Boolean {
+            val live = uiState.value
+            return !busy.value && isReadable(live) && guard.isCurrent() &&
+                live.accessSnapshot == captured.accessSnapshot && live.sessions == captured.sessions &&
+                live.familySource() == marking
+        }
+        if (!current()) return emptyList()
+        val identity = contexts.getContext(marking.session.sessionId) ?: return emptyList()
+        val candidates = captured.sessions.filter { other ->
+            other.deletedAt == null && other.parcelleId == marking.parcel.id && other.placetteId == marking.plot.id &&
+                other.martelageState == MartelageStates.CLOSED && !other.recoveryRequired &&
+                other.campaignId != null && other.campaignId != marking.session.campaignId &&
+                other.dateFin?.let { it < marking.session.dateDebut } == true && captured.sessions.none {
+                    it.sessionId != other.sessionId && it.campaignId == other.campaignId &&
+                        it.revisionNumber >= other.revisionNumber
+                }
+        }
+        val matches = mutableListOf<HarvestComparison>()
+        for (session in candidates.sortedByDescending { it.dateFin }) {
+            if (!current()) return emptyList()
+            val ref = contexts.getContext(session.sessionId) ?: continue
+            if (ref.draft.purpose != SurveyPurpose.INVENTORY) continue
+            val archive = repository.getClosedSnapshot(session.sessionId) ?: continue
+            val plot = archive.placettes.singleOrNull() ?: continue
+            val inventory = FamilyCubageSource(archive.parcelle, plot, session, archive.tiges, marking.species, archive)
+            val match = withContext(calculationDispatcher) {
+                HarvestComparison.match(inventory, ref, marking, identity, rated)
+            }
+            if (match != null) matches += match
+        }
+        guard.requireRevalidated()
+        if (!current() || contexts.getContext(marking.session.sessionId) != identity) return emptyList()
+        return if (current()) matches else emptyList()
+    }
+
     fun chooseSession(id: String) {
         if (id != selection.value.sessionId) clearClassTariff()
         selection.value = SynthesisSelection(sessionId = id, plotId = placetteId)
@@ -382,7 +430,7 @@ class MartelageViewModel(
         val closed = session?.martelageState == MartelageStates.CLOSED
         var invalidSnapshot = false
         val savedReport = if (closed && snapshot?.calculation != null) try {
-            val calc = snapshot.calculation
+            val calc = requireNotNull(snapshot.calculation)
             require(calc.sourceFingerprint == if (snapshot.schemaVersion == 1)
                 MartelageSnapshotFingerprint.computeLegacyV1(snapshot.parcelle, snapshot.placettes, snapshot.tiges)
                 else MartelageSnapshotFingerprint.compute(snapshot.parcelle, snapshot.placettes, snapshot.tiges))

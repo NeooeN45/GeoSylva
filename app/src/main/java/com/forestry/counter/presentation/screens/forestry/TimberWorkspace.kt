@@ -17,7 +17,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -35,6 +34,7 @@ import com.forestry.counter.data.preferences.SurveyTariffStore
 import com.forestry.counter.data.sync.hierarchy.BusinessReadAccess
 import com.forestry.counter.domain.calculation.*
 import com.forestry.counter.domain.model.Foret
+import com.forestry.counter.domain.model.SurveyPurpose
 import com.forestry.counter.domain.repository.ForetRepository
 import com.quintessences.geosylva.cartography.ui.dialog.GeoContextDialog
 import com.quintessences.geosylva.cartography.ui.dialog.GeoDialogConfirmButton
@@ -65,15 +65,16 @@ internal enum class WoodTab(val label: Int) {
 internal fun TimberWorkspace(
     state: SynthesisUiState, source: FamilyCubageSource, access: BusinessReadAccess,
     forestRepository: ForetRepository?, fieldRepository: com.forestry.counter.domain.repository.FieldRepository?,
-    purpose: String, vm: MartelageViewModel,
+    purpose: String, purposeKind: SurveyPurpose?, vm: MartelageViewModel,
     busy: Boolean, scroll: ScrollState, onArchive: () -> Unit, allowExport: (Boolean) -> Unit,
-    onPrint: (TimberAnalysis, Boolean) -> Unit, onBack: () -> Unit, original: @Composable (WoodTab) -> Unit,
+    onPrint: (TimberAnalysis, Boolean) -> Unit, onBack: () -> Unit,
+    navigation: BalanceNavigation? = null, original: @Composable (WoodTab) -> Unit,
 ) {
     val context = LocalContext.current
     val snapshot = state.accessSnapshot ?: return
     val store = remember(access) { FamilyCubageStore(context, access) }
     val otherStore = remember(access) { SurveyTariffStore(context, access) }
-    val surveyActions = rememberSurveyActions(otherStore, snapshot, source, purpose, busy) {
+    val surveyActions = rememberSurveyActions(otherStore, snapshot, source, purpose, busy, purposeKind) {
         val live = vm.uiState.value
         live.accessSnapshot == snapshot && live.selection == state.selection && live.familySource() == source &&
             vm.isReadable(live) && !vm.busy.value
@@ -117,6 +118,21 @@ internal fun TimberWorkspace(
     val sector = listOfNotNull(forest?.nom, parcel, source.plot.name).filter { it.isNotBlank() }.joinToString(" · ")
     val subtitle = pluralStringResource(R.plurals.wood_status, source.trees.size, purpose, source.trees.size)
     val location = listOfNotNull(forest?.nom, parcel).filter { it.isNotBlank() }.joinToString(" · ")
+    if (navigation != null) {
+        val dispatch = fieldRepository?.let { repository ->
+            DispatchBridge(repository) {
+                val live = vm.uiState.value
+                live.accessSnapshot == snapshot && live.selection == state.selection && live.familySource() == source &&
+                    vm.isReadable(live) && !vm.busy.value && vm.captureExportGuard(live) != null
+            }
+        }
+        CompositionLocalProvider(LocalSurveyActions provides surveyActions) {
+            SurveyDashboard(navigation, state, vm, store, source, request, busy, loading, failed,
+                { request = it }, { request = null; revision++ }, parcel, sector, location, purpose, pack,
+                dispatch, allowExport, onArchive, onPrint, onBack, original)
+        }
+        return
+    }
     if (bypass || result != null || failed || request?.opening?.issue != null) WoodBanner(sector, subtitle)
     fun skip() {
         vm.clearClassTariff()
@@ -244,6 +260,36 @@ internal fun WoodTabs(current: WoodTab, select: (WoodTab) -> Unit) {
 }
 
 internal class TimberDraft {
+    fun resetSale() {
+        products = emptyList()
+        confirmed = false
+        quotes = emptyMap()
+        pending = emptyMap()
+        lot = ""
+    }
+
+    var pending by mutableStateOf(emptyMap<WoodSaleMode, SaleQuote>())
+        private set
+
+    fun allocate(rows: List<ProductAllocation>, volumes: Map<String, Double>) {
+        // Une virgule remplacée par un point, des zéros finaux ou un autre ordre ne changent pas le tri.
+        fun signature(lines: List<ProductAllocation>) = lines.associate {
+            it.key to TimberSale.decimal(it.cubicMetres)?.stripTrailingZeros()
+        }
+        if (signature(rows) != signature(products)) {
+            pending = (pending + quotes).filterKeys { it.settlement == WoodSettlement.UNIT }
+                .mapValues { it.value.forReview(rows) }
+            quotes = quotes.filterKeys { it.settlement == WoodSettlement.BLOCK }
+        }
+        products = rows
+        confirmed = TimberSale.allocationValid(volumes, rows)
+    }
+
+    fun accept(offer: SaleQuote) {
+        pending = pending - offer.mode
+        quotes = quotes + (offer.mode to offer)
+    }
+
     var lot by mutableStateOf("")
     var products by mutableStateOf(emptyList<ProductAllocation>())
     var confirmed by mutableStateOf(false)
@@ -427,27 +473,31 @@ internal fun WoodSaleMode.title(): String =
         stringResource(if (settlement == WoodSettlement.BLOCK) R.string.wood_block else R.string.wood_unit)
 
 @Composable
-private fun LocalWoodMarket(pack: DepartmentTimberPack?) {
-    var open by remember { mutableStateOf(false) }
-    val handler = LocalUriHandler.current
-    WoodGroup {
-        TextButton(onClick = { open = !open }, modifier = Modifier.fillMaxWidth().testTag("wood_market")) {
-            Text(listOfNotNull(stringResource(R.string.wood_local), pack?.name).joinToString(" · "), Modifier.weight(1f))
-            Icon(if (open) Icons.Default.ExpandLess else Icons.Default.ExpandMore, null)
+internal fun LocalWoodMarket(
+    pack: DepartmentTimberPack?,
+    species: List<SpeciesBalance> = emptyList(),
+    products: List<ProductAllocation> = emptyList(),
+    inline: Boolean = species.isEmpty(),
+) {
+    val b = pack?.bulletin
+    var open by remember(pack?.territoryId, b, species) { mutableStateOf(false) }
+    val title = listOfNotNull(stringResource(R.string.wood_local), pack?.name).joinToString(" · ")
+    if (!inline && b != null) {
+        BalanceRow(title, Icons.Default.Storefront, "wood_market", "Repères par qualité et ventes publiées") { open = true }
+        if (open) BalanceSheet(title, dismiss = { open = false }) {
+            LocalSaleMarket(b, species, products)
         }
-        if (open) {
-            val b = pack?.bulletin
-            if (b == null) Text(stringResource(R.string.wood_market_missing)) else {
-                Text("${b.publisher} · ${b.edition}", fontWeight = FontWeight.SemiBold)
-                Text(stringResource(R.string.wood_archived), style = MaterialTheme.typography.bodySmall)
-                b.ranges.forEach { r ->
-                    val unit = when (r.unit) { WoodUnit.M3 -> "m³"; WoodUnit.TONNE -> "t"; WoodUnit.STERE -> "st" }
-                    WoodLine("${r.species} · ${r.product}", "${r.low}–${r.high} €/$unit")
-                    Text(r.condition, style = MaterialTheme.typography.bodySmall)
-                }
-                TextButton(onClick = { runCatching { handler.openUri(b.source) } }) { Text(stringResource(R.string.wood_browse)) }
+    } else {
+        WoodGroup {
+            TextButton(onClick = { open = !open }, modifier = Modifier.fillMaxWidth().testTag("wood_market")) {
+                Text(title, Modifier.weight(1f))
+                Icon(if (open) Icons.Default.ExpandLess else Icons.Default.ExpandMore, null)
             }
-            if (pack != null) Text(DepartmentTimberPack.ATTRIBUTION, style = MaterialTheme.typography.bodySmall)
+            if (open) {
+                if (b == null) Text(stringResource(R.string.wood_market_missing))
+                else LocalSaleMarket(b, species, products)
+                if (pack != null) Text(DepartmentTimberPack.ATTRIBUTION, style = MaterialTheme.typography.bodySmall)
+            }
         }
     }
 }
@@ -480,7 +530,7 @@ private fun WoodInput(label: String, current: String, tag: String, numeric: Bool
 }
 
 @Composable
-private fun ProductDialog(analysis: TimberAnalysis, dismiss: () -> Unit, apply: (List<ProductAllocation>) -> Unit) {
+internal fun ProductDialog(analysis: TimberAnalysis, dismiss: () -> Unit, apply: (List<ProductAllocation>) -> Unit) {
     val volumes = analysis.volume.byEssence
     var rows by remember { mutableStateOf(analysis.products.ifEmpty {
         volumes.keys.sorted().map { ProductAllocation(it, "", "", "") }
@@ -527,38 +577,37 @@ private fun ProductDialog(analysis: TimberAnalysis, dismiss: () -> Unit, apply: 
 }
 
 @Composable
-private fun QuoteDialog(analysis: TimberAnalysis, mode: WoodSaleMode, dismiss: () -> Unit, apply: (SaleQuote) -> Unit) {
+internal fun QuoteDialog(analysis: TimberAnalysis, mode: WoodSaleMode, dismiss: () -> Unit, apply: (SaleQuote) -> Unit) {
     val technician = stringResource(R.string.wood_current)
     val existing = analysis.quotes[mode]
-    var quote by remember { mutableStateOf(existing ?: SaleQuote(mode, WoodPriceSource.SIMULATION, analysis.day, technician)) }
-    var date by remember { mutableStateOf(quote.date.toString()) }
-    val parsed = runCatching { LocalDate.parse(date) }.getOrNull()
-    val estimate = parsed?.let {
-        TimberSale.compare(analysis.volume.byEssence, analysis.products, analysis.confirmed, quote.copy(date = it), analysis.day)
+    var drafts by remember(mode, existing) { mutableStateOf(OfferDrafts.open(mode, analysis.day, existing, technician)) }
+    val quote = drafts.quote
+    val candidate = drafts.candidate()
+    val estimate = candidate?.let {
+        TimberSale.compare(analysis.volume.byEssence, analysis.products, analysis.confirmed, it, analysis.day)
     }
-    WoodEditor(mode.title(), estimate != null, dismiss, { apply(quote.copy(date = requireNotNull(parsed))) }) {
+    WoodEditor(mode.title(), estimate != null, dismiss, { if (candidate != null && estimate != null) apply(candidate) }) {
         Text(stringResource(R.string.wood_price_info), style = MaterialTheme.typography.bodySmall)
         Row(verticalAlignment = Alignment.CenterVertically) {
             Checkbox(quote.origin == WoodPriceSource.QUOTATION, { checked ->
-                quote = quote.copy(origin = if (checked) WoodPriceSource.QUOTATION else WoodPriceSource.SIMULATION,
-                    reference = if (checked) "" else technician)
+                drafts = drafts.select(if (checked) WoodPriceSource.QUOTATION else WoodPriceSource.SIMULATION)
             })
             Text(stringResource(R.string.wood_quote))
         }
-        WoodInput(stringResource(R.string.wood_ref), quote.reference, "quote_source", false) { quote = quote.copy(reference = it) }
-        WoodInput(stringResource(R.string.wood_date), date, "quote_date", false) { date = it }
+        WoodInput(stringResource(R.string.wood_ref), quote.reference, "quote_source", false) { drafts = drafts.edit(quote.copy(reference = it)) }
+        WoodInput(stringResource(R.string.wood_date), drafts.dateText, "quote_date", false) { drafts = drafts.edit(quote, it) }
         if (mode.settlement == WoodSettlement.BLOCK) {
-            WoodInput(stringResource(R.string.wood_block_price), quote.totalEur, "quote_lot") { quote = quote.copy(totalEur = it) }
+            WoodInput(stringResource(R.string.wood_block_price), quote.totalEur, "quote_lot") { drafts = drafts.edit(quote.copy(totalEur = it)) }
         } else analysis.products.forEachIndexed { index, p ->
             Text("${analysis.label(p.species)} · ${p.product} · ${p.grade}", fontWeight = FontWeight.Medium)
             WoodInput("${p.cubicMetres} m³ × €/m³", quote.prices[p.key].orEmpty(), "quote_price_$index") {
-                quote = quote.copy(prices = quote.prices + (p.key to it))
+                drafts = drafts.edit(quote.copy(prices = quote.prices + (p.key to it)))
             }
         }
         if (mode.delivery == WoodDelivery.ROADSIDE) WoodInput(stringResource(R.string.wood_operations),
-            quote.operationEur, "quote_logging") { quote = quote.copy(operationEur = it) }
-        WoodInput(stringResource(R.string.wood_honor), quote.feesEur, "quote_fees") { quote = quote.copy(feesEur = it) }
-        WoodInput(stringResource(R.string.wood_etc), quote.otherCostsEur, "quote_other") { quote = quote.copy(otherCostsEur = it) }
+            quote.operationEur, "quote_logging") { drafts = drafts.edit(quote.copy(operationEur = it)) }
+        WoodInput(stringResource(R.string.wood_honor), quote.feesEur, "quote_fees") { drafts = drafts.edit(quote.copy(feesEur = it)) }
+        WoodInput(stringResource(R.string.wood_etc), quote.otherCostsEur, "quote_other") { drafts = drafts.edit(quote.copy(otherCostsEur = it)) }
         WoodLine(stringResource(R.string.wood_net), estimate?.net?.let(::woodMoney) ?: stringResource(R.string.wood_incomplete), true)
     }
 }

@@ -44,6 +44,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -58,6 +59,7 @@ import com.forestry.counter.presentation.theme.SemanticError
 import com.forestry.counter.presentation.theme.SemanticSuccess
 import com.forestry.counter.presentation.theme.Space
 import com.forestry.counter.presentation.theme.Touch
+import com.forestry.counter.presentation.utils.NumberFormatter
 import java.util.Locale
 
 /**
@@ -260,7 +262,7 @@ internal fun MapShapefilePanel(
                         modifier = Modifier.fillMaxWidth().height(32.dp)
                     )
                     Text(
-                        stringResource(R.string.shp_border_width, "%.1f".format(Locale.US, ov.borderWidth)),
+                        stringResource(R.string.shp_border_width, NumberFormatter.decimal(ov.borderWidth.toDouble(), 1, LocalConfiguration.current.locales[0])),
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )

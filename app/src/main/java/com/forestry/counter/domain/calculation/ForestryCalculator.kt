@@ -3,12 +3,7 @@ package com.forestry.counter.domain.calculation
 import com.forestry.counter.domain.calculation.tarifs.TarifCalculator
 import com.forestry.counter.domain.calculation.tarifs.TarifMethod
 import com.forestry.counter.domain.calculation.tarifs.TarifSelection
-import com.forestry.counter.domain.calculation.tarifs.DecoupeCalculator
-import com.forestry.counter.domain.calculation.quality.DefaultProductPrices
-import com.forestry.counter.domain.calculation.quality.ProductClassifier
 import com.forestry.counter.domain.calculation.quality.WoodQualityGrade
-import com.forestry.counter.domain.calculation.pricing.ProPricingEngine
-import com.forestry.counter.domain.calculation.pricing.SalePosition
 import com.forestry.counter.domain.model.Tige
 import com.forestry.counter.domain.parameters.ParameterKeys
 import com.forestry.counter.domain.repository.ParameterRepository
@@ -125,10 +120,6 @@ class ForestryCalculator(
             decodeOrEmpty(ParameterKeys.RULES_PRODUITS)?.let { json.decodeFromString<List<ProductRule>>(it) } ?: emptyList()
         }.getOrElse { emptyList() }
 
-        val prices = runCatching {
-            decodeOrEmpty(ParameterKeys.PRIX_MARCHE)?.let { json.decodeFromString<List<PriceEntry>>(it) } ?: emptyList()
-        }.getOrElse { emptyList() }
-
         val tarifSelection = runCatching {
             decodeOrEmpty(ParameterKeys.TARIF_SELECTION)?.let { json.decodeFromString<TarifSelection>(it) }
         }.getOrNull()
@@ -138,7 +129,8 @@ class ForestryCalculator(
             heightDefaults = heightDefaults,
             heightModes = heightModes,
             productRules = productRules,
-            prices = prices,
+            // Le cache des paramètres dendrométriques ne vaut pas choix d'une grille de simulation.
+            prices = emptyList(),
             tarifSelection = tarifSelection
         )
     }
@@ -516,7 +508,9 @@ class ForestryCalculator(
         var hSum = 0.0
         var hCount = 0
         val rules = params?.productRules ?: productRules()
-        val prices = params?.prices ?: priceEntries()
+        // Seule une grille fournie pour une simulation explicite peut chiffrer les classes.
+        // Les dossiers de martelage utilisent le module Vente avec le cubage confirmé.
+        val prices = params?.prices.orEmpty()
         val coefs = params?.coefVolumes
         val heightDefaults = params?.heightDefaults
         val heightModes = params?.heightModes
@@ -564,13 +558,12 @@ class ForestryCalculator(
                 }
             val hMean = mean(heights)
 
-            val defaultProd = classifyProduct(essenceCode, d, rules)
-
             var vSum: Double? = null
             var valueSum: Double? = null
             if (count > 0) {
                 var vs = 0.0
                 var valSum = 0.0
+                var fullyPriced = prices.isNotEmpty()
                 volumeExpectedCount += count
 
                 list.forEach { t ->
@@ -598,51 +591,21 @@ class ForestryCalculator(
                         vs += v
                         volumeComputedCount += 1
 
-                        val quality = t.qualite
-                        val ruleProduct = classifyProduct(
-                            essence = essenceCode,
-                            diamClass = d,
-                            rules = rules,
-                            quality = quality,
-                            defects = t.defauts
-                        )
-                        val treeProduct = t.produit?.trim()?.takeIf { it.isNotEmpty() } ?: ruleProduct
-
-                        val qualityCode = quality?.let { q -> WoodQualityGrade.entries.getOrNull(q)?.code }
-
-                        // C-PRIX-2/3: Ventiler le volume par produit avant application des prix.
-                        // Au lieu d'appliquer un seul prix au volume total, on ventile en BO/BI/BCh/PATE
-                        // et on applique le prix spécifique à chaque fraction.
-                        val volumeParProduit = DecoupeCalculator.ventilerParProduit(
-                            volumeTotal = v,
-                            essenceCode = essenceCode,
-                            categorie = null,
-                            diamCm = t.diamCm
-                        )
-
-                        for ((produit, volumeFraction) in volumeParProduit) {
-                            if (volumeFraction <= 0.0) continue
-                            val prixProduit = priceFor(essenceCode, produit, d, prices, qualityCode, region)
-                                ?: if (!produit.equals(defaultProd, ignoreCase = true)) {
-                                    priceFor(essenceCode, defaultProd, d, prices, qualityCode, region)
-                                } else {
-                                    null
-                                }
-                            val prixFinal = prixProduit ?: run {
-                                val grade = quality?.let { q ->
-                                    WoodQualityGrade.entries.getOrNull(q)
-                                } ?: WoodQualityGrade.C
-                                DefaultProductPrices.priceFor(produit, essenceCode, grade)
-                            }
-                            valSum += volumeFraction * prixFinal
+                        if (fullyPriced) {
+                            val product = t.produit?.trim()?.takeIf { it.isNotBlank() }
+                                ?: classifyProduct(essenceCode, d, rules, t.qualite, t.defauts)
+                            val grade = t.qualite?.let { WoodQualityGrade.entries.getOrNull(it)?.code }
+                            val price = product?.let { priceFor(essenceCode, it, d, prices, grade, region) }
+                            if (price == null || !v.isFinite() || v <= 0.0) fullyPriced = false
+                            else valSum += v * price
                         }
-                    }
+                    } else fullyPriced = false
                 }
 
                 if (vs > 0.0) {
                     vSum = vs
                     vTotal += vs
-                    valueSum = valSum
+                    valueSum = valSum.takeIf { fullyPriced && it.isFinite() }
                 }
             }
             perClass += ClassSynthesis(diamClass = d, count = count, hMean = hMean, vSum = vSum, valueSumEur = valueSum)
@@ -683,15 +646,24 @@ class ForestryCalculator(
         return runCatching { json.decodeFromString<List<PriceEntry>>(str) }.getOrElse { emptyList() }
     }
 
+    // Les regroupements génériques de cubage ne prouvent pas l'espèce d'une offre commerciale.
+    private fun commercialCodes(essence: String): Set<String> = when (val code = essence.trim().uppercase()) {
+        "HETRE", "HETRE_COMMUN" -> setOf("HETRE", "HETRE_COMMUN")
+        "DOUGLAS", "DOUGLAS_VERT" -> setOf("DOUGLAS", "DOUGLAS_VERT")
+        "TREMBLE", "PEUPLIER_TREMB" -> setOf("TREMBLE", "PEUPLIER_TREMB")
+        "", "*" -> emptySet()
+        else -> setOf(code)
+    }
+
     private fun classifyProduct(
         essence: String,
         diamClass: Int,
         rules: List<ProductRule>,
         quality: Int? = null,
         defects: List<String>? = null
-    ): String {
-        // First matching rule wins; fallback basic thresholds if none
-        val codes = essenceCodeCandidates(essence)
+    ): String? {
+        // Le classement exige un produit saisi ou une règle explicite.
+        val codes = commercialCodes(essence)
         val defectsNorm = defects.orEmpty().map { it.trim().uppercase() }
         rules.forEach { r ->
             val rEss = r.essence?.trim()
@@ -704,57 +676,34 @@ class ForestryCalculator(
                 defectsNorm.contains(req.uppercase())
             } ?: true
             val excludesDefectOk = r.excludesDefect?.trim()?.takeIf { it.isNotEmpty() }?.let { forbidden ->
-                !defectsNorm.contains(forbidden.uppercase())
+                defects != null && !defectsNorm.contains(forbidden.uppercase())
             } ?: true
 
             if (essMatch && minOk && maxOk && minQualityOk && maxQualityOk && requiresDefectOk && excludesDefectOk) {
-                return r.product.trim()
+                return r.product.trim().takeIf { it.isNotBlank() }
             }
         }
 
-        // fallback heuristic with practical quality/defect downgrades
-        if (quality != null) {
-            when {
-                quality >= 3 -> return "PATE"
-                quality >= 2 && diamClass >= 20 -> return "BCh"
-            }
-        }
-        if (defectsNorm.isNotEmpty() && diamClass >= 20) {
-            return "BCh"
-        }
-
-        return when {
-            diamClass >= 35 -> "BO"
-            diamClass >= 20 -> "BI"
-            diamClass >= 7 -> "BCh"
-            else -> "PATE"
-        }
+        return null
     }
 
+    /** Simulation sur une ligne de prix compatible. Aucun coefficient commercial implicite. */
     private fun priceFor(
-        essence: String,
-        product: String,
-        diamClass: Int,
-        prices: List<PriceEntry>,
-        qualityCode: String? = null,
-        region: com.forestry.counter.domain.calculation.pricing.FrenchRegion? = null
+        essence: String, product: String, diamClass: Int, prices: List<PriceEntry>, qualityCode: String?,
+        region: com.forestry.counter.domain.calculation.pricing.FrenchRegion?,
     ): Double? {
-        // C-PRIX-PRO : Utilisation du moteur de calcul professionnel (8 coefficients).
-        // Le moteur cherche le prix de référence dans PriceEntry (en résolvant les alias d'essence),
-        // applique le coefficient qualité (NF EN 1316/1927), puis les autres coefficients.
-        // Retourne null si aucun prix PriceEntry trouvé (pour préserver le fallback ForestryCalculator).
-        // `region` (GRECO) est transmis au moteur pour appliquer le coefficient régional ;
-        // tant que l'UI ne fournit pas la région détectée, il vaut null (×1.0).
-        val candidates = essenceCodeCandidates(essence)
-        return ProPricingEngine.calculateFromEntryOnly(
-            essenceCode = essence,
-            product = product,
-            diamCm = diamClass,
-            qualityGrade = qualityCode,
-            prices = prices,
-            position = SalePosition.SUR_PIED,
-            essenceCandidates = candidates,
-            region = region
-        )
+        val codes = commercialCodes(essence)
+        val matching = prices.filter { p ->
+            p.unit.trim().equals("EUR/m3", true) && diamClass in p.min..p.max &&
+                (p.region.isBlank() || p.region.trim().equals(region?.code, true)) &&
+                codes.any { it.equals(p.essence.trim(), true) } &&
+                (p.product.trim().equals(product, true) || p.product.trim() == "*") &&
+                (p.quality.isNullOrBlank() || p.quality.trim().equals(qualityCode, true))
+        }
+        // Une ligne spécifique prime sur un tarif générique. À égalité on ne tranche pas au hasard.
+        fun priority(p: PriceEntry) = (if (p.product.trim() == "*") 0 else 4) +
+            (if (p.quality.isNullOrBlank()) 0 else 2) + (if (p.region.isBlank()) 0 else 1)
+        val best = matching.maxOfOrNull(::priority) ?: return null
+        return matching.singleOrNull { priority(it) == best }?.eurPerM3?.takeIf { it.isFinite() && it >= 0.0 }
     }
 }

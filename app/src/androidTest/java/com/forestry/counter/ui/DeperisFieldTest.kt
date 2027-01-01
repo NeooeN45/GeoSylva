@@ -91,7 +91,7 @@ class DeperisFieldTest {
         capture("carte")
         compose.onNodeWithText(context.getString(R.string.dep_detail)).performClick()
         compose.onNodeWithText(context.getString(R.string.deperis_grade, "D")).assertExists()
-        compose.onNodeWithText("OK").performClick()
+        compose.onNodeWithText(context.getString(R.string.close)).performClick()
         compose.onNodeWithText(context.getString(R.string.dep_located, 8, 8)).assertExists()
     }
 }

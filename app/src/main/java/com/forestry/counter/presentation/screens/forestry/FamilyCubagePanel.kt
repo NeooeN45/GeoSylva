@@ -157,7 +157,7 @@ internal fun stemCount(count: Int) = pluralStringResource(R.plurals.family_cubag
 
 @Composable
 internal fun speciesTitle(group: FamilyPrompt) = group.speciesNames.singleOrNull()
-    ?: stringResource(R.string.cub_v2_count, group.speciesNames.size)
+    ?: pluralStringResource(R.plurals.species_count, group.speciesNames.size, group.speciesNames.size)
 
 @Composable
 internal fun diameterLabel(group: FamilyPrompt): String {

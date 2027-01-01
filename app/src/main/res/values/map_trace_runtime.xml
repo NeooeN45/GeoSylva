@@ -19,8 +19,14 @@
     <string name="map_trace_library_empty">Aucun autre tracé enregistré dans ce contexte.</string>
     <string name="map_trace_new">Nouveau tracé</string>
     <string name="map_trace_unnamed">Tracé sans nom</string>
-    <string name="map_trace_draft">Brouillon · %1$d points</string>
-    <string name="map_trace_saved">Enregistré · %1$d points</string>
+    <plurals name="map_trace_draft">
+        <item quantity="one">Brouillon · %1$d point</item>
+        <item quantity="other">Brouillon · %1$d points</item>
+    </plurals>
+    <plurals name="map_trace_saved">
+        <item quantity="one">Enregistré · %1$d point</item>
+        <item quantity="other">Enregistré · %1$d points</item>
+    </plurals>
     <string name="map_trace_settings_title">Réglages du tracé</string>
     <string name="map_trace_max_accuracy">Précision annoncée maximale : %1$s m</string>
     <string name="map_trace_min_distance">Espacement minimal : %1$s m</string>
@@ -28,7 +34,7 @@
     <string name="map_trace_apply">Appliquer</string>
     <string name="map_trace_close">Fermer</string>
     <string name="map_trace_share_preview">Aperçu du partage</string>
-    <string name="map_trace_share_contents">GeoJSON · %1$d portions · %2$d points\nPositions et précisions enregistrées incluses. Les passages non relevés restent séparés.</string>
+    <string name="map_trace_share_contents">GeoJSON · Tronçons %1$d · Points %2$d\nLes coordonnées et précisions enregistrées sont incluses. Les passages non relevés restent séparés.</string>
     <string name="map_trace_share_confirm">Choisir une application</string>
     <string name="map_trace_share_error">Le partage n’a pas pu être préparé. Le tracé reste conservé.</string>
     <string name="map_trace_method_title">Méthode et source</string>

@@ -121,7 +121,7 @@ private fun DiagnosticScoreHeader(eval: IbpEvaluation) {
                 animationSpec = tween(1200, easing = FastOutSlowInEasing),
                 label = "diagScoreB"
             )
-            Text("$animatedScorePctA% & $animatedScorePctB%", style = MaterialTheme.typography.displayMedium,
+            Text("$animatedScorePctA % & $animatedScorePctB %", style = MaterialTheme.typography.displayMedium,
                 fontWeight = FontWeight.ExtraBold, color = Color.White)
             Surface(color = Color.White.copy(alpha = .2f), shape = RoundedCornerShape(10.dp)) {
                 Text(diagLevelStr(level), style = MaterialTheme.typography.titleSmall,
@@ -132,18 +132,18 @@ private fun DiagnosticScoreHeader(eval: IbpEvaluation) {
             Row(horizontalArrangement = Arrangement.spacedBy(24.dp)) {
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
                     Text(stringResource(R.string.ibp_group_a_short), style = MaterialTheme.typography.labelSmall, color = Color.White.copy(alpha = .8f))
-                    Text("${eval.scoreA}/35 (${eval.scoreAPct}%)", style = MaterialTheme.typography.titleMedium,
+                    Text("${eval.scoreA}/35 (${eval.scoreAPct} %)", style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.Bold, color = Color.White)
                 }
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
                     Text(stringResource(R.string.ibp_group_b_short), style = MaterialTheme.typography.labelSmall, color = Color.White.copy(alpha = .8f))
-                    Text("${eval.scoreB}/15 (${eval.scoreBPct}%)", style = MaterialTheme.typography.titleMedium,
+                    Text("${eval.scoreB}/15 (${eval.scoreBPct} %)", style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.Bold, color = Color.White)
                 }
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
                     Text(stringResource(R.string.ibpdiag_completeness), style = MaterialTheme.typography.labelSmall, color = Color.White.copy(alpha = .8f))
                     val pct = (IbpCriterionId.ALL.count { eval.answers.get(it) >= 0 } * 10)
-                    Text("$pct%", style = MaterialTheme.typography.titleMedium,
+                    Text("$pct %", style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.Bold, color = Color.White)
                 }
             }

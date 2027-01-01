@@ -2,11 +2,11 @@
   "schema_version": 1,
   "date_audit": "2026-11-16",
   "fuseau_affichage": "Europe/Paris",
-  "references_de_travail_attendues": 135,
+  "references_de_travail_attendues": 151,
   "annexe": "docs/maquettes/REGISTRE_COMPLEMENTS.json",
   "registre": "docs/developpement/PREUVES_MAQUETTES_ECRANS_2026-11-16.json",
   "definition_original": "Octets de la pièce jointe associée au choix du Fondateur, conservés dans leur format ; aucune reconstruction ni capture du code. La récupération ne certifie pas les pixels de l’application.",
-  "poids_images_octets": 121723141,
+  "poids_images_octets": 130624050,
   "images": [
     {
       "identifiant": "cartographie/54",
@@ -3678,7 +3678,455 @@
         "metadonnees": "Blocs PNG relevés lors du contrôle — IDAT, IEND, IHDR.",
         "retouche": false
       }
+    },
+    {
+      "identifiant": "technicien/syntheses-v01-inventaire-clair",
+      "chemin": "docs/maquettes/technicien/syntheses-v01-inventaire-clair.png",
+      "sha256": "0a1710b890e9111bbcf7518a4d7fd009942da82b76d3b732db67c83af33a8f96",
+      "largeur": 936,
+      "hauteur": 2081,
+      "format_origine": "PNG",
+      "octets": 695912,
+      "metier": "technicien",
+      "statut_reference": "retenue",
+      "date_recuperation": "2026-12-29",
+      "source_recuperation": {
+        "nature": "Prototype local validé des synthèses V1, réalisé le 28 décembre 2026. Illustration forestière IA et données fictives.",
+        "methode": "Copie intégrale du PNG et vérification SHA-256.",
+        "fichier_source": "Inventaire-clair.png"
+      },
+      "decision_fondateur": {
+        "nature": "validation_des_deux_syntheses_v1",
+        "extrait_exact": "Parfait je valide les deux synthèses V1, intègre-les dans GeoSylva",
+        "date": "2026-12-29"
+      },
+      "controle_publication": {
+        "date": "2026-12-29",
+        "contenu": "Cas fictifs de la parcelle 23.",
+        "metadonnees": "Blocs PNG relevés au contrôle — IDAT, IEND, IHDR.",
+        "retouche": false
+      }
+    },
+    {
+      "identifiant": "technicien/syntheses-v01-inventaire-sombre",
+      "chemin": "docs/maquettes/technicien/syntheses-v01-inventaire-sombre.png",
+      "sha256": "da0f7055cce6f9627fde10f1cfdcc720392127937254fbf1ba2443c9c3d5518f",
+      "largeur": 936,
+      "hauteur": 2081,
+      "format_origine": "PNG",
+      "octets": 693284,
+      "metier": "technicien",
+      "statut_reference": "retenue",
+      "date_recuperation": "2026-12-29",
+      "source_recuperation": {
+        "nature": "Prototype local validé des synthèses V1, réalisé le 28 décembre 2026. Illustration forestière IA et données fictives.",
+        "methode": "Copie intégrale du PNG et vérification SHA-256.",
+        "fichier_source": "Inventaire-sombre.png"
+      },
+      "decision_fondateur": {
+        "nature": "validation_des_deux_syntheses_v1",
+        "extrait_exact": "Parfait je valide les deux synthèses V1, intègre-les dans GeoSylva",
+        "date": "2026-12-29"
+      },
+      "controle_publication": {
+        "date": "2026-12-29",
+        "contenu": "Cas fictifs de la parcelle 23.",
+        "metadonnees": "Blocs PNG relevés au contrôle — IDAT, IEND, IHDR.",
+        "retouche": false
+      }
+    },
+    {
+      "identifiant": "technicien/syntheses-v01-martelage-clair",
+      "chemin": "docs/maquettes/technicien/syntheses-v01-martelage-clair.png",
+      "sha256": "88525176208a04e2b57e5e30815804f1fc197641440e4d7eabca6270a61cf810",
+      "largeur": 936,
+      "hauteur": 2081,
+      "format_origine": "PNG",
+      "octets": 687339,
+      "metier": "technicien",
+      "statut_reference": "retenue",
+      "date_recuperation": "2026-12-29",
+      "source_recuperation": {
+        "nature": "Prototype local validé des synthèses V1, réalisé le 28 décembre 2026. Illustration forestière IA et données fictives.",
+        "methode": "Copie intégrale du PNG et vérification SHA-256.",
+        "fichier_source": "Martelage-clair.png"
+      },
+      "decision_fondateur": {
+        "nature": "validation_des_deux_syntheses_v1",
+        "extrait_exact": "Parfait je valide les deux synthèses V1, intègre-les dans GeoSylva",
+        "date": "2026-12-29"
+      },
+      "controle_publication": {
+        "date": "2026-12-29",
+        "contenu": "Cas fictifs de la parcelle 23.",
+        "metadonnees": "Blocs PNG relevés au contrôle — IDAT, IEND, IHDR.",
+        "retouche": false
+      }
+    },
+    {
+      "identifiant": "technicien/syntheses-v01-martelage-sombre",
+      "chemin": "docs/maquettes/technicien/syntheses-v01-martelage-sombre.png",
+      "sha256": "c670337077299fd41d8b24a6d7951bcb5953f51758785d797c6705dcf3f7e85d",
+      "largeur": 936,
+      "hauteur": 2081,
+      "format_origine": "PNG",
+      "octets": 683340,
+      "metier": "technicien",
+      "statut_reference": "retenue",
+      "date_recuperation": "2026-12-29",
+      "source_recuperation": {
+        "nature": "Prototype local validé des synthèses V1, réalisé le 28 décembre 2026. Illustration forestière IA et données fictives.",
+        "methode": "Copie intégrale du PNG et vérification SHA-256.",
+        "fichier_source": "Martelage-sombre.png"
+      },
+      "decision_fondateur": {
+        "nature": "validation_des_deux_syntheses_v1",
+        "extrait_exact": "Parfait je valide les deux synthèses V1, intègre-les dans GeoSylva",
+        "date": "2026-12-29"
+      },
+      "controle_publication": {
+        "date": "2026-12-29",
+        "contenu": "Cas fictifs de la parcelle 23.",
+        "metadonnees": "Blocs PNG relevés au contrôle — IDAT, IEND, IHDR.",
+        "retouche": false
+      }
+    },
+    {
+      "identifiant": "technicien/syntheses-v01-cubage",
+      "chemin": "docs/maquettes/technicien/syntheses-v01-cubage.png",
+      "sha256": "f31e0e77572d4be284cdf05df24fa3ac4a2ed28239e0cd082db356e287664b75",
+      "largeur": 936,
+      "hauteur": 2081,
+      "format_origine": "PNG",
+      "octets": 668233,
+      "metier": "technicien",
+      "statut_reference": "retenue",
+      "date_recuperation": "2026-12-29",
+      "source_recuperation": {
+        "nature": "Prototype local validé des synthèses V1, réalisé le 28 décembre 2026. Illustration forestière IA et données fictives.",
+        "methode": "Copie intégrale du PNG et vérification SHA-256.",
+        "fichier_source": "Cubage.png"
+      },
+      "decision_fondateur": {
+        "nature": "validation_des_deux_syntheses_v1",
+        "extrait_exact": "Parfait je valide les deux synthèses V1, intègre-les dans GeoSylva",
+        "date": "2026-12-29"
+      },
+      "controle_publication": {
+        "date": "2026-12-29",
+        "contenu": "Cas fictifs de la parcelle 23.",
+        "metadonnees": "Blocs PNG relevés au contrôle — IDAT, IEND, IHDR.",
+        "retouche": false
+      }
+    },
+    {
+      "identifiant": "technicien/syntheses-v01-choix",
+      "chemin": "docs/maquettes/technicien/syntheses-v01-choix.png",
+      "sha256": "c933f39d121d3010ca3a99e002b95267feb9efa735e501b01ba183591acb43f5",
+      "largeur": 936,
+      "hauteur": 2081,
+      "format_origine": "PNG",
+      "octets": 388618,
+      "metier": "technicien",
+      "statut_reference": "retenue",
+      "date_recuperation": "2026-12-29",
+      "source_recuperation": {
+        "nature": "Prototype local validé des synthèses V1, réalisé le 28 décembre 2026. Illustration forestière IA et données fictives.",
+        "methode": "Copie intégrale du PNG et vérification SHA-256.",
+        "fichier_source": "Choisir-un-tarif.png"
+      },
+      "decision_fondateur": {
+        "nature": "validation_des_deux_syntheses_v1",
+        "extrait_exact": "Parfait je valide les deux synthèses V1, intègre-les dans GeoSylva",
+        "date": "2026-12-29"
+      },
+      "controle_publication": {
+        "date": "2026-12-29",
+        "contenu": "Cas fictifs de la parcelle 23.",
+        "metadonnees": "Blocs PNG relevés au contrôle — IDAT, IEND, IHDR.",
+        "retouche": false
+      }
+    },
+    {
+      "identifiant": "technicien/syntheses-v01-comparaison",
+      "chemin": "docs/maquettes/technicien/syntheses-v01-comparaison.png",
+      "sha256": "a1cc0daf933816e21bcdacd75d49f991e74e59d5db668b29a12dd608f413495c",
+      "largeur": 936,
+      "hauteur": 2081,
+      "format_origine": "PNG",
+      "octets": 319820,
+      "metier": "technicien",
+      "statut_reference": "retenue",
+      "date_recuperation": "2026-12-29",
+      "source_recuperation": {
+        "nature": "Prototype local validé des synthèses V1, réalisé le 28 décembre 2026. Illustration forestière IA et données fictives.",
+        "methode": "Copie intégrale du PNG et vérification SHA-256.",
+        "fichier_source": "Comparer-les-tarifs.png"
+      },
+      "decision_fondateur": {
+        "nature": "validation_des_deux_syntheses_v1",
+        "extrait_exact": "Parfait je valide les deux synthèses V1, intègre-les dans GeoSylva",
+        "date": "2026-12-29"
+      },
+      "controle_publication": {
+        "date": "2026-12-29",
+        "contenu": "Cas fictifs de la parcelle 23.",
+        "metadonnees": "Blocs PNG relevés au contrôle — IDAT, IEND, IHDR.",
+        "retouche": false
+      }
+    },
+    {
+      "identifiant": "technicien/syntheses-v01-diametres",
+      "chemin": "docs/maquettes/technicien/syntheses-v01-diametres.png",
+      "sha256": "319e8a26db853e7c1575e1fbaeb7b5401b66b4b999d4d54def3801af7b947f40",
+      "largeur": 936,
+      "hauteur": 2081,
+      "format_origine": "PNG",
+      "octets": 393579,
+      "metier": "technicien",
+      "statut_reference": "retenue",
+      "date_recuperation": "2026-12-29",
+      "source_recuperation": {
+        "nature": "Prototype local validé des synthèses V1, réalisé le 28 décembre 2026. Illustration forestière IA et données fictives.",
+        "methode": "Copie intégrale du PNG et vérification SHA-256.",
+        "fichier_source": "Diametres.png"
+      },
+      "decision_fondateur": {
+        "nature": "validation_des_deux_syntheses_v1",
+        "extrait_exact": "Parfait je valide les deux synthèses V1, intègre-les dans GeoSylva",
+        "date": "2026-12-29"
+      },
+      "controle_publication": {
+        "date": "2026-12-29",
+        "contenu": "Cas fictifs de la parcelle 23.",
+        "metadonnees": "Blocs PNG relevés au contrôle — IDAT, IEND, IHDR.",
+        "retouche": false
+      }
+    },
+    {
+      "identifiant": "technicien/syntheses-v01-consigne",
+      "chemin": "docs/maquettes/technicien/syntheses-v01-consigne.png",
+      "sha256": "7e13378f4d42422f7a67775cb28c9743ee49a8e4059f94fdd62e46f679c6045b",
+      "largeur": 936,
+      "hauteur": 2081,
+      "format_origine": "PNG",
+      "octets": 392889,
+      "metier": "technicien",
+      "statut_reference": "retenue",
+      "date_recuperation": "2026-12-29",
+      "source_recuperation": {
+        "nature": "Prototype local validé des synthèses V1, réalisé le 28 décembre 2026. Illustration forestière IA et données fictives.",
+        "methode": "Copie intégrale du PNG et vérification SHA-256.",
+        "fichier_source": "Sens-des-marques.png"
+      },
+      "decision_fondateur": {
+        "nature": "validation_des_deux_syntheses_v1",
+        "extrait_exact": "Parfait je valide les deux synthèses V1, intègre-les dans GeoSylva",
+        "date": "2026-12-29"
+      },
+      "controle_publication": {
+        "date": "2026-12-29",
+        "contenu": "Cas fictifs de la parcelle 23.",
+        "metadonnees": "Blocs PNG relevés au contrôle — IDAT, IEND, IHDR.",
+        "retouche": false
+      }
+    },
+    {
+      "identifiant": "technicien/syntheses-v01-inventaire-lie",
+      "chemin": "docs/maquettes/technicien/syntheses-v01-inventaire-lie.png",
+      "sha256": "91dabd52a63855ab4a5d83f0b8c6bb07b002629287efa41cefa02c2ffb85c2f8",
+      "largeur": 936,
+      "hauteur": 2081,
+      "format_origine": "PNG",
+      "octets": 362335,
+      "metier": "technicien",
+      "statut_reference": "retenue",
+      "date_recuperation": "2026-12-29",
+      "source_recuperation": {
+        "nature": "Prototype local validé des synthèses V1, réalisé le 28 décembre 2026. Illustration forestière IA et données fictives.",
+        "methode": "Copie intégrale du PNG et vérification SHA-256.",
+        "fichier_source": "Lier.png"
+      },
+      "decision_fondateur": {
+        "nature": "validation_des_deux_syntheses_v1",
+        "extrait_exact": "Parfait je valide les deux synthèses V1, intègre-les dans GeoSylva",
+        "date": "2026-12-29"
+      },
+      "controle_publication": {
+        "date": "2026-12-29",
+        "contenu": "Cas fictifs de la parcelle 23.",
+        "metadonnees": "Blocs PNG relevés au contrôle — IDAT, IEND, IHDR.",
+        "retouche": false
+      }
+    },
+    {
+      "identifiant": "technicien/syntheses-v01-prelevement",
+      "chemin": "docs/maquettes/technicien/syntheses-v01-prelevement.png",
+      "sha256": "3026f9a5b3f71332b40f57601d0a554e7a93c336442bb70e6442c9b8252bff50",
+      "largeur": 936,
+      "hauteur": 2081,
+      "format_origine": "PNG",
+      "octets": 319926,
+      "metier": "technicien",
+      "statut_reference": "retenue",
+      "date_recuperation": "2026-12-29",
+      "source_recuperation": {
+        "nature": "Prototype local validé des synthèses V1, réalisé le 28 décembre 2026. Illustration forestière IA et données fictives.",
+        "methode": "Copie intégrale du PNG et vérification SHA-256.",
+        "fichier_source": "Prelevement.png"
+      },
+      "decision_fondateur": {
+        "nature": "validation_des_deux_syntheses_v1",
+        "extrait_exact": "Parfait je valide les deux synthèses V1, intègre-les dans GeoSylva",
+        "date": "2026-12-29"
+      },
+      "controle_publication": {
+        "date": "2026-12-29",
+        "contenu": "Cas fictifs de la parcelle 23.",
+        "metadonnees": "Blocs PNG relevés au contrôle — IDAT, IEND, IHDR.",
+        "retouche": false
+      }
+    },
+    {
+      "identifiant": "technicien/syntheses-v01-bilan-lie",
+      "chemin": "docs/maquettes/technicien/syntheses-v01-bilan-lie.png",
+      "sha256": "35760c3511c5796be99f800c9d5bb727cf961165c21b7bc7852f777cdb059063",
+      "largeur": 936,
+      "hauteur": 2081,
+      "format_origine": "PNG",
+      "octets": 691672,
+      "metier": "technicien",
+      "statut_reference": "retenue",
+      "date_recuperation": "2026-12-29",
+      "source_recuperation": {
+        "nature": "Prototype local validé des synthèses V1, réalisé le 28 décembre 2026. Illustration forestière IA et données fictives.",
+        "methode": "Copie intégrale du PNG et vérification SHA-256.",
+        "fichier_source": "Martelage-lie.png"
+      },
+      "decision_fondateur": {
+        "nature": "validation_des_deux_syntheses_v1",
+        "extrait_exact": "Parfait je valide les deux synthèses V1, intègre-les dans GeoSylva",
+        "date": "2026-12-29"
+      },
+      "controle_publication": {
+        "date": "2026-12-29",
+        "contenu": "Cas fictifs de la parcelle 23.",
+        "metadonnees": "Blocs PNG relevés au contrôle — IDAT, IEND, IHDR.",
+        "retouche": false
+      }
+    },
+    {
+      "identifiant": "technicien/syntheses-v01-vente",
+      "chemin": "docs/maquettes/technicien/syntheses-v01-vente.png",
+      "sha256": "d596d235859f4f5d86d7bb3aafc6db7bc7f5b0b7d21c810b8f622ab32b7307aa",
+      "largeur": 936,
+      "hauteur": 2081,
+      "format_origine": "PNG",
+      "octets": 654011,
+      "metier": "technicien",
+      "statut_reference": "retenue",
+      "date_recuperation": "2026-12-29",
+      "source_recuperation": {
+        "nature": "Prototype local validé des synthèses V1, réalisé le 28 décembre 2026. Illustration forestière IA et données fictives.",
+        "methode": "Copie intégrale du PNG et vérification SHA-256.",
+        "fichier_source": "Vente.png"
+      },
+      "decision_fondateur": {
+        "nature": "validation_des_deux_syntheses_v1",
+        "extrait_exact": "Parfait je valide les deux synthèses V1, intègre-les dans GeoSylva",
+        "date": "2026-12-29"
+      },
+      "controle_publication": {
+        "date": "2026-12-29",
+        "contenu": "Cas fictifs de la parcelle 23.",
+        "metadonnees": "Blocs PNG relevés au contrôle — IDAT, IEND, IHDR.",
+        "retouche": false
+      }
+    },
+    {
+      "identifiant": "technicien/syntheses-v02-inventaire",
+      "chemin": "docs/maquettes/technicien/syntheses-v02-inventaire.png",
+      "sha256": "5edf39b51a86d4b7a528180a06ccd7600b6697d1a635ae54fa575fd79098bb99",
+      "largeur": 1160,
+      "hauteur": 1089,
+      "format_origine": "PNG",
+      "octets": 668936,
+      "metier": "technicien",
+      "statut_reference": "retenue",
+      "date_recuperation": "2026-12-30",
+      "source_recuperation": {
+        "nature": "Planche validée avec la capture de la V1 à gauche et le prototype V2 à droite.",
+        "methode": "Copie intégrale du PNG et vérification SHA-256.",
+        "fichier_source": "Inventaire.png"
+      },
+      "decision_fondateur": {
+        "nature": "validation_des_deux_syntheses_v2",
+        "extrait_exact": "Parfait je valide la V2 des synthèses Inventaire et Martelage",
+        "date": "2026-12-30"
+      },
+      "controle_publication": {
+        "date": "2026-12-30",
+        "contenu": "Relevés fictifs de la parcelle 23, version de démonstration.",
+        "metadonnees": "Blocs PNG relevés au contrôle — IDAT, IEND, IHDR.",
+        "retouche": false
+      }
+    },
+    {
+      "identifiant": "technicien/syntheses-v02-martelage",
+      "chemin": "docs/maquettes/technicien/syntheses-v02-martelage.png",
+      "sha256": "101bf1be661018ffd16f9da3eab205e5f727ce096ff78a68c7a591738a9534f3",
+      "largeur": 1160,
+      "hauteur": 1089,
+      "format_origine": "PNG",
+      "octets": 676382,
+      "metier": "technicien",
+      "statut_reference": "retenue",
+      "date_recuperation": "2026-12-30",
+      "source_recuperation": {
+        "nature": "Planche validée avec la capture de la V1 à gauche et le prototype V2 à droite.",
+        "methode": "Copie intégrale du PNG et vérification SHA-256.",
+        "fichier_source": "Martelage.png"
+      },
+      "decision_fondateur": {
+        "nature": "validation_des_deux_syntheses_v2",
+        "extrait_exact": "Parfait je valide la V2 des synthèses Inventaire et Martelage",
+        "date": "2026-12-30"
+      },
+      "controle_publication": {
+        "date": "2026-12-30",
+        "contenu": "Relevés fictifs de la parcelle 23, version de démonstration.",
+        "metadonnees": "Blocs PNG relevés au contrôle — IDAT, IEND, IHDR.",
+        "retouche": false
+      }
+    },
+    {
+      "identifiant": "technicien/syntheses-v02-comparaison",
+      "chemin": "docs/maquettes/technicien/syntheses-v02-comparaison.png",
+      "sha256": "7e89cd167701fe2226fc944b9cb1d3285b7aaa12b9e87a4ce4fd9519a2d9144e",
+      "largeur": 1160,
+      "hauteur": 1089,
+      "format_origine": "PNG",
+      "octets": 604633,
+      "metier": "technicien",
+      "statut_reference": "retenue",
+      "date_recuperation": "2026-12-30",
+      "source_recuperation": {
+        "nature": "Planche validée avec la capture de la V1 à gauche et le prototype V2 à droite.",
+        "methode": "Copie intégrale du PNG et vérification SHA-256.",
+        "fichier_source": "Comparer.png"
+      },
+      "decision_fondateur": {
+        "nature": "validation_des_deux_syntheses_v2",
+        "extrait_exact": "Parfait je valide la V2 des synthèses Inventaire et Martelage",
+        "date": "2026-12-30"
+      },
+      "controle_publication": {
+        "date": "2026-12-30",
+        "contenu": "Relevés fictifs de la parcelle 23, version de démonstration.",
+        "metadonnees": "Blocs PNG relevés au contrôle — IDAT, IEND, IHDR.",
+        "retouche": false
+      }
     }
   ],
-  "date_derniere_mise_a_jour": "2026-12-20"
+  "date_derniere_mise_a_jour": "2026-12-30"
 }

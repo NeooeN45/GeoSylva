@@ -31,7 +31,10 @@
     <string name="receipt_remove_line">Retirer ce bois du brouillon</string>
     <string name="receipt_photo_help">Référencer des photos déjà enregistrées dans le carnet du bois (6 maximum).</string>
     <string name="receipt_photo_number">Photo %1$d · %2$s</string>
-    <string name="receipt_photo_count">%1$d photo(s) référencée(s)</string>
+    <plurals name="receipt_photo_count">
+        <item quantity="one">%1$d photo référencée</item>
+        <item quantity="other">%1$d photos référencées</item>
+    </plurals>
     <string name="receipt_date_summary">Constaté le %1$s · %2$s</string>
     <string name="receipt_document_reference">Bon ou document : %1$s</string>
     <string name="receipt_line_count">%1$d bois · version %2$d</string>
@@ -62,12 +65,12 @@
     <string name="site_section_documents">Documents et exports</string>
     <string name="site_section_documents_help">Dossier GeoSylva vérifiable : JSON, tableaux CSV et références des photos.</string>
     <string name="site_export">Exporter le dossier GeoSylva</string>
-    <string name="site_linked_count">%1$d dépôt(s) · %2$d bois associé(s)</string>
+    <string name="site_linked_count">Dépôts · %1$d   Bois associés · %2$d</string>
     <string name="site_active_badge">Chantier actif · données locales</string>
     <string name="site_archive_badge">Archive · consultation</string>
     <string name="site_restore_help">Le chantier redeviendra actif. Son historique et ses liens seront conservés.</string>
     <string name="site_empty_wood">Aucun bois associé. Enregistrez un dépôt, puis ses piles ou grumes, et associez-les à ce chantier.</string>
-    <string name="site_parcel_count">%1$d parcelle(s) liée(s)</string>
+    <string name="site_parcel_count">Parcelles liées · %1$d</string>
     <string name="site_remove_parcel">Retirer cette parcelle</string>
     <string name="site_refresh">Actualiser le dossier</string>
     <string name="field_export_title">Exporter le chantier</string>
@@ -76,7 +79,7 @@
     <string name="field_export_photos_help">Les références et empreintes des photos sont incluses, pas les fichiers image. Cet export reste un dossier GeoSylva ; il ne transmet rien à FORLOG ni à GSIE.</string>
     <string name="field_export_prepare">Préparer et vérifier l’archive</string>
     <string name="field_export_save">Choisir où enregistrer le ZIP</string>
-    <string name="field_export_prepared">Archive vérifiée · %1$d bois · %2$d réception(s) et version(s) · %3$d événement(s)</string>
+    <string name="field_export_prepared">Archive vérifiée\nBois · %1$d\nRéceptions et versions · %2$d\nÉvénements · %3$d</string>
     <string name="field_export_size">Taille : %1$s</string>
     <string name="field_export_saved">Dossier GeoSylva enregistré à l’emplacement choisi.</string>
     <string name="field_export_error">L’archive n’a pas pu être vérifiée ou enregistrée. Aucune confirmation de synchronisation n’est émise ; vous pouvez réessayer.</string>

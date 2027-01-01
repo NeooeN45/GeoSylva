@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "date": "2026-12-20",
+  "date": "2026-12-30",
   "objet": "Références validées après l’audit initial du 16 novembre. Les preuves et les empreintes sont dans MANIFESTE_IMAGES.json.",
   "references": [
     {
@@ -569,6 +569,118 @@
       "reference_de_travail": false,
       "image_originale_locale": "présente",
       "etat": "annexe de Diagnostic de ripisylve V1, sans décision autonome"
+    },
+    {
+      "id": "technicien/syntheses-v01-inventaire-clair",
+      "metier": "technicien",
+      "reference_de_travail": true,
+      "image_originale_locale": "présente",
+      "etat": "Synthèses Inventaire et Martelage V1 validées le 29 décembre 2026"
+    },
+    {
+      "id": "technicien/syntheses-v01-inventaire-sombre",
+      "metier": "technicien",
+      "reference_de_travail": true,
+      "image_originale_locale": "présente",
+      "etat": "Synthèses Inventaire et Martelage V1 validées le 29 décembre 2026"
+    },
+    {
+      "id": "technicien/syntheses-v01-martelage-clair",
+      "metier": "technicien",
+      "reference_de_travail": true,
+      "image_originale_locale": "présente",
+      "etat": "Synthèses Inventaire et Martelage V1 validées le 29 décembre 2026"
+    },
+    {
+      "id": "technicien/syntheses-v01-martelage-sombre",
+      "metier": "technicien",
+      "reference_de_travail": true,
+      "image_originale_locale": "présente",
+      "etat": "Synthèses Inventaire et Martelage V1 validées le 29 décembre 2026"
+    },
+    {
+      "id": "technicien/syntheses-v01-cubage",
+      "metier": "technicien",
+      "reference_de_travail": true,
+      "image_originale_locale": "présente",
+      "etat": "Synthèses Inventaire et Martelage V1 validées le 29 décembre 2026"
+    },
+    {
+      "id": "technicien/syntheses-v01-choix",
+      "metier": "technicien",
+      "reference_de_travail": true,
+      "image_originale_locale": "présente",
+      "etat": "Synthèses Inventaire et Martelage V1 validées le 29 décembre 2026"
+    },
+    {
+      "id": "technicien/syntheses-v01-comparaison",
+      "metier": "technicien",
+      "reference_de_travail": true,
+      "image_originale_locale": "présente",
+      "etat": "Synthèses Inventaire et Martelage V1 validées le 29 décembre 2026"
+    },
+    {
+      "id": "technicien/syntheses-v01-diametres",
+      "metier": "technicien",
+      "reference_de_travail": true,
+      "image_originale_locale": "présente",
+      "etat": "Synthèses Inventaire et Martelage V1 validées le 29 décembre 2026"
+    },
+    {
+      "id": "technicien/syntheses-v01-consigne",
+      "metier": "technicien",
+      "reference_de_travail": true,
+      "image_originale_locale": "présente",
+      "etat": "Synthèses Inventaire et Martelage V1 validées le 29 décembre 2026"
+    },
+    {
+      "id": "technicien/syntheses-v01-inventaire-lie",
+      "metier": "technicien",
+      "reference_de_travail": true,
+      "image_originale_locale": "présente",
+      "etat": "Synthèses Inventaire et Martelage V1 validées le 29 décembre 2026"
+    },
+    {
+      "id": "technicien/syntheses-v01-prelevement",
+      "metier": "technicien",
+      "reference_de_travail": true,
+      "image_originale_locale": "présente",
+      "etat": "Synthèses Inventaire et Martelage V1 validées le 29 décembre 2026"
+    },
+    {
+      "id": "technicien/syntheses-v01-bilan-lie",
+      "metier": "technicien",
+      "reference_de_travail": true,
+      "image_originale_locale": "présente",
+      "etat": "Synthèses Inventaire et Martelage V1 validées le 29 décembre 2026"
+    },
+    {
+      "id": "technicien/syntheses-v01-vente",
+      "metier": "technicien",
+      "reference_de_travail": true,
+      "image_originale_locale": "présente",
+      "etat": "Synthèses Inventaire et Martelage V1 validées le 29 décembre 2026"
+    },
+    {
+      "id": "technicien/syntheses-v02-inventaire",
+      "metier": "technicien",
+      "reference_de_travail": true,
+      "image_originale_locale": "présente",
+      "etat": "Indicateurs tactiles et comparaison de tarifs V2 validés le 30 décembre 2026"
+    },
+    {
+      "id": "technicien/syntheses-v02-martelage",
+      "metier": "technicien",
+      "reference_de_travail": true,
+      "image_originale_locale": "présente",
+      "etat": "Indicateurs tactiles et comparaison de tarifs V2 validés le 30 décembre 2026"
+    },
+    {
+      "id": "technicien/syntheses-v02-comparaison",
+      "metier": "technicien",
+      "reference_de_travail": true,
+      "image_originale_locale": "présente",
+      "etat": "Indicateurs tactiles et comparaison de tarifs V2 validés le 30 décembre 2026"
     }
   ]
 }

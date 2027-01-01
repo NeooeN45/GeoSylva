@@ -74,6 +74,7 @@ import com.forestry.counter.presentation.account.AccountInputValidator
 import com.forestry.counter.presentation.theme.GsShape
 import com.forestry.counter.presentation.theme.Space
 import com.forestry.counter.presentation.theme.Touch
+import com.forestry.counter.presentation.utils.DateTimeFormatter as DisplayDates
 import com.forestry.counter.presentation.viewmodel.AccountNotice
 import com.forestry.counter.presentation.viewmodel.AccountUiState
 import com.forestry.counter.presentation.viewmodel.AccountViewModel
@@ -83,7 +84,6 @@ import com.quintessences.geosylva.cartography.ui.dialog.GeoDialogConfirmButton
 import com.quintessences.geosylva.cartography.ui.dialog.GeoDialogDismissButton
 import com.quintessences.geosylva.cartography.ui.dialog.GeoDialogKind
 import com.quintessences.geosylva.cartography.ui.dialog.GeoDialogNotice
-import java.text.DateFormat
 import java.util.Date
 
 /** Gestion du compte GSIE depuis Réglages, sans déclencher de synchronisation de relevés. */
@@ -815,7 +815,7 @@ private fun SessionDetailsCard(session: AccountSession) {
                     stringResource(R.string.account_roles),
                     session.roles.joinToString().ifBlank { stringResource(R.string.placeholder_dash) },
                 )
-                val expires = DateFormat.getDateTimeInstance(DateFormat.MEDIUM, DateFormat.SHORT)
+                val expires = DisplayDates.displayDateTime()
                     .format(Date(session.expiresAtEpochSeconds * 1_000L))
                 AccountDetail(stringResource(R.string.account_expires), expires)
             }

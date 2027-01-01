@@ -69,7 +69,7 @@
     <string name="parcel_info_west">West</string>
     <string name="parcel_info_northwest">Northwest</string>
     <string name="parcel_info_terrain_grid">%1$d points inside the boundary · HGT grid %2$d × %2$d</string>
-    <string name="parcel_info_terrain_calc">Estimates from interior points using eight neighbors for slope. Slopes below 2 % do not contribute to dominant aspect.</string>
+    <string name="parcel_info_terrain_calc" formatted="false">Estimates from interior points using eight neighbors for slope. Slopes below 2 % do not contribute to dominant aspect.</string>
     <string name="parcel_info_terrain_part">Partial estimate. Points without a full neighborhood were skipped. Automatic suggestions are disabled.</string>
     <string name="parcel_info_terrain_absent">A boundary and a local HGT tile with valid interior points are required. You can still enter field measurements.</string>
     <string name="parcel_info_territory">Municipality</string>
@@ -80,7 +80,7 @@
     <string name="parcel_info_forest_id">Forest identifier</string>
     <string name="parcel_info_id">Reference</string>
     <string name="parcel_info_record_ref">Saved reference</string>
-    <string name="parcel_info_source_ref">Boundary source</string>
+    <string name="parcel_info_source_ref">Record source</string>
     <string name="parcel_info_code">Section and number</string>
     <string name="parcel_info_total">Registered area</string>
     <string name="parcel_info_nature_code">Cadastral type</string>
@@ -169,8 +169,14 @@
     <string name="dept_context">Terrain and forestry data</string>
     <string name="dept_porteur">Access · forwarder</string>
     <string name="dept_skidder">Access · skidder</string>
-    <string name="dept_rasters">%1$s · %2$d tiles</string>
-    <string name="dept_fragments">%1$s · %2$d map elements</string>
+    <plurals name="dept_rasters">
+        <item quantity="one">%1$s · %2$d tile</item>
+        <item quantity="other">%1$s · %2$d tiles</item>
+    </plurals>
+    <plurals name="dept_fragments">
+        <item quantity="one">%1$s · %2$d map element</item>
+        <item quantity="other">%1$s · %2$d map elements</item>
+    </plurals>
     <string name="dept_zones">Natural areas</string>
     <string name="dept_ser">Forest ecoregions</string>
     <string name="dept_old">Ancient woodlands</string>

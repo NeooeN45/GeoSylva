@@ -19,8 +19,14 @@
     <string name="map_trace_library_empty">No other trace stored in this context.</string>
     <string name="map_trace_new">New trace</string>
     <string name="map_trace_unnamed">Unnamed trace</string>
-    <string name="map_trace_draft">Draft · %1$d points</string>
-    <string name="map_trace_saved">Saved · %1$d points</string>
+    <plurals name="map_trace_draft">
+        <item quantity="one">Draft · %1$d point</item>
+        <item quantity="other">Draft · %1$d points</item>
+    </plurals>
+    <plurals name="map_trace_saved">
+        <item quantity="one">Saved · %1$d point</item>
+        <item quantity="other">Saved · %1$d points</item>
+    </plurals>
     <string name="map_trace_settings_title">Trace settings</string>
     <string name="map_trace_max_accuracy">Maximum reported accuracy: %1$s m</string>
     <string name="map_trace_min_distance">Minimum spacing: %1$s m</string>
@@ -28,7 +34,7 @@
     <string name="map_trace_apply">Apply</string>
     <string name="map_trace_close">Close</string>
     <string name="map_trace_share_preview">Share preview</string>
-    <string name="map_trace_share_contents">GeoJSON · %1$d portions · %2$d points\nIncludes recorded coordinates and accuracies. Unrecorded passages remain separate.</string>
+    <string name="map_trace_share_contents">GeoJSON · Segments %1$d · Points %2$d\nIncludes recorded coordinates and accuracies. Unrecorded passages remain separate.</string>
     <string name="map_trace_share_confirm">Choose an app</string>
     <string name="map_trace_share_error">Sharing could not be prepared. The trace is retained.</string>
     <string name="map_trace_method_title">Method and source</string>

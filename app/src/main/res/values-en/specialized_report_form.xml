@@ -5,7 +5,7 @@
     <string name="specialized_form_heading">A document for every need</string>
     <string name="specialized_form_intro">Choose the report to share. Each document uses only the observations and calculations captured in this closed revision.</string>
     <string name="specialized_form_frozen">Closed revision · captured data</string>
-    <string name="specialized_form_scope">Revision %1$d · %2$d recorded stems</string>
+    <string name="specialized_form_scope">Revision %1$d · Recorded stems %2$d</string>
     <string name="specialized_form_revenue">Revenue</string>
     <string name="specialized_form_costs">Exploitation costs</string>
     <string name="specialized_form_environment">Environment</string>

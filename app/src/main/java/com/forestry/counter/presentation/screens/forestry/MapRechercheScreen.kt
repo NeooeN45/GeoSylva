@@ -57,6 +57,7 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -451,7 +452,7 @@ fun MapRechercheScreen(
         is MapDataScope.Plot -> stringResource(R.string.workspace_plot)
         MapDataScope.Invalid -> stringResource(R.string.map_tree_data_unavailable)
     }
-    val contextSubtitle = if (isFreeMap || mapContent !is MapTreeContent.Ready) null else stringResource(R.string.workspace_tree_count, filteredGeoTiges.size)
+    val contextSubtitle = if (isFreeMap || mapContent !is MapTreeContent.Ready) null else pluralStringResource(R.plurals.workspace_tree_count, filteredGeoTiges.size, filteredGeoTiges.size)
     val configured = BuildConfig.MAPBOX_PUBLIC_ACCESS_TOKEN.startsWith("pk.")
     val baseChoices = MAP_LAYERS.map { layer ->
         MapBasemapChoice(layer.key, stringResource(layer.labelResId),
@@ -925,7 +926,7 @@ fun MapRechercheScreen(
         onDismissRequest = { workspaceMessage = null },
         title = { Text(stringResource(R.string.workspace_information)) },
         text = { Text(stringResource(message)) },
-        confirmButton = { GeoDialogConfirmButton(onClick = { workspaceMessage = null }) { Text(stringResource(R.string.ok)) } },
+        confirmButton = { GeoDialogConfirmButton(onClick = { workspaceMessage = null }) { Text(stringResource(R.string.close)) } },
     ) }
 
     if (viewPack != null) OfflinePackDialogs(offlineController)

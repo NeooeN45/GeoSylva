@@ -16,6 +16,8 @@ internal data class TimberAnalysis(
     val sector: String, val purpose: String, val source: FamilyCubageSource, val volume: FamilyCubageResult,
     val products: List<ProductAllocation>, val quotes: Map<WoodSaleMode, SaleQuote>,
     val confirmed: Boolean, val day: LocalDate,
+    // Renseignée pour le seul martelage identifié. Aucune déduction à partir du libellé traduit.
+    val markingIntent: MarkingIntent? = null,
 ) {
     val names = source.species.associate { it.code.uppercase(Locale.ROOT) to it.name }
     val counts = source.trees.groupingBy { it.essenceCode.trim().uppercase(Locale.ROOT) }.eachCount()
@@ -39,7 +41,8 @@ internal fun woodVolume(x: Double) = String.format(Locale.FRANCE, "%.3f m³", x)
 /** A4 sur pied. Aucun prix ne figure dans le document technique transmis à un acheteur. */
 internal object TimberReportPdf {
     fun render(data: TimberAnalysis, sale: Boolean): ByteArray {
-        require(!sale || data.amounts.isNotEmpty())
+        require(!sale || (data.amounts.isNotEmpty() && data.markingIntent?.allowsSale != false))
+        val marked = data.markingIntent != null
         val src = data.source
         val volume = data.volume
         val expected = FamilyCubage.open(src)
@@ -70,9 +73,18 @@ internal object TimberReportPdf {
                 }
                 row("Sous-total", data.label(code), trees.size.toString(), "", woodVolume(volume.byEssence.getValue(code)), kind = Type.SUM)
             }
-            row("Total sur pied", "", src.trees.size.toString(), "", woodVolume(volume.totalM3), kind = Type.SUM)
+            row(if (marked) "Total marqué" else "Total sur pied", "", src.trees.size.toString(), "", woodVolume(volume.totalM3), kind = Type.SUM)
             section("03    Portée de l’estimation")
             note("Tiges observées uniquement. Aucune extrapolation à l’hectare. Totaux calculés avant arrondi.")
+            data.markingIntent?.let { intent ->
+                val instruction = when (intent) {
+                    MarkingIntent.UNKNOWN -> "Consigne non précisée"
+                    MarkingIntent.CUT -> "Marque à couper"
+                    MarkingIntent.KEEP -> "Marque à conserver"
+                    MarkingIntent.MIXED -> "Marques mixtes"
+                }
+                note("$instruction. Le total porte sur les tiges marquées et ne constate aucune coupe.")
+            }
             note("Le volume sur pied ne constitue ni une réception de grumes ni une garantie de volume marchand.")
             note("J.-Y. Massenet, Tarifs de cubage, chap. 6, tableaux 3 et 5. Tarifs confirmés par l’utilisateur.")
         } else {
@@ -90,6 +102,8 @@ internal object TimberReportPdf {
             if (data.amounts.keys.any { it.settlement == WoodSettlement.UNIT }) {
                 section("02    Quantités marchandes proposées")
                 note("À l’unité    ·    ${woodVolume(data.allocated.toDouble())} ventilés    /    ${woodVolume(data.unpriced.toDouble())} non valorisés.")
+                if ((data.allocated + data.unpriced).compareTo(TimberSale.volume(volume.totalM3)) != 0)
+                    note("Les volumes par essence sont arrondis au millième de m³. Leur somme peut différer du total du lot.")
                 if (data.unpriced.signum() > 0) note("Attention aux périmètres différents. Le prix en bloc concerne tout le lot.")
                 row("Essence", "Produit", "Qualité", "Quantité", "", kind = Type.KEYS)
                 for (p in data.products) row(data.label(p.species), p.product, p.grade,
@@ -217,7 +231,8 @@ internal object TimberReportPdf {
                 }
                 val status = if (src.snapshot != null) "Recalcul sur révision clôturée" else "Relevé en cours"
                 val count = if (src.trees.size == 1) "1 tige" else "${src.trees.size} tiges"
-                text("${data.purpose}    ·    $status    ·    $count    ·    ${woodVolume(volume.totalM3)} sur pied", 36, 149, 10f, false, grey)
+                val label = if (marked) "Volume marqué" else "Volume sur pied"
+                text("${data.purpose}    ·    $status    ·    $count    ·    $label ${woodVolume(volume.totalM3)}", 36, 149, 10f, false, grey)
                 var y = 161
                 for ((cells, kind) in rows) {
                     when (kind) {

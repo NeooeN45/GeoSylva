@@ -209,16 +209,20 @@ class AdvancedCalculationEngine {
             val result = when (calculation.calculationType) {
                 CalculationType.GROWTH_MODEL ->
                     calculateGrowthModel(calculation, tiges, parcelle)
-                CalculationType.YIELD_PREDICTION ->
-                    calculateYieldPrediction(calculation, tiges, parcelle)
-                CalculationType.VOLUME_CALCULATION ->
-                    calculateVolume(calculation, tiges, parcelle)
                 CalculationType.BIOMASS_ESTIMATION ->
                     calculateBiomass(calculation, tiges, parcelle)
                 CalculationType.CARBON_SEQUESTRATION ->
                     calculateCarbonSequestration(calculation, tiges, parcelle)
-                CalculationType.ECONOMIC_VALUATION ->
-                    calculateEconomicValuation(calculation, tiges, parcelle)
+                // Ce point d’entrée historique ne reçoit ni cubage confirmé ni offre de vente.
+                CalculationType.VOLUME_CALCULATION, CalculationType.YIELD_PREDICTION,
+                CalculationType.ECONOMIC_VALUATION -> return@withContext calculation.copy(
+                    status = CalculationStatus.FAILED, result = null, resultMetadata = null,
+                    confidence = null, accuracy = null, validUntil = null,
+                    error = if (calculation.calculationType == CalculationType.ECONOMIC_VALUATION)
+                        "Cubage et offre nécessaires. Utilisez l’onglet Vente de la synthèse."
+                    else "Tarif et périmètre de cubage non définis. Vérifiez le volume dans la synthèse.",
+                    executionTime = System.currentTimeMillis() - startTime, updatedAt = System.currentTimeMillis()
+                )
                 CalculationType.RISK_ASSESSMENT ->
                     calculateRiskAssessment(calculation, tiges, parcelle)
                 CalculationType.BIODIVERSITY_INDEX ->
@@ -294,76 +298,6 @@ class AdvancedCalculationEngine {
             """.trimIndent(),
             confidence = 0.8,
             accuracy = 0.85
-        )
-    }
-    
-    /**
-     * Calcule une prédiction de rendement.
-     */
-    private fun calculateYieldPrediction(
-        calculation: AdvancedCalculationEntity,
-        tiges: List<TigeEntity>,
-        parcelle: ParcelleEntity?
-    ): AdvancedCalculationEntity {
-        if (tiges.isEmpty()) {
-            return calculation.copy(
-                result = 0.0,
-                error = "Aucune donnée de tige disponible"
-            )
-        }
-        
-        val surface = parcelle?.surfaceHa ?: 1.0
-        val currentVolume = calculateTotalVolume(tiges)
-        
-        // Prédiction de rendement sur 10 ans
-        val growthFactor = 1.5 // Facteur de croissance moyen
-        val mortalityRate = 0.05 // Taux de mortalité annuel
-        val thinningYield = currentVolume * 0.3 // Rendement des éclaircies
-        
-        val futureVolume = currentVolume * growthFactor * exp(-mortalityRate * 10)
-        val totalYield = thinningYield + futureVolume
-        val yieldPerHectare = totalYield / surface
-        
-        return calculation.copy(
-            result = yieldPerHectare,
-            resultMetadata = """
-                {
-                    "currentVolume": $currentVolume,
-                    "futureVolume": $futureVolume,
-                    "thinningYield": $thinningYield,
-                    "totalYield": $totalYield,
-                    "yieldPerHectare": $yieldPerHectare,
-                    "timeHorizon": 10
-                }
-            """.trimIndent(),
-            confidence = 0.75,
-            accuracy = 0.8
-        )
-    }
-    
-    /**
-     * Calcule le volume total.
-     */
-    private fun calculateVolume(
-        calculation: AdvancedCalculationEntity,
-        tiges: List<TigeEntity>,
-        parcelle: ParcelleEntity?
-    ): AdvancedCalculationEntity {
-        val totalVolume = calculateTotalVolume(tiges)
-        val volumePerHectare = totalVolume / (parcelle?.surfaceHa ?: 1.0)
-        
-        return calculation.copy(
-            result = totalVolume,
-            resultMetadata = """
-                {
-                    "totalVolume": $totalVolume,
-                    "volumePerHectare": $volumePerHectare,
-                    "treeCount": ${tiges.size},
-                    "avgVolumePerTree": ${totalVolume / tiges.size}
-                }
-            """.trimIndent(),
-            confidence = 0.9,
-            accuracy = 0.95
         )
     }
     
@@ -461,54 +395,6 @@ class AdvancedCalculationEngine {
             """.trimIndent(),
             confidence = 0.8,
             accuracy = 0.85
-        )
-    }
-    
-    /**
-     * Calcule la valorisation économique.
-     */
-    private fun calculateEconomicValuation(
-        calculation: AdvancedCalculationEntity,
-        tiges: List<TigeEntity>,
-        parcelle: ParcelleEntity?
-    ): AdvancedCalculationEntity {
-        if (tiges.isEmpty()) {
-            return calculation.copy(
-                result = 0.0,
-                error = "Aucune donnée de tige disponible"
-            )
-        }
-        
-        val totalValue = tiges.sumOf { tige ->
-            val diameter = tige.diamCm
-            val height = tige.hauteurM ?: 20.0
-            val volume = exp(1.5 + 2.0 * ln(diameter) + 1.0 * ln(height))
-            
-            // Prix au m³ selon la qualité
-            val pricePerM3 = when (tige.qualite) {
-                1 -> 30.0 // Bois de chauffage
-                2 -> 60.0 // Bois d'œuvre courant
-                3 -> 90.0 // Bois d'œuvre de qualité
-                4, 5 -> 120.0 // Bois d'œuvre supérieur
-                else -> 50.0 // Par défaut
-            }
-            
-            volume * pricePerM3
-        }
-        
-        val valuePerHectare = totalValue / (parcelle?.surfaceHa ?: 1.0)
-        
-        return calculation.copy(
-            result = totalValue,
-            resultMetadata = """
-                {
-                    "totalValue": $totalValue,
-                    "valuePerHectare": $valuePerHectare,
-                    "avgValuePerTree": ${totalValue / tiges.size}
-                }
-            """.trimIndent(),
-            confidence = 0.7,
-            accuracy = 0.8
         )
     }
     
@@ -729,18 +615,6 @@ class AdvancedCalculationEngine {
             confidence = 0.5,
             accuracy = 0.5
         )
-    }
-    
-    /**
-     * Calcule le volume total des tiges.
-     */
-    private fun calculateTotalVolume(tiges: List<TigeEntity>): Double {
-        return tiges.sumOf { tige ->
-            val diameter = tige.diamCm
-            val height = tige.hauteurM ?: 20.0
-            // Formule de Schumacher-Hall
-            exp(1.5 + 2.0 * ln(diameter) + 1.0 * ln(height))
-        }
     }
     
     /**

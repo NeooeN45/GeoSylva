@@ -50,7 +50,6 @@
     <string name="cub_v2_detail">%1$s · %2$s</string>
     <string name="cub_v2_diameter">Ø %1$d cm</string>
     <string name="cub_v2_span">Ø %1$d à %2$d cm</string>
-    <string name="cub_v2_count">%1$d essences</string>
     <string name="cub_v2_check">Vérifier les mesures</string>
     <string name="cub_v2_confirm">Je confirme que les diamètres correspondent aux classes mesurées à 1,30 m.</string>
     <string name="cub_v2_guidance">Choisissez une série et son numéro pour chaque famille. Les tarifs Schaeffer utilisent des classes de diamètre à 1,30 m. Vérifiez le numéro avec des arbres témoins du peuplement. Les volumes concernent les tiges observées, sans extrapolation à l’hectare.</string>

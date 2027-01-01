@@ -92,7 +92,7 @@ internal class AdministrativePackContract(publicKeyDerBase64: String) {
         require(manifest.version.matches(Regex("[A-Za-z0-9][A-Za-z0-9._-]{0,49}")))
         require(manifest.territoryId.matches(Regex("region:[0-9]{2}|department:(?:[0-9]{2,3}|2A|2B)")))
         val forestry = manifest.contentKind == OfflineForestryLayerStore.CONTENT_KIND
-        require(if (forestry && manifest.format == CompactPack.FORMAT) manifest.minReaderVersion == 3
+        require(if (forestry && manifest.format == CompactPack.FORMAT) CompactPack.supports(manifest)
             else if (forestry) manifest.format in setOf(OfflineForestryLayerStore.FORMAT, OfflineForestryLayerStore.FORMAT_V2) &&
             manifest.minReaderVersion == if (manifest.format == OfflineForestryLayerStore.FORMAT_V2) 2 else 1
             else manifest.contentKind == CONTENT_KIND && manifest.format == FORMAT && manifest.minReaderVersion == 1)

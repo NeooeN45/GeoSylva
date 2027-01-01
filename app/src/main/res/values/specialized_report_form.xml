@@ -5,7 +5,7 @@
     <string name="specialized_form_heading">Un document pour chaque besoin</string>
     <string name="specialized_form_intro">Choisissez le rapport à partager. Chaque document reprend uniquement les observations et calculs de cette version clôturée.</string>
     <string name="specialized_form_frozen">Version clôturée · données figées</string>
-    <string name="specialized_form_scope">Révision %1$d · %2$d tiges relevées</string>
+    <string name="specialized_form_scope">Révision %1$d · Tiges relevées %2$d</string>
     <string name="specialized_form_revenue">Recettes</string>
     <string name="specialized_form_costs">Coûts d’exploitation</string>
     <string name="specialized_form_environment">Environnement</string>

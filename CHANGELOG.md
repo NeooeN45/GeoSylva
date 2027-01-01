@@ -3,6 +3,32 @@
 All notable changes to this project will be documented in this file.
 Format follows [Keep a Changelog](https://keepachangelog.com).
 
+## [2026-12-30] — Vente après martelage V1
+
+- Dans une marque à couper, répartir chaque essence entre plusieurs produits et qualités. La commande « Solde » complète la ligne choisie sans déplacer le volume d’une autre essence.
+- Lire ensemble les quatre modes de vente en brut ou en net vendeur HT. Choisir la référence, décomposer les frais et retrouver le coût d’exploitation pour obtenir le même net qu’une offre sur pied.
+- Toute modification réelle du tri impose de reconfirmer les prix unitaires. Les forfaits restent disponibles. Aucun classement avec des sources mixtes, une répartition partielle ou des offres manquantes.
+- Les données restent des hypothèses de travail. Confirmer les catégories commerciales avec l’acheteur et les quantités à la réception.
+
+## [2026-12-30] — Synthèses de terrain V2
+
+- Les trois totaux pilotent la barre de répartition, les valeurs par essence et le prélèvement prévu. La grandeur reste sélectionnée lors du passage entre le bilan, le cubage et la vente.
+- Dans « Comparer les tarifs », figer une famille rétablit sa valeur de départ pour le calcul. La libérer retrouve la saisie d’essai. La confirmation du cubage reste indispensable pour actualiser le bilan et le PDF.
+- Les trois [planches V2](docs/maquettes/technicien/README.md#synthèses-inventaire-et-martelage-v2) sont archivées avec les originaux de la V1.
+
+## [2026-12-30] — Apparence
+
+- Sans préférence enregistrée, GeoSylva s’ouvre en clair même si Android est en mode sombre. Dans « Réglages → Apparence → Thème », le choix de Clair, Sombre ou Système est conservé au redémarrage.
+- Les fenêtres de la synthèse reprennent la langue du relevé pour la famille des essences et le nombre de tiges.
+
+## [2026-12-29] — Synthèses de terrain V1
+
+- Inventaire et Martelage disposent de bilans distincts en clair et en sombre. Les menus permettent de choisir les tarifs Schaeffer par famille et de comparer un essai avant confirmation.
+- Dans Explorer, « Synthèses » donne accès aux deux types de relevé. La liste s’ouvre sur le numéro de tarif sélectionné. Les commandes du bas restent accessibles sans superposition du menu flottant.
+- Le martelage distingue les arbres à couper, à conserver, les marques mixtes et une consigne inconnue. La projection suppose un inventaire compatible et l’attestation du technicien. Le bordereau distingue le volume marqué et la consigne.
+- Les [règles de calcul et cas de test](docs/developpement/SYNTHESES_TERRAIN_2026-12-29.md) accompagnent les [maquettes de référence](docs/maquettes/technicien/README.md#synthèses-inventaire-et-martelage-v1).
+- Deux corrections de contrôle Android portent sur l’indentation des actions de comptage et le signe de pourcentage littéral dans l’information de pente.
+
 ## [2026-11-23] — Revue d’interface
 
 - Accueil Technicien de la 3.0.0 retenu. La proposition en deux états est

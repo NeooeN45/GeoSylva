@@ -22,7 +22,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.forestry.counter.R
 import com.forestry.counter.domain.field.*
-import java.text.DateFormat
+import com.forestry.counter.presentation.utils.DateTimeFormatter as DisplayDates
 import java.time.ZoneId
 import java.util.Date
 import java.util.TimeZone
@@ -127,7 +127,7 @@ private fun journalKindIcon(kind: FieldEntryKind): ImageVector = when (kind) {
 /** The recording instant is formatted in the entry's explicit zone; invalid zones remain unavailable. */
 @Composable internal fun journalRecordedDate(at: Long, zoneId: String): String {
     val zone = runCatching { ZoneId.of(zoneId) }.getOrNull() ?: return "—"
-    val format = DateFormat.getDateTimeInstance(DateFormat.SHORT, DateFormat.SHORT, LocalConfiguration.current.locales[0])
+    val format = DisplayDates.displayDateTime(LocalConfiguration.current.locales[0])
     format.timeZone = TimeZone.getTimeZone(zone)
     return format.format(Date(at)) + " · " + zone.id
 }

@@ -9,8 +9,10 @@ import com.forestry.counter.data.preferences.SurveyTariffStore
 import com.forestry.counter.data.preferences.SurveyTicket
 import com.forestry.counter.data.sync.hierarchy.BusinessReadAccess
 import com.forestry.counter.domain.calculation.*
+import com.forestry.counter.domain.model.SurveyPurpose
 import com.forestry.counter.domain.usecase.export.SurveySummaryPdf
 import com.forestry.counter.domain.usecase.export.SynthesisReadGuard
+import com.forestry.counter.domain.usecase.export.cubagePdfName
 import com.forestry.counter.domain.usecase.export.guardedSynthesisOutput
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
@@ -71,6 +73,7 @@ internal fun rememberSurveyActions(
     source: FamilyCubageSource,
     purpose: String,
     busy: Boolean,
+    purposeKind: SurveyPurpose? = null,
     current: () -> Boolean,
 ): SurveyActions? {
     if (source.session.recoveryRequired) return null
@@ -147,7 +150,9 @@ internal fun rememberSurveyActions(
                 )
                 guard.requireRevalidated()
                 pending = SurveyPrint(report, sector, purpose, guard)
-                launcher.launch("GeoSylva-cubage-${report.decision.method.name.lowercase()}-r${report.revision}.pdf")
+                launcher.launch(cubagePdfName(
+                    purposeKind, report.revision, report.decision.fingerprint, report.decision.method,
+                ))
             } catch (e: CancellationException) { throw e }
             catch (_: Exception) {
                 pending = null

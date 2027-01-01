@@ -18,6 +18,7 @@ import com.forestry.counter.R
 import com.forestry.counter.domain.calculation.cartography.*
 import com.forestry.counter.domain.repository.CartographicStoreError
 import com.forestry.counter.domain.repository.SavedCartographicMeasurement
+import com.forestry.counter.presentation.utils.DateTimeFormatter as DisplayDates
 import com.quintessences.geosylva.cartography.ui.dialog.GeoContextDialog
 import com.quintessences.geosylva.cartography.ui.dialog.GeoDialogConfirmButton
 import com.quintessences.geosylva.cartography.ui.dialog.GeoDialogDismissButton
@@ -31,7 +32,6 @@ import com.quintessences.geosylva.cartography.ui.measurement.MeasureWorkspace
 import com.quintessences.geosylva.cartography.ui.measurement.MeasureWorkspaceActions
 import com.quintessences.geosylva.cartography.ui.measurement.MeasureWorkspaceState
 import com.quintessences.geosylva.cartography.ui.measurement.MeasureMode as DisplayMode
-import java.text.DateFormat
 import java.util.Date
 import java.util.Locale
 import java.util.TimeZone
@@ -135,14 +135,14 @@ internal fun MapManualMeasureUi(
     fun title(record: SavedCartographicMeasurement) = record.name ?: context.getString(
         if (record.kind == CartographicMeasureKind.DISTANCE) R.string.manual_aux_distance_label else R.string.manual_aux_area_label)
     fun summary(record: SavedCartographicMeasurement): String = "${title(record)}\n${value(record)}\n" +
-        context.getString(R.string.manual_host_share_points, record.points.size) + "\n" +
+        context.resources.getQuantityString(R.plurals.manual_host_share_points, record.points.size, record.points.size) + "\n" +
         context.getString(R.string.manual_aux_manual_source) + "\n" +
         "${record.methodId} · v${record.methodVersion}\n" + context.getString(R.string.manual_host_share_limits)
     fun draftSummary(snapshot: ManualMeasureState): String {
         val available = snapshot.result as? CartographicMeasureResult.Available ?: return ""
         val display = formatManualMeasure(available.valueSi, available.kind, snapshot.distanceUnit, snapshot.areaUnit, locale) ?: return ""
         return context.getString(R.string.manual_host_draft) + "\n${display.number} ${display.unit}\n" +
-            context.getString(R.string.manual_host_share_points, available.pointCount) + "\n" +
+            context.resources.getQuantityString(R.plurals.manual_host_share_points, available.pointCount, available.pointCount) + "\n" +
             context.getString(R.string.manual_aux_manual_source) + "\n" +
             "${available.methodId} · v${available.methodVersion}\n" + context.getString(R.string.manual_host_share_limits)
     }
@@ -150,11 +150,11 @@ internal fun MapManualMeasureUi(
         if (state.selected != null) model.withSelectedRecord { action(summary(it)) }
         else model.withCurrentDraft { action(draftSummary(it)) }
     }
-    val dateFormat = DateFormat.getDateTimeInstance(DateFormat.SHORT, DateFormat.SHORT, locale)
+    val dateFormat = DisplayDates.displayDateTime(locale)
     val selected = state.selected.takeIf { state.ready }
     val detail = selected?.let { record -> ManualMeasureDetailUi(
         id = record.id, title = title(record), valueText = value(record),
-        pointCountText = context.getString(R.string.manual_host_share_points, record.points.size),
+        pointCountText = context.resources.getQuantityString(R.plurals.manual_host_share_points, record.points.size, record.points.size),
         conversionText = formatManualMeasure(record.valueSi, record.kind,
             if (state.distanceUnit == MeasureDistanceUnit.METRES) MeasureDistanceUnit.KILOMETRES else MeasureDistanceUnit.METRES,
             if (state.areaUnit == MeasureAreaUnit.SQUARE_METRES) MeasureAreaUnit.HECTARES else MeasureAreaUnit.SQUARE_METRES,
@@ -185,7 +185,7 @@ internal fun MapManualMeasureUi(
                 "${index + 1} · ${segment?.number.orEmpty()} ${segment?.unit.orEmpty()}"
             }, selectedColor = Color(state.colorArgb),
             saved = if (state.ready) state.saved.map { record -> ManualSavedMeasureRowUi(record.id, title(record), value(record),
-                context.getString(R.string.manual_host_share_points, record.points.size), record.kind == CartographicMeasureKind.AREA) } else emptyList(),
+                context.resources.getQuantityString(R.plurals.manual_host_share_points, record.points.size, record.points.size), record.kind == CartographicMeasureKind.AREA) } else emptyList(),
             loading = state.loadingSaved || !state.ready && state.error == null,
             errorText = storeErrorText(state.savedError ?: if (!state.ready) state.error else null),
             detail = detail, shareText = selected?.let(::summary) ?: if (state.ready) draftSummary(state) else null,

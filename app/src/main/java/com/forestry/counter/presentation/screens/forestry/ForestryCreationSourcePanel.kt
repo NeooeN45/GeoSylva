@@ -8,8 +8,8 @@ import com.forestry.counter.R
 import com.forestry.counter.domain.location.ForestSearchResult
 import com.forestry.counter.domain.location.ParcelMapSource
 import com.forestry.counter.domain.location.SourceParcel
+import com.forestry.counter.presentation.utils.DateTimeFormatter as DisplayDates
 import com.quintessences.geosylva.cartography.ui.forestry.ForestrySourceDetails
-import java.text.DateFormat
 import java.util.Date
 import java.util.Locale
 
@@ -30,7 +30,7 @@ internal fun ForestryCreationSourcePanel(forest: ForestSearchResult? = null, par
         (parcel?.sourceDataset ?: forest?.sourceDataset)?.let { add(stringResource(R.string.fc_dataset) to it) }
         (parcel?.id ?: forest?.id)?.let { add(stringResource(R.string.fc_identifier) to it) }
         parcel?.let {
-            add(stringResource(R.string.fc_retrieved) to DateFormat.getDateTimeInstance(DateFormat.SHORT, DateFormat.SHORT).format(Date(it.fetchedAt)))
+            add(stringResource(R.string.fc_retrieved) to DisplayDates.displayDateTime().format(Date(it.fetchedAt)))
             it.packReference?.let { reference -> add(stringResource(R.string.fc_pack) to reference) }
         }
     }

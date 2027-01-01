@@ -1,10 +1,15 @@
 package com.forestry.counter.data.calculation
 
+import com.forestry.counter.data.interpretation.DataInterpretationEngine
 import com.forestry.counter.data.local.entity.AdvancedCalculationEntity
 import com.forestry.counter.data.local.entity.CalculationPriority
 import com.forestry.counter.data.local.entity.CalculationStatus
 import com.forestry.counter.data.local.entity.CalculationType
+import com.forestry.counter.data.local.entity.InterpretationType
+import com.forestry.counter.data.local.entity.ParcelleEntity
 import com.forestry.counter.data.local.entity.TigeEntity
+import io.mockk.every
+import io.mockk.mockk
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
@@ -16,6 +21,34 @@ import kotlin.math.pow
 class AdvancedCalculationEngineTest {
 
     private val engine = AdvancedCalculationEngine()
+
+    @Test fun aucuneProjectionDeVolumeOuDeRevenuSansTarifJustifie() = runTest {
+        val parcel = mockk<ParcelleEntity>()
+        every { parcel.parcelleId } returns "parcelle-1"
+        every { parcel.surfaceHa } returns 1.0
+        every { parcel.slopePct } returns null
+        for (height in listOf(null, 20.0)) {
+            val trees = listOf(tige("1", "CH_SESSILE", 40.0, height))
+            for (type in listOf(CalculationType.VOLUME_CALCULATION, CalculationType.YIELD_PREDICTION)) {
+                val request = biomassCalculation().copy(calculationType = type, result = 1.0, resultMetadata = "ancien")
+                val failed = engine.executeCalculation(request, trees, parcel)
+                assertEquals(CalculationStatus.FAILED, failed.status)
+                assertTrue(failed.result == null && failed.resultMetadata == null && !failed.error.isNullOrBlank())
+            }
+            val readings = DataInterpretationEngine().generateInterpretations(parcel, trees, emptyList())
+            assertTrue(readings.none { it.interpretationType == InterpretationType.YIELD_PREDICTION ||
+                it.interpretationType == InterpretationType.ECONOMIC_VALUATION })
+        }
+    }
+
+    @Test fun valorisationSansOffreNeFabriqueNiHauteurNiPrix() = runTest {
+        val request = biomassCalculation().copy(calculationType = CalculationType.ECONOMIC_VALUATION,
+            result = 1999.0, resultMetadata = "ancien montant", accuracy = 0.9, confidence = 0.8)
+        val failed = engine.executeCalculation(request, listOf(tige("1", "CH_SESSILE", 40.0, null)), null)
+        assertEquals(CalculationStatus.FAILED, failed.status)
+        assertTrue(failed.result == null && failed.resultMetadata == null)
+        assertTrue(failed.accuracy == null && failed.confidence == null && !failed.error.isNullOrBlank())
+    }
 
     private fun tige(
         id: String,

@@ -1,5 +1,6 @@
 package com.forestry.counter.presentation.utils
 
+import java.text.DateFormat
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -10,6 +11,20 @@ import java.util.Locale
  * Utilise Locale.getDefault() par défaut pour respecter la locale utilisateur.
  */
 object DateTimeFormatter {
+
+    /** Une instance par usage pour que le fuseau d’un relevé reste indépendant. */
+    internal fun displayDate(locale: Locale = Locale.getDefault()): DateFormat =
+        if (locale.language == "fr") SimpleDateFormat("dd/MM/yyyy", locale)
+        else DateFormat.getDateInstance(DateFormat.MEDIUM, locale)
+
+    internal fun displayDateTime(
+        locale: Locale = Locale.getDefault(),
+        withSeconds: Boolean = false,
+    ): DateFormat = if (locale.language == "fr") {
+        SimpleDateFormat(if (withSeconds) "dd/MM/yyyy HH:mm:ss" else "dd/MM/yyyy HH:mm", locale)
+    } else {
+        DateFormat.getDateTimeInstance(DateFormat.MEDIUM, if (withSeconds) DateFormat.MEDIUM else DateFormat.SHORT, locale)
+    }
 
     // ── Patterns courants (constantes pour éviter la duplication) ─────────────
 

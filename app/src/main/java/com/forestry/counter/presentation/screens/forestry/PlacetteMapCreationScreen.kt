@@ -203,7 +203,7 @@ internal fun PlacetteMapCreationScreen(
                     TextButton(onClick = { panel = PlotPanel.OVERVIEW }) { Text(stringResource(R.string.fc_return_map)) }
                 }
                 PlotPanel.BOUNDARY_REVIEW -> {
-                    Text(stringResource(R.string.sampling_boundary_warning, form.edgeWarningCount), style = MaterialTheme.typography.titleMedium)
+                    Text(pluralStringResource(R.plurals.sampling_boundary_warning, form.edgeWarningCount, form.edgeWarningCount), style = MaterialTheme.typography.titleMedium)
                     Text(stringResource(R.string.fc_boundary_review_help))
                     Text(stringResource(R.string.fc_effective_unknown), style = MaterialTheme.typography.bodySmall)
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -241,7 +241,7 @@ internal fun PlacetteMapCreationScreen(
                             }
                         }
                         if (form.edgeWarningCount > 0) TextButton(onClick = { panel = PlotPanel.BOUNDARY_REVIEW }, enabled = editable) {
-                            Text(stringResource(R.string.sampling_boundary_warning, form.edgeWarningCount))
+                            Text(pluralStringResource(R.plurals.sampling_boundary_warning, form.edgeWarningCount, form.edgeWarningCount))
                         }
                     }
                     CreatePlotButton(form, editable, ::create)

@@ -169,7 +169,7 @@ internal fun DeperisVisit(
         title = { Text(stringResource(R.string.deperis_scale)) },
         text = { Text(stringResource(R.string.deperis_scope) + "\n\n" + stringResource(R.string.deperis_instructions) +
             "\n\n" + stringResource(R.string.deperis_source), Modifier.verticalScroll(rememberScrollState())) },
-        confirmButton = { GeoDialogConfirmButton(onClick = { guide = false }) { Text("OK") } })
+        confirmButton = { GeoDialogConfirmButton(onClick = { guide = false }) { Text(stringResource(R.string.close)) } })
 }
 
 @Composable
@@ -304,8 +304,8 @@ private fun DeperisTreeForm(
             kind = GeoDialogKind.EDIT,
             onDismissRequest = { edit = false }, title = { Text(stringResource(R.string.deperis_reference)) },
             text = { OutlinedTextField(input, { if (it.length <= 48) input = it }, singleLine = true) },
-            confirmButton = { GeoDialogConfirmButton({ tag = input.trim(); edit = false }, enabled = input.isNotBlank()) { Text("OK") } },
-            dismissButton = { GeoDialogDismissButton({ edit = false }) { Text(stringResource(R.string.deperis_back)) } })
+            confirmButton = { GeoDialogConfirmButton({ tag = input.trim(); edit = false }, enabled = input.isNotBlank()) { Text(stringResource(R.string.validate)) } },
+            dismissButton = { GeoDialogDismissButton({ edit = false }) { Text(stringResource(R.string.cancel)) } })
     }
     if (picker) EssenceSelectionSheet(stringResource(R.string.deperis_species),
         candidates = remember(data.species) { data.species.map {

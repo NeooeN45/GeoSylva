@@ -21,6 +21,7 @@ import androidx.compose.ui.unit.sp
 import com.forestry.counter.domain.model.*
 import android.app.DatePickerDialog
 import androidx.compose.ui.platform.LocalContext
+import com.forestry.counter.presentation.utils.NumberFormatter.countFr
 import java.util.Calendar
 
 @Composable
@@ -194,7 +195,7 @@ internal fun BilanIbp(releve: IbpEvaluation, lieu: LieuIbp, autres: List<IbpEval
                     choix = if (e.id in choix) choix - e.id else (choix - candidats.filter { it.placetteId == e.placetteId }.map { it.id }.toSet()) + e.id
                 }
             }
-            IbpTexte("${zones.size} placette(s) · ${zones.sumOf { it.surfaceM2 ?: 0.0 }.saisieIbp()} m²",true)
+            IbpTexte("${countFr(zones.size, "placette")} · ${zones.sumOf { it.surfaceM2 ?: 0.0 }.saisieIbp()} m²",true)
         }
         if (bilan.isComplete) {
             IbpTexte("Peuplement   ${bilan.scoreA} / 35",true,inkSet.green.text,18)

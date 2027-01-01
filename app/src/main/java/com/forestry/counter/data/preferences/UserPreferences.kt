@@ -127,7 +127,7 @@ class UserPreferencesManager(private val context: Context) {
 
     // Theme preferences
     val themeMode: Flow<ThemeMode> = dataStore.data.map { prefs ->
-        ThemeMode.valueOf(prefs[THEME_MODE] ?: ThemeMode.SYSTEM.name)
+        ThemeMode.fromPreferences(prefs)
     }
 
     suspend fun setThemeMode(mode: ThemeMode) {
@@ -803,7 +803,17 @@ class UserPreferencesManager(private val context: Context) {
 }
 
 enum class ThemeMode {
-    LIGHT, DARK, SYSTEM
+    LIGHT, DARK, SYSTEM;
+
+    companion object {
+        // Le mode système est un choix explicite dans Réglages, comme le mode sombre.
+        val DEFAULT = LIGHT
+
+        internal fun fromPreferences(preferences: Preferences): ThemeMode {
+            val saved = preferences.asMap()[UserPreferencesManager.THEME_MODE] as? String
+            return entries.firstOrNull { it.name == saved } ?: DEFAULT
+        }
+    }
 }
 
 enum class BackgroundType {

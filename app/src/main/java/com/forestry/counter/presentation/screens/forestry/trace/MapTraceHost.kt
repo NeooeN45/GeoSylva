@@ -10,6 +10,7 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.core.content.FileProvider
@@ -202,7 +203,8 @@ fun MapTraceHost(
                     TextButton(onClick = { controller.selectDocument(item.id); dialog = null }) {
                         Column(Modifier.fillMaxWidth()) {
                             Text(item.name ?: stringResource(R.string.map_trace_unnamed))
-                            Text(stringResource(if (item.saved) R.string.map_trace_saved else R.string.map_trace_draft, item.snapshot.acceptedPointCount))
+                            val points = item.snapshot.acceptedPointCount
+                            Text(pluralStringResource(if (item.saved) R.plurals.map_trace_saved else R.plurals.map_trace_draft, points, points))
                         }
                     }
                 }

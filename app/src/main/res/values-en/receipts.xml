@@ -31,10 +31,13 @@
     <string name="receipt_remove_line">Remove this timber from the draft</string>
     <string name="receipt_photo_help">Reference photos already saved in the timber journal (up to 6).</string>
     <string name="receipt_photo_number">Photo %1$d · %2$s</string>
-    <string name="receipt_photo_count">%1$d referenced photo(s)</string>
+    <plurals name="receipt_photo_count">
+        <item quantity="one">%1$d referenced photo</item>
+        <item quantity="other">%1$d referenced photos</item>
+    </plurals>
     <string name="receipt_date_summary">Observed on %1$s · %2$s</string>
     <string name="receipt_document_reference">Ticket or document: %1$s</string>
-    <string name="receipt_line_count">%1$d timber object(s) · version %2$d</string>
+    <string name="receipt_line_count">Timber count · %1$d · Version %2$d</string>
     <string name="receipt_effect_help">Review: the quantities below will become local opening stock entries. This receipt has not yet created any movement.</string>
     <string name="receipt_open_movements">Movements and checks for this timber</string>
     <string name="receipt_edit">Edit draft</string>
@@ -62,12 +65,12 @@
     <string name="site_section_documents">Documents and exports</string>
     <string name="site_section_documents_help">Verifiable GeoSylva dossier: JSON, CSV tables and photo references.</string>
     <string name="site_export">Export the GeoSylva dossier</string>
-    <string name="site_linked_count">%1$d depot(s) · %2$d linked timber object(s)</string>
+    <string name="site_linked_count">Depots · %1$d   Linked timber objects · %2$d</string>
     <string name="site_active_badge">Active worksite · local data</string>
     <string name="site_archive_badge">Archive · read only</string>
     <string name="site_restore_help">The worksite will become active again. Its history and links will be retained.</string>
     <string name="site_empty_wood">No linked timber. Save a depot and its piles or logs, then link them to this worksite.</string>
-    <string name="site_parcel_count">%1$d linked parcel(s)</string>
+    <string name="site_parcel_count">Linked parcels · %1$d</string>
     <string name="site_remove_parcel">Remove this parcel</string>
     <string name="site_refresh">Refresh dossier</string>
     <string name="field_export_title">Export worksite</string>
@@ -76,7 +79,7 @@
     <string name="field_export_photos_help">Photo references and hashes are included, not image files. This remains a GeoSylva export; nothing is sent to FORLOG or GSIE.</string>
     <string name="field_export_prepare">Prepare and verify archive</string>
     <string name="field_export_save">Choose where to save the ZIP</string>
-    <string name="field_export_prepared">Verified archive · %1$d timber object(s) · %2$d receipt(s) and version(s) · %3$d event(s)</string>
+    <string name="field_export_prepared">Archive verified\nTimber objects · %1$d\nReceipts and versions · %2$d\nEvents · %3$d</string>
     <string name="field_export_size">Size: %1$s</string>
     <string name="field_export_saved">GeoSylva dossier saved to the selected location.</string>
     <string name="field_export_error">The archive could not be verified or saved. No synchronisation is confirmed; you can retry.</string>

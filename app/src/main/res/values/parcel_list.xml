@@ -6,7 +6,7 @@
     <string name="parcel_list_tools_journal">Journal</string>
     <string name="parcel_list_tools_details">Détails</string>
     <string name="parcel_list_tools_synthesis">Synthèse</string>
-    <string name="parcel_list_tools_label">Synthèse de martelage</string>
+    <string name="parcel_list_tools_label">Synthèse d’inventaire ou de martelage</string>
     <string name="parcel_list_shape">Contour de la parcelle</string>
     <string name="parcel_list_no_shape">Contour indisponible</string>
     <string name="parcel_list_area">%1$s ha</string>

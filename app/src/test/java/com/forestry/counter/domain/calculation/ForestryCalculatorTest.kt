@@ -56,6 +56,48 @@ class ForestryCalculatorTest {
     }
 
     @Test
+    fun aucunMontantParDefautNiReportEntreProduits() = runTest {
+        val calculator = ForestryCalculator(FakeParameterRepository(emptyMap()))
+        val tree = Tige(id = "a", parcelleId = "P", placetteId = null, essenceCode = "HETRE",
+            diamCm = 40.0, hauteurM = 20.0, gpsWkt = null, precisionM = null, altitudeM = null,
+            note = null, produit = "BO", fCoef = null, valueEur = null)
+        val params = ForestrySynthesisParams(listOf(CoefVolumeRange("HETRE", 0, 200, 0.5)),
+            emptyList(), emptyList(), listOf(ProductRule(essence = "*", product = "BO")), emptyList())
+        val price = PriceEntry("HETRE", "BO", 35, 55, 75.0)
+        suspend fun row(entries: List<PriceEntry>, mixed: Boolean = false): ClassSynthesis {
+            val trees = if (mixed) listOf(tree, tree.copy(id = "b", produit = "BI")) else listOf(tree)
+            return calculator.synthesisForEssence("HETRE", listOf(40), trees,
+                params = params.copy(prices = entries)).first.single()
+        }
+        val priced = row(listOf(price))
+        assertNullableDoubleEquals(priced.vSum!! * 75, priced.valueSumEur)
+        for (invalid in listOf(emptyList(), listOf(price.copy(unit = "EUR/t")), listOf(price.copy(eurPerM3 = -2.0)),
+            listOf(price.copy(region = "NATIONAL")), listOf(price.copy(product = "BI")),
+            listOf(price, price.copy(eurPerM3 = 80.0)))) {
+            val missing = row(invalid)
+            assertEquals(priced.vSum, missing.vSum)
+            assertEquals(null, missing.valueSumEur)
+        }
+        assertEquals(null, row(listOf(price), mixed = true).valueSumEur)
+        for ((group, species) in listOf("PIN" to "PIN_MARITIME", "CHENE" to "CH_SESSILE")) {
+            val generic = tree.copy(essenceCode = group)
+            val grid = params.copy(prices = listOf(price.copy(essence = species)))
+            val result = calculator.synthesisForEssence(group, listOf(40), listOf(generic), params = grid).first.single()
+            assertNotNull(result.vSum)
+            assertEquals(null, result.valueSumEur)
+            val specificRule = params.copy(prices = listOf(price.copy(essence = group)),
+                productRules = listOf(ProductRule(essence = species, product = "BO")))
+            assertEquals(null, calculator.synthesisForEssence(group, listOf(40), listOf(generic.copy(produit = null)),
+                params = specificRule).first.single().valueSumEur)
+        }
+        val stats = requireNotNull(computeMartelageStats(listOf(tree), 10_000.0, emptySet(), emptyMap(),
+            params.copy(prices = listOf(price)), listOf(40), emptyList(), calculator))
+        assertEquals(null, stats.revenueTotal)
+        assertEquals(null, stats.revenuePerHa)
+        assertEquals(priced.vSum!!, stats.unpricedVolumeTotal, 1e-8)
+    }
+
+    @Test
     fun `synthesisForEssence uses wildcard product price entry`() = runTest {
         val json = Json { ignoreUnknownKeys = true }
 
@@ -75,7 +117,7 @@ class ForestryCalculatorTest {
             )
         )
         val calculator = ForestryCalculator(repo)
-        val params = calculator.loadSynthesisParams()
+        val params = calculator.loadSynthesisParams().copy(prices = calculator.loadPriceEntries())
 
         val tiges = listOf(
             Tige(
@@ -402,6 +444,8 @@ class ForestryCalculatorTest {
         )
 
         val params = calculator.loadSynthesisParams()
+        assertEquals(emptyList<PriceEntry>(), params.prices)
+        assertEquals(prices, calculator.loadPriceEntries())
         val (rowsCached, totalsCached) = calculator.synthesisForEssence(
             essenceCode = "HETRE",
             classes = classes,
@@ -418,6 +462,7 @@ class ForestryCalculatorTest {
             assertNullableDoubleEquals(a.hMean, b.hMean)
             assertNullableDoubleEquals(a.vSum, b.vSum)
             assertNullableDoubleEquals(a.valueSumEur, b.valueSumEur)
+            assertEquals(null, b.valueSumEur)
         }
 
         assertEquals(totalsLegacy.nTotal, totalsCached.nTotal)
@@ -573,7 +618,7 @@ class ForestryCalculatorTest {
             )
         )
         val calculator = ForestryCalculator(repo)
-        val params = calculator.loadSynthesisParams()
+        val params = calculator.loadSynthesisParams().copy(prices = calculator.loadPriceEntries())
 
         val tiges = listOf(
             Tige(
@@ -1018,7 +1063,7 @@ class ForestryCalculatorTest {
             )
         )
         val calculator = ForestryCalculator(repo)
-        val params = calculator.loadSynthesisParams()
+        val params = calculator.loadSynthesisParams().copy(prices = calculator.loadPriceEntries())
 
         val tiges = listOf(
             Tige(

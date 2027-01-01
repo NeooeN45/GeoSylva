@@ -150,7 +150,7 @@ private fun LegendRow(
             overflow = TextOverflow.Ellipsis
         )
         Text(
-            "($count · $pct%)",
+            "($count · $pct %)",
             style = MaterialTheme.typography.labelSmall,
             color = if (isHidden) MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.4f)
             else MaterialTheme.colorScheme.onSurfaceVariant

@@ -87,7 +87,7 @@ fun ConfidenceCard(
                         .padding(horizontal = 10.dp, vertical = 4.dp)
                 ) {
                     Text(
-                        text = "${report.score}%",
+                        text = "${report.score} %",
                         color = Color.White,
                         fontSize = 12.sp,
                         fontWeight = FontWeight.Bold
@@ -268,7 +268,7 @@ fun ConfidencePill(
             modifier = Modifier.size(12.dp)
         )
         Text(
-            text = "${report.level.shortLabel} · ${report.score}%",
+            text = "${report.level.shortLabel} · ${report.score} %",
             fontSize = 10.sp,
             fontWeight = FontWeight.SemiBold,
             color = levelColor

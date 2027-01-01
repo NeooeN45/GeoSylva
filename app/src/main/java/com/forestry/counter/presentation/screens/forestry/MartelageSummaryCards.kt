@@ -43,6 +43,8 @@ import com.forestry.counter.domain.calculation.SpecialTreeEntry
 import com.forestry.counter.domain.calculation.BiodiversityIndex
 import com.forestry.counter.domain.model.Essence
 import com.forestry.counter.presentation.utils.ColorUtils
+import com.forestry.counter.presentation.utils.NumberFormatter
+import com.forestry.counter.presentation.utils.NumberFormatter.countFr
 import java.util.Locale
 import kotlin.math.PI
 import kotlin.math.abs
@@ -347,7 +349,7 @@ internal fun HarvestSimulationCard(
                 )
                 StatItem(
                     label = "G/ha",
-                    value = if (residualGha != null) String.format(Locale.getDefault(), "%.2f m²", residualGha) else "–",
+                    value = if (residualGha != null) "${NumberFormatter.decimal(residualGha, 2)} m²/ha" else "–",
                     color = cardContent
                 )
             }
@@ -552,7 +554,7 @@ internal fun QualityDistributionCard(
                     }
                     // Count + pct
                     Text(
-                        "${entry.count} (${String.format(Locale.getDefault(), "%.0f", entry.pct)}%)",
+                        "${entry.count} (${String.format(Locale.getDefault(), "%.0f", entry.pct)} %)",
                         style = MaterialTheme.typography.labelMedium,
                         color = cardContent.copy(alpha = 0.8f),
                         modifier = Modifier.width(72.dp),
@@ -653,7 +655,7 @@ internal fun PerEssenceTable(
                                 }
                             }
                             Text(
-                                "N=${row.n} (${String.format(Locale.getDefault(), "%.0f", row.nPct)}%)",
+                                "N=${row.n} (${String.format(Locale.getDefault(), "%.0f", row.nPct)} %)",
                                 style = MaterialTheme.typography.labelMedium,
                                 color = rowTextColor.copy(alpha = 0.7f)
                             )
@@ -661,12 +663,12 @@ internal fun PerEssenceTable(
                         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                             StatItem(
                                 label = "V",
-                                value = "${formatVolume(row.vTotal)} m³ (${String.format(Locale.getDefault(), "%.0f", row.vPct)}%)",
+                                value = "${formatVolume(row.vTotal)} m³ (${String.format(Locale.getDefault(), "%.0f", row.vPct)} %)",
                                 color = rowTextColor
                             )
                             StatItem(
                                 label = "G",
-                                value = "${formatG(row.gTotal)} m² (${String.format(Locale.getDefault(), "%.0f", row.gPct)}%)",
+                                value = "${formatG(row.gTotal)} m² (${String.format(Locale.getDefault(), "%.0f", row.gPct)} %)",
                                 color = rowTextColor
                             )
                         }
@@ -1482,8 +1484,8 @@ private fun buildCorroborationChecks(stats: MartelageStats): List<CorrCheck> {
         val gCalc = stats.nPerHa * PI / 4.0 * (dg / 100.0) * (dg / 100.0)
         val err = abs(gCalc - stats.gPerHa) / stats.gPerHa
         val (st, note) = when {
-            err > 0.20 -> CorrStatus.ERROR to "Écart ${String.format(Locale.getDefault(), "%.0f", err * 100)}%% — diamètres ou surface manquants ?"
-            err > 0.10 -> CorrStatus.WARN  to "Écart ${String.format(Locale.getDefault(), "%.0f", err * 100)}%% — vérifier les tiges sans diamètre"
+            err > 0.20 -> CorrStatus.ERROR to "Écart ${String.format(Locale.getDefault(), "%.0f", err * 100)} % — diamètres ou surface manquants ?"
+            err > 0.10 -> CorrStatus.WARN  to "Écart ${String.format(Locale.getDefault(), "%.0f", err * 100)} % — vérifier les tiges sans diamètre"
             else       -> CorrStatus.OK    to "N/ha × Dg² × π/4 ≈ G/ha mesuré (cohérent)"
         }
         list += CorrCheck("G/ha recalculé", String.format(Locale.getDefault(), "%.2f m²/ha", gCalc), st, note)
@@ -1497,7 +1499,7 @@ private fun buildCorroborationChecks(stats: MartelageStats): List<CorrCheck> {
             cv < 50.0 -> "Mélange de classes — futaie irrégulière ou bi-étagée"
             else      -> "Structure complexe — futaie jardinée ou peuplement mixte"
         }
-        list += CorrCheck("Structure CV(D)", String.format(Locale.getDefault(), "%.0f%%", cv), CorrStatus.OK, note)
+        list += CorrCheck("Structure CV(D)", String.format(Locale.getDefault(), "%.0f %%", cv), CorrStatus.OK, note)
     }
 
     // 5. Intensité de coupe G%
@@ -1508,7 +1510,7 @@ private fun buildCorroborationChecks(stats: MartelageStats): List<CorrCheck> {
             hg > 20.0 -> CorrStatus.OK    to "Modéré à fort — conforme aux rotations sylvicoles"
             else      -> CorrStatus.OK    to "Léger à modéré — conforme aux recommandations ONF/CNPF"
         }
-        list += CorrCheck("Intensité coupe ΔG", String.format(Locale.getDefault(), "%.0f%%", hg), st, note)
+        list += CorrCheck("Intensité coupe ΔG", String.format(Locale.getDefault(), "%.0f %%", hg), st, note)
     }
 
     return list
@@ -1841,18 +1843,18 @@ internal fun DataCompletenessCard(stats: MartelageStats) {
     data class Tip(val icon: String, val title: String, val body: String, val urgent: Boolean = false)
     val tips = buildList {
         if (stats.nTotal < 10) add(Tip("📏", "Échantillon réduit",
-            "Seulement ${stats.nTotal} tige(s). La précision des indicateurs est faible. Visez ≥ 30 tiges pour une analyse fiable.", urgent = true))
+            "Seulement ${countFr(stats.nTotal, "tige")}. La précision des indicateurs est faible. Visez ≥ 30 tiges pour une analyse fiable.", urgent = true))
         if (stats.surfaceHa <= 0.0) add(Tip("📐", "Surface non renseignée",
             "Sans surface connue, les indicateurs /ha sont incorrects. Renseignez la surface de la parcelle.", urgent = true))
         if (stats.volumeCompletenessPct < 50.0) add(Tip("📡", "Hauteurs manquantes",
-            "${(100 - stats.volumeCompletenessPct).toInt()}% des tiges n'ont pas de hauteur. " +
+            "${(100 - stats.volumeCompletenessPct).toInt()} % des tiges n'ont pas de hauteur. " +
             "Utilisez un tarif 1 entrée (Schaeffer, IFN Rapide ou Chaudé) ou saisissez des hauteurs d'arbres-type.", urgent = true))
         else if (stats.volumeCompletenessPct < 90.0) add(Tip("📡", "Quelques hauteurs manquantes",
             "${stats.missingHeightEssenceNames.take(3).joinToString(", ")} — " +
             "l'application estime le volume pour ces essences via tarif 1 entrée."))
         if (stats.qualityAssessedCount == 0 && stats.nTotal > 0) add(Tip("🔍", "Qualité non évaluée",
             "Aucune tige n'a de classe de qualité (A–D ou 1–5). L'évaluation qualité améliore l'estimation de valorisation."))
-        else if (stats.qualityAssessedCount < stats.qualityTotalCount / 2) add(Tip("🔍", "Qualité évaluée sur ${(stats.qualityAssessedCount * 100.0 / stats.qualityTotalCount.coerceAtLeast(1)).toInt()}% des tiges",
+        else if (stats.qualityAssessedCount < stats.qualityTotalCount / 2) add(Tip("🔍", "Qualité évaluée sur ${(stats.qualityAssessedCount * 100.0 / stats.qualityTotalCount.coerceAtLeast(1)).toInt()} % des tiges",
             "Complétez l'évaluation qualité pour un rapport de valorisation plus précis."))
         if (stats.sanityWarnings.any { it.severity == com.forestry.counter.domain.calculation.SanitySeverity.ERROR })
             add(Tip("⚠️", "Erreurs de cohérence détectées",
@@ -1908,7 +1910,7 @@ internal fun DataCompletenessCard(stats: MartelageStats) {
                         strokeWidth = 5.dp
                     )
                     Text(
-                        "$completenessScore%",
+                        "$completenessScore %",
                         style = MaterialTheme.typography.labelMedium,
                         fontWeight = FontWeight.Bold,
                         color = scoreColor
@@ -1989,7 +1991,7 @@ internal fun DataCompletenessCard(stats: MartelageStats) {
                         modifier = Modifier.align(Alignment.End)
                     ) {
                         Text(
-                            if (expanded) "Masquer ▲" else "Voir ${tips.size - 2} conseil(s) supplémentaire(s) ▼",
+                            if (expanded) "Masquer ▲" else "Voir ${countFr(tips.size - 2, "conseil supplémentaire", "conseils supplémentaires")} ▼",
                             style = MaterialTheme.typography.labelSmall
                         )
                     }

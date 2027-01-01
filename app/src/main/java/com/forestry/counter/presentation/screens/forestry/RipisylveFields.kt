@@ -23,6 +23,9 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.layout.ContentScale
 import coil.compose.AsyncImage
+import com.forestry.counter.presentation.utils.NumberFormatter
+import com.forestry.counter.presentation.utils.NumberFormatter.countFr
+import com.forestry.counter.presentation.utils.NumberFormatter.riverCountFr
 import kotlin.math.ceil
 import kotlin.math.sin
 
@@ -198,7 +201,7 @@ internal fun String.isReferenceLength() = trim().matches(Regex("""0{0,3}50([.,]0
     RiverField("herbe","Herbacée",edit.herbe,"%","Jusqu’à 70 cm inclus") { edit = edit.copy(herbe = it) }
     RiverField("arbuste","Arbustive",edit.arbuste,"%","Au-dessus de 70 cm et sous 7 m") { edit = edit.copy(arbuste = it) }
     RiverField("arbre","Arborescente",edit.arbre,"%","À partir de 7 m") { edit = edit.copy(arbre = it) }
-    Result(preview.layers?.let { "$it strate(s) retenue(s)" } ?: "À renseigner",
+    Result(preview.layers?.let { countFr(it, "strate retenue", "strates retenues") } ?: "À renseigner",
         "Chaque strate compte à partir de 25 % de la surface étudiée.",preview.points[2])
     if (preview.layers == 0) StInfo("Aucune strate à 25 %","Cas non décrit dans la grille. Total suspendu.",true)
     Thresholds(listOf("1 strate" to 0,"2 strates" to 10,"3 strates" to 20),preview.points[2])
@@ -208,7 +211,7 @@ internal fun String.isReferenceLength() = trim().matches(Regex("""0{0,3}50([.,]0
 @Composable private fun RiverForm.Diameters() {
     RiverField("ess","Espèces ligneuses distinctes",edit.ess) { edit = edit.copy(ess = it) }
     StText("Comptez chaque espèce une seule fois parmi les arbres et arbustes de la rive.",color = stationInk.muted)
-    Result(edit.ess.takeIf { preview.points[3] != null }?.let { "$it espèce(s)" } ?: "À renseigner",
+    Result(riverCountFr(edit.ess, "espèce")?.takeIf { preview.points[3] != null } ?: "À renseigner",
         "5 à 7 espèces donnent 5 points. Dès 8, la note passe à 10.",preview.points[3])
     StText("Effectifs par diamètre",17,true)
     StText("Mesurez à 1,30 m. Saisissez les tiges de chaque classe, y compris les zéros constatés.",color = stationInk.muted)
@@ -218,8 +221,8 @@ internal fun String.isReferenceLength() = trim().matches(Regex("""0{0,3}50([.,]0
     RiverField("g","Gros bois",edit.g,caption = "À partir de 40 cm") { edit = edit.copy(g = it) }
     val total = preview.stems
     if (total == 0) StInfo("Répartition indéterminée","Aucune tige. Le total reste suspendu.",true)
-    else Result(preview.classes?.let { "$it classes sur 4" } ?: "À renseigner",
-        total?.let { "$it tiges · Au moins ${ceil(it/10.0).toInt()} par classe pour atteindre 10 %." }
+    else Result(preview.classes?.let { "${countFr(it, "classe")} sur 4" } ?: "À renseigner",
+        total?.let { "${countFr(it, "tige")} · Au moins ${ceil(it/10.0).toInt()} par classe pour atteindre 10 %." }
             ?: "Il faut 10 % des tiges pour retenir une classe.",preview.points[4])
     StHelp("Comment compter les classes ?","Le calcul utilise les tiges de cette seule rive. À partir de 2 tiges sur un total de 20, une classe compte pour la note.")
 }
@@ -234,7 +237,7 @@ internal fun String.isReferenceLength() = trim().matches(Regex("""0{0,3}50([.,]0
             Choice(n.toString(), edit.micro == n.toString(), Modifier.weight(1f)) { edit = edit.copy(micro = n.toString()) }
         }
     }
-    Result(if (preview.points[5] == null) "À renseigner" else "${edit.micro} observation(s)",
+    Result(riverCountFr(edit.micro, "observation")?.takeIf { preview.points[5] != null } ?: "À renseigner",
         "Un microhabitat donne 5 points, deux ou plus en donnent 10.",preview.points[5])
     StHelp("Quels diamètres vérifier ?","Le tableau retient 70 cm et plus pour un très gros arbre vivant et 30 cm et plus pour le bois mort debout ou au sol. Décrivez les cas incertains en note.")
 }
@@ -287,7 +290,7 @@ internal fun String.isReferenceLength() = trim().matches(Regex("""0{0,3}50([.,]0
         1 -> listOf("Herbacée" to "${s.herbe} %", "Arbustive" to "${s.arbuste} %", "Arborescente" to "${s.arbre} %")
         2 -> listOf("Espèces" to s.ess,"Très petit bois" to s.tp,"Petit bois" to s.p,"Bois moyen" to s.m,"Gros bois" to s.g)
         3 -> listOf("Microhabitats" to s.micro)
-        4 -> listOf("Végétation atteinte" to "${s.san} %","Envahissantes" to "${s.inv} %","Inadaptées" to "${s.inad} pied(s)","Instabilité" to "${s.stab} %")
+        4 -> listOf("Végétation atteinte" to "${s.san} %","Envahissantes" to "${s.inv} %","Inadaptées" to (riverCountFr(s.inad, "pied") ?: "Non renseigné"),"Instabilité" to "${s.stab} %")
         else -> emptyList()
     }
     StInfo("Relevé terminé","Les mesures sont conservées en lecture seule.")

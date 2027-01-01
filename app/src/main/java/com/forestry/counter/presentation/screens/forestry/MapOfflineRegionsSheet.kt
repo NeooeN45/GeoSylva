@@ -25,6 +25,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import com.forestry.counter.R
@@ -34,11 +35,12 @@ import com.forestry.counter.presentation.theme.GsShape
 import com.forestry.counter.presentation.theme.Radius
 import com.forestry.counter.presentation.theme.Space
 import com.forestry.counter.presentation.theme.Touch
+import com.forestry.counter.presentation.utils.DateTimeFormatter as DisplayDates
+import com.forestry.counter.presentation.utils.NumberFormatter
 import com.quintessences.geosylva.cartography.ui.dialog.GeoContextDialog
 import com.quintessences.geosylva.cartography.ui.dialog.GeoDialogConfirmButton
 import com.quintessences.geosylva.cartography.ui.dialog.GeoDialogDismissButton
 import com.quintessences.geosylva.cartography.ui.dialog.GeoDialogKind
-import java.text.DateFormat
 import java.util.Date
 
 /**
@@ -135,7 +137,7 @@ internal fun MapOfflineRegionsSheet(
                     stringResource(
                         R.string.offline_download_confirm_body,
                         tileCount,
-                        String.format("%.1f", sizeBytes / 1_048_576.0),
+                        NumberFormatter.decimal(sizeBytes / 1_048_576.0, 1, LocalConfiguration.current.locales[0]),
                     )
                 )
             },
@@ -165,10 +167,10 @@ private fun OfflineRegionRow(region: OfflineTileManager.RegionMeta, onDelete: ()
             Spacer(modifier = Modifier.size(Space.xs))
             Column(modifier = Modifier.weight(1f)) {
                 Text(region.name, style = MaterialTheme.typography.labelLarge)
-                val sizeMb = String.format("%.1f", region.sizeBytes / 1_048_576.0)
-                val dateStr = DateFormat.getDateInstance(DateFormat.SHORT).format(Date(region.downloadedAtMs))
+                val sizeMb = NumberFormatter.decimal(region.sizeBytes / 1_048_576.0, 1, LocalConfiguration.current.locales[0])
+                val dateStr = DisplayDates.displayDate(LocalConfiguration.current.locales[0]).format(Date(region.downloadedAtMs))
                 Text(
-                    "$sizeMb Mo · zoom ${region.minZoom}-${region.maxZoom} · $dateStr",
+                    stringResource(R.string.offline_region_summary, sizeMb, region.minZoom, region.maxZoom, dateStr),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )

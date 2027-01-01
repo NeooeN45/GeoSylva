@@ -9,6 +9,28 @@ import java.util.Locale
  */
 object NumberFormatter {
 
+    /** Valeur de lecture uniquement. Chaque mesure garde son nombre de décimales. */
+    internal fun decimal(value: Double, decimals: Int, locale: Locale = Locale.getDefault()): String {
+        if (!value.isFinite()) return "—"
+        val text = String.format(locale, "%.${decimals}f", value)
+        return if (text.startsWith('-') && text.none { Character.digit(it, 10) > 0 }) text.drop(1) else text
+    }
+
+    /** Les coordonnées du carnet conservent tous les chiffres de la saisie. */
+    internal fun decimalText(raw: String, locale: Locale): String {
+        val separator = java.text.DecimalFormatSymbols.getInstance(locale).decimalSeparator
+        return raw.replace('.', separator).replace(',', separator)
+    }
+
+    /** Pour les phrases françaises produites hors de Compose dans les diagnostics. */
+    internal fun countFr(value: Int, one: String, other: String = "${one}s"): String =
+        "$value " + if (value in -1..1) one else other
+
+    /** Même lecture que RipisylveSurveyEngine pour les effectifs. Un blanc reste distinct de zéro. */
+    internal fun riverCountFr(raw: String, one: String): String? =
+        raw.trim().takeIf { it.length in 1..5 && it.all { c -> c in '0'..'9' } }
+            ?.let { countFr(it.toInt(), one) }
+
     // ── Diamètres et hauteurs (cm) ────────────────────────────────────────────
 
     fun cm(value: Double): String = "%.1f".format(value)

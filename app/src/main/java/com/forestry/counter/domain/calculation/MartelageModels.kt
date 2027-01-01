@@ -248,7 +248,9 @@ suspend fun computeMartelageStats(
                 tiges = tigesEss,
                 manualHeights = manualHeightsForEss,
                 method = null,
-                params = synthesisParams,
+                // Les anciens préréglages n’identifient ni le devis ni le lot. La vente
+                // est calculée séparément sur le cubage confirmé et les offres du lot.
+                params = synthesisParams?.copy(prices = emptyList()),
                 requireHeights = true,
                 region = region
             )

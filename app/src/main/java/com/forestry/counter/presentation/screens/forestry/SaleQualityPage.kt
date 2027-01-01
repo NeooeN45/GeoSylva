@@ -67,15 +67,15 @@ internal fun SaleQualityPage(
                 Text(stringResource(R.string.wood_notice), style = MaterialTheme.typography.bodySmall)
             Spacer(Modifier.height(12.dp))
             TimberHeading(stringResource(R.string.dispatch_net), stringResource(badge), warm = true)
-            val best = analysis.amounts.values.takeIf {
-                it.size > 1 && analysis.unpriced.signum() == 0 && origins.size == 1
-            }?.maxOfOrNull { it.net }
+            val best = remember(analysis) {
+                SaleComparison(analysis.volume.byEssence, analysis.products, analysis.quotes, analysis.amounts).best
+            }
             TimberCard {
                 WoodSaleMode.modes.forEachIndexed { index, mode ->
                     if (index > 0) HorizontalDivider()
                     val visible = expanded == mode
                     val amounts = analysis.amounts[mode]
-                    val selected = best != null && amounts?.net == best
+                    val selected = mode == best
                     val shade = if (!selected) Color.Transparent else if (timberLight()) Color(0xFFD8F5E3)
                         else palette.primaryContainer.copy(.5f)
                     Row(Modifier.fillMaxWidth().background(shade).heightIn(min = 48.dp)
@@ -120,7 +120,7 @@ internal fun SaleQualityPage(
                 }
             }
             TextButton(onClick = {
-                val choice = expanded ?: analysis.amounts.maxByOrNull { it.value.net }?.key ?: WoodSaleMode.modes.first()
+                val choice = expanded ?: best ?: WoodSaleMode.modes.first()
                 expanded = choice
                 if (choice.settlement == WoodSettlement.UNIT && !complete) allocate() else edit(choice)
             }, modifier = Modifier.fillMaxWidth().testTag("dispatch_costs")) {

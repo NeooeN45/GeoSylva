@@ -20,8 +20,14 @@
     <string name="layer_before_add">Vérifier sur la carte avant d’ajouter</string>
     <string name="layer_view_data">Voir les données</string>
     <string name="layer_controls_source">Contrôles et source</string>
-    <string name="layer_objects_count">%1$d objets</string>
-    <string name="layer_result_count">%1$d / %2$d objets</string>
+    <plurals name="layer_objects_count">
+        <item quantity="one">%1$d objet</item>
+        <item quantity="other">%1$d objets</item>
+    </plurals>
+    <plurals name="layer_result_count">
+        <item quantity="one">%1$d / %2$d objet</item>
+        <item quantity="other">%1$d / %2$d objets</item>
+    </plurals>
     <string name="layer_search">Rechercher un objet</string>
     <string name="layer_read_only">Lecture seule</string>
     <string name="layer_local_edits">Modifications locales</string>

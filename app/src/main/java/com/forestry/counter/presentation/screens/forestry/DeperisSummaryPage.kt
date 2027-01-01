@@ -174,7 +174,7 @@ internal fun DeperisSummaryPage(
                 selected.position?.let { Text(stringResource(R.string.dep_accuracy, it.accuracyM)) }
             }
         },
-        confirmButton = { GeoDialogConfirmButton({ select(null) }) { Text("OK") } })
+        confirmButton = { GeoDialogConfirmButton({ select(null) }) { Text(stringResource(R.string.close)) } })
 }
 
 @Composable

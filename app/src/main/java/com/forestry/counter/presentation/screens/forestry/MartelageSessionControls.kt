@@ -66,7 +66,7 @@ import com.forestry.counter.presentation.components.colors
 import com.forestry.counter.presentation.components.labelResource
 import com.forestry.counter.presentation.components.visualIcon
 import com.forestry.counter.presentation.components.visualTone
-import java.text.DateFormat
+import com.forestry.counter.presentation.utils.DateTimeFormatter as DisplayDates
 import java.util.Date
 import java.util.Locale
 import kotlinx.coroutines.CancellationException
@@ -338,7 +338,7 @@ private fun ScopedMartelageSessionControls(
                 }
                 latestClosed != null -> {
                     Text(remember(latestClosed.dateDebut) {
-                        DateFormat.getDateTimeInstance(DateFormat.SHORT, DateFormat.SHORT).format(Date(latestClosed.dateDebut))
+                        DisplayDates.displayDateTime().format(Date(latestClosed.dateDebut))
                     }, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         if (onOpenSessionSynthesis != null) {

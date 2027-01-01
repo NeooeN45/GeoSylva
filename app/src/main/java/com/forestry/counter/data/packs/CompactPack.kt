@@ -30,8 +30,11 @@ internal object CompactPack {
         "eau" to ("ign-bdtopo" to "2026-09-15"),
         "plans_eau" to ("ign-bdtopo" to "2026-09-15"),
     )
+    fun supports(m: AdministrativeManifest) =
+        m.minReaderVersion == if (m.version == "24.2") FieldReferences.READER else 3
+
     fun verify(m: AdministrativeManifest) {
-        require(m.minReaderVersion == 3 && m.labelCount == 0 && m.territoryId == "department:24" &&
+        require(supports(m) && m.labelCount == 0 && m.territoryId == "department:24" &&
             m.packId == "fr-department-24" && m.regionCode == "75")
         val keys = m.layers.map { it.layer }.toSet()
         require(keys.size == m.layers.size && keys == sources.keys)

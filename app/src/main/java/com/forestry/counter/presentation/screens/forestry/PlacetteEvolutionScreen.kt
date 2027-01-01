@@ -59,6 +59,7 @@ import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -618,7 +619,7 @@ private fun EssenceTable(byEssence: List<EssenceYearStats>) {
                 Text("${ess.stemCount}", style = MaterialTheme.typography.bodySmall, textAlign = TextAlign.Center, modifier = Modifier.weight(0.6f))
                 Text(formatCm(ess.meanDiameterCm), style = MaterialTheme.typography.bodySmall, textAlign = TextAlign.Center, modifier = Modifier.weight(0.7f))
                 Text(formatM2(ess.basalAreaM2), style = MaterialTheme.typography.bodySmall, textAlign = TextAlign.Center, modifier = Modifier.weight(0.7f))
-                Text("${"%.0f".format(ess.percentOfBasalArea)}%", style = MaterialTheme.typography.bodySmall, fontWeight = FontWeight.Bold, textAlign = TextAlign.End, modifier = Modifier.weight(0.8f))
+                Text("${"%.0f".format(ess.percentOfBasalArea)} %", style = MaterialTheme.typography.bodySmall, fontWeight = FontWeight.Bold, textAlign = TextAlign.End, modifier = Modifier.weight(0.8f))
             }
         }
     }
@@ -819,7 +820,7 @@ private fun CategoryDonutChart(categories: List<CategoryYearStats>) {
                         overflow = TextOverflow.Ellipsis
                     )
                     Text(
-                        "${cat.stemCount} (${pct.toInt()}%)",
+                        "${cat.stemCount} (${pct.toInt()} %)",
                         style = MaterialTheme.typography.labelSmall,
                         fontWeight = FontWeight.Bold,
                         color = Color(cat.color)
@@ -838,7 +839,7 @@ private fun StemsList(tiges: List<Tige>, essences: List<com.forestry.counter.dom
 
     Column {
         Text(
-            stringResource(R.string.evolution_detail_stems_count_format, tiges.size),
+            pluralStringResource(R.plurals.survey_stem_count, tiges.size, tiges.size),
             style = MaterialTheme.typography.labelMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.padding(bottom = 8.dp)

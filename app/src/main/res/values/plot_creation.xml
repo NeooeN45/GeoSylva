@@ -10,7 +10,7 @@
     <string name="plot_missing_area">La surface de la parcelle n’est pas disponible. Renseignez-la dans la parcelle avant de créer un relevé sur toute sa surface.</string>
     <string name="plot_whole_summary">Un relevé pour toute la parcelle</string>
     <string name="plot_whole_area">Surface retenue : %1$s ha. Aucun rayon n’est nécessaire.</string>
-    <string name="plot_points_selected">%1$d point(s) sélectionné(s)</string>
+    <string name="plot_points_selected">Points sélectionnés · %1$d</string>
     <string name="plot_points_hint">Touchez la carte pour placer les centres. Vérifiez que chaque placette reste dans la parcelle.</string>
     <string name="plot_markers">Repères</string>
     <string name="plot_markers_settings">Repères de placettes</string>

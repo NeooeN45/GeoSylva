@@ -13,6 +13,7 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -33,9 +34,9 @@ import com.forestry.counter.domain.model.IbpCriterionId
 import com.forestry.counter.domain.model.IbpEvaluation
 import com.forestry.counter.domain.model.IbpLevel
 import com.forestry.counter.domain.repository.IbpRepository
-import java.text.SimpleDateFormat
+import com.forestry.counter.presentation.utils.DateTimeFormatter as DisplayDates
+import java.text.DateFormat
 import java.util.Date
-import java.util.Locale
 import kotlin.math.roundToInt
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -47,7 +48,8 @@ fun IbpCompareScreen(
 ) {
     val allEvals by ibpRepository.getByParcelle(parcelleId).collectAsStateWithLifecycle(initialValue = emptyList())
     val evals = remember(allEvals) { allEvals.filter { it.isComplete && it.answers.isCurrentMethod }.sortedBy { it.observationDate } }
-    val dateFormat = remember { SimpleDateFormat("dd/MM/yy", Locale.getDefault()) }
+    val dateLocale = LocalConfiguration.current.locales[0]
+    val dateFormat = remember(dateLocale, java.util.TimeZone.getDefault().id) { DisplayDates.displayDate(dateLocale) }
 
     Scaffold(
         topBar = {
@@ -101,7 +103,7 @@ fun IbpCompareScreen(
 
 /* ─────────────── Header summary ────────────────────────────────── */
 @Composable
-private fun CompareHeader(evals: List<IbpEvaluation>, fmt: SimpleDateFormat) {
+private fun CompareHeader(evals: List<IbpEvaluation>, fmt: DateFormat) {
     val first = evals.first(); val last = evals.last()
     val delta = last.scoreTotal - first.scoreTotal
     val trendColor = when {
@@ -146,7 +148,7 @@ private fun CompareHeader(evals: List<IbpEvaluation>, fmt: SimpleDateFormat) {
 
 /* ─────────────── Total score line chart ────────────────────────── */
 @Composable
-private fun CompareTotalScoreChart(evals: List<IbpEvaluation>, fmt: SimpleDateFormat) {
+private fun CompareTotalScoreChart(evals: List<IbpEvaluation>, fmt: DateFormat) {
     Card(modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp),
         elevation = CardDefaults.cardElevation(2.dp)) {
         Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -174,7 +176,7 @@ private fun CompareTotalScoreChart(evals: List<IbpEvaluation>, fmt: SimpleDateFo
 
 /* ─────────────── Group A vs B stacked chart ────────────────────── */
 @Composable
-private fun CompareGroupABChart(evals: List<IbpEvaluation>, fmt: SimpleDateFormat) {
+private fun CompareGroupABChart(evals: List<IbpEvaluation>, fmt: DateFormat) {
     Card(modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp),
         elevation = CardDefaults.cardElevation(2.dp)) {
         Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -207,7 +209,7 @@ private fun CompareGroupABChart(evals: List<IbpEvaluation>, fmt: SimpleDateForma
 
 /* ─────────────── Per-criterion sparklines ──────────────────────── */
 @Composable
-private fun CompareCriteriaSparklines(evals: List<IbpEvaluation>, fmt: SimpleDateFormat) {
+private fun CompareCriteriaSparklines(evals: List<IbpEvaluation>, fmt: DateFormat) {
     Card(modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp),
         elevation = CardDefaults.cardElevation(2.dp)) {
         Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -253,7 +255,7 @@ private fun CompareCriteriaSparklines(evals: List<IbpEvaluation>, fmt: SimpleDat
 
 /* ─────────────── Data table ────────────────────────────────────── */
 @Composable
-private fun CompareDataTable(evals: List<IbpEvaluation>, fmt: SimpleDateFormat) {
+private fun CompareDataTable(evals: List<IbpEvaluation>, fmt: DateFormat) {
     Card(modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp),
         elevation = CardDefaults.cardElevation(2.dp)) {
         Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {

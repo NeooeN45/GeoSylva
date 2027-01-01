@@ -31,8 +31,8 @@ import com.forestry.counter.domain.model.Parcelle
 import com.forestry.counter.domain.model.Placette
 import com.forestry.counter.domain.model.PlotNumbering
 import com.forestry.counter.presentation.components.AppMiniDialog
+import com.forestry.counter.presentation.utils.DateTimeFormatter as DisplayDates
 import com.quintessences.geosylva.cartography.ui.dialog.GeoDialogInset
-import java.text.DateFormat
 import java.text.NumberFormat
 import java.util.Date
 import kotlin.math.PI
@@ -64,7 +64,7 @@ internal fun plotLabels(context: Context, rows: List<Placette>): Map<String, Plo
     }
     val homonyms = rows.groupBy { result.getValue(it.id).full }.values.filter { it.size > 1 }
     if (homonyms.isEmpty()) return result
-    val date = DateFormat.getDateTimeInstance(DateFormat.SHORT, DateFormat.MEDIUM, context.resources.configuration.locales[0])
+    val date = DisplayDates.displayDateTime(context.resources.configuration.locales[0], withSeconds = true)
     for (group in homonyms) {
         for (row in group) if (row.createdAt > 0) {
             result[row.id] = result.getValue(row.id).withDetail(date.format(Date(row.createdAt)))
@@ -99,7 +99,7 @@ internal fun PlacetteListContent(
     }
     val context = LocalContext.current
     val locale = LocalConfiguration.current.locales[0]
-    val labels = remember(context, locale, rows, parent.id) { plotLabels(context, whole + points) }
+    val labels = remember(context, locale, rows, parent.id, java.util.TimeZone.getDefault().id) { plotLabels(context, whole + points) }
     val active = selected?.let { id -> whole.find { it.id == id } ?: points.find { it.id == id } }
     LaunchedEffect(active, points.size) {
         if (active == null) selected = null

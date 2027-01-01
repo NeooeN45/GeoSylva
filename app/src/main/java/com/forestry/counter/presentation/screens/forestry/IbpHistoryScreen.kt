@@ -17,6 +17,7 @@ import androidx.compose.material.icons.automirrored.filled.TrendingUp
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -33,6 +34,7 @@ import com.forestry.counter.domain.model.IbpLevel
 import com.forestry.counter.domain.repository.IbpRepository
 import com.forestry.counter.domain.repository.PlacetteRepository
 import com.forestry.counter.domain.usecase.export.IbpCsvExporter
+import com.forestry.counter.presentation.utils.DateTimeFormatter as DisplayDates
 import com.quintessences.geosylva.cartography.ui.dialog.GeoContextDialog
 import com.quintessences.geosylva.cartography.ui.dialog.GeoDialogConfirmButton
 import com.quintessences.geosylva.cartography.ui.dialog.GeoDialogDismissButton
@@ -222,7 +224,7 @@ private fun IbpHistoryItem(
     onEdit: () -> Unit,
     onDelete: () -> Unit
 ) {
-    val dateStr = SimpleDateFormat("dd MMM yyyy", Locale.getDefault()).format(Date(eval.observationDate))
+    val dateStr = DisplayDates.displayDate(LocalConfiguration.current.locales[0]).format(Date(eval.observationDate))
     val level = IbpLevel.fromScore(eval.scoreTotal)
     val levelColor = ibpLevelColor(level)
     var expanded by remember { mutableStateOf(false) }
@@ -258,7 +260,7 @@ private fun IbpHistoryItem(
                     }
                 } else {
                     val pct = (eval.answers.answeredCount * 10)
-                    Text(if (eval.answers.zone?.pretPourGroupe == true) "À regrouper" else if (pct == 100) "À vérifier" else "$pct%", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text(if (eval.answers.zone?.pretPourGroupe == true) "À regrouper" else if (pct == 100) "À vérifier" else "$pct %", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
                 IconButton(onClick = { expanded = !expanded }, modifier = Modifier.size(48.dp)) {
                     Icon(if (expanded) Icons.Default.ExpandLess else Icons.Default.ExpandMore, contentDescription = if (expanded) stringResource(R.string.cd_collapse) else stringResource(R.string.cd_expand))

@@ -30,6 +30,7 @@ class DepartmentPackJourneyTest {
     private val manager get() = PackManager.getInstance(app)
     private var dark by mutableStateOf(false)
     private var parcel by mutableStateOf<Parcelle?>(null)
+    private var plots by mutableStateOf<PlotSummary?>(null)
     private val installed get() = manager.packState.value.activePacks.singleOrNull { it.id == "fr-department-24" }
 
     @Before fun prepare() {
@@ -43,15 +44,19 @@ class DepartmentPackJourneyTest {
         println("Réseau Wi-Fi de l’émulateur = " + DepartmentPackOptions(app).wifiConnected())
     }
 
-    private fun open(version: String, firstLaunch: Boolean = false) {
+    private fun openInstalled(firstLaunch: Boolean = false) {
         compose.setContent {
             ForestryCounterTheme(themeMode = if (dark) ThemeMode.DARK else ThemeMode.LIGHT) {
                 val p = parcel
                 if (p == null) DepartmentPacksScreen(firstLaunch, onBack = {}, onMaps = {})
-                else ParcelInfoDialog(p, null, "Forêt domaniale de Lanmary", PlotSummary(2, 0), false,
+                else ParcelInfoDialog(p, null, "Forêt domaniale de Lanmary", plots, false,
                     false, null, {}, save = { error("Le contrôle ne doit pas écrire dans le dossier") })
             }
         }
+    }
+
+    private fun open(version: String, firstLaunch: Boolean = false) {
+        openInstalled(firstLaunch)
         compose.waitUntil(35_000) {
             val state = manager.packState.value
             !state.catalogRefreshing && (state.catalogIssue != null || state.offers().any {
@@ -110,6 +115,44 @@ class DepartmentPackJourneyTest {
         verifyParcel(1)
     }
 
+    // L'indicateur de progression est recomposé pendant toute la lecture des 430 Mo.
+    // Une recherche de nœud à chaque tour impose à tort que l’écran soit déjà au repos.
+    private fun attendreArchiveComplete(version: String) {
+        compose.waitUntil(420_000) {
+            val state = manager.packState.value
+            state.lastError != null || state.activePacks.any { it.id == "fr-department-24" && it.version == version }
+        }
+        val state = manager.packState.value
+        assertNull(state.lastError, state.lastError)
+        assertEquals(version, installed?.version)
+    }
+
+    /** Installation directe du pack complet signé, sans prérequis d’extrait pilote. */
+    @Test fun premiereInstallationDordogneComplete() {
+        open("24.1", true)
+        assertNull(installed)
+        node("list").performClick()
+        node("search").performTextReplacement("dordogne")
+        awaitTag("pick_24")
+        val pick = node("pick_24")
+        if (compose.onAllNodes(hasTestTag("dept_pick_24") and isNotSelected()).fetchSemanticsNodes().isNotEmpty())
+            pick.performClick()
+        pick.assertIsSelected()
+        node("apply").performClick()
+        awaitTag("prepare")
+        node("prepare").assertIsEnabled()
+        both("choix")
+        prepareAndConfirm("prepare", "telechargement")
+        attendreArchiveComplete("24.1")
+        val pack = requireNotNull(installed)
+        assertEquals("6cd009fde06bc4d0f1c48c90085d53b0359063482f6472cbf4e0530807e51eb6", pack.checksum)
+        assertEquals(1_862_484, pack.forestryLayerCounts["cadastre"])
+        assertEquals(14, pack.forestryLayerCounts.size)
+        assertEquals(24, pack.forestryQuarantinedCounts.values.sum())
+        both("installe")
+        verifyDepartment(true)
+    }
+
     @Test fun coupure() {
         open("2")
         val initial = requireNotNull(installed)
@@ -140,6 +183,40 @@ class DepartmentPackJourneyTest {
     }
 
     /** L’extrait initial est remplacé par le véritable paquet départemental du banc local. */
+    @Test fun actualiserLanmary() {
+        open("24.2")
+        val previous = requireNotNull(installed)
+        assertEquals("24.1", previous.version)
+        assertEquals("6cd009fde06bc4d0f1c48c90085d53b0359063482f6472cbf4e0530807e51eb6", previous.checksum)
+        awaitTag("update_24")
+        both("mise-a-jour")
+        prepareAndConfirm("update_24", "verification")
+        attendreArchiveComplete("24.2")
+        val state = manager.packState.value
+        val pack = requireNotNull(installed)
+        assertEquals("37cb5cfde28893987cd1474b089837e9afed18668a9485abbb29214dd70ab383", pack.checksum)
+        assertTrue(state.retainedPacks.any { it.checksum == previous.checksum })
+        assertEquals(1_862_484, pack.forestryLayerCounts["cadastre"])
+        assertEquals(14, pack.forestryLayerCounts.size)
+        assertEquals(24, pack.forestryQuarantinedCounts.values.sum())
+        both("installe")
+        verifyDepartment(false, "24.2")
+    }
+
+    @Test fun lanmaryHorsLigne() {
+        assertTrue(android.provider.Settings.Global.getInt(app.contentResolver,
+            android.provider.Settings.Global.AIRPLANE_MODE_ON, 0) == 1)
+        assertFalse(DepartmentPackOptions(app).wifiConnected())
+        compose.waitUntil(75_000) { installed?.version == "24.2" || manager.packState.value.lastError != null }
+        assertEquals(manager.packState.value.lastError, "24.2", installed?.version)
+        openInstalled()
+        verifyDepartment(true, "24.2")
+        val sessions = EncryptedIdentitySessionStore(app)
+        val current = requireNotNull(sessions.snapshot())
+        check(current.tokens == StoredIdentityTokens("dordogne-essai-local", "local-refresh"))
+        check(sessions.clearIfCurrent(current))
+    }
+
     @Test fun departementComplet() {
         open("24.1")
         val previous = requireNotNull(installed)
@@ -147,9 +224,8 @@ class DepartmentPackJourneyTest {
         awaitTag("update_24")
         both("mise-a-jour")
         prepareAndConfirm("update_24", "verification")
-        compose.waitUntil(420_000) { installed?.version == "24.1" || has("dept_error") }
+        attendreArchiveComplete("24.1")
         val state = manager.packState.value
-        assertEquals(state.lastError, "24.1", installed?.version)
         val pack = requireNotNull(installed)
         assertTrue(state.retainedPacks.any { it.checksum == previous.checksum })
         assertEquals(1_862_484, pack.forestryLayerCounts["cadastre"])
@@ -182,7 +258,17 @@ class DepartmentPackJourneyTest {
         verifyParcel(1, false)
     }
 
-    private fun verifyDepartment(render: Boolean) {
+    private fun showParcel(p: Parcelle) {
+        val active = runBlocking { app.placetteRepository.getPlacettesByParcelle(p.id).first() }
+            .filter { it.deletedAt == null && it.parcelleId == p.id }
+        val whole = active.count { it.type == "ENTIRE_PARCEL" }
+        compose.runOnIdle {
+            plots = PlotSummary(active.size - whole, whole)
+            parcel = p
+        }
+    }
+
+    private fun verifyDepartment(render: Boolean, version: String = "24.1") {
         val p = runBlocking { app.parcelleRepository.getAllParcelles().first().single {
             it.name == "23" && it.surfaceHa?.let { ha -> ha in 16.98..17.0 } == true
         } }
@@ -193,7 +279,7 @@ class DepartmentPackJourneyTest {
         println("Dordogne · délai=" + duration + " ms · échec=" + info.failed +
             " · commune=" + info.locality?.municipality + " · intersections=" + cad.items.size +
             " · limite=" + cad.limited + " · couverture=" + cad.coverage + " · relief=" + info.relief)
-        println("Contexte local = " + info.context)
+        println("Contexte local " + info.context?.version + " · couches " + info.context?.layers?.keys)
         assertFalse(info.failed)
         assertFalse(cad.limited)
         assertEquals(25, cad.items.size)
@@ -203,11 +289,32 @@ class DepartmentPackJourneyTest {
         assertEquals("240110000E0273", cad.items.first().id)
         assertEquals(67214.847, cad.items.first().area, .5)
         assertEquals(5, cad.items.count { it.area < 100.0 })
-        assertTrue(cad.sources.all { it.contains("24.1") && it.contains("2026-09-01") })
+        assertTrue(cad.sources.all { it.contains(version) && it.contains("2026-09-01") })
         assertNull(info.layers[ParcelLayer.ONF])
         val ctx = requireNotNull(info.context)
         assertTrue(ctx.incomplete.toString(), ctx.incomplete.isEmpty())
-        assertEquals("24.1", ctx.version)
+        assertEquals(version, ctx.version)
+        if (version == "24.2") {
+            val field = requireNotNull(ctx.field)
+            assertEquals(503, field.communes.size)
+            assertEquals("Antonne-et-Trigonant", field.communes["24011"])
+            assertEquals("24138004", field.station.code)
+            // Distance plane du centroïde à la station en Lambert-93. La géodésique WGS84 donne 14 733,75 m.
+            assertEquals(14723.62, field.stationDistanceM, 1.0)
+            assertEquals("2026-11", field.month)
+            assertEquals(108.2, field.station.rainMm, .001)
+            assertEquals(9.5, field.station.meanC, .001)
+            assertEquals(81.7, field.station.gustKmh, .001)
+            assertEquals("l'Isle", field.river?.label)
+            assertEquals(2848.515, requireNotNull(field.river).metres, .1)
+            assertEquals("2021-10-08", field.laser?.flight)
+            assertEquals(133.8115, requireNotNull(field.laser).terrainM, .001)
+            assertEquals(20.3694, requireNotNull(field.laser?.p95M), .001)
+            assertEquals(169892.16, requireNotNull(info.footprint).area, .4)
+            assertEquals(77.7, requireNotNull(ctx.machines["porteur"]?.get(3)), .1)
+            assertEquals(87.9, requireNotNull(ctx.machines["skidder"]?.get(3)), .1)
+            println("Station " + field.station + " · eau " + field.river + " · LiDAR " + field.laser)
+        } else assertNull(ctx.field)
         val relief = requireNotNull(info.relief)
         assertEquals(255, relief.samples)
         assertEquals(135.4549, relief.mean, .001)
@@ -229,8 +336,12 @@ class DepartmentPackJourneyTest {
         assertTrue(runBlocking { OfflineForestryLayerStore(app).searchForests("Lanmary") }
             .features.any { it.sourceFeatureId == "F17273I" })
         if (render) {
-            compose.runOnIdle { parcel = p }
+            showParcel(p)
             compose.waitUntil(75_000) { has("infos_fiche") && !has("infos_chargement") }
+            if (version == "24.2") {
+                assertEquals(PlotSummary(0, 1), plots)
+                compose.onNodeWithText(app.getString(com.forestry.counter.R.string.parcel_info_whole), substring = true).assertExists()
+            }
             compose.onNodeWithText("Antonne-et-Trigonant", substring = true).assertExists()
             both("fiche")
             compose.onNodeWithTag("infos_DATA").performScrollTo().performClick()
@@ -296,7 +407,7 @@ class DepartmentPackJourneyTest {
             assertEquals(5, cad.items.count { it.area < 100.0 })
             assertTrue(cad.items.any { it.label == "0E · 0273" })
         } else assertNull(info.locality)
-        compose.runOnIdle { parcel = p }
+        showParcel(p)
         compose.waitUntil(30_000) { has("infos_fiche") && !has("infos_chargement") }
         if (second) compose.onNodeWithText("Antonne-et-Trigonant", substring = true).assertExists()
         if (capture) both("fiche-v$version")

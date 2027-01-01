@@ -69,7 +69,7 @@
     <string name="parcel_info_west">Ouest</string>
     <string name="parcel_info_northwest">Nord-ouest</string>
     <string name="parcel_info_terrain_grid">%1$d points du contour · grille HGT %2$d × %2$d</string>
-    <string name="parcel_info_terrain_calc">Estimations sur les points intérieurs. La pente est calculée sur huit voisins. Les pentes sous 2 % sont exclues de l’exposition dominante.</string>
+    <string name="parcel_info_terrain_calc" formatted="false">Estimations sur les points intérieurs. La pente est calculée sur huit voisins. Les pentes sous 2 % sont exclues de l’exposition dominante.</string>
     <string name="parcel_info_terrain_part">Estimation partielle. Les points sans voisinage complet ont été écartés. Le préremplissage est désactivé.</string>
     <string name="parcel_info_terrain_absent">Le relief demande un contour et une tuile HGT locale avec des points valides dans la parcelle. La saisie manuelle reste disponible.</string>
     <string name="parcel_info_territory">Commune</string>
@@ -80,7 +80,7 @@
     <string name="parcel_info_forest_id">Identifiant de la forêt</string>
     <string name="parcel_info_id">Référence</string>
     <string name="parcel_info_record_ref">Référence enregistrée</string>
-    <string name="parcel_info_source_ref">Origine du contour</string>
+    <string name="parcel_info_source_ref">Origine de la fiche</string>
     <string name="parcel_info_code">Section et numéro</string>
     <string name="parcel_info_total">Contenance cadastrale</string>
     <string name="parcel_info_nature_code">Nature cadastrale</string>
@@ -169,8 +169,14 @@
     <string name="dept_context">Relief et données forestières</string>
     <string name="dept_porteur">Accessibilité · porteur</string>
     <string name="dept_skidder">Accessibilité · débusqueur</string>
-    <string name="dept_rasters">%1$s · %2$d tuiles</string>
-    <string name="dept_fragments">%1$s · %2$d éléments cartographiques</string>
+    <plurals name="dept_rasters">
+        <item quantity="one">%1$s · %2$d tuile</item>
+        <item quantity="other">%1$s · %2$d tuiles</item>
+    </plurals>
+    <plurals name="dept_fragments">
+        <item quantity="one">%1$s · %2$d élément cartographique</item>
+        <item quantity="other">%1$s · %2$d éléments cartographiques</item>
+    </plurals>
     <string name="dept_zones">Zonages naturels</string>
     <string name="dept_ser">Sylvoécorégions</string>
     <string name="dept_old">Forêts anciennes</string>

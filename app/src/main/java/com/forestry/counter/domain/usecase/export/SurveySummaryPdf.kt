@@ -11,6 +11,7 @@ import com.forestry.counter.domain.calculation.CubageMeasure
 import com.forestry.counter.domain.calculation.CubageStem
 import com.forestry.counter.domain.calculation.CubageSubtotal
 import com.forestry.counter.domain.calculation.ExtraMethod
+import com.forestry.counter.domain.calculation.SurveyCubage
 import com.forestry.counter.domain.calculation.SurveyReport
 import java.io.ByteArrayOutputStream
 import java.math.BigDecimal
@@ -72,6 +73,7 @@ internal object SurveySummaryPdf {
     }
 
     fun render(report: SurveyReport, sector: String, purpose: String): ByteArray {
+        SurveyCubage.verify(report)
         val all = rows(report)
         val first = (TABLE_BOTTOM - FIRST_TABLE - KEYS - TOTAL) / ROW
         val next = (TABLE_BOTTOM - NEXT_TABLE - KEYS - TOTAL) / ROW

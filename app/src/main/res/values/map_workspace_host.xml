@@ -3,7 +3,10 @@
     <string name="workspace_parcel">Parcelle</string>
     <string name="workspace_forest">Forêt sélectionnée</string>
     <string name="workspace_plot">Placette sélectionnée</string>
-    <string name="workspace_tree_count">%1$d tiges affichées</string>
+    <plurals name="workspace_tree_count">
+        <item quantity="one">%1$d tige affichée</item>
+        <item quantity="other">%1$d tiges affichées</item>
+    </plurals>
     <string name="workspace_on_device">Sur cet appareil</string>
     <string name="workspace_tree_layer">Relevés des arbres</string>
     <string name="workspace_measure_layer">Mesure sur la carte</string>

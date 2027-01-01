@@ -22,6 +22,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.text.style.TextAlign
 import com.forestry.counter.domain.calculation.pricing.FrenchRegion
+import com.forestry.counter.presentation.utils.DateTimeFormatter as DisplayDates
 
 @Composable
 internal fun InfoHeading(label: Int) {
@@ -149,6 +150,10 @@ private fun ParcelCoordinates(info: ParcelCardInfo, change: (ParcelDraft) -> Uni
 
 @Composable
 private fun ReliefDetail(info: ParcelCardInfo) {
+    info.map.context?.field?.let { field ->
+        field.laser?.let { InfoNote(it.laserNote()) }
+        InfoNote(field.weatherNote())
+    }
     val r = info.map.relief
     if (r == null) {
         InfoNote(stringResource(if (info.loading) R.string.loading else R.string.parcel_info_terrain_absent))
@@ -200,10 +205,27 @@ private fun LayerNotice(layer: ParcelLayerInfo) {
 }
 
 @Composable
+private fun parcelRecordOrigin(source: String?): String? = when (source?.trim()?.lowercase()) {
+    "manual" -> stringResource(R.string.forest_list_manual)
+    "import" -> stringResource(R.string.forest_list_import)
+    "sync" -> stringResource(R.string.forest_list_sync)
+    "gps" -> "GPS"
+    else -> source // Conserver les références détaillées fournies par les jeux de données.
+}
+
+@Composable
+private fun parcelLocationMode(mode: String?): String? = when (mode?.trim()?.uppercase()) {
+    "MAP_CADASTRE" -> stringResource(R.string.parcel_info_cadastre)
+    "MAP_ONF" -> stringResource(R.string.parcel_info_onf)
+    "GPS_IGN" -> "GPS · IGN"
+    else -> mode
+}
+
+@Composable
 private fun SourcesDetail(info: ParcelCardInfo) {
     val p = info.parcel
     InfoNote(stringResource(R.string.parcel_info_derived))
-    InfoRow(R.string.parcel_info_source_ref, p.source)
+    InfoRow(R.string.parcel_info_source_ref, parcelRecordOrigin(p.source))
     info.map.context?.let { details ->
         InfoHeading(R.string.dept_context)
         InfoNote(stringResource(R.string.parcel_ctx_avail, "Dordogne · v" + details.version))
@@ -211,7 +233,7 @@ private fun SourcesDetail(info: ParcelCardInfo) {
             modifier = Modifier.padding(vertical = 5.dp)) }
     }
     StationDate(info)
-    InfoRow(R.string.parcel_info_geometry_status, p.localisationMode, true)
+    InfoRow(R.string.parcel_info_geometry_status, parcelLocationMode(p.localisationMode), true)
     InfoRow(R.string.parcel_info_department, DepartmentTimberPack.ATTRIBUTION)
     InfoRow(R.string.parcel_info_terrain, info.map.relief?.let {
         stringResource(R.string.parcel_info_terrain_grid, it.samples, it.intervals + 1)
@@ -287,7 +309,7 @@ private fun StoredReference(info: ParcelCardInfo) {
 private fun StationDate(info: ParcelCardInfo) {
     val station = info.station ?: return
     InfoHeading(R.string.parcel_info_station)
-    val format = java.text.DateFormat.getDateInstance(java.text.DateFormat.MEDIUM, info.locale)
+    val format = DisplayDates.displayDate(info.locale)
     InfoRow(R.string.parcel_info_date, station.fetchedAt?.takeIf { it > 0 }?.let { format.format(java.util.Date(it)) })
 }
 
@@ -380,6 +402,7 @@ private fun Share(info: ParcelCardInfo, name: String, percent: Double) {
 
 @Composable
 private fun AccessDetails(info: ParcelCardInfo, context: ParcelContext) {
+    context.field?.river?.let { InfoNote(it.waterNote()) }
     InfoNote(stringResource(R.string.parcel_ctx_roadnote))
     for ((key, title) in listOf("routes" to R.string.parcel_ctx_road, "eau" to R.string.parcel_ctx_line,
         "plans_eau" to R.string.parcel_ctx_water)) {

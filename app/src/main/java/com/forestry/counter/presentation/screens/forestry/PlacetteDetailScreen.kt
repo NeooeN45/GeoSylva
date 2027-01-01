@@ -603,7 +603,7 @@ fun PlacetteDetailScreen(
                             horizontalArrangement = Arrangement.spacedBy(4.dp)
                         ) {
                             Text(
-                                stringResource(R.string.photo_selected_count, selectedPhotos.size),
+                                pluralStringResource(R.plurals.photo_selected_count, selectedPhotos.size, selectedPhotos.size),
                                 style = MaterialTheme.typography.labelSmall,
                                 color = MaterialTheme.colorScheme.primary
                             )
@@ -937,9 +937,9 @@ fun PlacetteDetailScreen(
                     InfoRow(stringResource(R.string.essence_shade), e.toleranceOmbre)
                     if (e.hauteurMaxM != null || e.diametreMaxCm != null) {
                         val dims = buildString {
-                            e.hauteurMaxM?.let { append("H=${it.toInt()}m") }
+                            e.hauteurMaxM?.let { append("H ${it.toInt()} m") }
                             if (e.hauteurMaxM != null && e.diametreMaxCm != null) append(" / ")
-                            e.diametreMaxCm?.let { append("D=${it.toInt()}cm") }
+                            e.diametreMaxCm?.let { append("Ø ${it.toInt()} cm") }
                         }
                         InfoRow(stringResource(R.string.essence_max_dims), dims)
                     }
@@ -1315,7 +1315,11 @@ private fun YearEvolutionCard(
                 )
                 Column(horizontalAlignment = Alignment.End) {
                     Text(
-                        stringResource(R.string.placette_evolution_stems_format, yearTiges.size, essenceCount),
+                        stringResource(
+                            R.string.placette_evolution_stems_format,
+                            pluralStringResource(R.plurals.survey_stem_count, yearTiges.size, yearTiges.size),
+                            pluralStringResource(R.plurals.species_count, essenceCount, essenceCount)
+                        ),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )

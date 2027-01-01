@@ -32,7 +32,10 @@
     <string name="parcel_selection_error_enqueue">L’ajout n’a pas pu être confirmé. Rechargez la liste pour vérifier les associations déjà enregistrées avant de réessayer.</string>
     <string name="parcel_selection_login">Se connecter</string>
     <string name="parcel_selection_reload">Recharger la liste</string>
-    <string name="parcel_selection_pull_other_account">%1$d fiche(s) non appliquée(s) : leurs parcelles sont associées à un autre compte. Les données locales ont été conservées.</string>
+    <plurals name="parcel_selection_pull_other_account">
+        <item quantity="one">%1$d fiche ignorée. La parcelle est liée à un autre compte. Les données locales sont conservées.</item>
+        <item quantity="other">%1$d fiches ignorées. Les parcelles sont liées à un autre compte. Les données locales sont conservées.</item>
+    </plurals>
     <plurals name="parcel_selection_selected">
         <item quantity="one">%d parcelle sélectionnée</item>
         <item quantity="other">%d parcelles sélectionnées</item>

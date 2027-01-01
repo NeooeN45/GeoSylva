@@ -30,6 +30,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -42,10 +43,10 @@ import com.forestry.counter.domain.model.ApiDiagnostic
 import com.forestry.counter.domain.model.ProviderCapability
 import com.forestry.counter.domain.repository.IdentityRepository
 import com.forestry.counter.domain.repository.ParcelSyncRepository
+import com.forestry.counter.presentation.utils.DateTimeFormatter as DisplayDates
 import com.forestry.counter.presentation.viewmodel.DeveloperOptionsUiState
 import com.forestry.counter.presentation.viewmodel.DeveloperOptionsViewModel
 import com.forestry.counter.presentation.viewmodel.GeoSylvaViewModelFactory
-import java.text.DateFormat
 import java.util.Date
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -149,7 +150,7 @@ private fun ParcelSyncDiagnosticCard(
         state.parcelSync.lastSuccessAt?.let { timestamp ->
             IdentityInfoRow(
                 stringResource(R.string.developer_sync_last_success),
-                DateFormat.getDateTimeInstance().format(Date(timestamp)),
+                DisplayDates.displayDateTime(withSeconds = true).format(Date(timestamp)),
             )
         }
         Button(
@@ -175,7 +176,7 @@ private fun ParcelSyncDiagnosticCard(
             )
             if (result.skippedOtherAccount > 0) {
                 Text(
-                    stringResource(R.string.parcel_selection_pull_other_account, result.skippedOtherAccount),
+                    pluralStringResource(R.plurals.parcel_selection_pull_other_account, result.skippedOtherAccount, result.skippedOtherAccount),
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
@@ -321,7 +322,7 @@ private fun ProviderDiagnosticRows(providers: List<ProviderCapability>) {
 @Composable
 private fun BuildDiagnosticCard() {
     val timestamp = if (BuildConfig.BUILD_TIMESTAMP > 0L) {
-        DateFormat.getDateTimeInstance().format(Date(BuildConfig.BUILD_TIMESTAMP))
+        DisplayDates.displayDateTime(withSeconds = true).format(Date(BuildConfig.BUILD_TIMESTAMP))
     } else {
         stringResource(R.string.developer_not_timestamped)
     }

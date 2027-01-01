@@ -14,6 +14,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -135,19 +136,19 @@ fun RipisylveFunctionalDiagBlock(
             ) {
                 MiniStatCard(
                     label    = "${score.nbStrates}",
-                    sublabel = stringResource(R.string.ripi_func_strates),
+                    sublabel = pluralStringResource(R.plurals.ripi_func_strates, score.nbStrates),
                     color    = Color(0xFF2E7D32),
                     modifier = Modifier.weight(1f)
                 )
                 MiniStatCard(
                     label    = "${score.nbMicrohabitats}",
-                    sublabel = stringResource(R.string.ripi_func_microhabitats),
+                    sublabel = pluralStringResource(R.plurals.ripi_func_microhabitats, score.nbMicrohabitats),
                     color    = Color(0xFF6A1B9A),
                     modifier = Modifier.weight(1f)
                 )
                 MiniStatCard(
                     label    = "${score.nbClassesDiam}",
-                    sublabel = stringResource(R.string.ripi_func_classes_diam),
+                    sublabel = pluralStringResource(R.plurals.ripi_func_classes_diam, score.nbClassesDiam),
                     color    = Color(0xFF795548),
                     modifier = Modifier.weight(1f)
                 )

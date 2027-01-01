@@ -261,6 +261,28 @@ arbres effectivement localisés. Chaque future évolution visuelle fait
 l’objet d’une maquette image avant son développement et d’une comparaison
 avec l’écran installé après validation.
 
+## Synthèses Inventaire et Martelage V2
+
+Le Fondateur a validé ces trois planches le 30 décembre 2026. La partie gauche correspond au rendu de la V1 sur Android. La partie droite présente la maquette V2 retenue.
+
+| Écran | Interaction retenue |
+|---|---|
+| [Inventaire](syntheses-v02-inventaire.png) | Toucher le volume, les tiges ou la surface terrière pour changer la répartition des essences. |
+| [Martelage](syntheses-v02-martelage.png) | Lire le taux de prélèvement et le restant estimé dans l’unité sélectionnée, après rapprochement. |
+| [Comparaison](syntheses-v02-comparaison.png) | Figer une famille au tarif de départ et libérer le tarif pour retrouver l’essai. |
+
+## Synthèses Inventaire et Martelage V1
+
+Le 29 décembre 2026, le Fondateur a retenu les deux bilans et les parcours du prototype du 28 décembre. Les fichiers ci-dessous sont les maquettes originales avec des relevés fictifs et une illustration forestière générée par IA.
+
+| Écran | Références |
+|---|---|
+| Inventaire | [Clair](syntheses-v01-inventaire-clair.png) · [Sombre](syntheses-v01-inventaire-sombre.png) · [Diamètres](syntheses-v01-diametres.png) |
+| Martelage | [Clair](syntheses-v01-martelage-clair.png) · [Sombre](syntheses-v01-martelage-sombre.png) · [Sens des marques](syntheses-v01-consigne.png) |
+| Cubage | [Familles](syntheses-v01-cubage.png) · [Choix](syntheses-v01-choix.png) · [Comparaison](syntheses-v01-comparaison.png) |
+| Prélèvement | [Inventaire](syntheses-v01-inventaire-lie.png) · [Bilan lié](syntheses-v01-bilan-lie.png) · [Détail](syntheses-v01-prelevement.png) |
+| Vente | [Qualité et offres](syntheses-v01-vente.png) |
+
 ## Cubage par famille
 
 Le 13 décembre 2026, le Fondateur a validé [la V2 du sélecteur et de la comparaison](selecteur-cubage-v02.png)

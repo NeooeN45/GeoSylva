@@ -22,6 +22,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.*
 import androidx.compose.ui.text.font.FontWeight
@@ -213,7 +214,7 @@ private fun title(panel: LayerPanel): Int = when (panel) {
     if (state.layers.isEmpty()) Text(stringResource(R.string.layer_no_layers), color = Secondary)
     state.layers.forEach { layer ->
         LayerNav(layer.name, Icons.Outlined.Layers, { actions.onOpenLayer(layer.id) }, !state.busy,
-            stringResource(R.string.layer_objects_count, layer.count))
+            pluralStringResource(R.plurals.layer_objects_count, layer.count, layer.count))
     }
     LayerButton(stringResource(R.string.layer_import), { actions.onPanel(LayerPanel.IMPORT) }, enabled = !state.busy)
 }
@@ -222,7 +223,7 @@ private fun title(panel: LayerPanel): Int = when (panel) {
         Icon(Icons.Outlined.Description, null, Modifier.size(32.dp))
         Column(Modifier.padding(start = 12.dp)) {
             Text(state.filename, fontWeight = FontWeight.SemiBold)
-            Text("${state.format} · ${stringResource(R.string.layer_objects_count, state.totalCount)}", color = Secondary, fontSize = 14.sp)
+            Text("${state.format} · ${pluralStringResource(R.plurals.layer_objects_count, state.totalCount, state.totalCount)}", color = Secondary, fontSize = 14.sp)
         }
     }
     LayerNav(stringResource(R.string.layer_view_data), Icons.Outlined.TableChart, { actions.onPanel(LayerPanel.DATA) }, !state.busy)
@@ -236,7 +237,7 @@ private fun title(panel: LayerPanel): Int = when (panel) {
         trailingIcon = { IconButton({ actions.onPanel(LayerPanel.FILTER) }, enabled = !state.busy) { Icon(Icons.Outlined.FilterList, stringResource(R.string.layer_filter)) } },
         enabled = !state.busy, shape = RoundedCornerShape(14.dp))
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-        Text(stringResource(R.string.layer_result_count, state.visibleCount, state.totalCount), fontSize = 13.sp)
+        Text(pluralStringResource(R.plurals.layer_result_count, state.totalCount, state.visibleCount, state.totalCount), fontSize = 13.sp)
         Text(stringResource(if (state.editable) R.string.layer_local_edits else R.string.layer_read_only), color = Secondary, fontSize = 12.sp)
     }
     if (state.objects.isEmpty()) Text(stringResource(R.string.layer_no_objects), color = Secondary)
@@ -320,7 +321,7 @@ private fun title(panel: LayerPanel): Int = when (panel) {
         Text(stringResource(R.string.layer_visible), Modifier.weight(1f))
         Switch(state.appearance.visible, { actions.onAppearance(state.appearance.copy(visible = it)); actions.onSaveAppearance() }, enabled = !state.busy)
     }
-    LayerNav(stringResource(R.string.layer_data), Icons.Outlined.TableChart, { actions.onPanel(LayerPanel.DATA) }, !state.busy, stringResource(R.string.layer_objects_count, state.totalCount))
+    LayerNav(stringResource(R.string.layer_data), Icons.Outlined.TableChart, { actions.onPanel(LayerPanel.DATA) }, !state.busy, pluralStringResource(R.plurals.layer_objects_count, state.totalCount, state.totalCount))
     LayerNav(stringResource(R.string.layer_appearance), Icons.Outlined.Palette, { actions.onPanel(LayerPanel.APPEARANCE) }, !state.busy,
         swatchArgb = state.appearance.colorArgb)
     LayerNav(stringResource(R.string.layer_source), Icons.Outlined.Description, { actions.onPanel(LayerPanel.SOURCE) }, !state.busy)
@@ -357,7 +358,7 @@ private fun title(panel: LayerPanel): Int = when (panel) {
     HorizontalDivider(color = Border)
     Row(Modifier.fillMaxWidth().padding(vertical = 8.dp), horizontalArrangement = Arrangement.SpaceBetween) {
         Text(stringResource(R.string.layer_result), fontWeight = FontWeight.SemiBold)
-        Text(stringResource(R.string.layer_result_count, state.visibleCount, state.totalCount))
+        Text(pluralStringResource(R.plurals.layer_result_count, state.totalCount, state.visibleCount, state.totalCount))
     }
     TwoActions(stringResource(R.string.layer_reset), actions::onResetFilter, stringResource(R.string.layer_close), actions::onBack, !state.busy)
 }

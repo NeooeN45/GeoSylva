@@ -6,7 +6,7 @@
     <string name="parcel_list_tools_journal">Journal</string>
     <string name="parcel_list_tools_details">Details</string>
     <string name="parcel_list_tools_synthesis">Summary</string>
-    <string name="parcel_list_tools_label">Tree marking summary</string>
+    <string name="parcel_list_tools_label">Inventory or tree marking summary</string>
     <string name="parcel_list_shape">Parcel boundary</string>
     <string name="parcel_list_no_shape">Boundary unavailable</string>
     <string name="parcel_list_area">%1$s ha</string>

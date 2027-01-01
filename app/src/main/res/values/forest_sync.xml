@@ -31,7 +31,10 @@
     <string name="forest_sync_retry">Relancer la synchronisation</string>
     <string name="forest_sync_retry_hint">Cette action reprend uniquement les dossiers dont la sauvegarde a déjà été activée pour ce compte.</string>
     <string name="forest_sync_success">Sauvegarde activée</string>
-    <string name="forest_sync_success_count">%1$d dossier(s) ajouté(s) à la file durable. L’état ci-dessous indique ce qui a effectivement été envoyé.</string>
+    <plurals name="forest_sync_success_count">
+        <item quantity="one">%1$d dossier ajouté à la file de synchronisation. Suivez son envoi ci-dessous.</item>
+        <item quantity="other">%1$d dossiers ajoutés à la file de synchronisation. Suivez leur envoi ci-dessous.</item>
+    </plurals>
     <string name="forest_sync_finished">Tentative terminée. Consultez les états enregistrés ; une absence de connexion peut laisser des dossiers en attente.</string>
     <string name="forest_sync_login">Se connecter</string>
     <string name="forest_sync_error_session">Connectez-vous à un compte valide pour choisir les dossiers à sauvegarder.</string>
@@ -52,7 +55,10 @@
     <string name="forest_sync_missing_retry_hint">Aucune copie distante n’a été trouvée. Confirmez une nouvelle tentative de sauvegarde de ce dossier. L’historique des essais précédents sera conservé.</string>
     <string name="forest_sync_loading">Lecture des dossiers…</string>
     <string name="forest_sync_busy">Traitement en cours…</string>
-    <string name="forest_sync_selection_count">%1$d forêt(s) sélectionnée(s)</string>
+    <plurals name="forest_sync_selection_count">
+        <item quantity="one">%1$d forêt sélectionnée</item>
+        <item quantity="other">%1$d forêts sélectionnées</item>
+    </plurals>
     <string name="forest_sync_account_hint">Dossiers complets : forêts, parcelles, relevés et versions clôturées dans votre espace personnel.</string>
     <string name="forest_sync_open">Choisir les forêts à sauvegarder</string>
 </resources>

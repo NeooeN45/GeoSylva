@@ -35,6 +35,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import com.forestry.counter.ForestryCounterApplication
+import com.forestry.counter.presentation.utils.NumberFormatter.countFr
 import kotlin.math.roundToInt
 
 internal val stationSections = linkedMapOf(
@@ -272,7 +273,8 @@ fun StationDiagnosticScreen(parcelleId: String, app: ForestryCounterApplication,
                 }
                 Column(Modifier.weight(1f),verticalArrangement = Arrangement.spacedBy(3.dp)) {
                     StText(title,19,true,lines = 2)
-                    StText(if (point && grid != null) "Touche la carte · ${grid?.points?.size} points de grille"
+                    val gridSize = if (point) grid?.points?.size else null
+                    StText(if (gridSize != null) "Touchez la carte · ${countFr(gridSize, "point de grille", "points de grille")}"
                         else contextTitle + (if (panel in listOf("detail","history")) "" else survey.point?.let { " · Point ${it.name}" }.orEmpty()),
                         13,color = p.muted,lines = 2)
                 }

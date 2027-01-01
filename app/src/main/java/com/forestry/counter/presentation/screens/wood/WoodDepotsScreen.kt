@@ -84,12 +84,12 @@ import com.forestry.counter.domain.repository.WoodDepotRepository
 import com.forestry.counter.presentation.theme.GsShape
 import com.forestry.counter.presentation.theme.Space
 import com.forestry.counter.presentation.theme.Touch
+import com.forestry.counter.presentation.utils.DateTimeFormatter as DisplayDates
 import com.quintessences.geosylva.cartography.ui.dialog.GeoContextDialog
 import com.quintessences.geosylva.cartography.ui.dialog.GeoDialogConfirmButton
 import com.quintessences.geosylva.cartography.ui.dialog.GeoDialogDismissButton
 import com.quintessences.geosylva.cartography.ui.dialog.GeoDialogKind
 import com.quintessences.geosylva.cartography.ui.dialog.GeoDialogNotice
-import java.text.DateFormat
 import java.util.Date
 import java.util.Locale
 
@@ -492,7 +492,7 @@ private fun DepotNotesField(form: WoodDepotForm, enabled: Boolean, onChange: (St
 @Composable
 private fun DepotDetail(record: WoodDepotRecord) {
     val locale = LocalConfiguration.current.locales[0] ?: Locale.getDefault()
-    val dateFormat = remember(locale) { DateFormat.getDateTimeInstance(DateFormat.MEDIUM, DateFormat.SHORT, locale) }
+    val dateFormat = remember(locale, java.util.TimeZone.getDefault().id) { DisplayDates.displayDateTime(locale) }
     Card(shape = GsShape.lg, colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow)) {
         Column(Modifier.fillMaxWidth().padding(Space.lg), verticalArrangement = Arrangement.spacedBy(Space.md)) {
             Text(record.draft.name, style = MaterialTheme.typography.headlineSmall,

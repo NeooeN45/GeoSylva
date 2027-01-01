@@ -3,7 +3,10 @@
     <string name="manual_host_calculating">Calculating…</string>
     <string name="manual_host_working_copy">Working copy</string>
     <string name="manual_host_saved">Measurement saved on this phone.</string>
-    <string name="manual_host_share_points">%1$d points</string>
+    <plurals name="manual_host_share_points">
+        <item quantity="one">%1$d point</item>
+        <item quantity="other">%1$d points</item>
+    </plurals>
     <string name="manual_host_draft">Drawn measurement · Draft</string>
     <string name="manual_host_share_limits">Map calculation without slope correction. Accuracy undetermined; no cadastral status.</string>
     <string name="manual_host_share_unavailable">No sharing application is available.</string>

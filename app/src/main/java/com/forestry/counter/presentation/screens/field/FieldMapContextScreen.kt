@@ -11,6 +11,7 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.ViewModel
@@ -207,7 +208,7 @@ internal class FieldMapContextViewModel(
                 if (!state.busy && state.error == null && state.choices.isEmpty()) item {
                     Text(stringResource(if (siteId != null) R.string.retained_no_local_parcel else R.string.retained_no_access_target))
                 }
-                if (state.unavailableReferences > 0) item { Text(stringResource(R.string.retained_unmapped_references, state.unavailableReferences)) }
+                if (state.unavailableReferences > 0) item { Text(pluralStringResource(R.plurals.retained_unmapped_references, state.unavailableReferences, state.unavailableReferences)) }
                 items(state.choices, key = { "${it.target.kind}-${it.target.id}" }) { choice ->
                     RetainedActionRow(Icons.Default.Map, choice.label,
                         if (siteId == null) stringResource(if (choice.target.kind == FieldTargetKind.WORKSITE) R.string.retained_dossier else R.string.retained_parcel_context) else null,

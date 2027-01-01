@@ -16,6 +16,8 @@ import androidx.compose.material.icons.automirrored.outlined.*
 import androidx.compose.material.icons.outlined.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.ui.platform.LocalConfiguration
+import com.forestry.counter.presentation.utils.NumberFormatter
 
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -36,9 +38,6 @@ import com.forestry.counter.R
 import com.forestry.counter.domain.field.*
 import com.forestry.counter.domain.repository.*
 import java.time.Instant
-import java.time.LocalDate
-import java.time.format.DateTimeFormatter
-import java.util.Locale
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.delay
 import android.graphics.BitmapFactory
@@ -256,9 +255,10 @@ private fun recordedText(entry: FieldEntry): String {
     val f = entry.form
     if (!f.hasPoint()) return
     val manual = f.locationSource != "GPS"
-    val quality = if (manual || f.accuracyM.isBlank()) "" else " · précision ${f.accuracyM} m"
+    val coordinateLocale = LocalConfiguration.current.locales[0]
+    val quality = if (manual || f.accuracyM.isBlank()) "" else " · précision ${NumberFormatter.decimalText(f.accuracyM, coordinateLocale)} m"
     InfoLine(c, Icons.Outlined.LocationOn, if (manual) "Coordonnées saisies manuellement" else "Point GPS$quality",
-        "Lat. ${f.latitude}   ·   Lon. ${f.longitude}")
+        "Lat. ${NumberFormatter.decimalText(f.latitude, coordinateLocale)} · Lon. ${NumberFormatter.decimalText(f.longitude, coordinateLocale)}")
 }
 
 @Composable internal fun JournalObservation(

@@ -36,10 +36,12 @@ internal data class ParcelMapInfo(
     // Ne jamais affecter une commune unique à un contour partagé ou à une lecture partielle.
     val locality: ParcelOverlap? get() {
         val records = cadastre.items
-        if (cadastre.limited || records.isEmpty() || (cadastre.coverage ?: 0.0) < 95.0) return null
+        if (cadastre.limited || cadastre.failed || records.isEmpty() || (cadastre.coverage ?: 0.0) !in 95.0..100.0) return null
         val code = records.first().insee ?: return null
+        if (!records.all { it.insee == code }) return null
+        val cog = context?.field?.communes
+        if (cog != null) return records.first().copy(municipality = cog[code] ?: return null)
         return records.firstOrNull { !it.municipality.isNullOrBlank() }
-            ?.takeIf { records.all { it.insee == code } }
     }
 }
 

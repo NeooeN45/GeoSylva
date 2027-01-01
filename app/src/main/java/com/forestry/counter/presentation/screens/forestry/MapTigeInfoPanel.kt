@@ -21,6 +21,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -30,7 +31,7 @@ import com.forestry.counter.presentation.theme.Elevation
 import com.forestry.counter.presentation.theme.SemanticInfo
 import com.forestry.counter.presentation.theme.Space
 import com.forestry.counter.presentation.theme.Touch
-import java.util.Locale
+import com.forestry.counter.presentation.utils.NumberFormatter
 import kotlin.math.roundToInt
 
 /**
@@ -96,7 +97,7 @@ internal fun MapTigeInfoPanel(
                     Text(stringResource(R.string.map_height_label, it.roundToInt()), style = MaterialTheme.typography.bodySmall)
                 }
                 currentTapped.precisionM?.let {
-                    Text(stringResource(R.string.map_precision_format, String.format(Locale.US, "%.1f", it)), style = MaterialTheme.typography.bodySmall)
+                    Text(stringResource(R.string.map_precision_format, NumberFormatter.decimal(it, 1, LocalConfiguration.current.locales[0])), style = MaterialTheme.typography.bodySmall)
                 }
             }
             SmallFloatingActionButton(

@@ -180,5 +180,5 @@ enum class ExplorerCategory(
     DIAGNOSTICS("Diagnostics", Icons.Filled.BarChart, isImplemented = true),
     PROJECTS("Projets", Icons.Filled.AccountTree, isImplemented = true),
     EVENEMENTS("Événements", Icons.Filled.Event),
-    SYNTHESE("Synthèse de martelage", Icons.Outlined.Description, isImplemented = true),
+    SYNTHESE("Synthèses", Icons.Outlined.Description, isImplemented = true),
 }

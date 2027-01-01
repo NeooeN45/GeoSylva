@@ -17,6 +17,8 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.res.pluralStringResource
 import com.forestry.counter.presentation.theme.Elevation
 import com.forestry.counter.presentation.theme.GsShape
 import com.forestry.counter.presentation.theme.Space
@@ -47,6 +49,7 @@ import com.forestry.counter.R
 import com.forestry.counter.domain.location.OfflineTileManager
 import com.forestry.counter.domain.model.Tige
 import com.forestry.counter.presentation.theme.GpsModere
+import com.forestry.counter.presentation.utils.NumberFormatter
 
 /**
  * Overlay compact indiquant le taux de tiges géolocalisées.
@@ -193,6 +196,7 @@ internal fun MapOfflineProgressBar(
     modifier: Modifier = Modifier
 ) {
     if (progress == null) return
+    val sizeMb = NumberFormatter.decimal(progress.completedSize / 1_048_576.0, 1, LocalConfiguration.current.locales[0])
 
     Card(
         modifier = modifier,
@@ -207,11 +211,10 @@ internal fun MapOfflineProgressBar(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                val sizeMb = String.format("%.1f", progress.completedSize / 1_048_576.0)
                 Text(
                     when {
                         progress.isComplete && progress.error == null ->
-                            "${stringResource(R.string.offline_download_done)} (${progress.completedResources} tuiles, $sizeMb Mo)"
+                            stringResource(R.string.offline_download_details, progress.completedResources, sizeMb)
                         progress.isComplete && progress.error != null ->
                             progress.error.orEmpty()
                         else -> stringResource(R.string.offline_downloading)
@@ -238,9 +241,11 @@ internal fun MapOfflineProgressBar(
                     color = MaterialTheme.colorScheme.primary,
                     trackColor = MaterialTheme.colorScheme.surfaceVariant,
                 )
-                val sizeMbDl = String.format("%.1f", progress.completedSize / 1_048_576.0)
                 Text(
-                    "${progress.completedResources}/${progress.requiredResources} tuiles · $sizeMbDl Mo (${String.format("%.0f", progress.progressPct)}%)",
+                    stringResource(
+                        R.string.offline_download_progress, progress.completedResources, progress.requiredResources,
+                        sizeMb, progress.progressPct,
+                    ),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(top = Space.xxs)
@@ -301,7 +306,7 @@ internal fun MapNoGpsMessage(
                 )
                 Text(
                     text = if (isFilteredOut)
-                        stringResource(R.string.map_gps_filtered_out, geoTigesSize, mapReliableGpsThresholdM.toInt())
+                        pluralStringResource(R.plurals.map_gps_filtered_out, geoTigesSize, geoTigesSize, mapReliableGpsThresholdM.toInt())
                     else
                         stringResource(R.string.map_no_gps_data),
                     style = MaterialTheme.typography.bodyLarge,

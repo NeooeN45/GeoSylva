@@ -206,7 +206,7 @@
     <string name="essence">Essence</string>
     <string name="product">Produit</string>
     <string name="delete_counter_title">Supprimer le compteur</string>
-    <string name="delete_counter_confirm">Êtes-vous sûr de vouloir supprimer %1$s ?</string>
+    <string name="delete_counter_confirm">Supprimer le compteur « %1$s » ?</string>
     <string name="delete_counter">Supprimer le compteur</string>
     <string name="import_json">Importer JSON</string>
     <string name="import_csv">Importer CSV</string>
@@ -260,12 +260,12 @@
     <string name="view_privacy_policy">Politique de confidentialité</string>
     <string name="view_privacy_policy_desc">Consulter la politique de confidentialité complète</string>
     <string name="proprietaire_email_helper">Optionnel — utilisé uniquement pour contacter le propriétaire pour les rapports de gestion. Non transmis à aucun tiers.</string>
-    <string name="delete_all_data">Effacer toutes mes données</string>
-    <string name="delete_all_data_desc">Supprime définitivement toutes les données forestières et photos de cet appareil</string>
-    <string name="delete_all_data_warning">Cette action est irréversible. Toutes les forêts, parcelles, tiges, observations et photos seront supprimées définitivement.</string>
-    <string name="delete_all_data_confirm">Tout effacer</string>
+    <string name="delete_all_data">Supprimer les données locales</string>
+    <string name="delete_all_data_desc">Supprimer les données forestières et les fichiers de GeoSylva sur cet appareil.</string>
+    <string name="delete_all_data_warning">Cette action est irréversible. GeoSylva supprimera de cet appareil les forêts, parcelles, placettes, tiges, relevés, observations et photos, ainsi que ses rapports de martelage et ses sauvegardes locales.</string>
+    <string name="delete_all_data_confirm">Tout supprimer</string>
     <string name="delete_all_data_cancel">Annuler</string>
-    <string name="delete_all_data_success">Toutes les données ont été supprimées</string>
+    <string name="delete_all_data_success">Données locales supprimées</string>
     <string name="settings_crash_logs_title">Journaux de crash</string>
     <string name="settings_crash_logs_desc">Enregistrer les crashes dans des logs locaux (debug)</string>
     <string name="settings_view_latest_crash_log">Voir le dernier crash</string>
@@ -287,7 +287,10 @@
     <string name="settings_automatic_backups">Sauvegardes automatiques</string>
     <string name="settings_automatic_backups_desc">Créer des sauvegardes ZIP périodiques dans le stockage de l’app</string>
     <string name="settings_backup_frequency">Fréquence de sauvegarde</string>
-    <string name="settings_backup_frequency_desc">Toutes les %1$d journée(s)</string>
+    <plurals name="settings_backup_frequency_desc">
+        <item quantity="one">Chaque jour</item>
+        <item quantity="other">Tous les %1$d jours</item>
+    </plurals>
     <string name="settings_manual_backup">Sauvegarde manuelle (ZIP)</string>
     <string name="settings_manual_backup_desc">Choisir une destination et enregistrer un export ZIP</string>
     <string name="settings_backup_created">Sauvegarde créée</string>
@@ -312,9 +315,9 @@
     <string name="settings_price_url_saved">URL enregistrée</string>
     <string name="settings_product_rules_format">Format : [{essence, min, max, product}]</string>
 
-    <string name="settings_edit_price_tables">Éditer les barèmes</string>
-    <string name="settings_edit_price_tables_desc">Modifier essence, produit, classes et €/m³</string>
-    <string name="price_tables_editor_title">Barèmes prix</string>
+    <string name="settings_edit_price_tables">Modifier les barèmes</string>
+    <string name="settings_edit_price_tables_desc">Ajustez les prix en €/m³ par essence, produit, qualité et classe de diamètre.</string>
+    <string name="price_tables_editor_title">Barèmes de prix</string>
     <string name="add_line">Ajouter une ligne</string>
     <string name="price_tables_saved">Barèmes enregistrés</string>
     <string name="price_tables_invalid_row_format">Ligne %1$d invalide : %2$s</string>
@@ -328,7 +331,7 @@
     <string name="total_estimated_value">Valeur totale estimée</string>
     <string name="product_price_updated">Prix mis à jour pour %1$s</string>
     <string name="product_changed">Produit changé de %1$s à %2$s</string>
-    <string name="quality_affected_price">Qualité %1$s affecte le prix de %2$.0f%%</string>
+    <string name="quality_affected_price">Qualité %1$s affecte le prix de %2$.0f %%</string>
     <string name="diameter_card_hint">Appui = +1, appui long = -1</string>
 
     <string name="martelage">Martelage</string>
@@ -391,7 +394,7 @@
     <string name="dashboard_quality_distribution">Répartition par qualité</string>
     <string name="dashboard_species_count">Essences</string>
     <string name="dashboard_no_data">Aucune tige enregistrée.</string>
-    <string name="dashboard_quality_unassessed">%1$d non évalué(s)</string>
+    <string name="dashboard_quality_unassessed">Sans évaluation · %1$d</string>
 
     <!-- Garde-fou : alertes de cohérence -->
     <string name="sanity_card_title">Vérification de cohérence</string>
@@ -430,14 +433,17 @@
     <string name="sanity_revenue_ha_very_high">Revenu/ha = %.0f € très élevé — à vérifier</string>
     <string name="gps_periodic_unavailable">⚠ Signal GPS indisponible — la capture de position risque d\'échouer</string>
     <string name="gps_periodic_poor">⚠ Précision GPS faible (±%1$.0f m) — seuil : ±%2$.0f m. Déplacez-vous en zone dégagée.</string>
-    <string name="map_gps_filtered_out">%1$d tiges ont un GPS mais la précision dépasse le seuil de %2$d m.\nDésactivez le filtre de précision ou allez en zone dégagée.</string>
+    <plurals name="map_gps_filtered_out">
+        <item quantity="one">%1$d tige masquée. Incertitude GPS supérieure à %2$d m.\nDésactivez le filtre de précision ou rejoignez une zone dégagée.</item>
+        <item quantity="other">%1$d tiges masquées. Incertitude GPS supérieure à %2$d m.\nDésactivez le filtre de précision ou rejoignez une zone dégagée.</item>
+    </plurals>
     <string name="map_layer_picker_title">Fonds de carte</string>
     <string name="map_preview_maptiler_topo">Topo 3D</string>
     <string name="map_preview_maptiler_satellite">Satellite</string>
     <string name="map_preview_streets">Rues</string>
     <string name="map_preview_dark">Sombre</string>
     <string name="map_preview_plan_ign">Plan IGN</string>
-    <string name="map_preview_ortho_ign">Satellite 20cm</string>
+    <string name="map_preview_ortho_ign">Satellite 20 cm</string>
     <string name="map_preview_plan_cadastre">Plan + Cadastre</string>
     <string name="map_preview_ortho_cadastre">Satellite + Cadastre</string>
     <string name="map_preview_relief">Relief</string>
@@ -449,23 +455,26 @@
     <string name="map_layer_search_placeholder">Rechercher un fond de carte</string>
     <string name="map_layer_auto_fallback_message">Hors de la couverture IGN : bascule sur Satellite Monde</string>
     <string name="map_layer_osm">OSM</string>
-    <string name="offline_download">Télécharger les tuiles hors-ligne</string>
-    <string name="offline_regions_title">Zones hors-ligne</string>
-    <string name="offline_regions_subtitle">Cartes téléchargées pour une utilisation sans réseau.</string>
+    <string name="offline_download">Télécharger</string>
+    <string name="offline_regions_title">Zones hors ligne</string>
+    <string name="offline_regions_subtitle">Consultez les zones téléchargées sans connexion.</string>
     <string name="offline_download_current_view">Télécharger la zone visible</string>
-    <string name="offline_regions_empty">Aucune zone téléchargée pour le moment.</string>
-    <string name="offline_download_confirm_title">Télécharger cette zone ?</string>
-    <string name="offline_download_confirm_body">%1$d tuiles, environ %2$s Mo. Le téléchargement continue en arrière-plan.</string>
-    <string name="settings_section_offline_map">Carte hors-ligne</string>
-    <string name="offline_cache_title">Cache de tuiles</string>
-    <string name="offline_cache_stats_format">%1$d tuiles en cache (%2$s Mo)</string>
-    <string name="offline_cache_empty">Aucune tuile hors-ligne en cache</string>
-    <string name="offline_cache_clear">Vider le cache de tuiles</string>
-    <string name="offline_cache_clear_desc">Libérer l\u2019espace disque en supprimant toutes les tuiles hors-ligne</string>
-    <string name="offline_cache_clear_confirm">Supprimer toutes les tuiles hors-ligne ? Vous devrez les re-télécharger depuis l\u2019écran carte.</string>
-    <string name="offline_cache_cleared">Cache hors-ligne vidé</string>
-    <string name="offline_downloading">Téléchargement des tuiles…</string>
-    <string name="offline_download_done">Tuiles téléchargées ✓</string>
+    <string name="offline_regions_empty">Aucune zone téléchargée.</string>
+    <string name="offline_download_confirm_title">Télécharger cette zone ?</string>
+    <string name="offline_download_confirm_body">Tuiles à télécharger · %1$d\nTaille estimée · %2$s Mo\nLe téléchargement se poursuit en arrière-plan.</string>
+    <string name="settings_section_offline_map">Cartes hors ligne</string>
+    <string name="offline_cache_title">Cache des cartes</string>
+    <string name="offline_cache_stats_format">Tuiles en cache · %1$d (%2$s Mo)</string>
+    <string name="offline_cache_empty">Aucune carte en cache</string>
+    <string name="offline_cache_clear">Vider le cache des cartes</string>
+    <string name="offline_cache_clear_desc">Libérez de l’espace en supprimant les zones téléchargées.</string>
+    <string name="offline_cache_clear_confirm">Supprimer toutes les zones en cache sur cet appareil ? Pour les consulter hors ligne, vous devrez les télécharger à nouveau.</string>
+    <string name="offline_cache_cleared">Cache des cartes vidé</string>
+    <string name="offline_downloading">Téléchargement de la zone…</string>
+    <string name="offline_download_details">Zone téléchargée · Tuiles %1$d · %2$s Mo</string>
+    <string name="offline_download_progress">Tuiles · %1$d/%2$d · %3$s Mo (%4$.0f %%)</string>
+    <string name="offline_region_summary">%1$s Mo · Zoom %2$d–%3$d · %4$s</string>
+    <string name="offline_download_done">Zone téléchargée</string>
     <string name="offline_download_error">Erreur de téléchargement</string>
     <string name="offline_pack_unavailable_for_layer">Ce fond reste disponible en ligne, mais son fournisseur n’est pas encore qualifié pour créer un pack hors ligne.</string>
     <string name="map_layer_offline_local">Hors ligne local</string>
@@ -499,17 +508,17 @@
     <string name="shp_import_error">Échec de l\'import. Vérifiez que le .zip contient des fichiers .shp, .dbf et .prj valides.</string>
     <string name="shp_importing">Import et reprojection en cours…</string>
     <string name="shp_visible">Afficher sur la carte</string>
-    <string name="shp_fill_opacity">Opacité remplissage : %1$d%%</string>
+    <string name="shp_fill_opacity">Opacité remplissage : %1$d %%</string>
     <string name="shp_fill_color">Couleur de remplissage</string>
     <string name="shp_border_color">Couleur du contour</string>
-    <string name="shp_border_opacity">Opacité contour : %1$d%%</string>
+    <string name="shp_border_opacity">Opacité contour : %1$d %%</string>
     <string name="shp_border_width">Épaisseur contour : %1$s</string>
     <string name="shp_labels_title">Étiquettes</string>
     <string name="shp_label_size">Taille : %1$d</string>
     <string name="shp_combine_labels">Combiner sur une ligne</string>
     <string name="shp_replace">Remplacer</string>
     <string name="shp_delete">Supprimer</string>
-    <string name="shp_info_format">%1$d parcelles · %2$d forêts</string>
+    <string name="shp_info_format">Parcelles · %1$d   Forêts · %2$d</string>
 
     <string name="parcelles_title">Parcelles</string>
     <string name="parcelles_empty_title">Aucune parcelle</string>
@@ -521,7 +530,7 @@
     <string name="parcelle_deleted">Parcelle supprimée</string>
     <string name="delete_parcelle">Supprimer la parcelle</string>
     <string name="delete_parcelle_title">Supprimer la parcelle</string>
-    <string name="delete_parcelle_confirm_format">Supprimer la parcelle « %1$s » ?</string>
+    <string name="delete_parcelle_confirm_format">Supprimer la parcelle « %1$s » ?</string>
     <string name="parcelle_defaults_title">Infos parcelle</string>
     <string name="parcelle_shape">Forme</string>
     <string name="parcelle_slope_pct">Pente (%)</string>
@@ -552,11 +561,10 @@
     <string name="placette_surface_m2">Surface placette (m²)</string>
     <string name="placette_rayon_m">Rayon (m)</string>
     <string name="placette_deleted">Placette supprimée</string>
-    <string name="delete_placette_confirm_name_format">Supprimer la placette « %1$s » ?</string>
+    <string name="delete_placette_confirm_name_format">Supprimer la placette « %1$s » ?</string>
 
     <string name="placette_essences_title">Placette - Essences</string>
-    <string name="placette_essences_empty_desc">Aucune essence. Appuyez sur + pour ajouter.</string>
-    <string name="parcelles_count_format">%1$d parcelle(s)</string>
+    <string name="placette_essences_empty_desc">Touchez + pour ajouter une essence.</string>
     <string name="dashboard_subtitle_format">%1$d tiges · %2$d essences</string>
     <string name="placette_essences_subtitle_format">%1$d tiges · %2$d essences</string>
     <string name="placette_tab_essences">Essences</string>
@@ -564,7 +572,7 @@
     <string name="placette_evolution_empty">Aucune tige enregistrée.</string>
     <string name="placette_evolution_empty_desc">Les données d\'évolution apparaîtront lorsque des tiges auront été saisies sur plusieurs années.</string>
     <string name="placette_evolution_by_year">Évolution par année (%1$d)</string>
-    <string name="placette_evolution_stems_format">%1$d tiges · %2$d essences</string>
+    <string name="placette_evolution_stems_format">%1$s · %2$s</string>
     <string name="placette_evolution_diam_mean">Diamètre moyen</string>
     <string name="placette_evolution_diam_mean_format">%1$.1f cm</string>
     <string name="placette_evolution_no_category">Non catégorisé</string>
@@ -619,7 +627,6 @@
     <string name="evolution_detail_stem_number">N°</string>
     <string name="evolution_detail_stem_no_height">—</string>
     <string name="evolution_detail_stem_no_category">—</string>
-    <string name="evolution_detail_stems_count_format">%1$d tiges</string>
     <string name="evolution_detail_donut_title">Répartition par catégorie</string>
     <string name="reorder">Réorganiser</string>
     <string name="move_up">Monter</string>
@@ -636,11 +643,11 @@
     <string name="essence_photo_licence">Licence</string>
     <string name="tip_dismissal_save_failed">La fermeture du conseil n’a pas pu être mémorisée. Fermez-le de nouveau si le conseil réapparaît.</string>
     <string name="search_tolerant_hint">Rechercher (tolère les fautes)</string>
-    <string name="cannot_delete_existing_data">Impossible de supprimer : données existantes</string>
+    <string name="cannot_delete_existing_data">Impossible de retirer cette essence pendant la réorganisation.</string>
     <string name="color_for_format">Couleur pour %1$s</string>
     <string name="choose_color_for_essence">Choisissez une couleur pour cette essence</string>
     <string name="color_long_press_tip">Astuce : appui long sur une couleur pour revenir à la couleur automatique.</string>
-    <string name="essence_actions_title_format">Actions : %1$s</string>
+    <string name="essence_actions_title_format">Essence · %1$s</string>
     <string name="essence_info_title">Propriétés de l\'essence</string>
     <string name="essence_density">Densité du bois</string>
     <string name="essence_quality">Qualité typique</string>
@@ -651,7 +658,7 @@
     <string name="essence_max_dims">Dimensions max</string>
     <string name="change_color">Changer la couleur</string>
     <string name="delete_essence_title">Supprimer l’essence</string>
-    <string name="delete_essence_confirm_format">Retirer %1$s de cette placette ?</string>
+    <string name="delete_essence_confirm_format">Supprimer l’essence « %1$s » de ce relevé ?</string>
     <string name="delete_placette">Supprimer la placette</string>
     <string name="delete_placette_title">Supprimer la placette</string>
     <string name="delete_placette_confirm_format">Supprimer cette placette ? %1$d tiges seront supprimées.</string>
@@ -738,7 +745,7 @@
     <string name="height_propagated">Hauteurs propagées aux niveaux supérieurs</string>
 
     <string name="martelage_missing_prices_title">Prix manquants</string>
-    <string name="martelage_missing_prices_desc">%1$s m³ (%2$d%% du volume) n’a pas de prix associé. Importez des barèmes et/ou ajustez les règles produits.</string>
+    <string name="martelage_missing_prices_desc">%1$s m³ (%2$d %% du volume) n’a pas de prix associé. Importez des barèmes et/ou ajustez les règles produits.</string>
     <string name="martelage_missing_prices_essences">Concerné : %1$s</string>
     <string name="martelage_configure_prices">Configurer les prix</string>
 
@@ -785,7 +792,7 @@
     <string name="martelage_fill_in">Renseigner</string>
 
     <string name="martelage_volume_price_title">Volume &amp; Prix</string>
-    <string name="martelage_volume_partial_format">Résultat partiel (%1$.0f%% complété)</string>
+    <string name="martelage_volume_partial_format">Résultat partiel (%1$.0f %% complété)</string>
     <string name="martelage_total_volume_format">Volume total : %1$s m³</string>
     <string name="martelage_volume_per_ha_format">Volume / ha : %1$s m³/ha</string>
     <string name="martelage_estimated_revenue_format">Recette estimée : %1$s · /ha : %2$s</string>
@@ -840,7 +847,7 @@
     <string name="biodiversity_pielou">Piélou J</string>
     <string name="biodiversity_species">Essences</string>
     <string name="biodiversity_ibp_score">IBP %1$d/%2$d</string>
-    <string name="biodiversity_tgb">TGB ≥70cm : %1$d</string>
+    <string name="biodiversity_tgb">TGB ≥ 70 cm : %1$d</string>
     <string name="biodiversity_bio_trees">Bio : %1$d</string>
     <string name="biodiversity_dead_trees">Morts : %1$d</string>
     <string name="biodiversity_dying_trees">Dépér. : %1$d</string>
@@ -1074,7 +1081,7 @@
     <string name="onboarding_welcome_tagline">Inventaire forestier et martelage</string>
     <string name="onboarding_welcome_desc">Votre assistant professionnel de martelage et d\'inventaire forestier, directement sur le terrain.</string>
     <string name="onboarding_welcome_b1">Conçu pour les forestiers, géomètres et gestionnaires de forêts</string>
-    <string name="onboarding_welcome_b2">Fonctionne hors-ligne — idéal sur le terrain</string>
+    <string name="onboarding_welcome_b2">Fonctionne hors ligne, même en forêt</string>
     <string name="onboarding_welcome_b3">Toutes vos données forestières au même endroit</string>
     <string name="onboarding_forest_title">Structurez votre forêt</string>
     <string name="onboarding_forest_desc">Organisez vos données en forêts, parcelles et placettes. Ajoutez vos essences et configurez les tarifs de cubage adaptés.</string>
@@ -1094,8 +1101,8 @@
     <string name="onboarding_map_title">Carte interactive</string>
     <string name="onboarding_map_desc">Visualisez vos tiges sur la carte avec 12 couches cartographiques dont IGN, cadastre et cartes forestières.</string>
     <string name="onboarding_map_b1">12 couches : IGN, satellite, forêts, cadastre…</string>
-    <string name="onboarding_map_b2">Téléchargez les tuiles pour une utilisation hors-ligne</string>
-    <string name="onboarding_map_b3">Cliquez sur les tiges pour voir leurs détails sur la carte</string>
+    <string name="onboarding_map_b2">Téléchargez une zone pour la consulter hors ligne</string>
+    <string name="onboarding_map_b3">Touchez une tige sur la carte pour voir ses détails</string>
     <string name="onboarding_synthesis_title">Analysez vos résultats</string>
     <string name="onboarding_synthesis_desc">Synthèse dendrométrique complète avec tableaux de bord : volume, surface terrière et recettes estimées par essence.</string>
     <string name="onboarding_synthesis_b1">Volume, surface terrière, densité par hectare</string>
@@ -1132,7 +1139,7 @@
     <string name="onboarding_flora_b2">Inférence automatique du pH, de l\'humidité et du niveau trophique du sol</string>
     <string name="onboarding_flora_b3">Navigateur par famille et recherche floue avec autocomplétion</string>
     <string name="onboarding_group_collecte_title">Collecte terrain</string>
-    <string name="onboarding_group_collecte_desc">Structurez vos forêts, mesurez vos tiges et localisez-les avec précision — tout tient dans la poche, même hors-ligne.</string>
+    <string name="onboarding_group_collecte_desc">Organisez vos forêts, mesurez vos tiges et localisez-les sur la carte, même hors ligne.</string>
     <string name="onboarding_group_analyse_title">Analyse &amp; martelage</string>
     <string name="onboarding_group_analyse_desc">Transformez vos mesures en décisions : tableaux de bord dendrométriques et simulation de martelage.</string>
     <string name="onboarding_group_ecologie_title">Écologie &amp; biodiversité</string>
@@ -1200,13 +1207,13 @@
     <string name="trace_start">Démarrer le tracé</string>
     <string name="trace_stop">Arrêter l\'enregistrement</string>
     <string name="trace_add_point">Ajouter un point</string>
-    <string name="trace_undo">Annuler dernier point</string>
+    <string name="trace_undo">Retirer le dernier point</string>
     <string name="trace_save">Enregistrer</string>
     <string name="trace_save_title">Enregistrer le tracé de parcelle</string>
     <string name="trace_clear">Effacer le tracé</string>
-    <string name="trace_points_count">%1$d points</string>
-    <string name="trace_surface_ha">Surface : %1$s ha</string>
-    <string name="trace_perimeter_m">Périmètre : %1$s m</string>
+    <string name="trace_points_count">Points · %1$d</string>
+    <string name="trace_surface_ha">Surface : %1$s ha</string>
+    <string name="trace_perimeter_m">Périmètre : %1$s m</string>
     <string name="trace_name_label">Nom de la parcelle</string>
     <string name="trace_saved">Tracé de parcelle enregistré (%1$s ha)</string>
 
@@ -1250,7 +1257,7 @@
     <string name="height_measure_next">Suivant</string>
     <string name="height_measure_back">Retour</string>
     <string name="height_measure_use_result">Utiliser cette hauteur</string>
-    <string name="height_measure_stability_format">Stabilité : %1$d%%</string>
+    <string name="height_measure_stability_format">Stabilité : %1$d %%</string>
     <string name="height_measure_captured_format">Capturé : %1$s°</string>
     <string name="height_measure_result_title">Hauteur estimée</string>
     <string name="height_measure_precision_format">Précision : ±%1$s m</string>
@@ -1303,7 +1310,10 @@
     <string name="photo_export">Exporter</string>
     <string name="photo_export_chooser">Exporter les photos</string>
     <string name="photo_select">Sélectionner</string>
-    <string name="photo_selected_count">%1$d sélectionnée(s)</string>
+    <plurals name="photo_selected_count">
+        <item quantity="one">%1$d sélectionnée</item>
+        <item quantity="other">%1$d sélectionnées</item>
+    </plurals>
     <string name="previous">Précédent</string>
     <string name="next">Suivant</string>
     <string name="photo_delete_confirm">Supprimer définitivement cette photo ?</string>
@@ -1544,7 +1554,7 @@
     <string name="ibp_create_no_placette">Aucune placette dans cette parcelle. Ajoutez d\'abord une placette.</string>
 
     <!-- Avertissement GPS imprécis dans la carte -->
-    <string name="map_gps_poor_warning">%1$d tige(s) avec GPS imprécis (&gt;20 m) · toucher pour masquer</string>
+    <string name="map_gps_poor_warning">Tiges avec GPS imprécis (&gt; 20 m) · %1$d\nTouchez pour masquer.</string>
 
     <!-- Outil de mesure carte -->
     <string name="measure_tool_title">Mesure</string>
@@ -1553,7 +1563,7 @@
     <string name="measure_tap_hint">Appuyez sur la carte pour ajouter des points</string>
     <string name="measure_panel_distance">Distance : %1$s</string>
     <string name="measure_panel_area">Surface : %1$s</string>
-    <string name="measure_points_count">%1$d point(s)</string>
+    <string name="measure_points_count">Points · %1$d</string>
     <string name="measure_undo">Annuler dernier</string>
     <string name="measure_clear">Effacer</string>
     <string name="measure_save">Enregistrer</string>
@@ -1576,7 +1586,7 @@
     <string name="price_quality_label">Qualité</string>
     <string name="price_dmin_label">D min (cm)</string>
     <string name="price_dmax_label">D max (cm)</string>
-    <string name="map_height_label">H %1$d m</string>
+    <string name="map_height_label">H %1$d m</string>
 
     <!-- Libellés éditeur de prix -->
     <string name="price_quality_all">Toutes qualités</string>
@@ -1671,7 +1681,10 @@
 
     <!-- i18n : StationPhotoGalleryBlock (I-C1) -->
     <string name="station_photo_photos_documents">Photos &amp; Documents</string>
-    <string name="station_photo_min_required_format">Minimum %1$d photos requises pour finaliser le diagnostic.</string>
+    <plurals name="station_photo_min_required_format">
+        <item quantity="one">Au moins %1$d photo est requise pour finaliser le diagnostic.</item>
+        <item quantity="other">Au moins %1$d photos sont requises pour finaliser le diagnostic.</item>
+    </plurals>
     <string name="station_photo_none">Aucune photo</string>
     <string name="station_photo_empty_desc">Appuyez pour photographier ou importer une image du terrain</string>
     <string name="station_photo_new">Nouvelle photo</string>
@@ -1717,7 +1730,7 @@
 
     <!-- i18n : PackManagerScreen extras (I-C1) -->
     <string name="pack_no_regional">Aucun pack régional disponible pour cette sélection.</string>
-    <string name="pack_installed_summary_format">%1$d pack(s) actif(s) · stockage %2$.1f Mo</string>
+    <string name="pack_installed_summary_format">Packs actifs · %1$d · Stockage · %2$.1f Mo</string>
     <string name="pack_size_estimate_format">%1$s · estimation %2$.1f Mo</string>
     <string name="pack_active_version_format">Version active hors ligne : %1$s</string>
     <string name="pack_distribution_unavailable">Distribution serveur non disponible pour cette version.</string>
@@ -1885,7 +1898,7 @@
     <string name="supercorr_chip_ripisylve">Ripisylve</string>
     <string name="supercorr_chip_climat">Climat</string>
     <string name="supercorr_zone">Zone : %1$s</string>
-    <string name="supercorr_tiges_basal">%1$d tiges (%2$d%% G)</string>
+    <string name="supercorr_tiges_basal">Tiges · %1$d (%2$d %% de G)</string>
     <string name="supercorr_cc_resilience">CC %1$d/5</string>
     <string name="supercorr_station_compat">Station : %1$s</string>
     <string name="supercorr_priorite_1">Priorité 1</string>
@@ -1896,7 +1909,7 @@
     <string name="supercorr_essences_concernees">Essences : %1$s</string>
     <string name="supercorr_concerne">Concerne : %1$s</string>
     <string name="supercorr_sources_donnees">Sources de données</string>
-    <string name="supercorr_completude">Complétude : %1$d%%</string>
+    <string name="supercorr_completude">Complétude : %1$d %%</string>
     <string name="supercorr_source_tiges">Tiges (%1$d)</string>
     <string name="supercorr_source_gps">GPS</string>
     <string name="supercorr_synthese">Synthèse</string>
@@ -1910,7 +1923,7 @@
     <string name="standclass_triangle">Triangle de structure</string>
     <string name="standclass_triangle_desc">Régime × Capital G × Structure 1–9</string>
     <string name="standclass_position">Position : %1$s</string>
-    <string name="standclass_gb_tgb">GB + TGB cumulés : %1$.0f%%</string>
+    <string name="standclass_gb_tgb">GB + TGB cumulés : %1$.0f %%</string>
     <string name="standclass_dist_unavailable">Distribution par classes indisponible</string>
     <string name="standclass_implications">Implications sylvicoles</string>
     <string name="standclass_strengths">Atouts du peuplement</string>
@@ -2046,13 +2059,13 @@
     <string name="tigesyl_kraft_5">5 — Dépérissant/mort</string>
 
     <!-- MapScreen -->
-    <string name="map_diam_format">⌀ %1$d cm</string>
-    <string name="map_precision_format">±%1$s m</string>
+    <string name="map_diam_format">⌀ %1$d cm</string>
+    <string name="map_precision_format">±%1$s m</string>
     <string name="map_no_saved_measures">Aucune mesure sauvegardée</string>
 
     <!-- MartelageScreen -->
     <string name="martelage_g_per_ha_class_format">%1$.1f m²/ha  →  classe %2$s</string>
-    <string name="martelage_cnpf_info">Code CNPF : %1$s  ·  Structure %2$s  ·  GB+TGB = %3$d%%</string>
+    <string name="martelage_cnpf_info">Code CNPF : %1$s  ·  Structure %2$s  ·  GB+TGB = %3$d %%</string>
 
     <!-- TarifDocumentationScreen -->
     <string name="tarifdoc_tab_databases">Bases de données</string>
@@ -2134,7 +2147,7 @@
     <string name="diagmenu_prerequisites">Pré-requis</string>
     <string name="diagmenu_last_diagnostic">Dernier diagnostic</string>
     <string name="diagmenu_algo_cnpf">Algorithme CNPF déterministe</string>
-    <string name="diagmenu_algo_description" formatted="false">Scoring multi-critères : fertilité SER × 40%, adéquation climatique × 20%, sol × 20%, résilience CC2050 × 10%, risques sanitaires × 10%. 20 essences évaluées.</string>
+    <string name="diagmenu_algo_description" formatted="false">Scoring multi-critères : fertilité SER × 40 %, adéquation climatique × 20 %, sol × 20 %, résilience CC2050 × 10 %, risques sanitaires × 10 %. 20 essences évaluées.</string>
     <string name="diagmenu_prereq_station">Station environnementale (sol, climat, SER)</string>
     <string name="diagmenu_prereq_stand">Peuplement (placettes &amp; tiges inventoriées)</string>
     <string name="diagmenu_error_format">Erreur : %1$s</string>
@@ -2317,9 +2330,18 @@
 
     <!-- i18n : RipisylveFunctionalDiagBlock -->
     <string name="ripi_func_title">Diagnostic Fonctionnel Ripisylve</string>
-    <string name="ripi_func_strates">strate(s)</string>
-    <string name="ripi_func_microhabitats">microhabitat(s)</string>
-    <string name="ripi_func_classes_diam">classe(s) Ø</string>
+    <plurals name="ripi_func_strates">
+        <item quantity="one">strate</item>
+        <item quantity="other">strates</item>
+    </plurals>
+    <plurals name="ripi_func_microhabitats">
+        <item quantity="one">microhabitat</item>
+        <item quantity="other">microhabitats</item>
+    </plurals>
+    <plurals name="ripi_func_classes_diam">
+        <item quantity="one">classe de diamètre</item>
+        <item quantity="other">classes de diamètre</item>
+    </plurals>
 
     <!-- i18n : TipCard -->
     <string name="tip_close">Fermer</string>
@@ -2520,10 +2542,10 @@
     <string name="developer_sync_errors">Erreurs</string>
     <string name="developer_sync_last_success">Dernier succès</string>
     <string name="developer_sync_all_parcels">Activer et synchroniser les parcelles</string>
-    <string name="developer_sync_queued_result">%1$d parcelle(s) placée(s) dans la file chiffrée</string>
+    <string name="developer_sync_queued_result">Parcelles dans la file chiffrée · %1$d</string>
     <string name="developer_sync_requires_account">Un compte connecté est nécessaire.</string>
     <string name="developer_sync_pull_parcels">Récupérer depuis le serveur</string>
-    <string name="developer_sync_pull_result">%1$d ajoutée(s), %2$d mise(s) à jour, %3$d supprimée(s), %4$d ignorée(s) (modification locale non synchronisée)</string>
+    <string name="developer_sync_pull_result">Ajouts · %1$d   Modifications · %2$d\nSuppressions · %3$d   Fiches ignorées · %4$d\nLes modifications locales non synchronisées sont conservées.</string>
     <string name="developer_sync_pull_error">Échec de la récupération — vérifie la connexion.</string>
 
     <string name="map_layer_loading">Chargement du fond de carte…</string>
@@ -2620,7 +2642,7 @@
     <string name="field_qualify">Préciser</string>
     <string name="field_tip">Appui +1 · Maintien −1</string>
     <string name="height_field_add">Ajouter une tige</string>
-    <string name="field_remove">Enlever la dernière tige</string>
+    <string name="field_remove">Retirer la dernière tige</string>
     <string name="field_quick">Accès aux classes</string>
     <string name="field_distance">Distance horizontale</string>
     <string name="field_dist_label">Du point de visée au pied du tronc</string>

@@ -50,7 +50,7 @@ import com.forestry.counter.presentation.components.colors
 import com.forestry.counter.presentation.components.labelResource
 import com.forestry.counter.presentation.components.visualIcon
 import com.forestry.counter.presentation.components.visualTone
-import java.text.DateFormat
+import com.forestry.counter.presentation.utils.DateTimeFormatter as DisplayDates
 import java.util.Date
 import kotlinx.coroutines.CancellationException
 import com.quintessences.geosylva.cartography.ui.dialog.GeoContextDialog
@@ -215,8 +215,8 @@ private fun SurveyHistoryTitle(purpose: SurveyPurpose?, state: String?) {
 @Composable
 private fun SurveyHistoryDetails(session: InventaireSession, purpose: SurveyPurpose?, trees: List<Tige>) {
     val locale = LocalConfiguration.current.locales[0]
-    val date = remember(session.dateDebut, locale) {
-        DateFormat.getDateTimeInstance(DateFormat.MEDIUM, DateFormat.SHORT, locale).format(Date(session.dateDebut))
+    val date = remember(session.dateDebut, locale, java.util.TimeZone.getDefault().id) {
+        DisplayDates.displayDateTime(locale).format(Date(session.dateDebut))
     }
     Text(stringResource(R.string.survey_history_metadata, date,
         stringResource(R.string.martelage_session_revision, session.revisionNumber)),

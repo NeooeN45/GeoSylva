@@ -264,7 +264,7 @@ private fun PricingReportSection(
         // Défauts (si > 0)
         if (b.defectDepreciation > 0.001) {
             CoefficientRow(
-                label = "Défauts (${(b.defectDepreciation * 100).toInt()}%)",
+                label = "Défauts (${(b.defectDepreciation * 100).toInt()} %)",
                 detail = "×${"%.2f".format(b.defectNetCoefficient)}",
                 value = fmtEur.format(b.basePricePerM3 * b.qualityCoefficient * b.defectNetCoefficient),
                 isEuro = true

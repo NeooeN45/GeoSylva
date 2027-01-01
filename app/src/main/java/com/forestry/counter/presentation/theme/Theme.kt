@@ -89,7 +89,7 @@ private val DarkColorScheme = darkColorScheme(
 @Composable
 @Suppress("DEPRECATION")
 fun ForestryCounterTheme(
-    themeMode: ThemeMode = ThemeMode.SYSTEM,
+    themeMode: ThemeMode = ThemeMode.DEFAULT,
     accentColor: Color = Primary,
     // Couleur des blocs mis en avant (tuiles de statistiques, etc.) —
     // demandée séparément de `accentColor` : elle ne pilotait jusqu'ici que
@@ -164,7 +164,10 @@ fun ForestryCounterTheme(
     if (!view.isInEditMode) {
         SideEffect {
             val window = (view.context as Activity).window
-            WindowCompat.getInsetsController(window, view).isAppearanceLightStatusBars = !darkTheme
+            WindowCompat.getInsetsController(window, view).apply {
+                isAppearanceLightStatusBars = !darkTheme
+                isAppearanceLightNavigationBars = !darkTheme
+            }
         }
     }
 

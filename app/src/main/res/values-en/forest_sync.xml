@@ -31,7 +31,10 @@
     <string name="forest_sync_retry">Retry synchronization</string>
     <string name="forest_sync_retry_hint">This only resumes dossiers whose backup has already been enabled for this account.</string>
     <string name="forest_sync_success">Backup enabled</string>
-    <string name="forest_sync_success_count">%1$d dossier(s) added to the durable queue. The status below shows what has actually been sent.</string>
+    <plurals name="forest_sync_success_count">
+        <item quantity="one">%1$d folder queued for sync. Check its status below.</item>
+        <item quantity="other">%1$d folders queued for sync. Check their status below.</item>
+    </plurals>
     <string name="forest_sync_finished">Attempt finished. Check the stored statuses; lack of connectivity may leave dossiers pending.</string>
     <string name="forest_sync_login">Sign in</string>
     <string name="forest_sync_error_session">Sign in to a valid account to choose dossiers for backup.</string>
@@ -52,7 +55,10 @@
     <string name="forest_sync_missing_retry_hint">No remote copy was found. Confirm a new backup attempt for this dossier. Previous attempts will remain in its history.</string>
     <string name="forest_sync_loading">Reading dossiers…</string>
     <string name="forest_sync_busy">Processing…</string>
-    <string name="forest_sync_selection_count">%1$d forest(s) selected</string>
+    <plurals name="forest_sync_selection_count">
+        <item quantity="one">%1$d forest selected</item>
+        <item quantity="other">%1$d forests selected</item>
+    </plurals>
     <string name="forest_sync_account_hint">Complete dossiers: forests, parcels, surveys and closed revisions in your personal space.</string>
     <string name="forest_sync_open">Choose forests to back up</string>
 </resources>

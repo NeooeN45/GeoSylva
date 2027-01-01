@@ -23,6 +23,8 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.forestry.counter.ForestryCounterApplication
 import com.forestry.counter.R
@@ -159,6 +161,7 @@ internal fun ExplorerContextMenu(
     val policy = app.businessReadAccess
     key(action, selected, attempt) {
         val scope = rememberCoroutineScope()
+        val lifecycle = LocalLifecycleOwner.current.lifecycle
         val source = remember(app, context) { catalogue(app, context, action, selected) }
         val state by source.collectAsStateWithLifecycle(initialValue = Catalogue())
         val snapshot = state.snapshot?.takeIf(policy::isCurrent)
@@ -174,21 +177,22 @@ internal fun ExplorerContextMenu(
         fun verify(row: ExplorerChoice? = null, proceed: (BusinessReadAccess.AccessSnapshot) -> Unit) {
             if (busy || snapshot == null) return
             busy = true
-            scope.launch {
-                try {
+            // Les requêtes Room s’exécutent en arrière-plan. La navigation et le menu restent sur le fil principal.
+            scope.launch(Dispatchers.Main.immediate) {
+                val allowed = try {
                     // L’action de création exige elle aussi un parent encore présent et autorisé.
                     val fresh = source.first()
-                    if (fresh.snapshot == null || (row != null && row !in fresh.rows) ||
-                        (row == null && fresh.rows.isNotEmpty()) ||
-                        !policy.revalidate(snapshot)) stale = true
-                    else proceed(snapshot)
+                    val exists = if (row == null) fresh.rows.isEmpty() else row in fresh.rows
+                    fresh.snapshot != null && exists && policy.revalidate(snapshot)
                 } catch (cancelled: CancellationException) {
                     throw cancelled
                 } catch (_: Exception) {
-                    stale = true
+                    false
                 } finally {
                     busy = false
                 }
+                if (!lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED)) return@launch
+                if (allowed && policy.isCurrent(snapshot)) proceed(snapshot) else stale = true
             }
         }
 
@@ -215,7 +219,7 @@ internal fun ExplorerContextMenu(
             unavailable -> R.string.explorer_not_available
             snapshot == null -> R.string.loading
             groups -> R.string.explorer_group_hint
-            surveys && state.rows.none { it.purpose == SurveyPurpose.MARKING } -> R.string.explorer_no_marking
+            surveys && state.rows.isEmpty() -> R.string.explorer_no_survey
             state.rows.isNotEmpty() -> null
             forestsOnly -> R.string.forest_list_empty
             parcel != null -> R.string.diag_scope_no_plots

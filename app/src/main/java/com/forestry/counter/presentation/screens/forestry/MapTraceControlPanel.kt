@@ -25,6 +25,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -37,7 +38,7 @@ import com.forestry.counter.presentation.theme.SemanticError
 import com.forestry.counter.presentation.theme.SemanticSuccess
 import com.forestry.counter.presentation.theme.Space
 import com.forestry.counter.presentation.theme.Touch
-import java.util.Locale
+import com.forestry.counter.presentation.utils.NumberFormatter
 
 /**
  * Panneau de contrôle du tracé GPS (parcelle).
@@ -82,7 +83,7 @@ internal fun MapTraceControlPanel(
                 )
                 traceState.surfaceHa?.let { ha ->
                     Text(
-                        stringResource(R.string.trace_surface_ha, String.format(Locale.getDefault(), "%.4f", ha)),
+                        stringResource(R.string.trace_surface_ha, NumberFormatter.decimal(ha, 4, LocalConfiguration.current.locales[0])),
                         style = MaterialTheme.typography.bodySmall,
                         fontWeight = FontWeight.SemiBold,
                         color = SemanticSuccess
@@ -90,7 +91,7 @@ internal fun MapTraceControlPanel(
                 }
                 traceState.perimeterM?.let { p ->
                     Text(
-                        stringResource(R.string.trace_perimeter_m, String.format(Locale.getDefault(), "%.0f", p)),
+                        stringResource(R.string.trace_perimeter_m, NumberFormatter.decimal(p, 0, LocalConfiguration.current.locales[0])),
                         style = MaterialTheme.typography.bodySmall
                     )
                 }

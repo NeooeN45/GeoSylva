@@ -47,18 +47,30 @@
     <string name="gs_tree_last_fix_minutes">Last position · %1$d min ago</string>
     <string name="gs_tree_species">Displayed species</string>
     <string name="gs_tree_show_all">Show all</string>
-    <string name="gs_tree_located_count">%1$d / %2$d geolocated trees displayed</string>
+    <plurals name="gs_tree_located_count">
+        <item quantity="one">%1$d / %2$d geolocated tree displayed</item>
+        <item quantity="other">%1$d / %2$d geolocated trees displayed</item>
+    </plurals>
     <string name="gs_tree_no_coordinates">%1$d without coordinates</string>
-    <string name="gs_tree_hidden_species">%1$d hidden by species</string>
+    <plurals name="gs_tree_hidden_species">
+        <item quantity="one">%1$d hidden by species</item>
+        <item quantity="other">%1$d hidden by species</item>
+    </plurals>
     <string name="gs_tree_filter_title">Recorded accuracy</string>
     <string name="gs_tree_filter_enabled">Filter displayed points</string>
     <string name="gs_tree_filter_max">Maximum reported accuracy</string>
     <string name="gs_tree_decrease">Decrease accuracy threshold</string>
     <string name="gs_tree_increase">Increase accuracy threshold</string>
     <string name="gs_tree_selected_species">Selected species</string>
-    <string name="gs_tree_shown_count">%1$d / %2$d positions displayed</string>
+    <plurals name="gs_tree_shown_count">
+        <item quantity="one">%1$d / %2$d position displayed</item>
+        <item quantity="other">%1$d / %2$d positions displayed</item>
+    </plurals>
     <string name="gs_tree_above_threshold">%1$d above threshold</string>
-    <string name="gs_tree_unknown_accuracy">%1$d unknown</string>
+    <plurals name="gs_tree_unknown_accuracy">
+        <item quantity="one">%1$d unknown</item>
+        <item quantity="other">%1$d unknown</item>
+    </plurals>
     <string name="gs_tree_empty_title">No points displayed</string>
     <string name="gs_tree_active_filter">Active filter · ≤ %1$s m</string>
     <string name="gs_tree_disable_filter">Disable filter</string>

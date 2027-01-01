@@ -24,8 +24,11 @@
     <string name="sampling_grid_regenerate">Regenerate grid</string>
     <string name="sampling_grid_preview_hint">Check the distribution before creating plots. You can remove a centre. No survey is saved until you confirm.</string>
     <string name="sampling_grid_distance">Approximate distance between neighbouring centres: %1$s m</string>
-    <string name="sampling_grid_excluded">%1$d boundary plot(s) excluded from this plan.</string>
-    <string name="sampling_boundary_warning">%1$d footprint(s) touch a parcel boundary or an excluded area. The displayed area is the target area; no effective area or extrapolation is inferred.</string>
+    <string name="sampling_grid_excluded">Boundary plots excluded from this plan · %1$d</string>
+    <plurals name="sampling_boundary_warning">
+        <item quantity="one">%1$d footprint touches a parcel boundary or an excluded area. The displayed area is the target area. No effective area or extrapolation is inferred.</item>
+        <item quantity="other">%1$d footprints touch a parcel boundary or an excluded area. The displayed area is the target area. No effective area or extrapolation is inferred.</item>
+    </plurals>
     <string name="sampling_planned_location_notice">Centres planned on the map are distinct from measured GPS positions. Areas are horizontal and distances approximate; adapt the protocol to the terrain and survey objectives.</string>
     <string name="sampling_grid_unsupported">This extent or these settings cannot produce a local grid. Use manual points or a parcel spanning less than 50 km.</string>
     <string name="sampling_grid_empty">No centres retained. Reduce the area per centre, change the orientation or adjust boundary exclusion.</string>

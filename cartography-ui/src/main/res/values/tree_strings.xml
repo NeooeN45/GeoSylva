@@ -47,18 +47,30 @@
     <string name="gs_tree_last_fix_minutes">Dernière position · il y a %1$d min</string>
     <string name="gs_tree_species">Essences affichées</string>
     <string name="gs_tree_show_all">Tout afficher</string>
-    <string name="gs_tree_located_count">%1$d / %2$d tiges géolocalisées affichées</string>
+    <plurals name="gs_tree_located_count">
+        <item quantity="one">%1$d / %2$d tige géolocalisée affichée</item>
+        <item quantity="other">%1$d / %2$d tiges géolocalisées affichées</item>
+    </plurals>
     <string name="gs_tree_no_coordinates">%1$d sans position</string>
-    <string name="gs_tree_hidden_species">%1$d masquées par essence</string>
+    <plurals name="gs_tree_hidden_species">
+        <item quantity="one">%1$d masquée par essence</item>
+        <item quantity="other">%1$d masquées par essence</item>
+    </plurals>
     <string name="gs_tree_filter_title">Précision enregistrée</string>
     <string name="gs_tree_filter_enabled">Filtrer l’affichage</string>
     <string name="gs_tree_filter_max">Précision annoncée maximale</string>
     <string name="gs_tree_decrease">Réduire le seuil de précision</string>
     <string name="gs_tree_increase">Augmenter le seuil de précision</string>
     <string name="gs_tree_selected_species">Essences sélectionnées</string>
-    <string name="gs_tree_shown_count">%1$d / %2$d positions affichées</string>
+    <plurals name="gs_tree_shown_count">
+        <item quantity="one">%1$d / %2$d position affichée</item>
+        <item quantity="other">%1$d / %2$d positions affichées</item>
+    </plurals>
     <string name="gs_tree_above_threshold">%1$d au-delà du seuil</string>
-    <string name="gs_tree_unknown_accuracy">%1$d inconnues</string>
+    <plurals name="gs_tree_unknown_accuracy">
+        <item quantity="one">%1$d inconnue</item>
+        <item quantity="other">%1$d inconnues</item>
+    </plurals>
     <string name="gs_tree_empty_title">Aucun point affiché</string>
     <string name="gs_tree_active_filter">Filtre actif · ≤ %1$s m</string>
     <string name="gs_tree_disable_filter">Désactiver le filtre</string>

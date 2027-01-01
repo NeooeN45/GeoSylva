@@ -68,6 +68,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
+import com.forestry.counter.presentation.utils.DateTimeFormatter as DisplayDates
 import com.quintessences.geosylva.cartography.ui.dialog.GeoDialogViewport
 import com.forestry.counter.R
 import com.forestry.counter.domain.model.HeightNature
@@ -81,7 +82,6 @@ import com.forestry.counter.presentation.screens.forestry.ObservationQualificati
 import eightbitlab.com.blurview.BlurView
 import eightbitlab.com.blurview.RenderEffectBlur
 import eightbitlab.com.blurview.RenderScriptBlur
-import java.text.DateFormat
 import java.text.DecimalFormatSymbols
 import java.util.Date
 
@@ -423,7 +423,7 @@ private fun QualificationNotice(text: String, tag: String) {
 @Composable
 private fun DeclaredDate(value: Long) {
     QualificationHint(stringResource(R.string.observation_qualification_declared_date,
-        DateFormat.getDateTimeInstance(DateFormat.MEDIUM, DateFormat.SHORT).format(Date(value))))
+        DisplayDates.displayDateTime().format(Date(value))))
 }
 
 @Composable

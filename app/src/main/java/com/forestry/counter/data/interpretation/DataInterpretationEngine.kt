@@ -8,7 +8,6 @@ import com.forestry.counter.data.local.entity.TigeEntity
 import com.forestry.counter.data.local.entity.ParcelleEntity
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
-import kotlin.math.*
 
 /**
  * Moteur d'interprétation des données pour GeoSylva.
@@ -34,9 +33,7 @@ class DataInterpretationEngine {
         val vitalityAnalysis = analyzeVitality(parcelle, tiges)
         interpretations.addAll(vitalityAnalysis)
         
-        // Analyse de rendement
-        val yieldAnalysis = analyzeYield(parcelle, tiges)
-        interpretations.addAll(yieldAnalysis)
+        // Aucune projection de rendement ou de prix sans cubage documenté et conditions du lot.
         
         // Analyse des risques
         val riskAnalysis = analyzeRisks(parcelle, tiges, correlations)
@@ -45,10 +42,6 @@ class DataInterpretationEngine {
         // Recommandations sylvicoles
         val silviculturalRecommendations = generateSilviculturalRecommendations(parcelle, tiges, correlations)
         interpretations.addAll(silviculturalRecommendations)
-        
-        // Analyse économique
-        val economicAnalysis = analyzeEconomicValue(parcelle, tiges)
-        interpretations.addAll(economicAnalysis)
         
         interpretations
     }
@@ -221,66 +214,6 @@ class DataInterpretationEngine {
     }
     
     /**
-     * Analyse le potentiel de rendement.
-     */
-    private fun analyzeYield(parcelle: ParcelleEntity, tiges: List<TigeEntity>): List<DataInterpretationEntity> {
-        val interpretations = mutableListOf<DataInterpretationEntity>()
-        
-        if (tiges.isEmpty()) return interpretations
-        
-        // Estimation du volume total
-        val totalVolume = tiges.sumOf { tige ->
-            val diameter = tige.diamCm
-            val height = tige.hauteurM ?: 20.0 // Valeur par défaut
-            // Formule de Schumacher-Hall simplifiée
-            exp(1.5 + 2.0 * ln(diameter) + 1.0 * ln(height))
-        }
-        
-        val volumePerHectare = totalVolume / (parcelle.surfaceHa ?: 1.0)
-        
-        val yieldInterpretation = when {
-            volumePerHectare < 100 -> DataInterpretationEntity(
-                interpretationId = "yield_low_${parcelle.parcelleId}",
-                parcelleId = parcelle.parcelleId,
-                interpretationType = InterpretationType.YIELD_PREDICTION,
-                title = "Rendement faible",
-                description = "Le volume estimé est de ${volumePerHectare.toInt()} m³/ha, ce qui est faible pour cette station.",
-                confidenceScore = 0.7,
-                priority = Priority.MEDIUM,
-                dataSource = "tiges",
-                analysisMethod = "volume_estimation",
-                parameters = """{"volumePerHectare": $volumePerHectare}""",
-                results = """{"status": "low_yield", "improvement_potential": true}""",
-                recommendations = "Considérer des amendements ou des traitements sylvicoles pour améliorer le rendement.",
-                actionable = true,
-                validUntil = null,
-                tags = null
-            )
-            volumePerHectare > 400 -> DataInterpretationEntity(
-                interpretationId = "yield_high_${parcelle.parcelleId}",
-                parcelleId = parcelle.parcelleId,
-                interpretationType = InterpretationType.YIELD_PREDICTION,
-                title = "Rendement excellent",
-                description = "Le volume estimé est de ${volumePerHectare.toInt()} m³/ha, ce qui est excellent.",
-                confidenceScore = 0.8,
-                priority = Priority.INFO,
-                dataSource = "tiges",
-                analysisMethod = "volume_estimation",
-                parameters = """{"volumePerHectare": $volumePerHectare}""",
-                results = """{"status": "high_yield", "commercial_ready": true}""",
-                recommendations = "Le peuplement est prêt pour une récolte commerciale.",
-                actionable = false,
-                validUntil = null,
-                tags = null
-            )
-            else -> null
-        }
-        yieldInterpretation?.let { interpretations.add(it) }
-        
-        return interpretations
-    }
-    
-    /**
      * Analyse les risques potentiels.
      */
     private fun analyzeRisks(
@@ -397,49 +330,4 @@ class DataInterpretationEngine {
         return interpretations
     }
     
-    /**
-     * Analyse la valeur économique.
-     */
-    private fun analyzeEconomicValue(parcelle: ParcelleEntity, tiges: List<TigeEntity>): List<DataInterpretationEntity> {
-        val interpretations = mutableListOf<DataInterpretationEntity>()
-        
-        if (tiges.isEmpty()) return interpretations
-        
-        // Estimation de la valeur totale
-        val totalValue = tiges.sumOf { tige ->
-            val diameter = tige.diamCm
-            val height = tige.hauteurM ?: 20.0
-            val volume = exp(1.5 + 2.0 * ln(diameter) + 1.0 * ln(height))
-            val pricePerM3 = when {
-                diameter < 30 -> 50.0
-                diameter < 50 -> 80.0
-                else -> 120.0
-            }
-            volume * pricePerM3
-        }
-        
-        val valuePerHectare = totalValue / (parcelle.surfaceHa ?: 1.0)
-        
-        interpretations.add(DataInterpretationEntity(
-            interpretationId = "economic_value_${parcelle.parcelleId}",
-            parcelleId = parcelle.parcelleId,
-            interpretationType = InterpretationType.ECONOMIC_VALUATION,
-            title = "Valeur économique estimée",
-            // TODO(#3) i18n: extraire cette chaîne vers les string resources (titre + description)
-            //  une fois un Context disponible dans le moteur d'interprétation.
-            description = "La valeur estimée du peuplement est de ${valuePerHectare.toInt()} €/ha.",
-            confidenceScore = 0.7,
-            priority = Priority.INFO,
-            dataSource = "tiges",
-            analysisMethod = "economic_model",
-            parameters = """{"valuePerHectare": $valuePerHectare}""",
-            results = """{"totalValue": $totalValue, "valuePerHectare": $valuePerHectare}""",
-            recommendations = "La valeur actuelle peut être optimisée par des interventions sylvicoles appropriées.",
-            actionable = false,
-            validUntil = null,
-            tags = null
-        ))
-        
-        return interpretations
-    }
 }

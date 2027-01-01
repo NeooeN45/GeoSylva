@@ -20,8 +20,14 @@
     <string name="layer_before_add">Check on the map before adding</string>
     <string name="layer_view_data">View data</string>
     <string name="layer_controls_source">Checks and source</string>
-    <string name="layer_objects_count">%1$d objects</string>
-    <string name="layer_result_count">%1$d / %2$d objects</string>
+    <plurals name="layer_objects_count">
+        <item quantity="one">%1$d object</item>
+        <item quantity="other">%1$d objects</item>
+    </plurals>
+    <plurals name="layer_result_count">
+        <item quantity="one">%1$d / %2$d object</item>
+        <item quantity="other">%1$d / %2$d objects</item>
+    </plurals>
     <string name="layer_search">Search for an object</string>
     <string name="layer_read_only">Read only</string>
     <string name="layer_local_edits">Local changes</string>

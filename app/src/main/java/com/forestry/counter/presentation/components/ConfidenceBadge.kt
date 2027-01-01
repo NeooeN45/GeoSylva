@@ -123,7 +123,7 @@ fun ConfidenceBar(
             horizontalArrangement = Arrangement.SpaceBetween
         ) {
             Text(label, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            Text("${(fraction * 100).toInt()}%", style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.SemiBold, color = fillColor)
+            Text("${(fraction * 100).toInt()} %", style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.SemiBold, color = fillColor)
         }
         LinearProgressIndicator(
             progress = { fraction },

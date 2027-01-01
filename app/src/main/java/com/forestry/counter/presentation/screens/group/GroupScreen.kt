@@ -29,6 +29,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
+import com.forestry.counter.presentation.utils.NumberFormatter.countFr
 import java.util.Locale
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -625,7 +626,7 @@ fun CounterSettingsSheet(
             } else {
                 importDataUseCase.importFromExcel(uri, groupId = groupId)
             }
-            snackbarHostState.showSnackbar(res.fold({ r -> "Import terminé : ${r.importedCount} éléments" }, { "Échec de l'import : ${it.message}" }))
+            snackbarHostState.showSnackbar(res.fold({ r -> "Import terminé : ${countFr(r.importedCount, "élément")}" }, { "Échec de l'import : ${it.message}" }))
         }
     }
 

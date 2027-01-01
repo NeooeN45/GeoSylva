@@ -14,6 +14,7 @@ import androidx.compose.material.icons.automirrored.filled.VolumeUp
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.ui.res.pluralStringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.onGloballyPositioned
@@ -181,7 +182,7 @@ fun SettingsScreen(
 
     
 
-    val themeMode by preferencesManager.themeMode.collectAsStateWithLifecycle(initialValue = ThemeMode.SYSTEM)
+    val themeMode by preferencesManager.themeMode.collectAsStateWithLifecycle(initialValue = ThemeMode.DEFAULT)
     val fontSize by preferencesManager.fontSize.collectAsStateWithLifecycle(initialValue = FontSize.MEDIUM)
     val animationsEnabled by preferencesManager.animationsEnabled.collectAsStateWithLifecycle(initialValue = true)
     val hapticEnabled by preferencesManager.hapticEnabled.collectAsStateWithLifecycle(initialValue = true)
@@ -1759,7 +1760,7 @@ fun SettingsScreen(
 
                 ListItem(
                     headlineContent = { Text(stringResource(R.string.settings_backup_frequency)) },
-                    supportingContent = { Text(stringResource(R.string.settings_backup_frequency_desc, backupDays)) },
+                    supportingContent = { Text(pluralStringResource(R.plurals.settings_backup_frequency_desc, backupDays, backupDays)) },
                     leadingContent = { Icon(Icons.Default.Schedule, contentDescription = null) },
                     modifier = Modifier.clickable {
                         // Simple cycle through 1, 7, 30

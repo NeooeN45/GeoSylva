@@ -10,6 +10,8 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.ui.platform.LocalConfiguration
+import com.forestry.counter.presentation.utils.DateTimeFormatter as DisplayDates
 import com.forestry.counter.presentation.utils.StaggerEntrance
 import com.forestry.counter.presentation.utils.localizeDefaultName
 import androidx.compose.foundation.rememberScrollState
@@ -51,7 +53,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import java.text.SimpleDateFormat
+import java.text.DateFormat
 import java.util.*
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -68,7 +70,8 @@ fun IbpProjectsScreen(
     val scope = rememberCoroutineScope()
     val snackbar = remember { SnackbarHostState() }
     val context = androidx.compose.ui.platform.LocalContext.current
-    val dateFormat = remember { SimpleDateFormat("dd/MM/yyyy", Locale.getDefault()) }
+    val dateLocale = LocalConfiguration.current.locales[0]
+    val dateFormat = remember(dateLocale, java.util.TimeZone.getDefault().id) { DisplayDates.displayDate(dateLocale) }
 
     val evaluations by ibpRepository.getAll().collectAsStateWithLifecycle(initialValue = emptyList())
 
@@ -304,7 +307,7 @@ private fun AppMiniDialogForIbp(
 private fun IbpProjectCard(
     eval: IbpEvaluation,
     placetteName: String,
-    dateFormat: SimpleDateFormat,
+    dateFormat: DateFormat,
     onClick: () -> Unit,
     onDelete: () -> Unit
 ) {

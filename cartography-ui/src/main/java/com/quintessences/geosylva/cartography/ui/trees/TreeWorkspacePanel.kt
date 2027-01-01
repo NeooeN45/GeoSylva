@@ -35,6 +35,7 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
@@ -239,7 +240,7 @@ private fun Species(state: TreeWorkspaceUiState, onAction: (TreeWorkspaceAction)
         }
         Divider()
     }
-    Text(stringResource(R.string.gs_tree_located_count, state.counts.shown, state.counts.located), fontSize = 17.sp, fontWeight = FontWeight.Medium)
+    Text(pluralStringResource(R.plurals.gs_tree_located_count, state.counts.located, state.counts.shown, state.counts.located), fontSize = 17.sp, fontWeight = FontWeight.Medium)
     Text(stringResource(R.string.gs_tree_no_coordinates, state.counts.withoutCoordinates), color = TreeUi.secondary)
     if (state.accuracyFilterEnabled) Text(stringResource(R.string.gs_tree_active_filter, number(state.accuracyThresholdM.toDouble())), color = TreeUi.secondary)
     TreeButton(stringResource(R.string.gs_tree_close)) { onAction(TreeWorkspaceAction.Close) }
@@ -288,18 +289,18 @@ private fun Empty(state: TreeWorkspaceUiState, onAction: (TreeWorkspaceAction) -
 @Composable
 private fun FilterCounts(state: TreeWorkspaceUiState) {
     Text(stringResource(R.string.gs_tree_selected_species), color = TreeUi.secondary, fontWeight = FontWeight.Medium)
-    Text(stringResource(R.string.gs_tree_shown_count, state.counts.shown, state.counts.selectedLocated), fontSize = 19.sp, fontWeight = FontWeight.Medium)
+    Text(pluralStringResource(R.plurals.gs_tree_shown_count, state.counts.selectedLocated, state.counts.shown, state.counts.selectedLocated), fontSize = 19.sp, fontWeight = FontWeight.Medium)
     // Separate rows remain readable with large font and three-digit counts.
     Chip(stringResource(R.string.gs_tree_above_threshold, state.counts.aboveThreshold))
-    Chip(stringResource(R.string.gs_tree_unknown_accuracy, state.counts.unknownAccuracy))
+    Chip(pluralStringResource(R.plurals.gs_tree_unknown_accuracy, state.counts.unknownAccuracy, state.counts.unknownAccuracy))
     if (state.counts.withoutCoordinates > 0) Text(stringResource(R.string.gs_tree_no_coordinates, state.counts.withoutCoordinates), color = TreeUi.secondary, fontSize = 14.sp)
-    if (state.counts.speciesHidden > 0) Text(stringResource(R.string.gs_tree_hidden_species, state.counts.speciesHidden), color = TreeUi.secondary, fontSize = 14.sp)
+    if (state.counts.speciesHidden > 0) Text(pluralStringResource(R.plurals.gs_tree_hidden_species, state.counts.speciesHidden, state.counts.speciesHidden), color = TreeUi.secondary, fontSize = 14.sp)
 }
 
 @Composable
 private fun Records(state: TreeWorkspaceUiState, onAction: (TreeWorkspaceAction) -> Unit) {
     PanelTitle(stringResource(R.string.gs_tree_records), TreeHelp.SPECIES, onAction, onClose = { onAction(TreeWorkspaceAction.Close) })
-    Text(stringResource(R.string.gs_tree_located_count, state.counts.shown, state.counts.located), color = TreeUi.secondary)
+    Text(pluralStringResource(R.plurals.gs_tree_located_count, state.counts.located, state.counts.shown, state.counts.located), color = TreeUi.secondary)
     if (state.records.isEmpty()) Text(stringResource(R.string.gs_tree_no_records))
     state.records.forEach { record ->
         Surface(onClick = { onAction(TreeWorkspaceAction.SelectRecord(record.treeId, record.parcelId)) },

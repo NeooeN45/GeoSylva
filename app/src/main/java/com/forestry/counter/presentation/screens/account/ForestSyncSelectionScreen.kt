@@ -38,6 +38,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
@@ -158,7 +159,7 @@ fun ForestSyncSelectionScreen(
                 } else {
                     if (state.step == ForestSyncStep.COMPLETE) item { ForestSyncCard {
                         Text(stringResource(R.string.forest_sync_success), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
-                        Text(stringResource(R.string.forest_sync_success_count, state.activatedCount ?: 0))
+                        Text(pluralStringResource(R.plurals.forest_sync_success_count, state.activatedCount ?: 0, state.activatedCount ?: 0))
                     } }
                     item { ForestSyncCard {
                         Text(stringResource(R.string.forest_sync_summary), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
@@ -174,7 +175,7 @@ fun ForestSyncSelectionScreen(
                         TextButton(enabled = !state.busy, onClick = vm::reload) { Text(stringResource(R.string.forest_sync_refresh)) }
                         if (state.transferFinished) Text(stringResource(R.string.forest_sync_finished), style = MaterialTheme.typography.bodySmall)
                     } }
-                    item { Text(stringResource(R.string.forest_sync_selection_count, state.selectedForestIds.size), style = MaterialTheme.typography.titleMedium) }
+                    item { Text(pluralStringResource(R.plurals.forest_sync_selection_count, state.selectedForestIds.size, state.selectedForestIds.size), style = MaterialTheme.typography.titleMedium) }
                 }
                 val shown = selection.forests.let { forests -> if (state.step == ForestSyncStep.REVIEW) forests.filter { it.forestId in state.selectedForestIds } else forests }
                 if (shown.isEmpty()) item { ForestSyncCard { Text(stringResource(R.string.forest_sync_no_forests)) } }

@@ -30,12 +30,16 @@ internal data class SurveyDecision(
     val checksum: String,
 )
 
+/** Référence en mémoire de l'état confirmé ou relu. Absente du contrat de stockage. */
+internal sealed interface SurveyOrigin
+
 internal class SurveyReport(
     val decision: SurveyDecision,
     val retained: CubageCheckResult.Total,
     val trial: CubageCheckResult.Total?,
     val stems: List<CubageStem>,
     val revision: Int,
+    val origin: SurveyOrigin,
 )
 
 internal fun CubageSurvey.numberField(family: CubageFamily) = when {
@@ -58,6 +62,14 @@ internal object SurveyCubage {
         .digest(raw.toByteArray(Charsets.UTF_8)).joinToString("") { "%02x".format(Locale.ROOT, it) }
 
     private class Input(val survey: CubageSurvey, val key: String)
+
+    // Garder les références immuables déjà contrôlées, sans doubler les mesures.
+    // La commune reste dans la projection initiale, jamais déduite du nom du tarif.
+    private class Confirmed(
+        val survey: CubageSurvey,
+        val decision: SurveyDecision,
+        val revision: Int,
+    ) : SurveyOrigin
 
     private fun input(source: FamilyCubageSource): Input? {
         val session = source.session
@@ -108,9 +120,41 @@ internal object SurveyCubage {
         if (decision.version != VERSION || decision.confirmedAt <= 0L || !decision.method.onSurvey) return null
         val input = input(source) ?: return null
         if (decision.fingerprint != input.key) return null
-        val checked = if (decision.method == DOUGLAS_HT) input.survey.stems.mapTo(hashSetOf()) { it.id } else emptySet()
+        val checked = checkedOnReplay(input.survey, decision.method)
         val choice = SurveyChoice(decision.method, decision.values, true, checked, decision.trial)
         return calculate(source, input, choice, decision.confirmedAt)?.takeIf { it.decision == decision }
+    }
+
+    /** Réservé à la relecture. Une première confirmation exige les vérifications explicites de la saisie. */
+    private fun checkedOnReplay(survey: CubageSurvey, method: ExtraMethod): Set<String> =
+        if (method == DOUGLAS_HT) survey.stems.mapTo(hashSetOf()) { it.id } else emptySet()
+
+    /** Rejouer chaque scénario avant toute écriture. La même somme ne suffit pas à valider ses lignes. */
+    fun verify(report: SurveyReport): CubageSurvey {
+        val origin = report.origin
+        require(origin is Confirmed)
+        val decision = origin.decision
+        require(report.decision == decision && report.revision == origin.revision)
+        require(decision.version == VERSION && decision.confirmedAt > 0 && origin.revision > 0)
+        val survey = origin.survey
+        if (report.stems !== survey.stems) {
+            // Un tri différent est permis. Chaque identifiant doit garder toutes ses mesures.
+            require(report.stems.size == survey.stems.size)
+            val remaining = survey.stems.associateByTo(hashMapOf()) { it.id }
+            require(report.stems.all { remaining.remove(it.id) == it } && remaining.isEmpty())
+        }
+        val method = decision.method
+        require(method.onSurvey && survey.confirmationLimit(method) == null)
+        val trial = decision.trial
+        require((trial == null) == (report.trial == null))
+        // Total est une classe de données. Le test porte aussi sur les effectifs, les codes,
+        // les ventilations, les paramètres affichés et les volumes avant arrondi.
+        require(survey.calculate(method, decision.values, checkedOnReplay(survey, method)) == report.retained)
+        if (trial != null) {
+            require(method == ALGAN && trial != decision.values)
+            require(survey.calculate(method, trial) == report.trial)
+        }
+        return survey
     }
 
     private fun calculate(
@@ -129,6 +173,8 @@ internal object SurveyCubage {
         val record = SurveyDecision(VERSION, input.key, date, method, values, other, "")
         // Contrôle de cohérence d'un stockage local, sans prétention de signature cryptographique.
         val decision = record.copy(checksum = digest(Json.encodeToString(record)))
-        return SurveyReport(decision, retained, trial, input.survey.stems, source.session.revisionNumber)
+        val revision = source.session.revisionNumber
+        val origin = Confirmed(input.survey, decision, revision)
+        return SurveyReport(decision, retained, trial, input.survey.stems, revision, origin)
     }
 }

@@ -24,6 +24,7 @@ internal data class ParcelContext(
     val sources: List<String>,
     val incomplete: Set<String>,
     val version: String,
+    val field: FieldContext? = null,
 )
 
 internal class ParcelContextReader(
@@ -62,7 +63,10 @@ internal class ParcelContextReader(
         val heights = readLayer("relief") { terrain() }
         val credits = manifest.layers.filterNot { it.layer in setOf("cadastre", "public_forests", "onf_parcels") }
             .map { it.attribution + " · " + it.sourceEdition + " · " + it.licence }.distinct()
-        return ParcelContext(areas, distances, machines, heights, credits, missing, manifest.version)
+        val field = if (manifest.minReaderVersion == FieldReferences.READER)
+            FieldReferences.read(db, footprint) else null
+        return ParcelContext(areas, distances, machines, heights, credits + field?.credits.orEmpty(),
+            missing, manifest.version, field)
     }
 
     private fun window(r: Double) = doubleArrayOf(bounds.minX-r, bounds.minY-r, bounds.maxX+r, bounds.maxY+r)

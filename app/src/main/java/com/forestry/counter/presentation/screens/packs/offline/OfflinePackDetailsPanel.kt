@@ -22,8 +22,8 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.forestry.counter.R
 import com.forestry.counter.data.local.entity.OfflineMapPackEntity
 import com.forestry.counter.data.packs.offline.*
+import com.forestry.counter.presentation.utils.DateTimeFormatter as DisplayDates
 import com.quintessences.geosylva.cartography.mapbox.offline.*
-import java.text.DateFormat
 import java.util.Date
 import kotlinx.serialization.decodeFromString
 import kotlinx.serialization.json.Json
@@ -183,7 +183,7 @@ private fun DetailBack(onClick: () -> Unit) {
 @Composable
 private fun OfflinePackSources(row: OfflineMapPackEntity, extraSources: List<String>, extraSourcesUnavailable: Boolean) {
     val locale = LocalConfiguration.current.locales[0]
-    val dates = remember(locale) { DateFormat.getDateTimeInstance(DateFormat.SHORT, DateFormat.SHORT, locale) }
+    val dates = remember(locale, java.util.TimeZone.getDefault().id) { DisplayDates.displayDateTime(locale) }
     Text(stringResource(R.string.offline_sources_title), style = MaterialTheme.typography.titleMedium)
     Text(stringResource(R.string.offline_mapbox_source, row.styleUri), style = MaterialTheme.typography.bodySmall)
     Text(stringResource(R.string.offline_mapbox_edition_unknown), style = MaterialTheme.typography.bodySmall)

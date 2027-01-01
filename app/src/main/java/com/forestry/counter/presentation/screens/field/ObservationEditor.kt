@@ -18,6 +18,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.*
 import androidx.compose.ui.text.TextStyle
@@ -39,6 +40,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.Dp
 import com.forestry.counter.R
 import com.forestry.counter.domain.repository.FieldError
+import com.forestry.counter.presentation.utils.NumberFormatter
 import java.time.Instant
 import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
@@ -328,7 +330,7 @@ private enum class ObservationPanel { MODELS, FREE, DATE, GUIDE, PHOTO, MAP, PRI
                     photo -> if (ids.size == 1) "1 photo" else "${ids.size} photos"
                     form.locationSource != "GPS" -> "Point placé"
                     form.accuracyM.isBlank() -> "Point GPS"
-                    else -> "GPS · ± ${form.accuracyM.replace('.', ',')} m"
+                    else -> "GPS · ± ${NumberFormatter.decimalText(form.accuracyM, LocalConfiguration.current.locales[0])} m"
                 }
                 Text(label, Modifier.weight(1f).padding(start = 5.dp), color = c.green, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
                 Icon(Icons.AutoMirrored.Outlined.KeyboardArrowRight, null, Modifier.size(17.dp), tint = c.sub)

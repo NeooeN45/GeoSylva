@@ -5,7 +5,6 @@ import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
 import androidx.appcompat.app.AppCompatActivity
-import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.layout.fillMaxSize
@@ -22,6 +21,7 @@ import com.forestry.counter.presentation.theme.parseAccentColor
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import android.view.WindowManager
 import com.forestry.counter.data.preferences.FontSize
+import com.forestry.counter.data.preferences.ThemeMode
 
 class MainActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -52,7 +52,7 @@ class MainActivity : AppCompatActivity() {
         val prefsManager = app.userPreferences
 
         setContent {
-            val themeMode by prefsManager.themeMode.collectAsStateWithLifecycle(initialValue = com.forestry.counter.data.preferences.ThemeMode.SYSTEM)
+            val themeMode by prefsManager.themeMode.collectAsStateWithLifecycle(initialValue = ThemeMode.DEFAULT)
             val accentColorString by prefsManager.accentColor.collectAsStateWithLifecycle(initialValue = "#2D5F3F")
             val containerAccentColorString by prefsManager.containerAccentColor.collectAsStateWithLifecycle(initialValue = null)
             val cardAccentColorString by prefsManager.cardAccentColor.collectAsStateWithLifecycle(initialValue = null)

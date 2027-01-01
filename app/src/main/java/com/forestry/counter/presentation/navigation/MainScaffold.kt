@@ -239,6 +239,8 @@ fun MainScaffold(
             // back navigation remains available; the floating menu must not
             // cover a field action or bypass an unsaved-draft confirmation.
             currentRoute !in setOf(
+                // Le cubage et la préparation des PDF ont une action fixe dans le bas de l’écran.
+                Screen.Martelage.route,
                 // La saisie avec photo et la fiche cartographique utilisent le bas de l’écran.
                 Screen.RipisylveDiagnostic.route, Screen.RipisylveDiagnosticStandalone.route,
                 Screen.Deperis.route, Screen.StationDiagnostic.route, Screen.ForestDetail.route, Screen.IbpEvaluation.route, Screen.IbpStandalone.route,

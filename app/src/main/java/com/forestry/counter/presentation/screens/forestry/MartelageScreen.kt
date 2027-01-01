@@ -103,20 +103,21 @@ import com.forestry.counter.domain.usecase.export.buildSynthesisGeoJson
 import com.forestry.counter.domain.usecase.export.decodedSynthesisTrace
 import com.forestry.counter.domain.usecase.export.SynthesisDocument
 import com.forestry.counter.domain.usecase.export.SynthesisReadGuard
+import com.forestry.counter.domain.usecase.export.cubagePdfName
 import com.forestry.counter.domain.usecase.export.guardedSynthesisOutput
 import com.forestry.counter.domain.usecase.export.synthesisVolumeReasonResource
 import com.forestry.counter.domain.usecase.export.currentSynthesisVolumeReasons
 import com.forestry.counter.domain.usecase.export.synthesisEngineDescriptionResource
 import com.forestry.counter.presentation.components.labelResource
 import com.forestry.counter.presentation.components.visualTone
+import com.forestry.counter.presentation.utils.DateTimeFormatter as DisplayDates
+import com.forestry.counter.presentation.utils.NumberFormatter
 import com.quintessences.geosylva.cartography.ui.dialog.GeoContextDialog
 import com.quintessences.geosylva.cartography.ui.dialog.GeoDialogConfirmButton
 import com.quintessences.geosylva.cartography.ui.dialog.GeoDialogDismissButton
 import com.quintessences.geosylva.cartography.ui.dialog.GeoDialogKind
 import com.quintessences.geosylva.cartography.ui.dialog.GeoDialogNotice
-import java.text.SimpleDateFormat
 import java.util.Date
-import java.util.Locale
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
@@ -203,7 +204,10 @@ fun MartelageScreen(
     var showExport by remember { mutableStateOf(false) }
     val family = remember(state) { state.familySource() }
     val workspace = family != null && state.accessSnapshot != null && businessReadAccess != null
-    var confirmedExport by remember(family, state.accessSnapshot) { mutableStateOf(false) }
+    val navigation = remember(family, state.accessSnapshot, purpose, workspace) {
+        if (workspace && purpose != null) BalanceNavigation(purpose) else null
+    }
+    var confirmedExport by remember(family, state.accessSnapshot, purpose) { mutableStateOf(false) }
     var closeConfirmation by remember(state.session, state.accessSnapshot, state.selection, state.report) { mutableStateOf(false) }
     var heightDialog by remember { mutableStateOf(false) }
     var pendingDocument by remember { mutableStateOf<CapturedSynthesisExport?>(null) }
@@ -316,8 +320,10 @@ fun MartelageScreen(
             val guard = SynthesisReadGuard(::same, { initial.requireRevalidated(); same() })
             if (!guard.isCurrent()) return@launch
             pendingDocument = CapturedSynthesisExport(input, guard, timber = data, financial = financial)
-            val kind = if (financial) "vente" else "cubage-estimatif"
-            pdfLauncher.launch("GeoSylva-$kind-r${data.source.session.revisionNumber}.pdf")
+            val revision = data.source.session.revisionNumber
+            val name = if (financial) "GeoSylva-vente-r$revision.pdf"
+                else cubagePdfName(purpose, revision, data.volume.sourceFingerprint)
+            pdfLauncher.launch(name)
         }
     }
     fun requestSpecializedReports() {
@@ -356,10 +362,46 @@ fun MartelageScreen(
         }
     }
     Scaffold(
-        containerColor = MaterialTheme.colorScheme.surface,
+        containerColor = if (navigation == null) MaterialTheme.colorScheme.surface else balanceColors.paper,
         snackbarHost = { SnackbarHost(snackbar) },
         topBar = {
-            TopAppBar(title = {
+            val exportEnabled = document != null && (!workspace || confirmedExport)
+            val exportMenu: @Composable () -> Unit = {
+                DropdownMenu(expanded = showExport && exportEnabled, onDismissRequest = { showExport = false }) {
+                    if (state.closed) DropdownMenuItem(text = { Text(stringResource(R.string.wood_initial)) },
+                        enabled = false, onClick = {})
+                    DropdownMenuItem(text = { Column {
+                        Text(stringResource(R.string.specialized_form_export_menu))
+                        if (illustratedDocument?.document?.closed != true) Text(
+                            stringResource(R.string.specialized_form_closed_required),
+                            style = MaterialTheme.typography.bodySmall)
+                    } }, enabled = illustratedDocument?.document?.closed == true, onClick = {
+                        showExport = false; requestSpecializedReports()
+                    })
+                    DropdownMenuItem(text = { Text(stringResource(R.string.illustrated_pdf_export)) },
+                        enabled = illustratedDocument != null, onClick = {
+                            showExport = false; requestExport("illustrated_pdf")
+                        })
+                    DropdownMenuItem(text = { Text(stringResource(R.string.synthesis_export_pdf)) }, onClick = {
+                        showExport = false; requestExport("pdf")
+                    })
+                    DropdownMenuItem(text = { Text(stringResource(R.string.synthesis_export_json)) }, onClick = {
+                        showExport = false; requestExport("json")
+                    })
+                    DropdownMenuItem(text = { Text(stringResource(R.string.synthesis_export_geojson)) }, onClick = {
+                        showExport = false
+                        if ((state.report?.locatedCount ?: 0) <= 0 && trace?.points.isNullOrEmpty()) coroutines.launch { snackbar.showSnackbar(context.getString(R.string.synthesis_export_empty_geo)) }
+                        else requestExport("geojson")
+                    })
+                }
+            }
+            if (navigation != null) {
+                val map: (() -> Unit)? = state.parcel?.let { parcel ->
+                    onNavigateToMap?.let { navigate -> { navigate(parcel.id) } }
+                }
+                BalanceHeader(navigation, onNavigateBack, map, { showSources = true }, exportEnabled,
+                    { showExport = true }, exportMenu)
+            } else TopAppBar(title = {
                 Text(stringResource(R.string.martelage_synthesis_title), fontWeight = FontWeight.Bold)
             }, navigationIcon = { IconButton(onClick = onNavigateBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.back)) } },
                 actions = {
@@ -367,44 +409,18 @@ fun MartelageScreen(
                     IconButton(enabled = state.report != null, onClick = { showSources = true }) {
                         Icon(Icons.Default.Description, stringResource(R.string.synthesis_sources))
                     }
-                    val exportEnabled = document != null && (!workspace || confirmedExport)
                     IconButton(enabled = exportEnabled, onClick = { showExport = true }) {
                         Icon(Icons.Default.PictureAsPdf, stringResource(R.string.export))
                     }
-                    DropdownMenu(expanded = showExport && exportEnabled, onDismissRequest = { showExport = false }) {
-                        if (state.closed) DropdownMenuItem(text = { Text(stringResource(R.string.wood_initial)) },
-                            enabled = false, onClick = {})
-                        DropdownMenuItem(text = { Column {
-                            Text(stringResource(R.string.specialized_form_export_menu))
-                            if (illustratedDocument?.document?.closed != true) Text(
-                                stringResource(R.string.specialized_form_closed_required),
-                                style = MaterialTheme.typography.bodySmall)
-                        } }, enabled = illustratedDocument?.document?.closed == true, onClick = {
-                            showExport = false; requestSpecializedReports()
-                        })
-                        DropdownMenuItem(text = { Text(stringResource(R.string.illustrated_pdf_export)) },
-                            enabled = illustratedDocument != null, onClick = {
-                                showExport = false; requestExport("illustrated_pdf")
-                            })
-                        DropdownMenuItem(text = { Text(stringResource(R.string.synthesis_export_pdf)) }, onClick = {
-                            showExport = false; requestExport("pdf")
-                        })
-                        DropdownMenuItem(text = { Text(stringResource(R.string.synthesis_export_json)) }, onClick = {
-                            showExport = false; requestExport("json")
-                        })
-                        DropdownMenuItem(text = { Text(stringResource(R.string.synthesis_export_geojson)) }, onClick = {
-                            showExport = false
-                            if ((state.report?.locatedCount ?: 0) <= 0 && trace?.points.isNullOrEmpty()) coroutines.launch { snackbar.showSnackbar(context.getString(R.string.synthesis_export_empty_geo)) }
-                            else requestExport("geojson")
-                        })
-                    }
+                    exportMenu()
                 })
         },
     ) { padding ->
         val scroll = rememberScrollState()
-        Column(Modifier.fillMaxSize().padding(padding).verticalScroll(scroll)
-            .padding(horizontal = if (workspace) 12.dp else 20.dp, vertical = if (workspace) 5.dp else 12.dp),
-            verticalArrangement = Arrangement.spacedBy(if (workspace) 9.dp else 12.dp)) {
+        val page = Modifier.fillMaxSize().padding(padding)
+        Column(if (navigation == null) page.verticalScroll(scroll)
+            .padding(horizontal = if (workspace) 12.dp else 20.dp, vertical = if (workspace) 5.dp else 12.dp) else page,
+            verticalArrangement = Arrangement.spacedBy(if (navigation != null) 0.dp else if (workspace) 9.dp else 12.dp)) {
             if (parcelleId == null) SelectionButton(
                 label = state.parcel?.name ?: stringResource(R.string.synthesis_choose_parcel),
                 choices = state.parcels.map { it.id to it.name }, selected = state.parcel?.id, onChoose = vm::chooseParcel,
@@ -419,8 +435,8 @@ fun MartelageScreen(
                 if (workspace && family != null && businessReadAccess != null) {
                     SurveyWorkspace(family, requireNotNull(state.accessSnapshot), businessReadAccess) {
                         TimberWorkspace(state, family, businessReadAccess, forestRepository, fieldRepository,
-                            stringResource(purpose?.labelResource ?: R.string.synthesis_observations),
-                            vm, busy, scroll, { showExport = true }, { confirmedExport = it }, ::printTimber, onNavigateBack) { page ->
+                            stringResource(purpose?.labelResource ?: R.string.synthesis_observations), purpose,
+                            vm, busy, scroll, { showExport = true }, { confirmedExport = it }, ::printTimber, onNavigateBack, navigation) { page ->
                             val report = requireNotNull(state.report)
                             if (page == WoodTab.ECOLOGY) EcologicalObservationCard(report)
                             else {
@@ -445,7 +461,7 @@ fun MartelageScreen(
                             }
                         }
                     }
-                    Spacer(Modifier.height(18.dp))
+                    if (navigation == null) Spacer(Modifier.height(18.dp))
                     return@Column
                 }
                 SynthesisSessionHeader(
@@ -772,10 +788,11 @@ private fun CalculationSummary(state: SynthesisUiState, vm: MartelageViewModel, 
         })
         val numbers = method?.let(TarifCalculator::availableTarifNumbers)
         if (numbers != null) {
-            val selected = when (method) { TarifMethod.SCHAEFFER_1E, TarifMethod.SCHAEFFER_2E -> selection?.schaefferNumero; else -> selection?.ifnNumero }
+            val schaeffer = method == TarifMethod.SCHAEFFER_1E || method == TarifMethod.SCHAEFFER_2E
+            val selected = if (schaeffer) selection.schaefferNumero else selection.ifnNumero
             SelectionButton(selected?.toString() ?: stringResource(R.string.synthesis_number_missing), numbers.map { it.toString() to it.toString() }, selected?.toString(), onChoose = {
-                if (method == TarifMethod.SCHAEFFER_1E || method == TarifMethod.SCHAEFFER_2E) vm.chooseTarif(selection!!.copy(schaefferNumero = it.toInt()))
-                else vm.chooseTarif(selection!!.copy(ifnNumero = it.toInt()))
+                val number = it.toInt()
+                vm.chooseTarif(if (schaeffer) selection.copy(schaefferNumero = number) else selection.copy(ifnNumero = number))
             })
         }
         Text(stringResource(R.string.synthesis_method_hint), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -793,11 +810,13 @@ private fun CalculationSummary(state: SynthesisUiState, vm: MartelageViewModel, 
         SummaryLine(stringResource(R.string.synthesis_quadratic), verified?.quadraticDiameterCm?.let { "${formatSynthesisNumber(it, 1)} cm" } ?: stringResource(R.string.synthesis_unknown))
         if (report.methods.isNotEmpty()) Text(report.methods.joinToString(" · "), style = MaterialTheme.typography.bodySmall)
     }
-    if (report.surfaceM2 != null) SummaryCard(stringResource(R.string.synthesis_surface)) {
-        Text(report.surfaceM2.takeIf { it.isFinite() && it > 0.0 }?.let {
-            "${formatSynthesisNumber(it, 2)} m²"
-        } ?: stringResource(R.string.synthesis_unknown))
-        Text(stringResource(R.string.synthesis_sections_surface_protocol), style = MaterialTheme.typography.bodySmall)
+    report.surfaceM2?.let { surface ->
+        SummaryCard(stringResource(R.string.synthesis_surface)) {
+            Text(surface.takeIf { it.isFinite() && it > 0.0 }?.let {
+                "${formatSynthesisNumber(it, 2)} m²"
+            } ?: stringResource(R.string.synthesis_unknown))
+            Text(stringResource(R.string.synthesis_sections_surface_protocol), style = MaterialTheme.typography.bodySmall)
+        }
     }
     if (report.uncomputedReasons.isNotEmpty()) SummaryCard(stringResource(R.string.synthesis_uncomputed)) {
         report.uncomputedReasons.forEach { (reason, count) -> SummaryLine(stringResource(synthesisReasonResource(reason)), count.toString()) }
@@ -932,5 +951,5 @@ private fun SummaryLine(label: String, value: String) {
 }
 
 internal fun synthesisReasonResource(reason: String): Int = synthesisVolumeReasonResource(reason)
-internal fun formatSynthesisNumber(value: Double?, decimals: Int): String = value?.let { String.format(Locale.getDefault(), "%.${decimals}f", it) } ?: "—"
-internal fun formatSynthesisDate(timestamp: Long): String = SimpleDateFormat("dd/MM/yyyy HH:mm", Locale.getDefault()).format(Date(timestamp))
+internal fun formatSynthesisNumber(value: Double?, decimals: Int): String = value?.let { NumberFormatter.decimal(it, decimals) } ?: "—"
+internal fun formatSynthesisDate(timestamp: Long): String = DisplayDates.displayDateTime().format(Date(timestamp))

@@ -43,6 +43,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -51,6 +52,9 @@ import com.forestry.counter.R
 import com.forestry.counter.domain.diagnostic.EssenceSuitabilityScorer
 import com.forestry.counter.domain.model.DiagnosticSylvicole
 import com.forestry.counter.domain.repository.DiagnosticSylvicoleRepository
+import com.forestry.counter.presentation.utils.DateTimeFormatter as DisplayDates
+import com.forestry.counter.presentation.utils.NumberFormatter
+import com.forestry.counter.presentation.utils.NumberFormatter.countFr
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.jsonObject
@@ -110,8 +114,9 @@ private fun DiagnosticContent(
     val recommandations = remember(diag.recommandationsSylvicolesJson) {
         parseStringListJson(json, diag.recommandationsSylvicolesJson)
     }
-    val dateStr = remember(diag.dateCreation) {
-        java.text.SimpleDateFormat("dd/MM/yyyy HH:mm", java.util.Locale.getDefault())
+    val dateLocale = LocalConfiguration.current.locales[0]
+    val dateStr = remember(diag.dateCreation, dateLocale, java.util.TimeZone.getDefault().id) {
+        DisplayDates.displayDateTime(dateLocale)
             .format(java.util.Date(diag.dateCreation))
     }
 
@@ -204,10 +209,10 @@ private fun PeuplementIndicateursCard(diag: DiagnosticSylvicole) {
             }
             HorizontalDivider(thickness = 0.5.dp)
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
-                diag.gHa?.let  { IndicateurItem("G", "${String.format("%.1f", it)} m²/ha") }
-                diag.nHa?.let  { IndicateurItem("N", "$it tiges/ha") }
-                diag.dgCm?.let { IndicateurItem("Dg", "${String.format("%.1f", it)} cm") }
-                diag.hoM?.let  { IndicateurItem("Ho", "${String.format("%.1f", it)} m") }
+                diag.gHa?.let  { IndicateurItem("G", "${NumberFormatter.decimal(it, 1)} m²/ha") }
+                diag.nHa?.let  { IndicateurItem("N", "${countFr(it, "tige")}/ha") }
+                diag.dgCm?.let { IndicateurItem("Dg", "${NumberFormatter.decimal(it, 1)} cm") }
+                diag.hoM?.let  { IndicateurItem("Ho", "${NumberFormatter.decimal(it, 1)} m") }
             }
         }
     }

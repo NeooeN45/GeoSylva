@@ -37,8 +37,8 @@ import com.forestry.counter.R
 import com.forestry.counter.domain.model.pack.GeoPackDescriptor
 import com.forestry.counter.domain.model.pack.PackStatus
 import com.forestry.counter.domain.usecase.pack.*
+import com.forestry.counter.presentation.utils.DateTimeFormatter as DisplayDates
 import com.forestry.counter.presentation.viewmodel.PackManagerViewModel
-import java.text.DateFormat
 import java.util.Date
 import kotlinx.serialization.json.*
 
@@ -57,7 +57,7 @@ internal fun DepartmentUpdates(outlines: List<DepartmentOutline>, state: PackMan
         if (updates.isNotEmpty()) DeptBadge(pluralStringResource(R.plurals.dept_available, updates.size, updates.size), true)
     }
     DeptNote(if (lastCheck == 0L) stringResource(R.string.dept_never)
-        else stringResource(R.string.dept_date, DateFormat.getDateTimeInstance(DateFormat.SHORT, DateFormat.SHORT)
+        else stringResource(R.string.dept_date, DisplayDates.displayDateTime()
             .format(Date(lastCheck))), Modifier.padding(top = 6.dp, bottom = 15.dp))
     if (installed.isEmpty()) DeptNote(stringResource(R.string.dept_none), Modifier.padding(bottom = 14.dp))
     for (pack in installed) {
@@ -144,9 +144,9 @@ internal fun PackFacts(pack: GeoPackDescriptor, outlines: List<DepartmentOutline
                 else -> key
             }
             DeptNote(when (key) {
-                "relief", "porteur", "skidder" -> stringResource(R.string.dept_rasters, label, count)
+                "relief", "porteur", "skidder" -> pluralStringResource(R.plurals.dept_rasters, count, label, count)
                 "cadastre", "public_forests", "onf_parcels" -> "$label · $count"
-                else -> stringResource(R.string.dept_fragments, label, count)
+                else -> pluralStringResource(R.plurals.dept_fragments, count, label, count)
             })
         }
         val excluded = pack.forestryQuarantinedCounts.values.sum()

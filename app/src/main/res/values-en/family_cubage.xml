@@ -50,7 +50,6 @@
     <string name="cub_v2_detail">%1$s · %2$s</string>
     <string name="cub_v2_diameter">Ø %1$d cm</string>
     <string name="cub_v2_span">Ø %1$d to %2$d cm</string>
-    <string name="cub_v2_count">%1$d species</string>
     <string name="cub_v2_check">Check measurements</string>
     <string name="cub_v2_confirm">I confirm that the diameters match the classes measured at 1.30 m.</string>
     <string name="cub_v2_guidance">Choose a series and table number for each group. Schaeffer tables use diameter classes measured at 1.30 m. Check the table number against sample trees in the stand. Volumes cover only the observed stems, with no extrapolation per hectare.</string>
